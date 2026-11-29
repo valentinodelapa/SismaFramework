@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file.
 
+## [12.18.2] - 2026-11-29 - Pagine del Sito di Autopromozione Più Larghe dello Schermo su Smartphone
+
+Patch del sito di autopromozione che corregge le pagine che su smartphone, in particolare su iPhone, erano più larghe dello schermo e venivano tagliate sul bordo destro.
+
+### 🐛 Bug Fix
+
+#### `Sample/Views/commonParts/siteLayoutHeader.php` e `Sample/Views/home/index.php` — titolo e pulsanti del hero
+
+Il titolo "SismaFramework" del hero della home aveva una dimensione fissa di `3rem`, troppo larga per lo schermo di un telefono. La dimensione si adatta ora alla larghezza dello schermo, fino a `3rem`, e i pulsanti del hero vanno a capo quando non c'è spazio.
+
+#### `Sample/Controllers/DocsController::parseMarkdown()` — codice inline delimitato da più backtick
+
+Il parser non riconosceva il codice inline delimitato da più backtick, usato per mostrare codice che contiene a sua volta dei backtick. Da quel punto l'abbinamento dei backtick si sfasava: nel changelog il testo fino alla fine del file veniva interpretato in modo errato, alcuni blocchi di codice non venivano ripristinati e testi come `<DEFAULT_PATH>` finivano nella pagina come tag HTML. Il parser riconosce ora le sequenze di backtick di qualsiasi lunghezza, su una sola riga, e il grassetto non si estende più su più righe.
+
+#### Tabelle e parole lunghe nella documentazione e nel changelog
+
+Le tabelle sono racchiuse in un contenitore che scorre orizzontalmente, e i percorsi e i nomi lunghi vanno a capo invece di allargare la pagina.
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change**: le modifiche riguardano solo il sito di autopromozione.
+
+---
+
 ## [12.18.1] - 2026-11-25 - Incongruenze tra Documentazione e Codice
 
 Patch della documentazione che corregge le incongruenze tra documentazione e codice emerse da una revisione completa della documentazione: esempi scritti con API, case di enumerazione e metodi inesistenti, firme non aggiornate e alcune guide da riscrivere sull'API reale. Comprende la correzione di `docs/upgrade.md` della 11.9.19.
