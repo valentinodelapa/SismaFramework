@@ -2,6 +2,52 @@
 
 All notable changes to this project will be documented in this file.
 
+## [12.19.0] - 2026-11-29 - Accesso Persistente ("Ricordami")
+
+Minor release che aggiunge l'accesso persistente: l'utente che lo chiede al login resta riconosciuto anche dopo la scadenza della sessione, con un cookie che ricostruisce l'accesso.
+
+### ✨ Nuove Funzionalità
+
+#### `Security/HttpClasses/RememberMeAuthentication` — accesso persistente ("ricordami")
+
+Nuova classe di autenticazione, accanto ad `Authentication` e `OAuthAuthentication`, che gestisce un token persistente nel formato selettore:validatore:
+- **`remember()`** crea il token e invia il cookie `REMEMBER_ME_COOKIE_NAME`, valido per `REMEMBER_ME_LIFETIME` secondi (30 giorni per default). Nel database si salva solo l'hash del validatore (`REMEMBER_ME_HASH_ALGORITHM`), confrontato in tempo costante. Il token del cookie già presente sul dispositivo viene revocato;
+- **`checkRememberMe()`** verifica il cookie quando la sessione non c'è più. Se il token è valido lo sostituisce con uno nuovo e rende disponibile l'entità con `getAuthenticableInterface()`. Il token nuovo ha selettore e validatore nuovi, quindi un cookie copiato vale al più fino al successivo uso da parte dell'utente, e la stessa scadenza: l'accesso persistente dura al più `REMEMBER_ME_LIFETIME` dall'accesso con la password. Se il token usato non si può cancellare, il ripristino non avviene. Un validatore sbagliato per un selettore esistente (selettore noto, per esempio da una copia del database) revoca tutti i token dell'entità. Il selettore sconosciuto, per esempio un token già sostituito da una richiesta parallela, non cancella il cookie;
+- **`forget()`** revoca il token presentato e cancella il cookie (logout). **`forgetAll()`** revoca tutti i token dell'entità (cambio della password, disattivazione) senza toccare il cookie della richiesta, che può essere di un'altra entità;
+- **`isRememberMeRequested()`** legge la casella del form di login `AUTHENTICATION_REMEMBER_ME_FIELD`.
+
+Il cookie è `HttpOnly`, `Secure` in HTTPS e usa path, dominio e `SameSite` del cookie di sessione; un cookie che non ha esattamente il formato atteso viene cancellato senza interrogare il database. Come `Authentication`, la classe valida soltanto: la sessione la imposta l'applicazione. `RememberMeAuthentication` si può dichiarare come parametro di un'action e il dispatcher la inietta come `Authentication`.
+
+#### `Security/Interfaces` — `RememberMeInterface` e `RememberMeModelInterface`
+
+- **`RememberMeInterface`** dichiara `getAuthenticableInterface()`, `getTokenHash()` e `getExpirationDate()`. A differenza delle altre interfacce delle entità di sicurezza dichiara i metodi, perché il collegamento all'entità autenticabile ha il nome scelto dall'applicazione.
+- **`RememberMeModelInterface`** cerca il token per selettore (solo se l'entità autenticabile può ancora accedere), crea il token senza salvarlo e restituisce i token di un'entità. Il salvataggio e la cancellazione li fa il framework con il `DataMapper`.
+
+#### `Core/HelperClasses/Cookie`
+
+Nuova classe che scrive e cancella i cookie della risposta, da iniettare come `Session` per verificare il codice senza inviare intestazioni HTTP.
+
+#### Costanti di configurazione
+
+Nuove costanti `AUTHENTICATION_REMEMBER_ME_FIELD` (`'rememberMe'`), `REMEMBER_ME_COOKIE_NAME` (`'sismaRememberMe'`), `REMEMBER_ME_LIFETIME` (`2592000`), `REMEMBER_ME_SELECTOR_BYTES` (`12`), `REMEMBER_ME_VALIDATOR_BYTES` (`32`) e `REMEMBER_ME_HASH_ALGORITHM` (`'sha256'`). Le applicazioni che non le definiscono usano i valori del framework.
+
+### 📖 Documentazione
+
+- **`docs/security.md`**: nuova sezione sull'accesso persistente, con le garanzie e i limiti (secondo fattore, reverse proxy, richieste parallele), l'entità e il model del token e l'esempio di login, ripristino e logout; interfacce aggiornate.
+- **`docs/configuration-reference.md`**: costante `AUTHENTICATION_REMEMBER_ME_FIELD` e sezione "Accesso Persistente".
+- **`docs/api-reference.md`**: sezione `RememberMeAuthentication`.
+
+### 🧪 Test
+
+- **`Tests/Security/HttpClasses/RememberMeAuthenticationTest`**: emissione del token (solo l'hash nel database, cookie `Secure` in HTTPS, revoca del token già presente solo con il validatore corretto), ripristino con rotazione e scadenza invariata, ripristino annullato se il token usato non si cancella, cookie assente o malformato (separatore, caratteri, lunghezze), selettore sconosciuto, validatore sbagliato con revoca di tutti i token, token scaduto, `forget()` con validatore corretto e sbagliato, `forgetAll()`.
+- **`Tests/Core/HelperClasses/DispatcherTest`**: iniezione di `RememberMeAuthentication` come parametro di un'action.
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change**: classi, interfacce e costanti nuove; le applicazioni esistenti non cambiano comportamento.
+
+---
+
 ## [12.18.2] - 2026-11-29 - Pagine del Sito di Autopromozione Più Larghe dello Schermo su Smartphone
 
 Patch del sito di autopromozione che corregge le pagine che su smartphone, in particolare su iPhone, erano più larghe dello schermo e venivano tagliate sul bordo destro.

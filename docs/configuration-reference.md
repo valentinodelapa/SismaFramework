@@ -526,6 +526,7 @@ const CSRF_TOKEN_KEY = 'csrfToken';
 const AUTHENTICATION_IDENTIFIER_FIELD = 'identifier';
 const AUTHENTICATION_PASSWORD_FIELD = 'password';
 const AUTHENTICATION_MULTI_FACTOR_CODE_FIELD = 'code';
+const AUTHENTICATION_REMEMBER_ME_FIELD = 'rememberMe';
 const OAUTH_STATE_KEY = 'oauthState';
 const OAUTH_STATE_BYTES = 16;
 ```
@@ -540,6 +541,11 @@ const OAUTH_STATE_BYTES = 16;
 - **Default**: `'identifier'` / `'password'` / `'code'`
 - **Descrizione**: nomi dei campi del form da cui `Authentication` legge l'identificatore dell'utente (`checkAuthenticable()`), la password (`checkPassword()`) e il codice dell'autenticazione a due fattori (`checkMultiFactor()`). I campi `name` dei form di login e di verifica devono corrispondere
 
+#### AUTHENTICATION_REMEMBER_ME_FIELD
+- **Tipo**: `string`
+- **Default**: `'rememberMe'`
+- **Descrizione**: nome della casella del form di login con cui l'utente chiede l'accesso persistente, letta da `RememberMeAuthentication::isRememberMeRequested()` (v12.19.0+). La richiesta vale per qualsiasi valore non vuoto diverso da `'0'`
+
 #### OAUTH_STATE_KEY
 - **Tipo**: `string`
 - **Default**: `'oauthState'`
@@ -549,6 +555,38 @@ const OAUTH_STATE_BYTES = 16;
 - **Tipo**: `int`
 - **Default**: `16`
 - **Descrizione**: byte casuali dello `state` generato da `getAuthorizationUrl()`; lo `state` esadecimale inviato al provider è lungo il doppio. Alcuni provider limitano la lunghezza dei parametri dell'URL di autorizzazione
+
+### Accesso Persistente
+
+Costanti di `RememberMeAuthentication` (v12.19.0+). Il cookie usa path, dominio e `SameSite` del cookie di sessione (`SESSION_COOKIE_PATH`, `SESSION_COOKIE_DOMAIN`, `SESSION_COOKIE_SAME_SITE`) ed è sempre `HttpOnly`.
+
+```php
+const REMEMBER_ME_COOKIE_NAME = 'sismaRememberMe';
+const REMEMBER_ME_LIFETIME = 2592000;
+const REMEMBER_ME_SELECTOR_BYTES = 12;
+const REMEMBER_ME_VALIDATOR_BYTES = 32;
+const REMEMBER_ME_HASH_ALGORITHM = 'sha256';
+```
+
+#### REMEMBER_ME_COOKIE_NAME
+- **Tipo**: `string`
+- **Default**: `'sismaRememberMe'`
+- **Descrizione**: nome del cookie persistente. Cambiarlo fa perdere l'accesso persistente a tutti gli utenti, che devono accedere di nuovo
+
+#### REMEMBER_ME_LIFETIME
+- **Tipo**: `int`
+- **Default**: `2592000` (30 giorni)
+- **Descrizione**: durata massima in secondi dell'accesso persistente, dall'accesso con la password. La scadenza è assoluta: il token sostituito a ogni ripristino mantiene la scadenza di quello originale, poi l'utente deve accedere di nuovo con la password
+
+#### REMEMBER_ME_SELECTOR_BYTES / REMEMBER_ME_VALIDATOR_BYTES
+- **Tipo**: `int` / `int`
+- **Default**: `12` / `32`
+- **Descrizione**: byte casuali del selettore (con cui si cerca il token, salvato in chiaro) e del validatore (salvato solo come hash); in esadecimale sono lunghi il doppio. La colonna del selettore deve contenerne la versione esadecimale
+
+#### REMEMBER_ME_HASH_ALGORITHM
+- **Tipo**: `string`
+- **Default**: `'sha256'`
+- **Descrizione**: algoritmo di `hash()` con cui si salva il validatore. Basta un hash veloce perché il validatore è casuale e non una password. Cambiarlo invalida i token esistenti
 
 ---
 

@@ -32,6 +32,7 @@ use SismaFramework\Core\HelperClasses\Parser;
 use SismaFramework\Core\HttpClasses\Request;
 use SismaFramework\Orm\HelperClasses\DataMapper;
 use SismaFramework\Security\HttpClasses\Authentication;
+use SismaFramework\Security\HttpClasses\RememberMeAuthentication;
 
 /**
  * @internal
@@ -128,6 +129,8 @@ class ActionArgumentsParser
                 $result[$paramName] = $this->request;
             } elseif ($paramType === Authentication::class) {
                 $result[$paramName] = new Authentication($this->request);
+            } elseif ($paramType === RememberMeAuthentication::class) {
+                $result[$paramName] = new RememberMeAuthentication($this->request);
             } elseif (array_key_exists($paramName, $associativeArguments)) {
                 $result[$paramName] = Parser::parseValue($parameter->getType(), $associativeArguments[$paramName], true, $this->dataMapper);
             } elseif ($parameter->isDefaultValueAvailable()) {

@@ -162,8 +162,16 @@ const CSRF_TOKEN_KEY = "csrfToken";
 const AUTHENTICATION_IDENTIFIER_FIELD = "identifier";
 const AUTHENTICATION_PASSWORD_FIELD = "password";
 const AUTHENTICATION_MULTI_FACTOR_CODE_FIELD = "code";
+const AUTHENTICATION_REMEMBER_ME_FIELD = "rememberMe";
 const OAUTH_STATE_KEY = "oauthState";
 const OAUTH_STATE_BYTES = 16;
+
+/* Remember Me Constants */
+const REMEMBER_ME_COOKIE_NAME = "sismaRememberMe";
+const REMEMBER_ME_LIFETIME = 2592000;
+const REMEMBER_ME_SELECTOR_BYTES = 12;
+const REMEMBER_ME_VALIDATOR_BYTES = 32;
+const REMEMBER_ME_HASH_ALGORITHM = "sha256";
 
 /* Database Constant */
 define(__NAMESPACE__ . '\DATABASE_HOST', getenv('DATABASE_HOST') ?: "");

@@ -16,6 +16,7 @@ Il sistema di autenticazione è fondato su una classe astratta base:
 - **`BaseAuthentication`** (`Security/BaseClasses/`) — classe `@internal` che centralizza le dipendenze comuni a tutti i flussi (request, filter, session, authenticable interface).
 - **`Authentication`** (`Security/HttpClasses/`) — flusso form-based classico; usa `SubmittableTrait` per la gestione di submission e degli errori di validazione.
 - **`OAuthAuthentication`** (`Security/HttpClasses/`) — flusso OAuth 2.0 Authorization Code; non usa `SubmittableTrait` perché non esiste un form da sottomettere.
+- **`RememberMeAuthentication`** (`Security/HttpClasses/`, v12.19.0+) — accesso persistente ("ricordami") con un cookie che ricostruisce l'accesso quando la sessione è scaduta.
 
 ### Autenticazione Form-Based (`Authentication`)
 
@@ -221,6 +222,155 @@ class OAuthController extends BaseController
 `OAuthAuthentication` non viene iniettata automaticamente nelle action, a differenza di `Authentication`: si crea passando la `Request`. `RouterService::redirect()` accetta solo percorsi interni all'applicazione, per cui il redirect verso il provider si fa con l'header `Location`.
 
 > **Protezione CSRF in OAuth**: `getAuthorizationUrl()` genera automaticamente uno `state` casuale di `OAUTH_STATE_BYTES` byte (default 16) e lo persiste in sessione, nella chiave `OAUTH_STATE_KEY` (default `oauthState`). `checkCallback()` lo verifica in modo timing-safe tramite `hash_equals()`, seguendo lo stesso pattern difensivo di `checkCsrfToken()` nella classe `Authentication`.
+
+### Accesso Persistente (`RememberMeAuthentication`)
+
+La sessione scade dopo `SESSION_LIFETIME` secondi di inattività e si perde quando il server cancella i file di sessione (riavvio di un container, pulizia della cartella temporanea). `RememberMeAuthentication` (v12.19.0+) permette all'utente che lo chiede al login di restare riconosciuto più a lungo con un cookie persistente, fino a `REMEMBER_ME_LIFETIME` secondi (30 giorni per default) dall'accesso con la password.
+
+Il cookie `REMEMBER_ME_COOKIE_NAME` contiene un **selettore** e un **validatore** casuali (`selettore:validatore`, in esadecimale):
+
+- nel database si salva solo l'hash del validatore (`REMEMBER_ME_HASH_ALGORITHM`, default `sha256`), confrontato in tempo costante con `hash_equals()`: chi legge la tabella non può costruire un cookie valido. Basta un hash veloce perché il validatore è casuale (`REMEMBER_ME_VALIDATOR_BYTES`, default 32 byte) e non una password;
+- il selettore serve a cercare il token senza confrontare gli hash di tutti i token;
+- **ogni uso riuscito sostituisce il token** con uno nuovo, con selettore e validatore nuovi: un cookie copiato vale al più fino al successivo uso da parte dell'utente, poi il suo selettore non esiste più e il cookie viene rifiutato;
+- **la scadenza è assoluta**: il token nuovo eredita la scadenza di quello che sostituisce, quindi l'accesso persistente dura al più `REMEMBER_ME_LIFETIME` dall'accesso con la password. Una scadenza che si rinnovasse a ogni uso renderebbe eterno un cookie sottratto da un dispositivo che l'utente non usa più, perché chi lo ha sottratto lo farebbe ruotare;
+- il token viene cancellato prima di emettere quello nuovo, e se la cancellazione non riesce il ripristino non avviene: il token usato non resta mai valido accanto al nuovo;
+- `remember()` revoca il token del cookie già presente sul dispositivo (un nuovo accesso con "ricordami"), che il cookie nuovo sostituisce; `forget()` e `remember()` revocano il token presentato solo se il validatore è corretto, così chi conosce soltanto un selettore non può farlo revocare;
+- il cookie deve avere esattamente il formato atteso (selettore e validatore esadecimali della lunghezza configurata), altrimenti viene cancellato senza interrogare il database;
+- un validatore sbagliato per un selettore esistente indica che qualcuno conosce il selettore (per esempio da una copia del database) e prova a indovinare il validatore: vengono **revocati tutti i token** dell'utente;
+- un selettore sconosciuto (token già sostituito, scaduto o revocato) non cancella il cookie: con più richieste parallele, la risposta che lo cancella potrebbe arrivare dopo quella che ha inviato il token nuovo.
+
+Il cookie è sempre `HttpOnly`, `Secure` quando la richiesta è in HTTPS (come il cookie di sessione, quindi coerente con `HTTPS_IS_FORCED`), con path, dominio e `SameSite` del cookie di sessione. Lo scrive la classe `Cookie` (`Core/HelperClasses/`), da iniettare come `Session` per verificare il codice senza inviare intestazioni.
+
+Come `Authentication`, la classe **valida soltanto**: la sessione la imposta l'applicazione. Si inietta come parametro di un'action (come `Authentication`) o si crea con `new RememberMeAuthentication($request)`.
+
+Da tenere presente:
+
+- con l'**autenticazione a due fattori**, `remember()` va chiamato dopo la verifica del secondo fattore (`checkMultiFactor()`), non dopo la sola password: il ripristino dal cookie non chiede di nuovo il secondo fattore;
+- **dietro un reverse proxy** che termina HTTPS (per esempio `tailscale serve` o un bilanciatore) la richiesta arriva in HTTP: senza `HTTPS_IS_FORCED` il cookie non riceve l'attributo `Secure`;
+- due richieste **parallele** con lo stesso cookie e senza sessione possono leggere il token prima che una delle due lo cancelli: entrambe ripristinano l'accesso, e uno dei due token nuovi resta senza cookie fino alla scadenza. Non è un'escalation (vale per lo stesso utente e la stessa scadenza), ma significa che un cookie sottratto e usato nello stesso istante dell'utente non viene rifiutato;
+- il ripristino non chiede la password: chi ha accesso al browser dell'utente entra fino alla scadenza o al logout. L'applicazione dovrebbe sconsigliare la casella sui computer condivisi e richiedere la password per le operazioni delicate.
+
+#### Entità e model del token
+
+```php
+use SismaFramework\Orm\BaseClasses\BaseEntity;
+use SismaFramework\Orm\CustomTypes\SismaDateTime;
+use SismaFramework\Security\Interfaces\Entities\AuthenticableInterface;
+use SismaFramework\Security\Interfaces\Entities\RememberMeInterface;
+
+class RememberMe extends BaseEntity implements RememberMeInterface
+{
+    protected int $id;
+    protected User $user;
+    protected string $selector;
+    protected string $tokenHash;
+    protected SismaDateTime $expirationDate;
+
+    public function getAuthenticableInterface(): AuthenticableInterface
+    {
+        return $this->user;
+    }
+
+    public function getTokenHash(): string
+    {
+        return $this->tokenHash;
+    }
+
+    public function getExpirationDate(): \DateTimeInterface
+    {
+        return $this->expirationDate;
+    }
+
+    protected function setEncryptedProperties(): void {}
+
+    protected function setPropertyDefaultValue(): void {}
+}
+```
+
+A differenza delle altre interfacce delle entità di sicurezza, `RememberMeInterface` dichiara i metodi di lettura: il collegamento all'utente ha il nome scelto dall'applicazione (`user`, `utente`, …), che il framework non può conoscere. Per lo stesso motivo il token lo crea il model, mentre lo salva e lo cancella il framework:
+
+```php
+use SismaFramework\Orm\CustomTypes\SismaCollection;
+use SismaFramework\Orm\CustomTypes\SismaDateTime;
+use SismaFramework\Orm\ExtendedClasses\DependentModel;
+use SismaFramework\Security\Interfaces\Entities\AuthenticableInterface;
+use SismaFramework\Security\Interfaces\Entities\RememberMeInterface;
+use SismaFramework\Security\Interfaces\Models\RememberMeModelInterface;
+
+class RememberMeModel extends DependentModel implements RememberMeModelInterface
+{
+    // getEntityName() e appendSearchCondition() come negli altri model
+
+    public function getRememberMeInterfaceBySelector(string $selector): ?RememberMeInterface
+    {
+        foreach ($this->getBySelector($selector) as $rememberMe) {
+            // solo se l'utente può ancora accedere
+            return $rememberMe->user->active ? $rememberMe : null;
+        }
+        return null;
+    }
+
+    public function createRememberMeInterface(AuthenticableInterface $authenticableInterface, string $selector, string $tokenHash, SismaDateTime $expirationDate): RememberMeInterface
+    {
+        $rememberMe = new RememberMe($this->dataMapper);
+        $rememberMe->user = $authenticableInterface;
+        $rememberMe->selector = $selector;
+        $rememberMe->tokenHash = $tokenHash;
+        $rememberMe->expirationDate = $expirationDate;
+        return $rememberMe;
+    }
+
+    public function getRememberMeInterfaceCollectionByAuthenticableInterface(AuthenticableInterface $authenticableInterface): SismaCollection
+    {
+        return $this->getByUser($authenticableInterface);
+    }
+}
+```
+
+La colonna del selettore va resa univoca (`UNIQUE KEY`), e la chiave esterna verso l'utente può cancellare i token con l'utente (`ON DELETE CASCADE`).
+
+#### Esempio: login, ripristino e logout
+
+```php
+public function login(Request $request, Authentication $auth, RememberMeAuthentication $rememberMe): Response
+{
+    if ($auth->isSubmitted()) {
+        $auth->setAuthenticableModelInterface(new UserModel($this->dataMapper));
+        $auth->setPasswordModelInterface(new PasswordModel($this->dataMapper));
+        if ($auth->checkAuthenticable()) {
+            $user = $auth->getAuthenticableInterface();
+            Session::setItem('userId', $user->id);
+            if ($rememberMe->isRememberMeRequested()) {   // casella del campo AUTHENTICATION_REMEMBER_ME_FIELD
+                $rememberMe->setRememberMeModelInterface(new RememberMeModel($this->dataMapper));
+                $rememberMe->remember($user, $this->dataMapper);
+            }
+            return $this->router->redirect('dashboard/index');
+        }
+    }
+    // ...
+}
+
+// dove l'applicazione verifica l'accesso (per esempio nel controller base delle aree riservate)
+if (Session::hasItem('userId') === false) {
+    $rememberMe = new RememberMeAuthentication($request);
+    $rememberMe->setRememberMeModelInterface(new RememberMeModel($this->dataMapper));
+    if ($rememberMe->checkRememberMe($this->dataMapper)) {
+        Session::setItem('userId', $rememberMe->getAuthenticableInterface()->id);
+    } else {
+        // reindirizza al login
+    }
+}
+
+public function logout(RememberMeAuthentication $rememberMe): Response
+{
+    $rememberMe->setRememberMeModelInterface(new RememberMeModel($this->dataMapper));
+    $rememberMe->forget($this->dataMapper);
+    Session::end();
+    return $this->router->redirect('security/login');
+}
+```
+
+Al cambio della password o alla disattivazione dell'utente si chiama `forgetAll($user, $dataMapper)`, che revoca i token di tutti i dispositivi. Non cancella il cookie della richiesta, che può essere di un altro utente (l'amministratore che cambia la password di un collaboratore): un cookie revocato resta senza effetto. Per lasciare riconosciuto il dispositivo dell'utente che ha cambiato la propria password si chiama poi di nuovo `remember()`. I token scaduti restano nella tabella finché non vengono presentati: l'applicazione può cancellarli periodicamente in base alla data di scadenza.
 
 ### Sistema di Autorizzazione (Voters e Permissions)
 
@@ -545,6 +695,8 @@ Le interfacce delle entità (`Security/Interfaces/Entities/`) non dichiarano met
 | `MultiFactorInterface` | il secondo fattore dell'utente | — (lo verifica il wrapper) |
 | `MultiFactorRecoveryInterface` | un codice di recupero del secondo fattore | `token`: hash del codice prodotto da `Encryptor::getBlowfishHash()`; il codice usato viene cancellato |
 
+`RememberMeInterface` (il token dell'accesso persistente, v12.19.0+) dichiara invece i metodi `getAuthenticableInterface()`, `getTokenHash()` e `getExpirationDate()`: vedi [Accesso persistente](#accesso-persistente-remembermeauthentication).
+
 #### Interfacce dei Model
 
 | Interfaccia | Metodo da implementare |
@@ -553,6 +705,7 @@ Le interfacce delle entità (`Security/Interfaces/Entities/`) non dichiarano met
 | `PasswordModelInterface` | `getPasswordByAuthenticableInterface(AuthenticableInterface $authenticableIntherface): ?PasswordInterface` |
 | `MultiFactorModelInterface` | `getLastActiveMultiFactorByAuthenticableInterface(AuthenticableInterface $userInterface): ?MultiFactorInterface` |
 | `MultiFactorRecoveryModelInterface` | `getMultiFactorRecoveryInterfaceCollectionByMultiFactorInterface(MultiFactorInterface $multiFactorInterface): SismaCollection` |
+| `RememberMeModelInterface` | `getRememberMeInterfaceBySelector(string $selector): ?RememberMeInterface`, `createRememberMeInterface(AuthenticableInterface $authenticableInterface, string $selector, string $tokenHash, SismaDateTime $expirationDate): RememberMeInterface`, `getRememberMeInterfaceCollectionByAuthenticableInterface(AuthenticableInterface $authenticableInterface): SismaCollection` |
 
 Il secondo fattore è verificato da un `MultiFactorWrapperInterface` (`Security/Interfaces/Wrappers/`), che implementa `testCodeForLogin(MultiFactorInterface $multiFactorInterface, string $code): bool`, ad esempio con un algoritmo TOTP.
 

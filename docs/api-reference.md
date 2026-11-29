@@ -630,6 +630,50 @@ public function getAuthenticableInterface(): AuthenticableInterface
 
 ---
 
+### RememberMeAuthentication
+
+**Namespace:** `SismaFramework\Security\HttpClasses\RememberMeAuthentication`
+
+Accesso persistente ("ricordami", v12.19.0+) con token selettore:validatore: nel database si salva solo l'hash del validatore, e ogni uso riuscito sostituisce il token. Estende `BaseAuthentication`. Vedi [Sicurezza](security.md#accesso-persistente-remembermeauthentication).
+
+```php
+public function __construct(Request $request, Filter $filter = new Filter(), Session $session = new Session(), Cookie $cookie = new Cookie(), ?Config $customConfig = null)
+```
+
+#### Metodi Principali
+
+```php
+public function setRememberMeModelInterface(RememberMeModelInterface $model): void
+```
+Inietta il model dei token.
+
+```php
+public function isRememberMeRequested(): bool
+```
+Indica se il form di login ha la casella `AUTHENTICATION_REMEMBER_ME_FIELD` selezionata.
+
+```php
+public function remember(AuthenticableInterface $authenticableInterface, DataMapper $dataMapper = new DataMapper()): void
+```
+Crea un token per l'entità autenticabile, valido `REMEMBER_ME_LIFETIME` secondi, lo salva e invia il cookie `REMEMBER_ME_COOKIE_NAME`. Revoca il token del cookie già presente, se il validatore è corretto.
+
+```php
+public function checkRememberMe(DataMapper $dataMapper = new DataMapper()): bool
+```
+Verifica il cookie. Se il token è valido lo sostituisce con uno nuovo, con la stessa scadenza, e rende disponibile l'entità con `getAuthenticableInterface()`. Cancella il cookie malformato, scaduto o con validatore sbagliato; nell'ultimo caso revoca tutti i token dell'entità.
+
+```php
+public function forget(DataMapper $dataMapper = new DataMapper()): void
+```
+Revoca il token del cookie presentato e cancella il cookie (logout).
+
+```php
+public function forgetAll(AuthenticableInterface $authenticableInterface, DataMapper $dataMapper = new DataMapper()): void
+```
+Revoca tutti i token dell'entità (cambio della password, disattivazione). Non cancella il cookie della richiesta, che può appartenere a un'altra entità, per esempio all'amministratore che cambia la password di un utente.
+
+---
+
 ### OAuthWrapperInterface
 
 **Namespace:** `SismaFramework\Security\Interfaces\Wrappers\OAuthWrapperInterface`

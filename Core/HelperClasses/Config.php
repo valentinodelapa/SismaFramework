@@ -167,8 +167,16 @@ class Config
     protected readonly string $authenticationIdentifierField;
     protected readonly string $authenticationPasswordField;
     protected readonly string $authenticationMultiFactorCodeField;
+    protected readonly string $authenticationRememberMeField;
     protected readonly string $oauthStateKey;
     protected readonly int $oauthStateBytes;
+
+    /* Remember Me Constants */
+    protected readonly string $rememberMeCookieName;
+    protected readonly int $rememberMeLifetime;
+    protected readonly int $rememberMeSelectorBytes;
+    protected readonly int $rememberMeValidatorBytes;
+    protected readonly string $rememberMeHashAlgorithm;
 
     /* Database Constant */
     protected readonly string $databaseHost;
