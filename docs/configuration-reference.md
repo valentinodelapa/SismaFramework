@@ -475,6 +475,10 @@ const SESSION_ROTATION_GRACE_SECONDS = 30;
 const SESSION_MAXIMUM_ROTATION_HOPS = 10;
 const SESSION_ROTATED_AT_KEY = '__sismaSessionRotatedAt';
 const SESSION_NEXT_SESSION_ID_KEY = '__sismaNextSessionId';
+const SESSION_LOCK_KEY = '__sismaSessionLockedAt';
+const SESSION_LOCK_LAST_ACTIVITY_KEY = '__sismaSessionLastActivity';
+const SESSION_LOCK_FAILED_ATTEMPTS_KEY = '__sismaSessionUnlockFailedAttempts';
+const SESSION_LOCK_MAXIMUM_ATTEMPTS = 5;
 ```
 
 #### SESSION_LIFETIME
@@ -517,7 +521,17 @@ const SESSION_NEXT_SESSION_ID_KEY = '__sismaNextSessionId';
 - **Default**: `'__sismaSessionRotatedAt'` / `'__sismaNextSessionId'`
 - **Descrizione**: chiavi di `$_SESSION` in cui la sessione ruotata registra l'istante della rotazione e il nuovo ID. Non devono coincidere con chiavi usate dall'applicazione. Cambiarle con sessioni aperte fa perdere l'aggancio alle richieste concorrenti per al più `SESSION_ROTATION_GRACE_SECONDS`
 
-Vedi [Sicurezza](security.md#rotazione-dellid-di-sessione).
+#### SESSION_LOCK_KEY / SESSION_LOCK_LAST_ACTIVITY_KEY / SESSION_LOCK_FAILED_ATTEMPTS_KEY
+- **Tipo**: `string` / `string` / `string`
+- **Default**: `'__sismaSessionLockedAt'` / `'__sismaSessionLastActivity'` / `'__sismaSessionUnlockFailedAttempts'`
+- **Descrizione**: chiavi di `$_SESSION` in cui `SessionLock` (v12.20.0+) registra l'istante del blocco, l'ultima attività dell'utente e le password sbagliate al momento dello sblocco. Non devono coincidere con chiavi usate dall'applicazione. Cambiarle sblocca le sessioni bloccate
+
+#### SESSION_LOCK_MAXIMUM_ATTEMPTS
+- **Tipo**: `int`
+- **Default**: `5`
+- **Descrizione**: password sbagliate ammesse per sbloccare una sessione bloccata con `SessionLock`. Raggiunto il limite `unlock()` restituisce `SessionUnlockResult::attemptsExhausted` e l'applicazione deve chiudere la sessione
+
+Vedi [Sicurezza](security.md#rotazione-dellid-di-sessione) e [Blocco della sessione](security.md#blocco-della-sessione-sessionlock).
 
 ### Autenticazione
 

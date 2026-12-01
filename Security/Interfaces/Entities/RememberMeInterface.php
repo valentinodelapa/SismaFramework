@@ -27,11 +27,6 @@
 namespace SismaFramework\Security\Interfaces\Entities;
 
 /**
- * Token persistente di accesso ("ricordami").
- *
- * A differenza delle altre interfacce delle entità di sicurezza dichiara i
- * metodi di lettura: il collegamento all'entità autenticabile ha il nome
- * scelto dall'applicazione, che il framework non può conoscere.
  *
  * @author Valentino de Lapa
  */
@@ -40,9 +35,6 @@ interface RememberMeInterface
 
     public function getAuthenticableInterface(): AuthenticableInterface;
 
-    /**
-     * Hash del validatore (mai il validatore in chiaro).
-     */
     public function getTokenHash(): string;
 
     public function getExpirationDate(): \DateTimeInterface;

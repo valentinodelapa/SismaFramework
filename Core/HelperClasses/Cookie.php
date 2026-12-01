@@ -27,12 +27,6 @@
 namespace SismaFramework\Core\HelperClasses;
 
 /**
- * Scrive e cancella i cookie della risposta.
- *
- * È una classe da iniettare (come Session) perché chi la usa possa essere
- * verificato senza inviare intestazioni HTTP: path, dominio e SameSite sono
- * quelli del cookie di sessione (SESSION_COOKIE_PATH, SESSION_COOKIE_DOMAIN,
- * SESSION_COOKIE_SAME_SITE), i cookie sono sempre HttpOnly.
  *
  * @author Valentino de Lapa
  */

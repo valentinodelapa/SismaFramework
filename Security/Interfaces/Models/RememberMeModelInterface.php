@@ -32,21 +32,14 @@ use SismaFramework\Security\Interfaces\Entities\AuthenticableInterface;
 use SismaFramework\Security\Interfaces\Entities\RememberMeInterface;
 
 /**
+ *
  * @author Valentino de Lapa
  */
 interface RememberMeModelInterface
 {
 
-    /**
-     * Restituisce il token con il selettore indicato, solo se l'entità
-     * autenticabile collegata è ancora abilitata all'accesso.
-     */
     public function getRememberMeInterfaceBySelector(string $selector): ?RememberMeInterface;
 
-    /**
-     * Crea (senza salvarlo) il token dell'entità autenticabile: lo salva il
-     * framework.
-     */
     public function createRememberMeInterface(AuthenticableInterface $authenticableInterface, string $selector, string $tokenHash, SismaDateTime $expirationDate): RememberMeInterface;
 
     public function getRememberMeInterfaceCollectionByAuthenticableInterface(AuthenticableInterface $authenticableInterface): SismaCollection;

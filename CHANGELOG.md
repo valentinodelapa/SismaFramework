@@ -2,6 +2,58 @@
 
 All notable changes to this project will be documented in this file.
 
+## [12.20.0] - 2026-12-02 - Blocco della Sessione
+
+Minor release che aggiunge il blocco della sessione per inattività o a richiesta dell'utente: la sessione resta aperta, ma per riprenderla serve di nuovo la password.
+
+### ✨ Nuove Funzionalità
+
+#### `Security/HttpClasses/SessionLock` — blocco della sessione
+
+Nuova classe che tiene nella sessione sul server lo stato del blocco, l'ultima attività dell'utente e le password sbagliate:
+- A ogni richiesta autenticata **`registerActivity()`** registra l'attività; non ha effetto sulla sessione bloccata;
+- Un blocco a richiesta si ottiene con **`lock()`**, che conserva l'istante del primo blocco;
+- Gli utenti inattivi da più dei secondi indicati vengono bloccati da **`lockIfIdleFor(int $idleSecondsBeforeLock)`**; con zero non fa nulla;
+- Un controllo senza effetti è **`isLocked()`**, che indica soltanto se la sessione è bloccata;
+- Restano leggibili con **`getSecondsSinceLock()`** i secondi trascorsi dal blocco, per porre un tetto alla sua durata;
+- Il token CSRF e la password dell'utente collegato sono verificati da **`unlock()`** con il `PasswordModelInterface` impostato da `setPasswordModelInterface()`, come `Authentication::checkPassword()`;
+- Finiti i `SESSION_LOCK_MAXIMUM_ATTEMPTS` tentativi, `unlock()` restituisce `attemptsExhausted` e non sblocca più, neanche con la password giusta: l'applicazione deve chiudere la sessione;
+- Rimangono a disposizione i tentativi indicati da **`getRemainingAttempts()`**; un token CSRF non valido non conta come tentativo;
+- Al pari di `Authentication`, `SessionLock` si può dichiarare come parametro di un'action e il dispatcher la inietta.
+
+Non riceve un'istanza di `Session`: lavora sulla sessione già avviata dal front controller con i metodi statici, perché viene creata a ogni richiesta autenticata e non deve avviarne una.
+
+#### `Security/Enumerations/SessionUnlockResult`
+
+Esito dello sblocco: `unlocked`, `invalidCsrfToken`, `wrongPassword`, `attemptsExhausted`.
+
+#### Costanti di configurazione
+
+Nuove costanti `SESSION_LOCK_KEY` (`'__sismaSessionLockedAt'`), `SESSION_LOCK_LAST_ACTIVITY_KEY` (`'__sismaSessionLastActivity'`), `SESSION_LOCK_FAILED_ATTEMPTS_KEY` (`'__sismaSessionUnlockFailedAttempts'`) e `SESSION_LOCK_MAXIMUM_ATTEMPTS` (`5`). Le applicazioni che non le definiscono usano i valori del framework.
+
+### 📖 Documentazione
+
+- **`docs/security.md`**: nuova sezione sul blocco della sessione, con l'esempio del controllo a ogni richiesta e dello sblocco e i punti da curare: accesso persistente (bloccare l'accesso ricostruito dal cookie), attività senza richieste, durata della sessione bloccata, contenuto già caricato nel browser.
+- **`docs/configuration-reference.md`**: costanti `SESSION_LOCK_*`.
+- **`docs/api-reference.md`**: sezione `SessionLock`.
+
+### 🧪 Test
+
+- **`Tests/Security/HttpClasses/SessionLockTest`**: sessione nuova, attività, blocco per inattività e a richiesta, tempo zero, `registerActivity()` che non sblocca, istante del primo blocco, sblocco riuscito, token CSRF non valido non contato, tentativi esauriti anche con la password giusta, campo password assente.
+- **`Tests/Core/HelperClasses/DispatcherTest`**: iniezione di `SessionLock` come parametro di un'action.
+
+### ♻️ Pulizia Codice
+
+#### `Security/HttpClasses/RememberMeAuthentication`, `Security/Interfaces/Entities/RememberMeInterface`, `Security/Interfaces/Models/RememberMeModelInterface` e `Core/HelperClasses/Cookie` — commenti rimossi
+
+Rimossi i commenti descrittivi introdotti nella 12.19.0, come nel resto del framework: il comportamento è descritto in `docs/security.md`. Il metodo privato che legge il token del cookie solo con il validatore corretto si chiama ora `getPresentedRememberMeInterfaceWithCorrectValidator()`. L'API pubblica non cambia.
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change**: classe, enumerazione e costanti nuove; le applicazioni esistenti non cambiano comportamento.
+
+---
+
 ## [12.19.0] - 2026-11-29 - Accesso Persistente ("Ricordami")
 
 Minor release che aggiunge l'accesso persistente: l'utente che lo chiede al login resta riconosciuto anche dopo la scadenza della sessione, con un cookie che ricostruisce l'accesso.

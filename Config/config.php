@@ -156,6 +156,10 @@ const SESSION_ROTATION_GRACE_SECONDS = 30;
 const SESSION_MAXIMUM_ROTATION_HOPS = 10;
 const SESSION_ROTATED_AT_KEY = "__sismaSessionRotatedAt";
 const SESSION_NEXT_SESSION_ID_KEY = "__sismaNextSessionId";
+const SESSION_LOCK_KEY = "__sismaSessionLockedAt";
+const SESSION_LOCK_LAST_ACTIVITY_KEY = "__sismaSessionLastActivity";
+const SESSION_LOCK_FAILED_ATTEMPTS_KEY = "__sismaSessionUnlockFailedAttempts";
+const SESSION_LOCK_MAXIMUM_ATTEMPTS = 5;
 
 /* Authentication Constants */
 const CSRF_TOKEN_KEY = "csrfToken";

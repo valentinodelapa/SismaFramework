@@ -674,6 +674,35 @@ Revoca tutti i token dell'entità (cambio della password, disattivazione). Non c
 
 ---
 
+### SessionLock
+
+**Namespace:** `SismaFramework\Security\HttpClasses\SessionLock`
+
+Blocco della sessione per inattività o a richiesta (v12.20.0+): la sessione resta aperta ma va sbloccata con la password. Vedi [Sicurezza](security.md#blocco-della-sessione-sessionlock).
+
+```php
+public function __construct(Request $request, Filter $filter = new Filter(), ?Config $customConfig = null)
+```
+
+Lavora sulla sessione già avviata con i metodi statici di `Session`.
+
+#### Metodi Principali
+
+```php
+public function setPasswordModelInterface(PasswordModelInterface $model): void
+public function registerActivity(): void
+public function lock(): void
+public function lockIfIdleFor(int $idleSecondsBeforeLock): void
+public function isLocked(): bool
+public function getSecondsSinceLock(): ?int
+public function unlock(AuthenticableInterface $authenticableInterface): SessionUnlockResult
+public function getRemainingAttempts(): int
+```
+
+`registerActivity()` registra l'attività (non sulla sessione bloccata); `lockIfIdleFor()` blocca la sessione rimasta inattiva più dei secondi indicati; `isLocked()` dice soltanto se è bloccata; `unlock()` verifica token CSRF e password e restituisce `SessionUnlockResult::unlocked`, `invalidCsrfToken`, `wrongPassword` o `attemptsExhausted` (dopo `SESSION_LOCK_MAXIMUM_ATTEMPTS` errori: l'applicazione deve chiudere la sessione).
+
+---
+
 ### OAuthWrapperInterface
 
 **Namespace:** `SismaFramework\Security\Interfaces\Wrappers\OAuthWrapperInterface`

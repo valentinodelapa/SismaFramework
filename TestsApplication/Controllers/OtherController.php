@@ -33,6 +33,7 @@ use SismaFramework\Core\HttpClasses\Response;
 use SismaFramework\Orm\HelperClasses\DataMapper;
 use SismaFramework\Security\HttpClasses\Authentication;
 use SismaFramework\Security\HttpClasses\RememberMeAuthentication;
+use SismaFramework\Security\HttpClasses\SessionLock;
 
 /**
  * @author Valentino de Lapa
@@ -70,6 +71,12 @@ class OtherController extends BaseController
     {
         $this->vars['rememberMeRequested'] = $rememberMeAuthentication->isRememberMeRequested();
         return Render::generateView('other/actionWithRememberMeAuthentication', $this->vars);
+    }
+
+    public function actionWithSessionLock(SessionLock $sessionLock): Response
+    {
+        $this->vars['sessionLocked'] = $sessionLock->isLocked();
+        return Render::generateView('other/actionWithSessionLock', $this->vars);
     }
 
     public function actionWithDefaultValue(bool $isDefault = true): Response

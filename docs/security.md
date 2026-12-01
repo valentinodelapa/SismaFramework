@@ -17,6 +17,7 @@ Il sistema di autenticazione è fondato su una classe astratta base:
 - **`Authentication`** (`Security/HttpClasses/`) — flusso form-based classico; usa `SubmittableTrait` per la gestione di submission e degli errori di validazione.
 - **`OAuthAuthentication`** (`Security/HttpClasses/`) — flusso OAuth 2.0 Authorization Code; non usa `SubmittableTrait` perché non esiste un form da sottomettere.
 - **`RememberMeAuthentication`** (`Security/HttpClasses/`, v12.19.0+) — accesso persistente ("ricordami") con un cookie che ricostruisce l'accesso quando la sessione è scaduta.
+- **`SessionLock`** (`Security/HttpClasses/`, v12.20.0+) — blocco della sessione per inattività o a richiesta: la sessione resta aperta, ma per riprenderla serve di nuovo la password.
 
 ### Autenticazione Form-Based (`Authentication`)
 
@@ -371,6 +372,64 @@ public function logout(RememberMeAuthentication $rememberMe): Response
 ```
 
 Al cambio della password o alla disattivazione dell'utente si chiama `forgetAll($user, $dataMapper)`, che revoca i token di tutti i dispositivi. Non cancella il cookie della richiesta, che può essere di un altro utente (l'amministratore che cambia la password di un collaboratore): un cookie revocato resta senza effetto. Per lasciare riconosciuto il dispositivo dell'utente che ha cambiato la propria password si chiama poi di nuovo `remember()`. I token scaduti restano nella tabella finché non vengono presentati: l'applicazione può cancellarli periodicamente in base alla data di scadenza.
+
+### Blocco della Sessione (`SessionLock`)
+
+`SessionLock` (v12.20.0+) blocca la sessione dopo un periodo di inattività o a richiesta dell'utente (il "blocca schermo" dell'applicazione): la sessione resta aperta, ma finché l'utente non inserisce di nuovo la propria password l'applicazione rifiuta ogni richiesta che non sia lo sblocco.
+
+Lo stato vive solo nella sessione sul server, nelle chiavi `SESSION_LOCK_KEY` (istante del blocco), `SESSION_LOCK_LAST_ACTIVITY_KEY` (ultima attività) e `SESSION_LOCK_FAILED_ATTEMPTS_KEY` (password sbagliate): il client non può falsificarlo. Un'eventuale patina grafica nel browser è solo la parte visibile; il blocco vero è il rifiuto delle richieste sul server.
+
+| Metodo | Effetto |
+|---|---|
+| `registerActivity()` | registra l'attività dell'utente; non ha effetto sulla sessione bloccata |
+| `lock()` | blocca la sessione (se è già bloccata conserva l'istante del primo blocco) |
+| `lockIfIdleFor(int $idleSecondsBeforeLock)` | blocca la sessione se dall'ultimo `registerActivity()` sono passati più di `$idleSecondsBeforeLock` secondi; con zero non fa nulla |
+| `isLocked()` | `true` se la sessione è bloccata; non ha effetti |
+| `getSecondsSinceLock()` | secondi trascorsi dal blocco, `null` se non è bloccata |
+| `unlock(AuthenticableInterface $user)` | verifica il token CSRF e la password (campi `CSRF_TOKEN_KEY` e `AUTHENTICATION_PASSWORD_FIELD`) e restituisce un `SessionUnlockResult` |
+| `getRemainingAttempts()` | tentativi di sblocco rimasti |
+
+`unlock()` restituisce:
+- `SessionUnlockResult::unlocked` — sessione sbloccata, tentativi azzerati, attività registrata;
+- `invalidCsrfToken` — il tentativo non viene contato;
+- `wrongPassword` — password sbagliata, tentativo contato;
+- `attemptsExhausted` — raggiunti `SESSION_LOCK_MAXIMUM_ATTEMPTS` errori (5 per default): **l'applicazione deve chiudere la sessione**, perché da qui in poi neanche la password giusta sblocca. Senza un limite chi trova il computer bloccato potrebbe provare password all'infinito.
+
+La password si verifica con il `PasswordModelInterface` dell'applicazione, impostato con `setPasswordModelInterface()`, e con la stessa logica di `Authentication::checkPassword()`. Come `Authentication`, `SessionLock` si inietta come parametro di un'action o si crea con `new SessionLock($request)`. A differenza delle classi di autenticazione non riceve un'istanza di `Session`: lavora sulla sessione già avviata dal front controller con i metodi statici di `Session`, perché viene creata a ogni richiesta autenticata e non deve avviarne una (per esempio nei test).
+
+#### Esempio: controllo a ogni richiesta e sblocco
+
+```php
+$sessionLock = new SessionLock($request);
+$sessionLock->lockIfIdleFor($user->idleLockMinutes * 60);
+if ($sessionLock->isLocked()) {
+    throw new SessionLockedException();
+}
+$sessionLock->registerActivity();
+
+public function unlock(Request $request, SessionLock $sessionLock, RememberMeAuthentication $rememberMe): Response
+{
+    $sessionLock->setPasswordModelInterface(new PasswordModel($this->dataMapper));
+    switch ($sessionLock->unlock($this->user)) {
+        case SessionUnlockResult::unlocked:
+            return $this->router->redirect('dashboard/index');
+        case SessionUnlockResult::attemptsExhausted:
+            $rememberMe->setRememberMeModelInterface(new RememberMeModel($this->dataMapper));
+            $rememberMe->forget($this->dataMapper);
+            Session::end();
+            return $this->router->redirect('security/login');
+        default:
+            // di nuovo il form di sblocco, con getRemainingAttempts()
+    }
+}
+```
+
+Da tenere presente:
+
+- **Accesso persistente**: con `RememberMeAuthentication`, un accesso ricostruito dal cookie va bloccato subito con `lock()` se l'utente ha il blocco attivo. Il cookie si usa solo quando la sessione non c'è più, cioè dopo un'inattività più lunga della sessione o un riavvio del server: senza `lock()` chi trova il computer bloccato aspetterebbe la scadenza della sessione e ricaricherebbe la pagina per entrare già sbloccato. Lo stesso vale se il blocco è scattato solo nel browser e il server non l'ha saputo;
+- **attività senza richieste**: chi compila un modulo lungo non fa richieste al server, che lo crederebbe inattivo. L'interfaccia deve segnalare l'attività reale con una richiesta leggera che chiama `registerActivity()`, senza farlo per i timer o le chiamate automatiche, altrimenti la sessione non si bloccherebbe mai;
+- **durata della sessione**: la sessione bloccata scade comunque dopo `SESSION_LIFETIME` senza richieste. Per tenerla aperta l'interfaccia può fare richieste periodiche anche da bloccata, con un tetto sulla durata del blocco letto da `getSecondsSinceLock()`, oltre il quale chiudere la sessione;
+- **contenuto già caricato**: una patina sopra la pagina non toglie i dati dalla memoria del browser, leggibili dagli strumenti di sviluppo. Il blocco impedisce di navigare, salvare e scaricare, non di leggere ciò che era già sullo schermo; per toglierlo bisogna sostituire la pagina, perdendo i dati non salvati.
 
 ### Sistema di Autorizzazione (Voters e Permissions)
 

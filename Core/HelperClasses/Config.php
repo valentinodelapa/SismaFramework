@@ -161,6 +161,10 @@ class Config
     protected readonly int $sessionMaximumRotationHops;
     protected readonly string $sessionRotatedAtKey;
     protected readonly string $sessionNextSessionIdKey;
+    protected readonly string $sessionLockKey;
+    protected readonly string $sessionLockLastActivityKey;
+    protected readonly string $sessionLockFailedAttemptsKey;
+    protected readonly int $sessionLockMaximumAttempts;
 
     /* Authentication Constants */
     protected readonly string $csrfTokenKey;
