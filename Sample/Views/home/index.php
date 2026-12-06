@@ -15,7 +15,7 @@
                     Framework PHP MVC moderno, robusto e manutenibile per lo sviluppo di applicazioni web professionali.
                     Sfrutta le potenzialità di PHP 8.3+ con tipizzazione forte, ORM potente e sicurezza integrata.
                 </p>
-                <div class="d-flex gap-3">
+                <div class="d-flex flex-wrap gap-3">
                     <a href="/docs/view/file/getting-started" class="btn btn-light btn-lg">
                         <i class="bi bi-rocket-takeoff"></i> Getting Started
                     </a>
@@ -156,6 +156,7 @@ class HomeController extends BaseController
                         <pre class="mb-0" style="background: #f8f9fa; padding: 1rem; border-radius: 4px; font-size: 0.85rem;"><code>mio-progetto/
 ├── <span class="text-success fw-bold">Cache/</span>               <span class="text-success"># creata</span>
 ├── <span class="text-success fw-bold">Config/</span>              <span class="text-success"># creata</span>
+│   ├── bootstrap.php
 │   └── configFramework.php
 ├── <span class="text-success fw-bold">filesystemMedia/</span>     <span class="text-success"># creata</span>
 ├── <span class="text-success fw-bold">Logs/</span>                <span class="text-success"># creata</span>

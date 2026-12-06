@@ -50,10 +50,9 @@ class InstallationCommand extends BaseCommand
     }
 
     #[\Override]
-    protected function configure(): void
+    protected function help(): string
     {
-        $this->output(
-                <<<OUTPUT
+        return <<<OUTPUT
             Usage: php SismaFramework/Console/sisma install <projectName> [options]
 
             Arguments:
@@ -85,8 +84,7 @@ class InstallationCommand extends BaseCommand
               php SismaFramework/Console/sisma install MyProject --skip-db
               php SismaFramework/Console/sisma install MyProject --db-name=mydb --db-user=root
               php SismaFramework/Console/sisma install MyProject --odm-name=mydb --odm-user=root
-            OUTPUT,
-        );
+            OUTPUT;
     }
 
     #[\Override]
@@ -120,6 +118,7 @@ class InstallationCommand extends BaseCommand
         $this->output("");
         $this->output("Project structure created:");
         $this->output("  - Config/configFramework.php");
+        $this->output("  - Config/bootstrap.php");
         $this->output("  - Public/index.php");
         $this->output("  - .htaccess");
         $this->output("  - composer.json");

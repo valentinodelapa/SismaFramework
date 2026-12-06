@@ -11,10 +11,10 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-BaseClasses-BaseCommand.html#method_checkCompatibility"
         },                {
-            "fqsen": "\\SismaFramework\\Console\\BaseClasses\\BaseCommand\u003A\u003Aconfigure\u0028\u0029",
-            "name": "configure",
+            "fqsen": "\\SismaFramework\\Console\\BaseClasses\\BaseCommand\u003A\u003Ahelp\u0028\u0029",
+            "name": "help",
             "summary": "",
-            "url": "classes/SismaFramework-Console-BaseClasses-BaseCommand.html#method_configure"
+            "url": "classes/SismaFramework-Console-BaseClasses-BaseCommand.html#method_help"
         },                {
             "fqsen": "\\SismaFramework\\Console\\BaseClasses\\BaseCommand\u003A\u003Aexecute\u0028\u0029",
             "name": "execute",
@@ -76,10 +76,10 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-Commands-FixturesCommand.html#method_checkCompatibility"
         },                {
-            "fqsen": "\\SismaFramework\\Console\\Commands\\FixturesCommand\u003A\u003Aconfigure\u0028\u0029",
-            "name": "configure",
+            "fqsen": "\\SismaFramework\\Console\\Commands\\FixturesCommand\u003A\u003Ahelp\u0028\u0029",
+            "name": "help",
             "summary": "",
-            "url": "classes/SismaFramework-Console-Commands-FixturesCommand.html#method_configure"
+            "url": "classes/SismaFramework-Console-Commands-FixturesCommand.html#method_help"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Commands\\FixturesCommand\u003A\u003Aexecute\u0028\u0029",
             "name": "execute",
@@ -106,10 +106,10 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-Commands-InstallationCommand.html#method_checkCompatibility"
         },                {
-            "fqsen": "\\SismaFramework\\Console\\Commands\\InstallationCommand\u003A\u003Aconfigure\u0028\u0029",
-            "name": "configure",
+            "fqsen": "\\SismaFramework\\Console\\Commands\\InstallationCommand\u003A\u003Ahelp\u0028\u0029",
+            "name": "help",
             "summary": "",
-            "url": "classes/SismaFramework-Console-Commands-InstallationCommand.html#method_configure"
+            "url": "classes/SismaFramework-Console-Commands-InstallationCommand.html#method_help"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Commands\\InstallationCommand\u003A\u003Aexecute\u0028\u0029",
             "name": "execute",
@@ -156,10 +156,10 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-Commands-ScaffoldCommand.html#method_checkCompatibility"
         },                {
-            "fqsen": "\\SismaFramework\\Console\\Commands\\ScaffoldCommand\u003A\u003Aconfigure\u0028\u0029",
-            "name": "configure",
+            "fqsen": "\\SismaFramework\\Console\\Commands\\ScaffoldCommand\u003A\u003Ahelp\u0028\u0029",
+            "name": "help",
             "summary": "",
-            "url": "classes/SismaFramework-Console-Commands-ScaffoldCommand.html#method_configure"
+            "url": "classes/SismaFramework-Console-Commands-ScaffoldCommand.html#method_help"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Commands\\ScaffoldCommand\u003A\u003Aexecute\u0028\u0029",
             "name": "execute",
@@ -191,10 +191,10 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-Commands-UpgradeCommand.html#method_checkCompatibility"
         },                {
-            "fqsen": "\\SismaFramework\\Console\\Commands\\UpgradeCommand\u003A\u003Aconfigure\u0028\u0029",
-            "name": "configure",
+            "fqsen": "\\SismaFramework\\Console\\Commands\\UpgradeCommand\u003A\u003Ahelp\u0028\u0029",
+            "name": "help",
             "summary": "",
-            "url": "classes/SismaFramework-Console-Commands-UpgradeCommand.html#method_configure"
+            "url": "classes/SismaFramework-Console-Commands-UpgradeCommand.html#method_help"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Commands\\UpgradeCommand\u003A\u003Aexecute\u0028\u0029",
             "name": "execute",
@@ -500,6 +500,11 @@ Search.appendIndex(
             "name": "copyConfigFolder",
             "summary": "",
             "url": "classes/SismaFramework-Console-Services-Installation-InstallationManager.html#method_copyConfigFolder"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Installation\\InstallationManager\u003A\u003AcopyBootstrapFile\u0028\u0029",
+            "name": "copyBootstrapFile",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Installation-InstallationManager.html#method_copyBootstrapFile"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Installation\\InstallationManager\u003A\u003AcopyPublicFolder\u0028\u0029",
             "name": "copyPublicFolder",
@@ -865,6 +870,36 @@ Search.appendIndex(
             "name": "requiresManualIntervention",
             "summary": "Check\u0020if\u0020this\u0020strategy\u0020requires\u0020manual\u0020intervention",
             "url": "classes/SismaFramework-Console-Services-Upgrade-Strategies-Upgrade11to12Strategy.html#method_requiresManualIntervention"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Strategies\\Upgrade12to13Strategy",
+            "name": "Upgrade12to13Strategy",
+            "summary": "Upgrade\u0020strategy\u0020for\u0020version\u002012.x\u0020to\u002013.0.0",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Strategies-Upgrade12to13Strategy.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Strategies\\Upgrade12to13Strategy\u003A\u003AgetSourceVersion\u0028\u0029",
+            "name": "getSourceVersion",
+            "summary": "Get\u0020the\u0020source\u0020version\u0020this\u0020strategy\u0020upgrades\u0020from",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Strategies-Upgrade12to13Strategy.html#method_getSourceVersion"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Strategies\\Upgrade12to13Strategy\u003A\u003AgetTargetVersion\u0028\u0029",
+            "name": "getTargetVersion",
+            "summary": "Get\u0020the\u0020target\u0020version\u0020this\u0020strategy\u0020upgrades\u0020to",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Strategies-Upgrade12to13Strategy.html#method_getTargetVersion"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Strategies\\Upgrade12to13Strategy\u003A\u003AgetTransformers\u0028\u0029",
+            "name": "getTransformers",
+            "summary": "Get\u0020the\u0020list\u0020of\u0020transformers\u0020to\u0020apply",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Strategies-Upgrade12to13Strategy.html#method_getTransformers"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Strategies\\Upgrade12to13Strategy\u003A\u003AgetBreakingChanges\u0028\u0029",
+            "name": "getBreakingChanges",
+            "summary": "Get\u0020the\u0020list\u0020of\u0020breaking\u0020changes",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Strategies-Upgrade12to13Strategy.html#method_getBreakingChanges"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Strategies\\Upgrade12to13Strategy\u003A\u003ArequiresManualIntervention\u0028\u0029",
+            "name": "requiresManualIntervention",
+            "summary": "Check\u0020if\u0020this\u0020strategy\u0020requires\u0020manual\u0020intervention",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Strategies-Upgrade12to13Strategy.html#method_requiresManualIntervention"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Strategies\\UpgradeStrategyInterface",
             "name": "UpgradeStrategyInterface",
@@ -1466,15 +1501,15 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Core-BaseClasses-BaseController.html#property_vars"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseController\u003A\u003A\u0024dataMapper",
-            "name": "dataMapper",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseController.html#property_dataMapper"
-        },                {
             "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseController\u003A\u003A\u0024debugger",
             "name": "debugger",
             "summary": "",
             "url": "classes/SismaFramework-Core-BaseClasses-BaseController.html#property_debugger"
+        },                {
+            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseController\u003A\u003A\u0024dataMapper",
+            "name": "dataMapper",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-BaseClasses-BaseController.html#property_dataMapper"
         },                {
             "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseFixture",
             "name": "BaseFixture",
@@ -1540,176 +1575,6 @@ Search.appendIndex(
             "name": "dataMapper",
             "summary": "",
             "url": "classes/SismaFramework-Core-BaseClasses-BaseFixture.html#property_dataMapper"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm",
-            "name": "BaseForm",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003A__construct\u0028\u0029",
-            "name": "__construct",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#method___construct"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003AcheckEntityName\u0028\u0029",
-            "name": "checkEntityName",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#method_checkEntityName"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003AgetEntityName\u0028\u0029",
-            "name": "getEntityName",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#method_getEntityName"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003AembedEntity\u0028\u0029",
-            "name": "embedEntity",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#method_embedEntity"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003AhandleRequest\u0028\u0029",
-            "name": "handleRequest",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#method_handleRequest"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003AinjectRequest\u0028\u0029",
-            "name": "injectRequest",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#method_injectRequest"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003AaddRequest\u0028\u0029",
-            "name": "addRequest",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#method_addRequest"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003AsetFilterFieldsMode\u0028\u0029",
-            "name": "setFilterFieldsMode",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#method_setFilterFieldsMode"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003AaddFilterFieldMode\u0028\u0029",
-            "name": "addFilterFieldMode",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#method_addFilterFieldMode"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003AsetEntityFromForm\u0028\u0029",
-            "name": "setEntityFromForm",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#method_setEntityFromForm"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003AaddEntityFromForm\u0028\u0029",
-            "name": "addEntityFromForm",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#method_addEntityFromForm"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003AaddEntityCollectionFromForm\u0028\u0029",
-            "name": "addEntityCollectionFromForm",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#method_addEntityCollectionFromForm"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003AgetBaseCollectionFormKeys\u0028\u0029",
-            "name": "getBaseCollectionFormKeys",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#method_getBaseCollectionFormKeys"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003AgenerateSismaCollectionProperty\u0028\u0029",
-            "name": "generateSismaCollectionProperty",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#method_generateSismaCollectionProperty"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003AgenerateFormProperty\u0028\u0029",
-            "name": "generateFormProperty",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#method_generateFormProperty"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003AaddEntityFromFormViaForeignKey\u0028\u0029",
-            "name": "addEntityFromFormViaForeignKey",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#method_addEntityFromFormViaForeignKey"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003AisValid\u0028\u0029",
-            "name": "isValid",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#method_isValid"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003AcustomFilter\u0028\u0029",
-            "name": "customFilter",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#method_customFilter"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003AresolveEntity\u0028\u0029",
-            "name": "resolveEntity",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#method_resolveEntity"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003AgetEntityDataToStandardEntity\u0028\u0029",
-            "name": "getEntityDataToStandardEntity",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#method_getEntityDataToStandardEntity"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003AgetResponseType\u0028\u0029",
-            "name": "getResponseType",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#method_getResponseType"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003A\u0024request",
-            "name": "request",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#property_request"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003A\u0024entity",
-            "name": "entity",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#property_entity"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003A\u0024entityData",
-            "name": "entityData",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#property_entityData"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003A\u0024entityFromForm",
-            "name": "entityFromForm",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#property_entityFromForm"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003A\u0024dataMapper",
-            "name": "dataMapper",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#property_dataMapper"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003A\u0024filterManager",
-            "name": "filterManager",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#property_filterManager"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003A\u0024formValidator",
-            "name": "formValidator",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#property_formValidator"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003A\u0024entityResolver",
-            "name": "entityResolver",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#property_entityResolver"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003A\u0024debugger",
-            "name": "debugger",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#property_debugger"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003A\u0024entityToResolve",
-            "name": "entityToResolve",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#property_entityToResolve"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003A\u0024sismaCollectionToResolve",
-            "name": "sismaCollectionToResolve",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#property_sismaCollectionToResolve"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\BaseClasses\\BaseForm\u003A\u003A\u0024responseType",
-            "name": "responseType",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-BaseClasses-BaseForm.html#property_responseType"
         },                {
             "fqsen": "\\SismaFramework\\Core\\CustomTypes\\FormFilterError",
             "name": "FormFilterError",
@@ -1800,176 +1665,6 @@ Search.appendIndex(
             "name": "https",
             "summary": "",
             "url": "classes/SismaFramework-Core-Enumerations-CommunicationProtocol.html#enumcase_https"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType",
-            "name": "FilterType",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AapplyFilter\u0028\u0029",
-            "name": "applyFilter",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#method_applyFilter"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AfromPhpType\u0028\u0029",
-            "name": "fromPhpType",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#method_fromPhpType"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AnoFilter",
-            "name": "noFilter",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_noFilter"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisString",
-            "name": "isString",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isString"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisMinLimitString",
-            "name": "isMinLimitString",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isMinLimitString"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisMaxLimitString",
-            "name": "isMaxLimitString",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isMaxLimitString"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisLimitString",
-            "name": "isLimitString",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isLimitString"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisAlphabeticString",
-            "name": "isAlphabeticString",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isAlphabeticString"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisMinLimitAlphabeticString",
-            "name": "isMinLimitAlphabeticString",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isMinLimitAlphabeticString"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisMaxLimitAlphabeticString",
-            "name": "isMaxLimitAlphabeticString",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isMaxLimitAlphabeticString"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisLimitAlphabeticString",
-            "name": "isLimitAlphabeticString",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isLimitAlphabeticString"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisAlphanumericString",
-            "name": "isAlphanumericString",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isAlphanumericString"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisMinLimitAlphanumericString",
-            "name": "isMinLimitAlphanumericString",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isMinLimitAlphanumericString"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisMaxLimitAlphanumericString",
-            "name": "isMaxLimitAlphanumericString",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isMaxLimitAlphanumericString"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisLimitAlphanumericString",
-            "name": "isLimitAlphanumericString",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isLimitAlphanumericString"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisStrictAlphanumericString",
-            "name": "isStrictAlphanumericString",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isStrictAlphanumericString"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisMinLimitStrictAlphanumericString",
-            "name": "isMinLimitStrictAlphanumericString",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isMinLimitStrictAlphanumericString"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisMaxLimitStrictAlphanumericString",
-            "name": "isMaxLimitStrictAlphanumericString",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isMaxLimitStrictAlphanumericString"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisLimitStrictAlphanumericString",
-            "name": "isLimitStrictAlphanumericString",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isLimitStrictAlphanumericString"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisSecurePassword",
-            "name": "isSecurePassword",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isSecurePassword"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisEmail",
-            "name": "isEmail",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isEmail"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisNumeric",
-            "name": "isNumeric",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isNumeric"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisInteger",
-            "name": "isInteger",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isInteger"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisFloat",
-            "name": "isFloat",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isFloat"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisBoolean",
-            "name": "isBoolean",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isBoolean"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisArray",
-            "name": "isArray",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isArray"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisDate",
-            "name": "isDate",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isDate"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisDatetime",
-            "name": "isDatetime",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isDatetime"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisTime",
-            "name": "isTime",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isTime"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisUploadedFile",
-            "name": "isUploadedFile",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isUploadedFile"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisEntity",
-            "name": "isEntity",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isEntity"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AisEnumeration",
-            "name": "isEnumeration",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_isEnumeration"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Enumerations\\FilterType\u003A\u003AcustomFilter",
-            "name": "customFilter",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Enumerations-FilterType.html#enumcase_customFilter"
         },                {
             "fqsen": "\\SismaFramework\\Core\\Enumerations\\Language",
             "name": "Language",
@@ -2866,16 +2561,6 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Core-Exceptions-PageNotFoundException.html#method_setResponseType"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\Exceptions\\PhpVersionException",
-            "name": "PhpVersionException",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Exceptions-PhpVersionException.html"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\Exceptions\\PhpVersionException\u003A\u003A__construct\u0028\u0029",
-            "name": "__construct",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Exceptions-PhpVersionException.html#method___construct"
-        },                {
             "fqsen": "\\SismaFramework\\Core\\Exceptions\\RangeNotSatisfiableException",
             "name": "RangeNotSatisfiableException",
             "summary": "",
@@ -2933,7 +2618,7 @@ Search.appendIndex(
         },                {
             "fqsen": "\\SismaFramework\\Core\\HelperClasses\\BufferManager\u003A\u003AdiscardAll\u0028\u0029",
             "name": "discardAll",
-            "summary": "Discards\u0020every\u0020open\u0020buffer\u0020level,\u0020including\u0020any\u0020wrapper\u0020opened\u0020outside\nthe\u0020tracked\u0020floor\u0020\u0028e.g.\u0020by\u0020ErrorHandler\u0029,\u0020and\u0020resets\u0020the\u0020floor\u0020so\u0020it\u0020is\nrecomputed\u0020on\u0020next\u0020use.\u0020Only\u0020meant\u0020for\u0020full\u002Dresponse\u0020replacement\u0020\u0028error\nrecovery\u0029,\u0020never\u0020for\u0020regular\u0020request\u0020handling.",
+            "summary": "",
             "url": "classes/SismaFramework-Core-HelperClasses-BufferManager.html#method_discardAll"
         },                {
             "fqsen": "\\SismaFramework\\Core\\HelperClasses\\BufferManager\u003A\u003AensureBaseLevel\u0028\u0029",
@@ -2991,195 +2676,170 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Core-HelperClasses-Encryptor.html#method_decryptString"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter",
-            "name": "Filter",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Encryptor\u003A\u003AgenerateAsymmetricKeyPair\u0028\u0029",
+            "name": "generateAsymmetricKeyPair",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html"
+            "url": "classes/SismaFramework-Core-HelperClasses-Encryptor.html#method_generateAsymmetricKeyPair"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AnoFilter\u0028\u0029",
-            "name": "noFilter",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Encryptor\u003A\u003AgenerateCertificateSigningRequest\u0028\u0029",
+            "name": "generateCertificateSigningRequest",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_noFilter"
+            "url": "classes/SismaFramework-Core-HelperClasses-Encryptor.html#method_generateCertificateSigningRequest"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AcustomFilter\u0028\u0029",
-            "name": "customFilter",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Encryptor\u003A\u003AgenerateSelfSignedCertificate\u0028\u0029",
+            "name": "generateSelfSignedCertificate",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_customFilter"
+            "url": "classes/SismaFramework-Core-HelperClasses-Encryptor.html#method_generateSelfSignedCertificate"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisNotNull\u0028\u0029",
-            "name": "isNotNull",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Encryptor\u003A\u003AsignCertificateSigningRequest\u0028\u0029",
+            "name": "signCertificateSigningRequest",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isNotNull"
+            "url": "classes/SismaFramework-Core-HelperClasses-Encryptor.html#method_signCertificateSigningRequest"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisNotFalse\u0028\u0029",
-            "name": "isNotFalse",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Encryptor\u003A\u003AsignData\u0028\u0029",
+            "name": "signData",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isNotFalse"
+            "url": "classes/SismaFramework-Core-HelperClasses-Encryptor.html#method_signData"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisNotEmpty\u0028\u0029",
-            "name": "isNotEmpty",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Encryptor\u003A\u003AverifySignature\u0028\u0029",
+            "name": "verifySignature",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isNotEmpty"
+            "url": "classes/SismaFramework-Core-HelperClasses-Encryptor.html#method_verifySignature"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisString\u0028\u0029",
-            "name": "isString",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Encryptor\u003A\u003AverifyCertificateSignedByIssuer\u0028\u0029",
+            "name": "verifyCertificateSignedByIssuer",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isString"
+            "url": "classes/SismaFramework-Core-HelperClasses-Encryptor.html#method_verifyCertificateSignedByIssuer"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisMinLimitString\u0028\u0029",
-            "name": "isMinLimitString",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Encryptor\u003A\u003AencryptWithPublicKey\u0028\u0029",
+            "name": "encryptWithPublicKey",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isMinLimitString"
+            "url": "classes/SismaFramework-Core-HelperClasses-Encryptor.html#method_encryptWithPublicKey"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisMaxLimitString\u0028\u0029",
-            "name": "isMaxLimitString",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Encryptor\u003A\u003AdecryptWithPrivateKey\u0028\u0029",
+            "name": "decryptWithPrivateKey",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isMaxLimitString"
+            "url": "classes/SismaFramework-Core-HelperClasses-Encryptor.html#method_decryptWithPrivateKey"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisLimitString\u0028\u0029",
-            "name": "isLimitString",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Encryptor\u003A\u003AencryptWithPassword\u0028\u0029",
+            "name": "encryptWithPassword",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isLimitString"
+            "url": "classes/SismaFramework-Core-HelperClasses-Encryptor.html#method_encryptWithPassword"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisAlphabeticString\u0028\u0029",
-            "name": "isAlphabeticString",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Encryptor\u003A\u003AvalidatePasswordEncryptionParameters\u0028\u0029",
+            "name": "validatePasswordEncryptionParameters",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isAlphabeticString"
+            "url": "classes/SismaFramework-Core-HelperClasses-Encryptor.html#method_validatePasswordEncryptionParameters"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisMinLimitAlphabeticString\u0028\u0029",
-            "name": "isMinLimitAlphabeticString",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Encryptor\u003A\u003AdecryptWithPassword\u0028\u0029",
+            "name": "decryptWithPassword",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isMinLimitAlphabeticString"
+            "url": "classes/SismaFramework-Core-HelperClasses-Encryptor.html#method_decryptWithPassword"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisMaxLimitAlphabeticString\u0028\u0029",
-            "name": "isMaxLimitAlphabeticString",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Encryptor\u003A\u003AparsePasswordEnvelope\u0028\u0029",
+            "name": "parsePasswordEnvelope",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isMaxLimitAlphabeticString"
+            "url": "classes/SismaFramework-Core-HelperClasses-Encryptor.html#method_parsePasswordEnvelope"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisLimitAlphabeticString\u0028\u0029",
-            "name": "isLimitAlphabeticString",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Encryptor\u003A\u003AarePasswordEnvelopeFieldsAllowed\u0028\u0029",
+            "name": "arePasswordEnvelopeFieldsAllowed",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isLimitAlphabeticString"
+            "url": "classes/SismaFramework-Core-HelperClasses-Encryptor.html#method_arePasswordEnvelopeFieldsAllowed"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisAlphanumericString\u0028\u0029",
-            "name": "isAlphanumericString",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Encryptor\u003A\u003AareIterationsAllowed\u0028\u0029",
+            "name": "areIterationsAllowed",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isAlphanumericString"
+            "url": "classes/SismaFramework-Core-HelperClasses-Encryptor.html#method_areIterationsAllowed"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisMinLimitAlphanumericString\u0028\u0029",
-            "name": "isMinLimitAlphanumericString",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Encryptor\u003A\u003AisSupportedHashAlgorithm\u0028\u0029",
+            "name": "isSupportedHashAlgorithm",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isMinLimitAlphanumericString"
+            "url": "classes/SismaFramework-Core-HelperClasses-Encryptor.html#method_isSupportedHashAlgorithm"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisMaxLimitAlphanumericString\u0028\u0029",
-            "name": "isMaxLimitAlphanumericString",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Encryptor\u003A\u003AisSupportedAuthenticatedCipher\u0028\u0029",
+            "name": "isSupportedAuthenticatedCipher",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isMaxLimitAlphanumericString"
+            "url": "classes/SismaFramework-Core-HelperClasses-Encryptor.html#method_isSupportedAuthenticatedCipher"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisLimitAlphanumericString\u0028\u0029",
-            "name": "isLimitAlphanumericString",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Encryptor\u003A\u003AderivePasswordKey\u0028\u0029",
+            "name": "derivePasswordKey",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isLimitAlphanumericString"
+            "url": "classes/SismaFramework-Core-HelperClasses-Encryptor.html#method_derivePasswordKey"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisStrictAlphanumericString\u0028\u0029",
-            "name": "isStrictAlphanumericString",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Encryptor\u003A\u003AcreateCertificateSigningRequestResource\u0028\u0029",
+            "name": "createCertificateSigningRequestResource",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isStrictAlphanumericString"
+            "url": "classes/SismaFramework-Core-HelperClasses-Encryptor.html#method_createCertificateSigningRequestResource"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisMinLimitStrictAlphanumericString\u0028\u0029",
-            "name": "isMinLimitStrictAlphanumericString",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Encryptor\u003A\u003AbuildOpensslOptions\u0028\u0029",
+            "name": "buildOpensslOptions",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isMinLimitStrictAlphanumericString"
+            "url": "classes/SismaFramework-Core-HelperClasses-Encryptor.html#method_buildOpensslOptions"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisMaxLimitStrictAlphanumericString\u0028\u0029",
-            "name": "isMaxLimitStrictAlphanumericString",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Encryptor\u003A\u003AresolveOpensslConfigPath\u0028\u0029",
+            "name": "resolveOpensslConfigPath",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isMaxLimitStrictAlphanumericString"
+            "url": "classes/SismaFramework-Core-HelperClasses-Encryptor.html#method_resolveOpensslConfigPath"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisLimitStrictAlphanumericString\u0028\u0029",
-            "name": "isLimitStrictAlphanumericString",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Localizator",
+            "name": "Localizator",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isLimitStrictAlphanumericString"
+            "url": "classes/SismaFramework-Core-HelperClasses-Localizator.html"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisSecurePassword\u0028\u0029",
-            "name": "isSecurePassword",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Localizator\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isSecurePassword"
+            "url": "classes/SismaFramework-Core-HelperClasses-Localizator.html#method___construct"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisEmail\u0028\u0029",
-            "name": "isEmail",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Localizator\u003A\u003AgetHierarchicalLocaleArray\u0028\u0029",
+            "name": "getHierarchicalLocaleArray",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isEmail"
+            "url": "classes/SismaFramework-Core-HelperClasses-Localizator.html#method_getHierarchicalLocaleArray"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisNumeric\u0028\u0029",
-            "name": "isNumeric",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Localizator\u003A\u003AgetLocale\u0028\u0029",
+            "name": "getLocale",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isNumeric"
+            "url": "classes/SismaFramework-Core-HelperClasses-Localizator.html#method_getLocale"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisInteger\u0028\u0029",
-            "name": "isInteger",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Localizator\u003A\u003AgetLocalePath\u0028\u0029",
+            "name": "getLocalePath",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isInteger"
+            "url": "classes/SismaFramework-Core-HelperClasses-Localizator.html#method_getLocalePath"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisFloat\u0028\u0029",
-            "name": "isFloat",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Localizator\u003A\u003AgetEnumerationLocaleField\u0028\u0029",
+            "name": "getEnumerationLocaleField",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isFloat"
+            "url": "classes/SismaFramework-Core-HelperClasses-Localizator.html#method_getEnumerationLocaleField"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisBoolean\u0028\u0029",
-            "name": "isBoolean",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Localizator\u003A\u003AgetEnumerationLocaleReference\u0028\u0029",
+            "name": "getEnumerationLocaleReference",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isBoolean"
+            "url": "classes/SismaFramework-Core-HelperClasses-Localizator.html#method_getEnumerationLocaleReference"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisArray\u0028\u0029",
-            "name": "isArray",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Localizator\u003A\u003AsetLanguage\u0028\u0029",
+            "name": "setLanguage",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isArray"
+            "url": "classes/SismaFramework-Core-HelperClasses-Localizator.html#method_setLanguage"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisDate\u0028\u0029",
-            "name": "isDate",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Localizator\u003A\u003AunsetLanguage\u0028\u0029",
+            "name": "unsetLanguage",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isDate"
+            "url": "classes/SismaFramework-Core-HelperClasses-Localizator.html#method_unsetLanguage"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisDatetime\u0028\u0029",
-            "name": "isDatetime",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Localizator\u003A\u003A\u0024injectedLanguage",
+            "name": "injectedLanguage",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isDatetime"
+            "url": "classes/SismaFramework-Core-HelperClasses-Localizator.html#property_injectedLanguage"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisTime\u0028\u0029",
-            "name": "isTime",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Localizator\u003A\u003A\u0024customLanguage",
+            "name": "customLanguage",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isTime"
+            "url": "classes/SismaFramework-Core-HelperClasses-Localizator.html#property_customLanguage"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisUploadedFile\u0028\u0029",
-            "name": "isUploadedFile",
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Localizator\u003A\u003A\u0024config",
+            "name": "config",
             "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isUploadedFile"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisEntity\u0028\u0029",
-            "name": "isEntity",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isEntity"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisEnumeration\u0028\u0029",
-            "name": "isEnumeration",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isEnumeration"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisMinLengthForValidator\u0028\u0029",
-            "name": "isMinLengthForValidator",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isMinLengthForValidator"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisMaxLengthForValidator\u0028\u0029",
-            "name": "isMaxLengthForValidator",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isMaxLengthForValidator"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Filter\u003A\u003AisLengthRangeForValidator\u0028\u0029",
-            "name": "isLengthRangeForValidator",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Filter.html#method_isLengthRangeForValidator"
+            "url": "classes/SismaFramework-Core-HelperClasses-Localizator.html#property_config"
         },                {
             "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Logger",
             "name": "Logger",
@@ -3401,6 +3061,46 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Core-HelperClasses-Session.html#method_start"
         },                {
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Session\u003A\u003AgetClientFingerprint\u0028\u0029",
+            "name": "getClientFingerprint",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-HelperClasses-Session.html#method_getClientFingerprint"
+        },                {
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Session\u003A\u003AfollowRotationChainOfPresentedId\u0028\u0029",
+            "name": "followRotationChainOfPresentedId",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-HelperClasses-Session.html#method_followRotationChainOfPresentedId"
+        },                {
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Session\u003A\u003AisCurrentSessionRotated\u0028\u0029",
+            "name": "isCurrentSessionRotated",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-HelperClasses-Session.html#method_isCurrentSessionRotated"
+        },                {
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Session\u003A\u003AisRotationStillFollowable\u0028\u0029",
+            "name": "isRotationStillFollowable",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-HelperClasses-Session.html#method_isRotationStillFollowable"
+        },                {
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Session\u003A\u003AreplaceWithEmptySession\u0028\u0029",
+            "name": "replaceWithEmptySession",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-HelperClasses-Session.html#method_replaceWithEmptySession"
+        },                {
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Session\u003A\u003ArotateIdKeepingPreviousSessionDuringGracePeriod\u0028\u0029",
+            "name": "rotateIdKeepingPreviousSessionDuringGracePeriod",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-HelperClasses-Session.html#method_rotateIdKeepingPreviousSessionDuringGracePeriod"
+        },                {
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Session\u003A\u003AmarkCurrentSessionAsRotatedTo\u0028\u0029",
+            "name": "markCurrentSessionAsRotatedTo",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-HelperClasses-Session.html#method_markCurrentSessionAsRotatedTo"
+        },                {
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Session\u003A\u003AswitchToSession\u0028\u0029",
+            "name": "switchToSession",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-HelperClasses-Session.html#method_switchToSession"
+        },                {
             "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Session\u003A\u003A__set\u0028\u0029",
             "name": "__set",
             "summary": "",
@@ -3480,11 +3180,6 @@ Search.appendIndex(
             "name": "end",
             "summary": "",
             "url": "classes/SismaFramework-Core-HelperClasses-Session.html#method_end"
-        },                {
-            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Session\u003A\u003A\u0024sessionProperties",
-            "name": "sessionProperties",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-HelperClasses-Session.html#property_sessionProperties"
         },                {
             "fqsen": "\\SismaFramework\\Core\\HelperClasses\\SismaLogger",
             "name": "SismaLogger",
@@ -3650,6 +3345,11 @@ Search.appendIndex(
             "name": "generateTemplate",
             "summary": "",
             "url": "classes/SismaFramework-Core-HelperClasses-Templater.html#method_generateTemplate"
+        },                {
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Templater\u003A\u003AgetTemplateLabel\u0028\u0029",
+            "name": "getTemplateLabel",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-HelperClasses-Templater.html#method_getTemplateLabel"
         },                {
             "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Templater\u003A\u003AparseTemplate\u0028\u0029",
             "name": "parseTemplate",
@@ -4021,6 +3721,21 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Core-Services-RouterService.html#method_reloadWithParsedQueryString"
         },                {
+            "fqsen": "\\SismaFramework\\Core\\Services\\RouterService\u003A\u003AappendQueryArguments\u0028\u0029",
+            "name": "appendQueryArguments",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-Services-RouterService.html#method_appendQueryArguments"
+        },                {
+            "fqsen": "\\SismaFramework\\Core\\Services\\RouterService\u003A\u003AisScalarList\u0028\u0029",
+            "name": "isScalarList",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-Services-RouterService.html#method_isScalarList"
+        },                {
+            "fqsen": "\\SismaFramework\\Core\\Services\\RouterService\u003A\u003AappendQueryArgument\u0028\u0029",
+            "name": "appendQueryArgument",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-Services-RouterService.html#method_appendQueryArgument"
+        },                {
             "fqsen": "\\SismaFramework\\Core\\Services\\RouterService\u003A\u003AgetParsedUrl\u0028\u0029",
             "name": "getParsedUrl",
             "summary": "",
@@ -4055,6 +3770,21 @@ Search.appendIndex(
             "name": "parsedUrl",
             "summary": "",
             "url": "classes/SismaFramework-Core-Services-RouterService.html#property_parsedUrl"
+        },                {
+            "fqsen": "\\SismaFramework\\Core\\Traits\\LocalizableEnumeration",
+            "name": "LocalizableEnumeration",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-Traits-LocalizableEnumeration.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Core\\Traits\\LocalizableEnumeration\u003A\u003AgetFriendlyLabel\u0028\u0029",
+            "name": "getFriendlyLabel",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-Traits-LocalizableEnumeration.html#method_getFriendlyLabel"
+        },                {
+            "fqsen": "\\SismaFramework\\Core\\Traits\\LocalizableEnumeration\u003A\u003AgetLocalizedAttribute\u0028\u0029",
+            "name": "getLocalizedAttribute",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-Traits-LocalizableEnumeration.html#method_getLocalizedAttribute"
         },                {
             "fqsen": "\\SismaFramework\\Core\\Traits\\MultipleSelfReferencedEnumeration",
             "name": "MultipleSelfReferencedEnumeration",
@@ -4091,11 +3821,6 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Core-Traits-SelectableEnumeration.html"
         },                {
-            "fqsen": "\\SismaFramework\\Core\\Traits\\SelectableEnumeration\u003A\u003AgetFriendlyLabel\u0028\u0029",
-            "name": "getFriendlyLabel",
-            "summary": "",
-            "url": "classes/SismaFramework-Core-Traits-SelectableEnumeration.html#method_getFriendlyLabel"
-        },                {
             "fqsen": "\\SismaFramework\\Core\\Traits\\SelectableEnumeration\u003A\u003AgetChoiceFromEnumerations\u0028\u0029",
             "name": "getChoiceFromEnumerations",
             "summary": "",
@@ -4120,6 +3845,26 @@ Search.appendIndex(
             "name": "__construct",
             "summary": "",
             "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003AgetReflectionClass\u0028\u0029",
+            "name": "getReflectionClass",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#method_getReflectionClass"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003AgetReflectionProperty\u0028\u0029",
+            "name": "getReflectionProperty",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#method_getReflectionProperty"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003AgetFinalClassReflectionProperties\u0028\u0029",
+            "name": "getFinalClassReflectionProperties",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#method_getFinalClassReflectionProperties"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003AgetForeignKeyPropertyNames\u0028\u0029",
+            "name": "getForeignKeyPropertyNames",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#method_getForeignKeyPropertyNames"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003AunsetPrimaryKey\u0028\u0029",
             "name": "unsetPrimaryKey",
@@ -4191,10 +3936,10 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#method_checkBuiltinOrEnumPropertyChange"
         },                {
-            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003AcheckCustomDateTimeInterfacePropertyChange\u0028\u0029",
-            "name": "checkCustomDateTimeInterfacePropertyChange",
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003AcheckCustomTypePropertyChange\u0028\u0029",
+            "name": "checkCustomTypePropertyChange",
             "summary": "",
-            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#method_checkCustomDateTimeInterfacePropertyChange"
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#method_checkCustomTypePropertyChange"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003A__isset\u0028\u0029",
             "name": "__isset",
@@ -4221,10 +3966,10 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#method_isInitializationVector"
         },                {
-            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003AgetInitializationVectorPropertyName\u0028\u0029",
-            "name": "getInitializationVectorPropertyName",
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003AgetPropertyInitializationVectorName\u0028\u0029",
+            "name": "getPropertyInitializationVectorName",
             "summary": "",
-            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#method_getInitializationVectorPropertyName"
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#method_getPropertyInitializationVectorName"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003AsetPropertyDefaultValue\u0028\u0029",
             "name": "setPropertyDefaultValue",
@@ -4291,15 +4036,30 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#property_primaryKeyPropertyName"
         },                {
-            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003A\u0024initializationVectorPropertyName",
-            "name": "initializationVectorPropertyName",
-            "summary": "",
-            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#property_initializationVectorPropertyName"
-        },                {
             "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003A\u0024isActiveTransaction",
             "name": "isActiveTransaction",
             "summary": "",
             "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#property_isActiveTransaction"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003A\u0024reflectionClasses",
+            "name": "reflectionClasses",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#property_reflectionClasses"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003A\u0024reflectionProperties",
+            "name": "reflectionProperties",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#property_reflectionProperties"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003A\u0024finalClassReflectionProperties",
+            "name": "finalClassReflectionProperties",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#property_finalClassReflectionProperties"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003A\u0024foreignKeyPropertyNames",
+            "name": "foreignKeyPropertyNames",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#property_foreignKeyPropertyNames"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003A\u0024encryptedColumns",
             "name": "encryptedColumns",
@@ -4310,6 +4070,176 @@ Search.appendIndex(
             "name": "foreignKeyIndexes",
             "summary": "",
             "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#property_foreignKeyIndexes"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm",
+            "name": "BaseForm",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003AcheckEntityName\u0028\u0029",
+            "name": "checkEntityName",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#method_checkEntityName"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003AgetEntityName\u0028\u0029",
+            "name": "getEntityName",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#method_getEntityName"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003AembedEntity\u0028\u0029",
+            "name": "embedEntity",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#method_embedEntity"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003AhandleRequest\u0028\u0029",
+            "name": "handleRequest",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#method_handleRequest"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003AinjectRequest\u0028\u0029",
+            "name": "injectRequest",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#method_injectRequest"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003AaddRequest\u0028\u0029",
+            "name": "addRequest",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#method_addRequest"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003AsetFilterFieldsMode\u0028\u0029",
+            "name": "setFilterFieldsMode",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#method_setFilterFieldsMode"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003AaddFilterFieldMode\u0028\u0029",
+            "name": "addFilterFieldMode",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#method_addFilterFieldMode"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003AsetEntityFromForm\u0028\u0029",
+            "name": "setEntityFromForm",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#method_setEntityFromForm"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003AaddEntityFromForm\u0028\u0029",
+            "name": "addEntityFromForm",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#method_addEntityFromForm"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003AaddEntityCollectionFromForm\u0028\u0029",
+            "name": "addEntityCollectionFromForm",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#method_addEntityCollectionFromForm"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003AgetBaseCollectionFormKeys\u0028\u0029",
+            "name": "getBaseCollectionFormKeys",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#method_getBaseCollectionFormKeys"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003AgenerateSismaCollectionProperty\u0028\u0029",
+            "name": "generateSismaCollectionProperty",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#method_generateSismaCollectionProperty"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003AgenerateFormProperty\u0028\u0029",
+            "name": "generateFormProperty",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#method_generateFormProperty"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003AaddEntityFromFormViaForeignKey\u0028\u0029",
+            "name": "addEntityFromFormViaForeignKey",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#method_addEntityFromFormViaForeignKey"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003AisValid\u0028\u0029",
+            "name": "isValid",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#method_isValid"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003AcustomFilter\u0028\u0029",
+            "name": "customFilter",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#method_customFilter"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003AresolveEntity\u0028\u0029",
+            "name": "resolveEntity",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#method_resolveEntity"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003AgetEntityDataToStandardEntity\u0028\u0029",
+            "name": "getEntityDataToStandardEntity",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#method_getEntityDataToStandardEntity"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003AgetResponseType\u0028\u0029",
+            "name": "getResponseType",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#method_getResponseType"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003A\u0024request",
+            "name": "request",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#property_request"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003A\u0024entity",
+            "name": "entity",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#property_entity"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003A\u0024entityData",
+            "name": "entityData",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#property_entityData"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003A\u0024entityFromForm",
+            "name": "entityFromForm",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#property_entityFromForm"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003A\u0024dataMapper",
+            "name": "dataMapper",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#property_dataMapper"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003A\u0024filterManager",
+            "name": "filterManager",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#property_filterManager"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003A\u0024formValidator",
+            "name": "formValidator",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#property_formValidator"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003A\u0024entityResolver",
+            "name": "entityResolver",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#property_entityResolver"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003A\u0024debugger",
+            "name": "debugger",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#property_debugger"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003A\u0024entityToResolve",
+            "name": "entityToResolve",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#property_entityToResolve"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003A\u0024sismaCollectionToResolve",
+            "name": "sismaCollectionToResolve",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#property_sismaCollectionToResolve"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseForm\u003A\u003A\u0024responseType",
+            "name": "responseType",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseForm.html#property_responseType"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseModel",
             "name": "BaseModel",
@@ -4561,11 +4491,6 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-BaseClasses-BaseResultSet.html#method_getEntityClassForAlias"
         },                {
-            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseResultSet\u003A\u003AhydrateRelatedEntity\u0028\u0029",
-            "name": "hydrateRelatedEntity",
-            "summary": "",
-            "url": "classes/SismaFramework-Orm-BaseClasses-BaseResultSet.html#method_hydrateRelatedEntity"
-        },                {
             "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseResultSet\u003A\u003AgetJoinInfoByProperty\u0028\u0029",
             "name": "getJoinInfoByProperty",
             "summary": "",
@@ -4580,6 +4505,21 @@ Search.appendIndex(
             "name": "convertToBaseEntity",
             "summary": "",
             "url": "classes/SismaFramework-Orm-BaseClasses-BaseResultSet.html#method_convertToBaseEntity"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseResultSet\u003A\u003AresolvePropertyName\u0028\u0029",
+            "name": "resolvePropertyName",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseResultSet.html#method_resolvePropertyName"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseResultSet\u003A\u003AisEntityProperty\u0028\u0029",
+            "name": "isEntityProperty",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseResultSet.html#method_isEntityProperty"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseResultSet\u003A\u003AdecryptValue\u0028\u0029",
+            "name": "decryptValue",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseResultSet.html#method_decryptValue"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseResultSet\u003A\u003ACOLUMN_SEPARATOR",
             "name": "COLUMN_SEPARATOR",
@@ -4695,6 +4635,106 @@ Search.appendIndex(
             "name": "equals",
             "summary": "",
             "url": "classes/SismaFramework-Orm-CustomTypes-SismaDateTime.html#method_equals"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\CustomTypes\\SismaJson",
+            "name": "SismaJson",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-CustomTypes-SismaJson.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\CustomTypes\\SismaJson\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-CustomTypes-SismaJson.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\CustomTypes\\SismaJson\u003A\u003AfromJson\u0028\u0029",
+            "name": "fromJson",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-CustomTypes-SismaJson.html#method_fromJson"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\CustomTypes\\SismaJson\u003A\u003AtoJson\u0028\u0029",
+            "name": "toJson",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-CustomTypes-SismaJson.html#method_toJson"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\CustomTypes\\SismaJson\u003A\u003AtoArray\u0028\u0029",
+            "name": "toArray",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-CustomTypes-SismaJson.html#method_toArray"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\CustomTypes\\SismaJson\u003A\u003Ahas\u0028\u0029",
+            "name": "has",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-CustomTypes-SismaJson.html#method_has"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\CustomTypes\\SismaJson\u003A\u003Aget\u0028\u0029",
+            "name": "get",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-CustomTypes-SismaJson.html#method_get"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\CustomTypes\\SismaJson\u003A\u003Awith\u0028\u0029",
+            "name": "with",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-CustomTypes-SismaJson.html#method_with"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\CustomTypes\\SismaJson\u003A\u003Awithout\u0028\u0029",
+            "name": "without",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-CustomTypes-SismaJson.html#method_without"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\CustomTypes\\SismaJson\u003A\u003AoffsetExists\u0028\u0029",
+            "name": "offsetExists",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-CustomTypes-SismaJson.html#method_offsetExists"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\CustomTypes\\SismaJson\u003A\u003AoffsetGet\u0028\u0029",
+            "name": "offsetGet",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-CustomTypes-SismaJson.html#method_offsetGet"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\CustomTypes\\SismaJson\u003A\u003AoffsetSet\u0028\u0029",
+            "name": "offsetSet",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-CustomTypes-SismaJson.html#method_offsetSet"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\CustomTypes\\SismaJson\u003A\u003AoffsetUnset\u0028\u0029",
+            "name": "offsetUnset",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-CustomTypes-SismaJson.html#method_offsetUnset"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\CustomTypes\\SismaJson\u003A\u003AgetIterator\u0028\u0029",
+            "name": "getIterator",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-CustomTypes-SismaJson.html#method_getIterator"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\CustomTypes\\SismaJson\u003A\u003Acount\u0028\u0029",
+            "name": "count",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-CustomTypes-SismaJson.html#method_count"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\CustomTypes\\SismaJson\u003A\u003AjsonSerialize\u0028\u0029",
+            "name": "jsonSerialize",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-CustomTypes-SismaJson.html#method_jsonSerialize"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\CustomTypes\\SismaJson\u003A\u003Aequals\u0028\u0029",
+            "name": "equals",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-CustomTypes-SismaJson.html#method_equals"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\CustomTypes\\SismaJson\u003A\u003Anormalize\u0028\u0029",
+            "name": "normalize",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-CustomTypes-SismaJson.html#method_normalize"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\CustomTypes\\SismaJson\u003A\u003AENCODE_FLAGS",
+            "name": "ENCODE_FLAGS",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-CustomTypes-SismaJson.html#constant_ENCODE_FLAGS"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\CustomTypes\\SismaJson\u003A\u003A\u0024data",
+            "name": "data",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-CustomTypes-SismaJson.html#property_data"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\CustomTypes\\SismaStandardClass",
             "name": "SismaStandardClass",
@@ -4936,10 +4976,190 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-Enumerations-DataType.html#enumcase_typeEnumeration"
         },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\DataType\u003A\u003AtypeJson",
+            "name": "typeJson",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-DataType.html#enumcase_typeJson"
+        },                {
             "fqsen": "\\SismaFramework\\Orm\\Enumerations\\DataType\u003A\u003AtypeGeneric",
             "name": "typeGeneric",
             "summary": "",
             "url": "classes/SismaFramework-Orm-Enumerations-DataType.html#enumcase_typeGeneric"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType",
+            "name": "FilterType",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AapplyFilter\u0028\u0029",
+            "name": "applyFilter",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#method_applyFilter"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AfromPhpType\u0028\u0029",
+            "name": "fromPhpType",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#method_fromPhpType"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AnoFilter",
+            "name": "noFilter",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_noFilter"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisString",
+            "name": "isString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisMinLimitString",
+            "name": "isMinLimitString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isMinLimitString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisMaxLimitString",
+            "name": "isMaxLimitString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isMaxLimitString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisLimitString",
+            "name": "isLimitString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isLimitString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisAlphabeticString",
+            "name": "isAlphabeticString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isAlphabeticString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisMinLimitAlphabeticString",
+            "name": "isMinLimitAlphabeticString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isMinLimitAlphabeticString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisMaxLimitAlphabeticString",
+            "name": "isMaxLimitAlphabeticString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isMaxLimitAlphabeticString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisLimitAlphabeticString",
+            "name": "isLimitAlphabeticString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isLimitAlphabeticString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisAlphanumericString",
+            "name": "isAlphanumericString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isAlphanumericString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisMinLimitAlphanumericString",
+            "name": "isMinLimitAlphanumericString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isMinLimitAlphanumericString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisMaxLimitAlphanumericString",
+            "name": "isMaxLimitAlphanumericString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isMaxLimitAlphanumericString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisLimitAlphanumericString",
+            "name": "isLimitAlphanumericString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isLimitAlphanumericString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisStrictAlphanumericString",
+            "name": "isStrictAlphanumericString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isStrictAlphanumericString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisMinLimitStrictAlphanumericString",
+            "name": "isMinLimitStrictAlphanumericString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isMinLimitStrictAlphanumericString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisMaxLimitStrictAlphanumericString",
+            "name": "isMaxLimitStrictAlphanumericString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isMaxLimitStrictAlphanumericString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisLimitStrictAlphanumericString",
+            "name": "isLimitStrictAlphanumericString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isLimitStrictAlphanumericString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisSecurePassword",
+            "name": "isSecurePassword",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isSecurePassword"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisEmail",
+            "name": "isEmail",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isEmail"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisNumeric",
+            "name": "isNumeric",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isNumeric"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisInteger",
+            "name": "isInteger",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isInteger"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisFloat",
+            "name": "isFloat",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isFloat"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisBoolean",
+            "name": "isBoolean",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isBoolean"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisArray",
+            "name": "isArray",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isArray"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisDate",
+            "name": "isDate",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isDate"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisDatetime",
+            "name": "isDatetime",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isDatetime"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisTime",
+            "name": "isTime",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isTime"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisJson",
+            "name": "isJson",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isJson"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisUploadedFile",
+            "name": "isUploadedFile",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isUploadedFile"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisEntity",
+            "name": "isEntity",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isEntity"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisEnumeration",
+            "name": "isEnumeration",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isEnumeration"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AcustomFilter",
+            "name": "customFilter",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_customFilter"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\Enumerations\\Indexing",
             "name": "Indexing",
@@ -4990,6 +5210,36 @@ Search.appendIndex(
             "name": "cross",
             "summary": "",
             "url": "classes/SismaFramework-Orm-Enumerations-JoinType.html#enumcase_cross"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\JsonValueType",
+            "name": "JsonValueType",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-JsonValueType.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\JsonValueType\u003A\u003Astring",
+            "name": "string",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-JsonValueType.html#enumcase_string"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\JsonValueType\u003A\u003Ainteger",
+            "name": "integer",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-JsonValueType.html#enumcase_integer"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\JsonValueType\u003A\u003Adecimal",
+            "name": "decimal",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-JsonValueType.html#enumcase_decimal"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\JsonValueType\u003A\u003Aboolean",
+            "name": "boolean",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-JsonValueType.html#enumcase_boolean"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\JsonValueType\u003A\u003Ajson",
+            "name": "json",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-JsonValueType.html#enumcase_json"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\Enumerations\\Keyword",
             "name": "Keyword",
@@ -5681,6 +5931,201 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-HelperClasses-DataMapper.html#property_queryExecutor"
         },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter",
+            "name": "Filter",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AnoFilter\u0028\u0029",
+            "name": "noFilter",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_noFilter"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AcustomFilter\u0028\u0029",
+            "name": "customFilter",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_customFilter"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisNotNull\u0028\u0029",
+            "name": "isNotNull",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isNotNull"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisNotFalse\u0028\u0029",
+            "name": "isNotFalse",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isNotFalse"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisNotEmpty\u0028\u0029",
+            "name": "isNotEmpty",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isNotEmpty"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisString\u0028\u0029",
+            "name": "isString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisMinLimitString\u0028\u0029",
+            "name": "isMinLimitString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isMinLimitString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisMaxLimitString\u0028\u0029",
+            "name": "isMaxLimitString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isMaxLimitString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisLimitString\u0028\u0029",
+            "name": "isLimitString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isLimitString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisAlphabeticString\u0028\u0029",
+            "name": "isAlphabeticString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isAlphabeticString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisMinLimitAlphabeticString\u0028\u0029",
+            "name": "isMinLimitAlphabeticString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isMinLimitAlphabeticString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisMaxLimitAlphabeticString\u0028\u0029",
+            "name": "isMaxLimitAlphabeticString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isMaxLimitAlphabeticString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisLimitAlphabeticString\u0028\u0029",
+            "name": "isLimitAlphabeticString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isLimitAlphabeticString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisAlphanumericString\u0028\u0029",
+            "name": "isAlphanumericString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isAlphanumericString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisMinLimitAlphanumericString\u0028\u0029",
+            "name": "isMinLimitAlphanumericString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isMinLimitAlphanumericString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisMaxLimitAlphanumericString\u0028\u0029",
+            "name": "isMaxLimitAlphanumericString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isMaxLimitAlphanumericString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisLimitAlphanumericString\u0028\u0029",
+            "name": "isLimitAlphanumericString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isLimitAlphanumericString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisStrictAlphanumericString\u0028\u0029",
+            "name": "isStrictAlphanumericString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isStrictAlphanumericString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisMinLimitStrictAlphanumericString\u0028\u0029",
+            "name": "isMinLimitStrictAlphanumericString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isMinLimitStrictAlphanumericString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisMaxLimitStrictAlphanumericString\u0028\u0029",
+            "name": "isMaxLimitStrictAlphanumericString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isMaxLimitStrictAlphanumericString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisLimitStrictAlphanumericString\u0028\u0029",
+            "name": "isLimitStrictAlphanumericString",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isLimitStrictAlphanumericString"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisSecurePassword\u0028\u0029",
+            "name": "isSecurePassword",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isSecurePassword"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisEmail\u0028\u0029",
+            "name": "isEmail",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isEmail"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisNumeric\u0028\u0029",
+            "name": "isNumeric",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isNumeric"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisInteger\u0028\u0029",
+            "name": "isInteger",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isInteger"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisFloat\u0028\u0029",
+            "name": "isFloat",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isFloat"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisBoolean\u0028\u0029",
+            "name": "isBoolean",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isBoolean"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisArray\u0028\u0029",
+            "name": "isArray",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isArray"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisDate\u0028\u0029",
+            "name": "isDate",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isDate"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisDatetime\u0028\u0029",
+            "name": "isDatetime",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isDatetime"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisTime\u0028\u0029",
+            "name": "isTime",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isTime"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisJson\u0028\u0029",
+            "name": "isJson",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isJson"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisUploadedFile\u0028\u0029",
+            "name": "isUploadedFile",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isUploadedFile"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisEntity\u0028\u0029",
+            "name": "isEntity",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isEntity"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisEnumeration\u0028\u0029",
+            "name": "isEnumeration",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isEnumeration"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisMinLengthForValidator\u0028\u0029",
+            "name": "isMinLengthForValidator",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isMinLengthForValidator"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisMaxLengthForValidator\u0028\u0029",
+            "name": "isMaxLengthForValidator",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isMaxLengthForValidator"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisLengthRangeForValidator\u0028\u0029",
+            "name": "isLengthRangeForValidator",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isLengthRangeForValidator"
+        },                {
             "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\ProcessedEntitiesCollection",
             "name": "ProcessedEntitiesCollection",
             "summary": "Description\u0020of\u0020ProcessedEntityCollection",
@@ -5781,6 +6226,11 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#method_setFulltextIndexColumn"
         },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003AsetJsonExtractColumn\u0028\u0029",
+            "name": "setJsonExtractColumn",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#method_setJsonExtractColumn"
+        },                {
             "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003AinitializeColumn\u0028\u0029",
             "name": "initializeColumn",
             "summary": "",
@@ -5856,6 +6306,11 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendOrderByCondition"
         },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003AappendOrderByJsonPath\u0028\u0029",
+            "name": "appendOrderByJsonPath",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendOrderByJsonPath"
+        },                {
             "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003AappendOrderBySubquery\u0028\u0029",
             "name": "appendOrderBySubquery",
             "summary": "",
@@ -5890,6 +6345,31 @@ Search.appendIndex(
             "name": "appendFulltextCondition",
             "summary": "",
             "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendFulltextCondition"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003AappendJsonCondition\u0028\u0029",
+            "name": "appendJsonCondition",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendJsonCondition"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003AappendJsonContainsCondition\u0028\u0029",
+            "name": "appendJsonContainsCondition",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendJsonContainsCondition"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003AappendJsonPathExistsCondition\u0028\u0029",
+            "name": "appendJsonPathExistsCondition",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendJsonPathExistsCondition"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003AappendJsonNullCondition\u0028\u0029",
+            "name": "appendJsonNullCondition",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendJsonNullCondition"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003AappendToCurrentCondition\u0028\u0029",
+            "name": "appendToCurrentCondition",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendToCurrentCondition"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003AappendSubqueryCondition\u0028\u0029",
             "name": "appendSubqueryCondition",
@@ -6041,10 +6521,15 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-Interfaces-CustomDateTimeInterface.html"
         },                {
-            "fqsen": "\\SismaFramework\\Orm\\Interfaces\\CustomDateTimeInterface\u003A\u003Aequals\u0028\u0029",
+            "fqsen": "\\SismaFramework\\Orm\\Interfaces\\CustomTypeInterface",
+            "name": "CustomTypeInterface",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Interfaces-CustomTypeInterface.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Interfaces\\CustomTypeInterface\u003A\u003Aequals\u0028\u0029",
             "name": "equals",
             "summary": "",
-            "url": "classes/SismaFramework-Orm-Interfaces-CustomDateTimeInterface.html#method_equals"
+            "url": "classes/SismaFramework-Orm-Interfaces-CustomTypeInterface.html#method_equals"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\Permissions\\ReferencedEntityDeletionPermission",
             "name": "ReferencedEntityDeletionPermission",
@@ -6401,6 +6886,11 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Security-HttpClasses-Authentication.html#property_authenticableModelInterface"
         },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\Authentication\u003A\u003A\u0024config",
+            "name": "config",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-Authentication.html#property_config"
+        },                {
             "fqsen": "\\SismaFramework\\Security\\HttpClasses\\OAuthAuthentication",
             "name": "OAuthAuthentication",
             "summary": "",
@@ -6445,6 +6935,11 @@ Search.appendIndex(
             "name": "oauthWrapperInterface",
             "summary": "",
             "url": "classes/SismaFramework-Security-HttpClasses-OAuthAuthentication.html#property_oauthWrapperInterface"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\OAuthAuthentication\u003A\u003A\u0024config",
+            "name": "config",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-OAuthAuthentication.html#property_config"
         },                {
             "fqsen": "\\SismaFramework\\Security\\Interfaces\\Entities\\AuthenticableInterface",
             "name": "AuthenticableInterface",

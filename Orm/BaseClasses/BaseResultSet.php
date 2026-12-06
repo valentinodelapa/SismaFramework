@@ -43,6 +43,7 @@
  *   * Aggiunta di getEntityClassForAlias() per risoluzione entity class da alias JOIN
  *   * Integrazione con Cache per Identity Map pattern su entità nested
  *   * Supporto per navigazione gerarchica delle relazioni tramite alias path
+ * - Risoluzione in getEntityClassForAlias() tramite la chiave aliasPath dei metadati JOIN, non escapata dall'adapter (v12.17.2).
  */
 
 namespace SismaFramework\Orm\BaseClasses;
@@ -59,7 +60,7 @@ use SismaFramework\Core\HelperClasses\Parser;
  */
 abstract class BaseResultSet implements \Iterator
 {
-    protected const COLUMN_SEPARATOR = '__';
+    protected const string COLUMN_SEPARATOR = '__';
 
     protected string $returnType = StandardEntity::class;
     protected int $currentRecord = 0;
@@ -75,7 +76,7 @@ abstract class BaseResultSet implements \Iterator
 
     public function setReturnType(string $type): void
     {
-        $this->returnType = strval($type);
+        $this->returnType = $type;
     }
 
     public function setJoinMetadata(array $joinMetadata): void
@@ -184,7 +185,7 @@ abstract class BaseResultSet implements \Iterator
             if (Cache::checkEntityPresenceInCache($entityClass, $entityId)) {
                 $relatedEntity = Cache::getEntityById($entityClass, $entityId);
             } else {
-                $relatedEntity = $this->hydrateRelatedEntity($childData, $entityClass);
+                $relatedEntity = $this->convertToBaseEntity($childData, $entityClass);
                 Cache::setEntity($relatedEntity);
             }
             $hydratedEntities[$aliasPath] = $relatedEntity;
@@ -212,34 +213,11 @@ abstract class BaseResultSet implements \Iterator
     private function getEntityClassForAlias(string $alias): ?string
     {
         foreach ($this->joinMetadata as $join) {
-            if (isset($join['alias']) && $join['alias'] === $alias) {
+            if (($join['aliasPath'] ?? $join['alias'] ?? null) === $alias) {
                 return $join['relatedEntityClass'] ?? $join['entityClass'] ?? null;
             }
         }
         return null;
-    }
-
-    private function hydrateRelatedEntity(\stdClass $data, string $entityClass): BaseEntity
-    {
-        $entity = new $entityClass();
-
-        foreach ($data as $property => $value) {
-            $property = NotationManager::convertColumnNameToPropertyName($property);
-            if (property_exists($entity, $property)) {
-                $reflectionProperty = new \ReflectionProperty($entityClass, $property);
-                $reflectionType = $reflectionProperty->getType();
-
-                $initializationVectorColumnName = NotationManager::convertToSnakeCase($entity->getInitializationVectorPropertyName());
-                if ($entity->isEncryptedProperty($property) && isset($data->$initializationVectorColumnName) && ($data->$initializationVectorColumnName !== null)) {
-                    $value = Encryptor::decryptString($value, $data->$initializationVectorColumnName) ?: $value;
-                }
-
-                $entity->$property = Parser::parseValue($reflectionType, $value, false);
-            }
-        }
-
-        $entity->modified = false;
-        return $entity;
     }
 
     private function getJoinInfoByProperty(string $foreignKeyProperty): ?array
@@ -262,23 +240,54 @@ abstract class BaseResultSet implements \Iterator
         return $standardEntity;
     }
 
-    private function convertToBaseEntity(\stdClass $standardClass): BaseEntity
+    private function convertToBaseEntity(\stdClass $standardClass, ?string $entityClass = null): BaseEntity
     {
-        $class = $this->returnType;
+        $class = $entityClass ?? $this->returnType;
         $entity = new $class();
-        foreach ($standardClass as $property => $value) {
-            $property = NotationManager::convertColumnNameToPropertyName($property);
+        foreach ($standardClass as $columnName => $value) {
+            $property = $this->resolvePropertyName($class, $columnName);
             if (property_exists($entity, $property)) {
-                $reflectionProperty = new \ReflectionProperty($class, $property);
+                $reflectionProperty = BaseEntity::getReflectionProperty($class, $property);
                 $reflectionType = $reflectionProperty->getType();
-                $initializationVectorColumnName = NotationManager::convertToSnakeCase($entity->getInitializationVectorPropertyName());
-                if ($entity->isEncryptedProperty($property) && ($standardClass->$initializationVectorColumnName !== null)) {
-                    $value = Encryptor::decryptString($value, $standardClass->$initializationVectorColumnName) ?: $value;
+                if ($entity->isEncryptedProperty($property) && ($value !== null)) {
+                    $value = $this->decryptValue($standardClass, $entity, $property, $value);
                 }
                 $entity->$property = Parser::parseValue($reflectionType, $value, false);
             }
         }
         $entity->modified = false;
         return $entity;
+    }
+
+    private function resolvePropertyName(string $entityClass, string $columnName): string
+    {
+        $propertyName = NotationManager::convertColumnNameToPropertyName($columnName);
+        $fullPropertyName = NotationManager::convertToCamelCase($columnName);
+        if (($propertyName !== $fullPropertyName) && property_exists($entityClass, $fullPropertyName) && ($this->isEntityProperty($entityClass, $propertyName) === false)) {
+            return $fullPropertyName;
+        }
+        return $propertyName;
+    }
+
+    private function isEntityProperty(string $entityClass, string $propertyName): bool
+    {
+        if (property_exists($entityClass, $propertyName) === false) {
+            return false;
+        }
+        $reflectionType = BaseEntity::getReflectionProperty($entityClass, $propertyName)->getType();
+        return ($reflectionType instanceof \ReflectionNamedType) && ($reflectionType->isBuiltin() === false) && is_subclass_of($reflectionType->getName(), BaseEntity::class);
+    }
+
+    private function decryptValue(\stdClass $standardClass, BaseEntity $entity, string $propertyName, string $value): string
+    {
+        $initializationVectorColumnName = NotationManager::convertToSnakeCase($entity->getPropertyInitializationVectorName($propertyName));
+        $initializationVector = $standardClass->$initializationVectorColumnName ?? null;
+        if ($initializationVector !== null) {
+            $decryptedValue = Encryptor::decryptString($value, $initializationVector);
+            if ($decryptedValue !== false) {
+                return $decryptedValue;
+            }
+        }
+        return $value;
     }
 }

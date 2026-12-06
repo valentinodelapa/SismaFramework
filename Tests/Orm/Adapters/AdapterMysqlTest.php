@@ -35,6 +35,8 @@ use SismaFramework\Orm\Enumerations\AggregationFunction;
 use SismaFramework\Orm\Enumerations\ComparisonOperator;
 use SismaFramework\Orm\Enumerations\DataType;
 use SismaFramework\Orm\Enumerations\Indexing;
+use SismaFramework\Orm\Enumerations\JoinType;
+use SismaFramework\Orm\Enumerations\JsonValueType;
 use SismaFramework\Orm\Enumerations\Placeholder;
 use SismaFramework\Orm\Enumerations\TextSearchMode;
 use SismaFramework\Orm\Exceptions\AdapterException;
@@ -42,7 +44,9 @@ use SismaFramework\Orm\HelperClasses\DataMapper;
 use SismaFramework\Orm\HelperClasses\Query;
 use SismaFramework\Orm\ResultSets\ResultSetMysql;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
+use SismaFramework\Orm\CustomTypes\SismaJson;
 use SismaFramework\TestsApplication\Entities\BaseSample;
+use SismaFramework\TestsApplication\Entities\SelfReferencedSample;
 use SismaFramework\TestsApplication\Enumerations\SampleType;
 
 /**
@@ -93,7 +97,8 @@ class AdapterMysqlTest extends TestCase
         $this->assertEquals('*', $adapterMysql->escapeIdentifier("*"));
         $this->assertEquals('1', $adapterMysql->escapeIdentifier("1"));
         $this->assertEquals('1.1', $adapterMysql->escapeIdentifier("1.1"));
-        $this->assertEquals('`Table`.`column_name`', $adapterMysql->escapeIdentifier("T-a#b@l4e.c#o8l(umn_name"));
+        $this->assertEquals('`Table`.`column_name`', $adapterMysql->escapeIdentifier("T-a#b@le.c#ol(umn_name"));
+        $this->assertEquals('`Tabl4e`.`co8lumn_name2`', $adapterMysql->escapeIdentifier("T-a#b@l4e.c#o8l(umn_name2"));
     }
 
     public function testEscapeTable()
@@ -101,6 +106,7 @@ class AdapterMysqlTest extends TestCase
         $adapterMysql = new AdapterMysql();
         $this->assertEquals('`table_name`', $adapterMysql->escapeTable("tableName"));
         $this->assertEquals('`table_name`', $adapterMysql->escapeTable("table#Name"));
+        $this->assertEquals('`oauth2_client`', $adapterMysql->escapeTable("Oauth2Client"));
     }
 
     public function testEscapeOrderIndexing()
@@ -131,6 +137,9 @@ class AdapterMysqlTest extends TestCase
         $this->assertEquals('`column_name`', $adapterMysql->escapeColumn('columnName'));
         $this->assertEquals('`table_name`.`column_name_id`', $adapterMysql->escapeColumn('tableName.column#Name', true));
         $this->assertEquals('`table_name`.`column_name`', $adapterMysql->escapeColumn('tableName.column#Name'));
+        $this->assertEquals('`sha256_hash`', $adapterMysql->escapeColumn('sha256Hash'));
+        $this->assertEquals('`oauth2_client_id`', $adapterMysql->escapeColumn('oauth2Client', true));
+        $this->assertEquals('`oauth2_client`.`sha256_hash`', $adapterMysql->escapeColumn('oauth2Client.sha256#Hash'));
     }
 
     public function testEscapeValue()
@@ -155,6 +164,7 @@ class AdapterMysqlTest extends TestCase
         $this->assertEquals(Placeholder::placeholder->getAdapterVersion(AdapterType::mysql), $adapterMysql->escapeValue(Placeholder::placeholder));
         $sismaDateTime = new SismaDateTime();
         $this->assertEquals($sismaDateTime->format('Y-m-d H:i:s'), $adapterMysql->escapeValue($sismaDateTime));
+        $this->assertEquals('{"key":"value"}', $adapterMysql->escapeValue(new SismaJson(['key' => 'value'])));
         $baseSample = new BaseSample();
         $baseSample->id = 1;
         $this->assertEquals('1', $adapterMysql->escapeValue($baseSample));
@@ -406,12 +416,227 @@ class AdapterMysqlTest extends TestCase
         $this->assertStringContainsString('`column_two`', $result);
     }
 
+    public function testEscapeJsonPath()
+    {
+        $adapterMysql = new AdapterMysql();
+        $this->assertEquals('?', $adapterMysql->escapeJsonPath(Placeholder::placeholder));
+        $this->assertEquals("'$'", $adapterMysql->escapeJsonPath('$'));
+        $this->assertEquals("'$.color'", $adapterMysql->escapeJsonPath('$.color'));
+        $this->assertEquals("'$.sizes[0].label_text'", $adapterMysql->escapeJsonPath('$.sizes[0].label_text'));
+    }
+
+    public function testEscapeJsonPathWithInvalidPath()
+    {
+        $adapterMysql = new AdapterMysql();
+        foreach (['color', '$.', '$.1color', "$.color' OR '1'='1", '$."two words"', '$.*', '$[*]', '$**.color', '$.color[-1]'] as $invalidPath) {
+            try {
+                $adapterMysql->escapeJsonPath($invalidPath);
+                $this->fail('Invalid JSON path accepted: ' . $invalidPath);
+            } catch (AdapterException $exception) {
+                $this->assertStringContainsString('Invalid JSON path', $exception->getMessage());
+            }
+        }
+    }
+
+    public function testOpJsonExtract()
+    {
+        $adapterMysql = new AdapterMysql();
+        $this->assertEquals("JSON_UNQUOTE( JSON_EXTRACT( `attributes`, '$.color' ) )", $adapterMysql->opJsonExtract('attributes', '$.color', JsonValueType::string));
+        $this->assertEquals("CAST( JSON_UNQUOTE( JSON_EXTRACT( `attributes`, '$.quantity' ) ) AS SIGNED )", $adapterMysql->opJsonExtract('attributes', '$.quantity', JsonValueType::integer));
+        $this->assertEquals("CAST( JSON_UNQUOTE( JSON_EXTRACT( `attributes`, '$.price' ) ) AS DECIMAL(65,30) )", $adapterMysql->opJsonExtract('attributes', '$.price', JsonValueType::decimal));
+        $this->assertEquals("( JSON_UNQUOTE( JSON_EXTRACT( `attributes`, '$.onSale' ) ) = 'true' )", $adapterMysql->opJsonExtract('attributes', '$.onSale', JsonValueType::boolean));
+        $this->assertEquals("JSON_EXTRACT( `attributes`, '$.tags' )", $adapterMysql->opJsonExtract('attributes', '$.tags', JsonValueType::json));
+        $this->assertEquals("JSON_UNQUOTE( JSON_EXTRACT( `product_attributes`, ? ) )", $adapterMysql->opJsonExtract('productAttributes', Placeholder::placeholder, JsonValueType::string));
+        $this->assertEquals("JSON_UNQUOTE( JSON_EXTRACT( `attributes`, '$.color' ) ) as `main_color`", $adapterMysql->opJsonExtract('attributes', '$.color', JsonValueType::string, 'mainColor'));
+    }
+
+    public function testOpJsonCondition()
+    {
+        $adapterMysql = new AdapterMysql();
+        $this->assertEquals("JSON_UNQUOTE( JSON_EXTRACT( `attributes`, '$.color' ) ) = ?", $adapterMysql->opJsonCondition('attributes', '$.color', ComparisonOperator::equal, Placeholder::placeholder, JsonValueType::string));
+        $this->assertEquals("CAST( JSON_UNQUOTE( JSON_EXTRACT( `attributes`, '$.price' ) ) AS DECIMAL(65,30) ) > ?", $adapterMysql->opJsonCondition('attributes', '$.price', ComparisonOperator::greater, Placeholder::placeholder, JsonValueType::decimal));
+        $this->assertEquals("( JSON_UNQUOTE( JSON_EXTRACT( `attributes`, '$.onSale' ) ) = 'true' ) = ?", $adapterMysql->opJsonCondition('attributes', '$.onSale', ComparisonOperator::equal, Placeholder::placeholder, JsonValueType::boolean));
+        $this->assertEquals("JSON_UNQUOTE( JSON_EXTRACT( `attributes`, ? ) ) = ?", $adapterMysql->opJsonCondition('attributes', Placeholder::placeholder, ComparisonOperator::equal, Placeholder::placeholder, JsonValueType::string));
+        $this->assertEquals("JSON_UNQUOTE( JSON_EXTRACT( `attributes`, '$.discount' ) ) IS NULL ", $adapterMysql->opJsonCondition('attributes', '$.discount', ComparisonOperator::isNull, Placeholder::placeholder, JsonValueType::string));
+    }
+
+    public function testOpJsonConditionWithJsonValueType()
+    {
+        $this->expectException(AdapterException::class);
+        $adapterMysql = new AdapterMysql();
+        $adapterMysql->opJsonCondition('attributes', '$.tags', ComparisonOperator::equal, Placeholder::placeholder, JsonValueType::json);
+    }
+
+    public function testOpJsonContains()
+    {
+        $adapterMysql = new AdapterMysql();
+        $this->assertEquals("JSON_CONTAINS( `attributes`, JSON_QUOTE( ? ), '$.tags' )", $adapterMysql->opJsonContains('attributes', Placeholder::placeholder, JsonValueType::string, '$.tags'));
+        $this->assertEquals("JSON_CONTAINS( `attributes`, CAST( ? AS CHAR ), '$.sizes' )", $adapterMysql->opJsonContains('attributes', Placeholder::placeholder, JsonValueType::integer, '$.sizes'));
+        $this->assertEquals("JSON_CONTAINS( `attributes`, CAST( ? AS CHAR ), '$.prices' )", $adapterMysql->opJsonContains('attributes', Placeholder::placeholder, JsonValueType::decimal, '$.prices'));
+        $this->assertEquals("JSON_CONTAINS( `attributes`, IF( ?, 'true', 'false' ), '$.flags' )", $adapterMysql->opJsonContains('attributes', Placeholder::placeholder, JsonValueType::boolean, '$.flags'));
+        $this->assertEquals("JSON_CONTAINS( `attributes`, ? )", $adapterMysql->opJsonContains('attributes', Placeholder::placeholder, JsonValueType::json));
+        $this->assertEquals("JSON_CONTAINS( `attributes`, ?, ? )", $adapterMysql->opJsonContains('attributes', Placeholder::placeholder, JsonValueType::json, Placeholder::placeholder));
+    }
+
+    public function testOpJsonContainsPath()
+    {
+        $adapterMysql = new AdapterMysql();
+        $this->assertEquals("JSON_CONTAINS_PATH( `attributes`, 'one', '$.discount' )", $adapterMysql->opJsonContainsPath('attributes', '$.discount'));
+        $this->assertEquals("JSON_CONTAINS_PATH( `attributes`, 'one', ? )", $adapterMysql->opJsonContainsPath('attributes', Placeholder::placeholder));
+    }
+
+    public function testOpJsonIsNull()
+    {
+        $adapterMysql = new AdapterMysql();
+        $this->assertEquals("CAST( JSON_TYPE( JSON_EXTRACT( `attributes`, '$.discount' ) ) AS BINARY ) = 'NULL'", $adapterMysql->opJsonIsNull('attributes', '$.discount'));
+        $this->assertEquals("CAST( JSON_TYPE( JSON_EXTRACT( `attributes`, ? ) ) AS BINARY ) = 'NULL'", $adapterMysql->opJsonIsNull('attributes', Placeholder::placeholder));
+    }
+
     public function testParseSelect()
     {
         $adapterMysql = new AdapterMysql();
         $this->assertEquals('SELECT * FROM `table_name` WHERE `table_name`.`id` = 1 ', $adapterMysql->parseSelect(false, ['*'], '`table_name`', ['`table_name`.`id` = 1'], [], [], [], 0, 0));
-        $this->assertEquals('SELECT DISTINCT `table_name`.`column_name_one`,`table_name`.`column_name_two` FROM `table_name` WHERE `table_name`.`id` = 1 GROUP_BY `table_name`.`column_name_one` HAVING `value` ORDER BY `table_name`.`id` ASC LIMIT 10 OFFSET 1 ',
+        $this->assertEquals('SELECT DISTINCT `table_name`.`column_name_one`,`table_name`.`column_name_two` FROM `table_name` WHERE `table_name`.`id` = 1 GROUP BY `table_name`.`column_name_one` HAVING `value` ORDER BY `table_name`.`id` ASC LIMIT 10 OFFSET 1 ',
                 $adapterMysql->parseSelect(true, ['`table_name`.`column_name_one`', '`table_name`.`column_name_two`'], '`table_name`', ['`table_name`.`id` = 1'], ['`table_name`.`column_name_one`'], ['`value`'], ['`table_name`.`id` ASC'], 1, 10));
+    }
+
+    public function testBuildJoinOnForeignKey()
+    {
+        $adapterMysql = new AdapterMysql();
+        $joinMetadata = $adapterMysql->buildJoinOnForeignKey(JoinType::left, 'parentSelfReferencedSample', SelfReferencedSample::class, '`self_referenced_sample`');
+        $this->assertSame('`parent_self_referenced_sample`', $joinMetadata['alias']);
+        $this->assertSame('parentSelfReferencedSample', $joinMetadata['aliasPath']);
+        $this->assertSame('`self_referenced_sample`.`parent_self_referenced_sample_id` = `parent_self_referenced_sample`.id', $joinMetadata['on']);
+    }
+
+    public function testBuildJoinedColumns()
+    {
+        $adapterMysql = new AdapterMysql();
+        $this->assertSame([
+            '`parent_self_referenced_sample`.`id` AS parentSelfReferencedSample__id',
+            '`parent_self_referenced_sample`.`parent_self_referenced_sample_id` AS parentSelfReferencedSample__parentSelfReferencedSample',
+            '`parent_self_referenced_sample`.`base_sample_id` AS parentSelfReferencedSample__baseSample',
+            '`parent_self_referenced_sample`.`text` AS parentSelfReferencedSample__text',
+            '`parent_self_referenced_sample`.`nullable_text` AS parentSelfReferencedSample__nullableText',
+                ], $adapterMysql->buildJoinedColumns('parentSelfReferencedSample', SelfReferencedSample::class));
+    }
+
+    public function testSelectWithJoinAndConditionsOnColumnsOfJoinedTable()
+    {
+        $adapterMysql = new AdapterMysql();
+        $query = new Query($adapterMysql);
+        $query->setTable(SelfReferencedSample::class)
+                ->appendJoinOnForeignKey(JoinType::left, 'parentSelfReferencedSample', SelfReferencedSample::class)
+                ->setWhere()
+                ->appendCondition('id', ComparisonOperator::equal)
+                ->appendAnd()
+                ->appendCondition('parentSelfReferencedSample.text', ComparisonOperator::equal)
+                ->close();
+        $this->assertSame('SELECT `self_referenced_sample`.* FROM `self_referenced_sample` LEFT JOIN `self_referenced_sample` AS `parent_self_referenced_sample` ON `self_referenced_sample`.`parent_self_referenced_sample_id` = `parent_self_referenced_sample`.id WHERE `self_referenced_sample`.`id` = ? AND `parent_self_referenced_sample`.`text` = ? ', $query->getCommandToExecute());
+    }
+
+    public function testSelectWithInSubqueryCondition()
+    {
+        $adapterMysql = new AdapterMysql();
+        $subquery = new Query($adapterMysql);
+        $subquery->setTable(SelfReferencedSample::class)
+                ->setColumn('parent_self_referenced_sample_id')
+                ->setWhere()
+                ->appendCondition('text', ComparisonOperator::like);
+        $query = new Query($adapterMysql);
+        $query->setTable(SelfReferencedSample::class)
+                ->setWhere()
+                ->appendCondition('id', ComparisonOperator::in, $subquery)
+                ->close();
+        $this->assertSame('SELECT `self_referenced_sample`.* FROM `self_referenced_sample` WHERE `self_referenced_sample`.`id` IN (SELECT `parent_self_referenced_sample_id` FROM `self_referenced_sample` WHERE `self_referenced_sample`.`text` LIKE ? ) ', $query->getCommandToExecute());
+    }
+
+    public function testSelectWithScalarSubqueryCondition()
+    {
+        $adapterMysql = new AdapterMysql();
+        $subquery = new Query($adapterMysql);
+        $subquery->setTable(SelfReferencedSample::class)
+                ->setAVG('id');
+        $query = new Query($adapterMysql);
+        $query->setTable(SelfReferencedSample::class)
+                ->setWhere()
+                ->appendCondition('id', ComparisonOperator::greater, $subquery)
+                ->close();
+        $this->assertSame('SELECT `self_referenced_sample`.* FROM `self_referenced_sample` WHERE `self_referenced_sample`.`id` > (SELECT AVG(`id`) FROM `self_referenced_sample`  ) ', $query->getCommandToExecute());
+    }
+
+    public function testSelectWithExistsCondition()
+    {
+        $adapterMysql = new AdapterMysql();
+        $subquery = new Query($adapterMysql);
+        $subquery->setTable(SelfReferencedSample::class, 'son')
+                ->setWhere()
+                ->appendCondition('parentSelfReferencedSample', ComparisonOperator::equal, 'self_referenced_sample.id', true);
+        $query = new Query($adapterMysql);
+        $query->setTable(SelfReferencedSample::class)
+                ->setWhere()
+                ->appendNot()
+                ->appendExistsCondition($subquery)
+                ->close();
+        $this->assertSame('SELECT `self_referenced_sample`.* FROM `self_referenced_sample` WHERE NOT EXISTS (SELECT `son`.* FROM `self_referenced_sample` as `son` WHERE `son`.`parent_self_referenced_sample_id` = self_referenced_sample.id ) ', $query->getCommandToExecute());
+    }
+
+    public function testSelectWithJoinOnSubquery()
+    {
+        $adapterMysql = new AdapterMysql();
+        $subquery = new Query($adapterMysql);
+        $subquery->setTable(SelfReferencedSample::class)
+                ->setCount('')
+                ->appendColumn('parent_self_referenced_sample_id')
+                ->setGroupBy(['parent_self_referenced_sample_id']);
+        $query = new Query($adapterMysql);
+        $query->setTable(SelfReferencedSample::class)
+                ->appendJoinOnSubquery(JoinType::inner, $subquery, 'sonCount', 'self_referenced_sample.id = son_count.parent_self_referenced_sample_id')
+                ->setWhere()
+                ->appendCondition('son_count._numrows', ComparisonOperator::greaterOrEqual)
+                ->close();
+        $this->assertSame('SELECT `self_referenced_sample`.* FROM `self_referenced_sample` INNER JOIN (SELECT COUNT(*) as _numrows,parent_self_referenced_sample_id FROM `self_referenced_sample`  GROUP BY `parent_self_referenced_sample_id` ) AS `son_count` ON self_referenced_sample.id = son_count.parent_self_referenced_sample_id WHERE `son_count`.`_numrows` >= ? ', $query->getCommandToExecute());
+    }
+
+    public function testSelectWithCrossJoin()
+    {
+        $adapterMysql = new AdapterMysql();
+        $query = new Query($adapterMysql);
+        $query->setTable('size')
+                ->appendJoin(JoinType::cross, 'color', 'color', '')
+                ->close();
+        $this->assertSame('SELECT `size`.* FROM `size` CROSS JOIN `color` AS `color`  ', $query->getCommandToExecute());
+    }
+
+    public function testSelectWithTableAliasQualifiesWhereConditions()
+    {
+        $adapterMysql = new AdapterMysql();
+        $query = new Query($adapterMysql);
+        $query->setTable('event', 'parentEvent')
+                ->setWhere()
+                ->appendConditionOnEncryptedColumn('secret', 'secretInitializationVector', ComparisonOperator::equal)
+                ->appendAnd()
+                ->appendFulltextCondition(['title', 'body'])
+                ->appendAnd()
+                ->appendJsonCondition('attributes', '$.price', ComparisonOperator::greater)
+                ->appendAnd()
+                ->appendJsonContainsCondition('attributes', JsonValueType::string)
+                ->appendAnd()
+                ->appendJsonPathExistsCondition('attributes', '$.discount')
+                ->appendAnd()
+                ->appendJsonNullCondition('attributes', '$.discount')
+                ->setGroupBy(['website'])
+                ->setHaving()
+                ->appendJsonCondition('attributes', '$.price', ComparisonOperator::greater)
+                ->close();
+        $this->assertSame("SELECT `parent_event`.* FROM `event` as `parent_event` WHERE "
+                . "AES_DECRYPT( FROM_BASE64( `parent_event`.`secret` ), ?, UNHEX( HEX( `parent_event`.`secret_initialization_vector` ) ) ) = ? "
+                . "AND MATCH (`parent_event`.`title`,`parent_event`.`body`) AGAINST (? IN NATURAL LANGUAGE MODE) "
+                . "AND JSON_UNQUOTE( JSON_EXTRACT( `parent_event`.`attributes`, '$.price' ) ) > ? "
+                . "AND JSON_CONTAINS( `parent_event`.`attributes`, JSON_QUOTE( ? ) ) "
+                . "AND JSON_CONTAINS_PATH( `parent_event`.`attributes`, 'one', '$.discount' ) "
+                . "AND CAST( JSON_TYPE( JSON_EXTRACT( `parent_event`.`attributes`, '$.discount' ) ) AS BINARY ) = 'NULL' "
+                . "GROUP BY `website` HAVING JSON_UNQUOTE( JSON_EXTRACT( `attributes`, '$.price' ) ) > ? ", $query->getCommandToExecute());
     }
 
     public function testParseInsert()
@@ -538,6 +763,50 @@ class AdapterMysqlTest extends TestCase
             7 => DataType::typeNull,
         ];
         $this->assertInstanceOf(ResultSetMysql::class, $adapterMysql->select('', $bindValues, $bindTypes));
+    }
+
+    public function testSelectWithSismaJson()
+    {
+        $sismaJson = new SismaJson(['key' => 'value']);
+        $pdoStatementMock = $this->createMock(\PDOStatement::class);
+        $pdoStatementMock->method('execute');
+        $matcher = $this->exactly(2);
+        $pdoStatementMock->expects($matcher)
+                ->method('bindParam')
+                ->willReturnCallback(function ($key, $value, $type) use ($matcher) {
+                    $this->assertEquals($key, $matcher->numberOfInvocations());
+                    $this->assertEquals($type, \PDO::PARAM_STR);
+                    return true;
+                });
+        $this->connectionMock->method('prepare')
+                ->willReturn($pdoStatementMock);
+        $adapterMysql = new AdapterMysql();
+        $bindValues = [
+            0 => '{"key":"value"}',
+            1 => $sismaJson,
+        ];
+        $bindTypes = [
+            0 => DataType::typeJson,
+        ];
+        $this->assertInstanceOf(ResultSetMysql::class, $adapterMysql->select('', $bindValues, $bindTypes));
+    }
+
+    public function testSelectWithBooleanBoundAsJson()
+    {
+        $this->expectException(AdapterException::class);
+        $this->connectionMock->method('prepare')
+                ->willReturn($this->createStub(\PDOStatement::class));
+        $adapterMysql = new AdapterMysql();
+        $adapterMysql->select('', [true], [DataType::typeJson]);
+    }
+
+    public function testSelectWithArrayBoundAsJson()
+    {
+        $this->expectException(AdapterException::class);
+        $this->connectionMock->method('prepare')
+                ->willReturn($this->createStub(\PDOStatement::class));
+        $adapterMysql = new AdapterMysql();
+        $adapterMysql->select('', [['key' => 'value']], [DataType::typeJson]);
     }
 
     public function testExecuteTrue()
@@ -671,9 +940,35 @@ class AdapterMysqlTest extends TestCase
                 ->willReturn('1');
         AdapterMysql::setConnection($connectionMock);
         $adapterMysql = new AdapterMysql();
-        $this->assertEquals('1', $adapterMysql->lastInsertId(''));
-        AdapterMysql::setConnection(null);
-        $this->assertEquals(-1, $adapterMysql->lastInsertId(''));
+        $this->assertSame(1, $adapterMysql->lastInsertId());
+    }
+
+    public function testLastInsertIdWithoutConnection()
+    {
+        $adapterMysql = $this->createAdapterWithUnavailableConnection();
+        $this->expectException(AdapterException::class);
+        $adapterMysql->lastInsertId();
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('invalidLastInsertIdProvider')]
+    public function testInvalidLastInsertId(string|false $lastInsertId)
+    {
+        $connectionStub = $this->createStub(\PDO::class);
+        $connectionStub->method('lastInsertId')
+                ->willReturn($lastInsertId);
+        AdapterMysql::setConnection($connectionStub);
+        $adapterMysql = new AdapterMysql();
+        $this->expectException(AdapterException::class);
+        $adapterMysql->lastInsertId();
+    }
+
+    public static function invalidLastInsertIdProvider(): array
+    {
+        return [
+            'no auto increment' => ['0'],
+            'unsupported by driver' => [false],
+            'beyond integer range' => ['18446744073709551615'],
+        ];
     }
 
     public function testBeginTransaction()
@@ -685,7 +980,7 @@ class AdapterMysqlTest extends TestCase
         AdapterMysql::setConnection($connectionMock);
         $adapterMysql = new AdapterMysql();
         $this->assertTrue($adapterMysql->beginTransaction());
-        AdapterMysql::setConnection(null);
+        $adapterMysql = $this->createAdapterWithUnavailableConnection();
         $this->assertfalse($adapterMysql->beginTransaction());
     }
 
@@ -698,7 +993,7 @@ class AdapterMysqlTest extends TestCase
         AdapterMysql::setConnection($connectionMock);
         $adapterMysql = new AdapterMysql();
         $this->assertTrue($adapterMysql->commitTransaction());
-        AdapterMysql::setConnection(null);
+        $adapterMysql = $this->createAdapterWithUnavailableConnection();
         $this->assertFalse($adapterMysql->commitTransaction());
     }
 
@@ -711,7 +1006,7 @@ class AdapterMysqlTest extends TestCase
         AdapterMysql::setConnection($connectionMock);
         $adapterMysql = new AdapterMysql();
         $this->assertTrue($adapterMysql->rollbackTransaction());
-        AdapterMysql::setConnection(null);
+        $adapterMysql = $this->createAdapterWithUnavailableConnection();
         $this->assertFalse($adapterMysql->rollbackTransaction());
     }
 
@@ -724,7 +1019,7 @@ class AdapterMysqlTest extends TestCase
         AdapterMysql::setConnection($connectionMock);
         $adapterMysql = new AdapterMysql();
         $this->assertEquals('error message', $adapterMysql->getLastErrorMsg());
-        AdapterMysql::setConnection(null);
+        $adapterMysql = $this->createAdapterWithUnavailableConnection();
         $this->assertEquals('', $adapterMysql->getLastErrorMsg());
     }
 
@@ -737,7 +1032,83 @@ class AdapterMysqlTest extends TestCase
         AdapterMysql::setConnection($connectionMock);
         $adapterMysql = new AdapterMysql();
         $this->assertEquals('code', $adapterMysql->getLastErrorCode());
+        $adapterMysql = $this->createAdapterWithUnavailableConnection();
+        $this->assertSame('-1', $adapterMysql->getLastErrorCode());
+    }
+
+    public function testGetLastErrorCodeBeforeAnyOperation()
+    {
+        $connectionMock = $this->createStub(\PDO::class);
+        $connectionMock->method('errorCode')
+                ->willReturn(null);
+        AdapterMysql::setConnection($connectionMock);
+        $adapterMysql = new AdapterMysql();
+        $this->assertSame('', $adapterMysql->getLastErrorCode());
+    }
+
+    public function testCloseReleasesConnection()
+    {
+        $adapterMysql = new AdapterMysql();
+        $adapterMysql->close();
+        $this->assertSame('-1', $adapterMysql->getLastErrorCode());
+    }
+
+    public function testOperationAfterCloseReconnects()
+    {
+        $connectionStub = $this->createStub(\PDO::class);
+        $connectionStub->method('beginTransaction')
+                ->willReturn(true);
+        $adapterMysql = $this->createAdapterConnectingTo($connectionStub);
+        $this->assertTrue($adapterMysql->beginTransaction());
+        $adapterMysql->close();
+        $this->assertTrue($adapterMysql->beginTransaction());
+        $this->assertSame(2, $adapterMysql->openedConnections);
+    }
+
+    public function testOperationAfterCloseByAnotherAdapterReconnects()
+    {
+        $connectionStub = $this->createStub(\PDO::class);
+        $connectionStub->method('beginTransaction')
+                ->willReturn(true);
+        $closingAdapter = $this->createAdapterConnectingTo($connectionStub);
+        $otherAdapter = $this->createAdapterConnectingTo($connectionStub);
+        $this->assertTrue($closingAdapter->beginTransaction());
+        $this->assertTrue($otherAdapter->beginTransaction());
+        $closingAdapter->close();
+        $this->assertTrue($otherAdapter->beginTransaction());
+        $this->assertSame(2, $otherAdapter->openedConnections);
+    }
+
+    private function createAdapterWithUnavailableConnection(): AdapterMysql
+    {
         AdapterMysql::setConnection(null);
-        $this->assertEquals(-1, $adapterMysql->getLastErrorCode());
+        return new class extends AdapterMysql {
+
+            #[\Override]
+            public function connect(array $options = []): void
+            {
+            }
+        };
+    }
+
+    private function createAdapterConnectingTo(\PDO $connection): AdapterMysql
+    {
+        AdapterMysql::setConnection(null);
+        return new class($connection) extends AdapterMysql {
+
+            public int $openedConnections = 0;
+
+            public function __construct(private \PDO $connectionToOpen)
+            {
+                parent::__construct();
+            }
+
+            #[\Override]
+            public function connect(array $options = []): void
+            {
+                $this->openedConnections++;
+                self::setConnection($this->connectionToOpen);
+            }
+        };
     }
 }

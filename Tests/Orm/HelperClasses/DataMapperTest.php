@@ -54,6 +54,7 @@ use SismaFramework\TestsApplication\Entities\DependentEntityOne;
 use SismaFramework\TestsApplication\Entities\DependentEntityTwo;
 use SismaFramework\TestsApplication\Entities\EntityWithEncryptedPropertyOne;
 use SismaFramework\TestsApplication\Entities\EntityWithEncryptedPropertyTwo;
+use SismaFramework\TestsApplication\Entities\EntityWithNullableEncryptedProperty;
 use SismaFramework\TestsApplication\Entities\EntityWithTwoCollection;
 use SismaFramework\TestsApplication\Entities\SimpleEntity;
 use SismaFramework\TestsApplication\Entities\SubdependentEntity;
@@ -79,6 +80,7 @@ class DataMapperTest extends TestCase
                     ['defaultPrimaryKeyPropertyName', 'id'],
                     ['developmentEnvironment', false],
                     ['encryptionPassphrase', 'encryption-key'],
+                    ['encryptedPropertyInitializationVectorSuffix', 'InitializationVector'],
                     ['encryptionAlgorithm', 'AES-256-CBC'],
                     ['entityNamespace', 'TestsApplication\\Entities\\'],
                     ['entityPath', 'TestsApplication' . DIRECTORY_SEPARATOR . 'Entities' . DIRECTORY_SEPARATOR],
@@ -122,6 +124,14 @@ class DataMapperTest extends TestCase
         $this->queryMock = $this->createStub(Query::class);
     }
 
+    private function initializeQueryStub(): void
+    {
+        $this->initializeBaseAdapterMock();
+        $this->queryMock = $this->createStub(Query::class);
+        $this->queryMock->method('getCommandToExecute')
+                ->willReturn('query');
+    }
+
     private function createDataMapperWithMockedAdapter(?ProcessedEntitiesCollection $processedEntitiesCollection = null): DataMapper
     {
         $transactionManager = new TransactionManager($this->baseAdapterMock, $processedEntitiesCollection);
@@ -156,7 +166,7 @@ class DataMapperTest extends TestCase
                             break;
                         case 3:
                             $this->assertEquals('', $param1);
-                            $this->assertEquals([1, 1, null, 1, '2020-01-02 00:00:00', '2020-01-02', '10:25:31', '2020-01-01 00:00:00', '2020-01-01', '10:31:25', null, null, null, 'T', 'O', null, "base sample", "base sample", null, null, 1], $param2);
+                            $this->assertEquals([1, 1, null, 1, '2020-01-02 00:00:00', '2020-01-02', '10:25:31', '2020-01-01 00:00:00', '2020-01-01', '10:31:25', null, null, null, '{"name":"base sample","tags":["one","two"]}', null, 'T', 'O', null, "base sample", "base sample", null, null, 1], $param2);
                             $this->assertEquals([
                                 DataType::typeEntity,
                                 DataType::typeEntity,
@@ -171,6 +181,8 @@ class DataMapperTest extends TestCase
                                 DataType::typeDate,
                                 DataType::typeDate,
                                 DataType::typeDate,
+                                DataType::typeJson,
+                                DataType::typeJson,
                                 DataType::typeEnumeration,
                                 DataType::typeEnumeration,
                                 DataType::typeEnumeration,
@@ -227,7 +239,7 @@ class DataMapperTest extends TestCase
                             break;
                         case 3:
                             $this->assertEquals('', $param1);
-                            $this->assertEquals([1, 1, null, 2, '2020-01-02 00:00:00', '2020-01-02', '10:25:31', '2020-01-01 00:00:00', '2020-01-01', '10:31:25', null, null, null, 'T', 'O', null, "base sample", "base sample", null, null, 1], $param2);
+                            $this->assertEquals([1, 1, null, 2, '2020-01-02 00:00:00', '2020-01-02', '10:25:31', '2020-01-01 00:00:00', '2020-01-01', '10:31:25', null, null, null, '{"name":"base sample","tags":["one","two"]}', null, 'T', 'O', null, "base sample", "base sample", null, null, 1], $param2);
                             $this->assertEquals([
                                 DataType::typeEntity,
                                 DataType::typeEntity,
@@ -242,6 +254,8 @@ class DataMapperTest extends TestCase
                                 DataType::typeDate,
                                 DataType::typeDate,
                                 DataType::typeDate,
+                                DataType::typeJson,
+                                DataType::typeJson,
                                 DataType::typeEnumeration,
                                 DataType::typeEnumeration,
                                 DataType::typeEnumeration,
@@ -296,7 +310,7 @@ class DataMapperTest extends TestCase
                             break;
                         case 2:
                             $this->assertEquals('', $param1);
-                            $this->assertEquals([2, 2, null, 3, '2020-01-02 00:00:00', '2020-01-02', '10:25:31', '2020-01-01 00:00:00', '2020-01-01', '10:31:25', null, null, null, 'T', 'O', null, "base sample", "base sample", null, null, 1], $param2);
+                            $this->assertEquals([2, 2, null, 3, '2020-01-02 00:00:00', '2020-01-02', '10:25:31', '2020-01-01 00:00:00', '2020-01-01', '10:31:25', null, null, null, '{"name":"base sample","tags":["one","two"]}', null, 'T', 'O', null, "base sample", "base sample", null, null, 1], $param2);
                             $this->assertEquals([
                                 DataType::typeEntity,
                                 DataType::typeEntity,
@@ -311,6 +325,8 @@ class DataMapperTest extends TestCase
                                 DataType::typeDate,
                                 DataType::typeDate,
                                 DataType::typeDate,
+                                DataType::typeJson,
+                                DataType::typeJson,
                                 DataType::typeEnumeration,
                                 DataType::typeEnumeration,
                                 DataType::typeEnumeration,
@@ -372,7 +388,7 @@ class DataMapperTest extends TestCase
                             break;
                         case 3:
                             $this->assertEquals('', $param1);
-                            $this->assertEquals([1, 1, null, 1, '2020-01-02 00:00:00', '2020-01-02', '10:25:31', '2020-01-01 00:00:00', '2020-01-01', '10:31:25', null, null, null, 'T', 'O', null, "base sample", "base sample", null, null, 1, 2], $param2);
+                            $this->assertEquals([1, 1, null, 1, '2020-01-02 00:00:00', '2020-01-02', '10:25:31', '2020-01-01 00:00:00', '2020-01-01', '10:31:25', null, null, null, '{"name":"base sample","tags":["one","two"]}', null, 'T', 'O', null, "base sample", "base sample", null, null, 1, 2], $param2);
                             $this->assertEquals([
                                 DataType::typeEntity,
                                 DataType::typeEntity,
@@ -387,6 +403,8 @@ class DataMapperTest extends TestCase
                                 DataType::typeDate,
                                 DataType::typeDate,
                                 DataType::typeDate,
+                                DataType::typeJson,
+                                DataType::typeJson,
                                 DataType::typeEnumeration,
                                 DataType::typeEnumeration,
                                 DataType::typeEnumeration,
@@ -447,7 +465,7 @@ class DataMapperTest extends TestCase
                             break;
                         case 3:
                             $this->assertEquals('', $param1);
-                            $this->assertEquals([1, 1, null, 2, '2020-01-02 00:00:00', '2020-01-02', '10:25:31', '2020-01-01 00:00:00', '2020-01-01', '10:31:25', null, null, null, 'T', 'O', null, "base sample", "base sample", null, null, 1, 3], $param2);
+                            $this->assertEquals([1, 1, null, 2, '2020-01-02 00:00:00', '2020-01-02', '10:25:31', '2020-01-01 00:00:00', '2020-01-01', '10:31:25', null, null, null, '{"name":"base sample","tags":["one","two"]}', null, 'T', 'O', null, "base sample", "base sample", null, null, 1, 3], $param2);
                             $this->assertEquals([
                                 DataType::typeEntity,
                                 DataType::typeEntity,
@@ -462,6 +480,8 @@ class DataMapperTest extends TestCase
                                 DataType::typeDate,
                                 DataType::typeDate,
                                 DataType::typeDate,
+                                DataType::typeJson,
+                                DataType::typeJson,
                                 DataType::typeEnumeration,
                                 DataType::typeEnumeration,
                                 DataType::typeEnumeration,
@@ -518,7 +538,7 @@ class DataMapperTest extends TestCase
                             break;
                         case 2:
                             $this->assertEquals('', $param1);
-                            $this->assertEquals([1, 1, null, 2, '2020-01-02 00:00:00', '2020-01-02', '10:25:31', '2020-01-01 00:00:00', '2020-01-01', '10:31:25', null, null, null, 'T', 'O', null, "base sample", "base sample", null, null, 1, 3], $param2);
+                            $this->assertEquals([1, 1, null, 2, '2020-01-02 00:00:00', '2020-01-02', '10:25:31', '2020-01-01 00:00:00', '2020-01-01', '10:31:25', null, null, null, '{"name":"base sample","tags":["one","two"]}', null, 'T', 'O', null, "base sample", "base sample", null, null, 1, 3], $param2);
                             $this->assertEquals([
                                 DataType::typeEntity,
                                 DataType::typeEntity,
@@ -533,6 +553,8 @@ class DataMapperTest extends TestCase
                                 DataType::typeDate,
                                 DataType::typeDate,
                                 DataType::typeDate,
+                                DataType::typeJson,
+                                DataType::typeJson,
                                 DataType::typeEnumeration,
                                 DataType::typeEnumeration,
                                 DataType::typeEnumeration,
@@ -704,208 +726,157 @@ class DataMapperTest extends TestCase
 
     public function testSaveNewEntityWithEncryptedPropertyOne()
     {
-        $this->initializeMock();
-        $initializationVector = null;
-        $propertyValueOne = 'test-value-one';
-        $propertyValueTwo = 'test-value-two';
-        $propertyValueThree = 'test-value-three';
-        $matcherOne = $this->exactly(2);
-        $this->baseAdapterMock->expects($matcherOne)
-                ->method('execute')
-                ->willReturnCallback(function ($param1, $param2, $param3) use ($propertyValueOne, $propertyValueTwo, $propertyValueThree, $matcherOne, &$initializationVector) {
-                    $this->assertEquals('query', $param1);
-                    switch ($matcherOne->numberOfInvocations()) {
-                        case 1:
-                            $this->assertCount(3, $param2);
-                            $this->assertEquals([DataType::typeBinary, DataType::typeString, DataType::typeString], $param3);
-                            $initializationVector = $param2[0];
-                            $this->assertNotNull($initializationVector);
-                            $encryptedPropertyValueOne = Encryptor::encryptString($propertyValueOne, $initializationVector);
-                            $encryptedPropertyValueTwo = Encryptor::encryptString($propertyValueTwo, $initializationVector);
-                            $this->assertEquals($encryptedPropertyValueOne, $param2[1]);
-                            $this->assertEquals($encryptedPropertyValueTwo, $param2[2]);
-                            break;
-                        case 2:
-                            $this->assertCount(4, $param2);
-                            $this->assertEquals([DataType::typeBinary, DataType::typeString, DataType::typeString, DataType::typeInteger], $param3);
-                            $this->assertEquals($initializationVector, $param2[0]);
-                            $encryptedPropertyValueOne = Encryptor::encryptString($propertyValueOne, $initializationVector);
-                            $encryptedPropertyValueThree = Encryptor::encryptString($propertyValueThree, $initializationVector);
-                            $this->assertEquals($encryptedPropertyValueOne, $param2[1]);
-                            $this->assertEquals($encryptedPropertyValueThree, $param2[2]);
-                    }
-                    return true;
-                });
-        $this->baseAdapterMock->expects($this->once())
-                ->method('lastInsertId')
-                ->willReturn(1);
-        $matcherTwo = $this->exactly(4);
-        $this->queryMock->expects($matcherTwo)
-                ->method('hasColumn')
-                ->willReturnCallback(function ($column, $foreignKey) use ($matcherTwo) {
-                    $this->assertFalse($foreignKey);
-                    $this->assertEquals('initializationVector', $column);
-                    switch ($matcherTwo->numberOfInvocations()) {
-                        case 1:
-                        case 3:
-                            return false;
-                        case 2:
-                        case 4:
-                            return true;
-                    }
-                });
-        $matcherThree = $this->exactly(6);
-        $this->queryMock->expects($matcherThree)
-                ->method('appendColumnValue')
-                ->willReturnCallback(function ($column, $value, $foreignKey) use ($matcherThree) {
-                    $this->assertEquals(Placeholder::placeholder, $value);
-                    $this->assertFalse($foreignKey);
-                    switch ($matcherThree->numberOfInvocations()) {
-                        case 1:
-                            $this->assertEquals('initializationVector', $column);
-                            break;
-                        case 2:
-                            $this->assertEquals('encryptedPropertyOne', $column);
-                            break;
-                        case 3:
-                            $this->assertEquals('encryptedPropertyTwo', $column);
-                            break;
-                        case 4:
-                            $this->assertEquals('initializationVector', $column);
-                            break;
-                        case 5:
-                            $this->assertEquals('encryptedPropertyOne', $column);
-                            break;
-                        case 6:
-                            $this->assertEquals('encryptedPropertyTwo', $column);
-                            break;
-                    }
-                    return $this->queryMock;
-                });
-        $matcherFour = $this->exactly(2);
-        $this->queryMock->expects($matcherFour)
-                ->method('getCommandToExecute')
-                ->willReturnCallback(function ($cmdType) use ($matcherFour) {
-                    switch ($matcherFour->numberOfInvocations()) {
-                        case 1:
-                            $this->assertEquals(Statement::insert, $cmdType);
-                            break;
-                        case 2:
-                            $this->assertEquals(Statement::update, $cmdType);
-                            break;
-                    }
-                    return 'query';
-                });
-        $entityWithEncryptedPropertyOne = new EntityWithEncryptedPropertyOne();
-        $entityWithEncryptedPropertyOne->encryptedPropertyOne = $propertyValueOne;
-        $entityWithEncryptedPropertyOne->encryptedPropertyTwo = $propertyValueTwo;
-        $dataMapper = $this->createDataMapperWithMockedAdapter();
-        $dataMapper->save($entityWithEncryptedPropertyOne, $this->queryMock);
-        $entityWithEncryptedPropertyOne->encryptedPropertyTwo = $propertyValueThree;
-        $dataMapper->save($entityWithEncryptedPropertyOne, $this->queryMock);
+        $this->assertInsertAndUpdateOfEncryptedProperties(new EntityWithEncryptedPropertyOne());
     }
 
     public function testSaveNewEntityWithEncryptedPropertyTwo()
     {
+        $this->assertInsertAndUpdateOfEncryptedProperties(new EntityWithEncryptedPropertyTwo());
+    }
+
+    private function assertInsertAndUpdateOfEncryptedProperties(EntityWithEncryptedPropertyOne|EntityWithEncryptedPropertyTwo $entity): void
+    {
         $this->initializeMock();
-        $initializationVector = null;
+        $initializationVectors = [];
         $propertyValueOne = 'test-value-one';
         $propertyValueTwo = 'test-value-two';
         $propertyValueThree = 'test-value-three';
         $matcherOne = $this->exactly(2);
         $this->baseAdapterMock->expects($matcherOne)
                 ->method('execute')
-                ->willReturnCallback(function ($param1, $param2, $param3) use ($propertyValueOne, $propertyValueTwo, $propertyValueThree, $matcherOne, &$initializationVector) {
+                ->willReturnCallback(function ($param1, $param2, $param3) use ($propertyValueOne, $propertyValueTwo, $propertyValueThree, $matcherOne, &$initializationVectors) {
                     $this->assertEquals('query', $param1);
                     switch ($matcherOne->numberOfInvocations()) {
                         case 1:
-                            $this->assertCount(3, $param2);
-                            $this->assertEquals([DataType::typeBinary, DataType::typeString, DataType::typeString], $param3);
-                            $initializationVector = $param2[0];
-                            $this->assertNotNull($initializationVector);
-                            $encryptedPropertyValueOne = Encryptor::encryptString($propertyValueOne, $initializationVector);
-                            $encryptedPropertyValueTwo = Encryptor::encryptString($propertyValueTwo, $initializationVector);
-                            $this->assertEquals($encryptedPropertyValueOne, $param2[1]);
-                            $this->assertEquals($encryptedPropertyValueTwo, $param2[2]);
+                            $this->assertEquals([DataType::typeBinary, DataType::typeString, DataType::typeBinary, DataType::typeString], $param3);
+                            $this->assertNotEquals($param2[0], $param2[2]);
+                            $this->assertEquals(Encryptor::encryptString($propertyValueOne, $param2[0]), $param2[1]);
+                            $this->assertEquals(Encryptor::encryptString($propertyValueTwo, $param2[2]), $param2[3]);
+                            $initializationVectors = [$param2[0], $param2[2]];
                             break;
                         case 2:
-                            $this->assertCount(4, $param2);
-                            $this->assertEquals([DataType::typeBinary, DataType::typeString, DataType::typeString, DataType::typeInteger], $param3);
-                            $this->assertEquals($initializationVector, $param2[0]);
-                            $encryptedPropertyValueOne = Encryptor::encryptString($propertyValueOne, $initializationVector);
-                            $encryptedPropertyValueThree = Encryptor::encryptString($propertyValueThree, $initializationVector);
-                            $this->assertEquals($encryptedPropertyValueOne, $param2[1]);
-                            $this->assertEquals($encryptedPropertyValueThree, $param2[2]);
+                            $this->assertEquals([DataType::typeBinary, DataType::typeString, DataType::typeBinary, DataType::typeString, DataType::typeInteger], $param3);
+                            $this->assertNotEquals($initializationVectors[0], $param2[0]);
+                            $this->assertNotEquals($initializationVectors[1], $param2[2]);
+                            $this->assertEquals(Encryptor::encryptString($propertyValueOne, $param2[0]), $param2[1]);
+                            $this->assertEquals(Encryptor::encryptString($propertyValueThree, $param2[2]), $param2[3]);
+                            $this->assertEquals(1, $param2[4]);
                     }
                     return true;
                 });
         $this->baseAdapterMock->expects($this->once())
                 ->method('lastInsertId')
                 ->willReturn(1);
-        $matcherTwo = $this->exactly(4);
+        $expectedColumns = ['encryptedPropertyOneInitializationVector', 'encryptedPropertyOne', 'encryptedPropertyTwoInitializationVector', 'encryptedPropertyTwo'];
+        $matcherTwo = $this->exactly(8);
         $this->queryMock->expects($matcherTwo)
-                ->method('hasColumn')
-                ->willReturnCallback(function ($column, $foreignKey) use ($matcherTwo) {
-                    $this->assertFalse($foreignKey);
-                    $this->assertEquals('initializationVector', $column);
-                    switch ($matcherTwo->numberOfInvocations()) {
-                        case 1:
-                        case 3:
-                            return false;
-                        case 2:
-                        case 4:
-                            return true;
-                    }
-                });
-        $matcherThree = $this->exactly(6);
-        $this->queryMock->expects($matcherThree)
                 ->method('appendColumnValue')
-                ->willReturnCallback(function ($column, $value, $foreignKey) use ($matcherThree) {
+                ->willReturnCallback(function ($column, $value, $foreignKey) use ($matcherTwo, $expectedColumns) {
                     $this->assertEquals(Placeholder::placeholder, $value);
                     $this->assertFalse($foreignKey);
-                    switch ($matcherThree->numberOfInvocations()) {
-                        case 1:
-                            $this->assertEquals('initializationVector', $column);
-                            break;
-                        case 2:
-                            $this->assertEquals('encryptedPropertyOne', $column);
-                            break;
-                        case 3:
-                            $this->assertEquals('encryptedPropertyTwo', $column);
-                            break;
-                        case 4:
-                            $this->assertEquals('initializationVector', $column);
-                            break;
-                        case 5:
-                            $this->assertEquals('encryptedPropertyOne', $column);
-                            break;
-                        case 6:
-                            $this->assertEquals('encryptedPropertyTwo', $column);
-                            break;
-                    }
+                    $this->assertEquals($expectedColumns[($matcherTwo->numberOfInvocations() - 1) % 4], $column);
                     return $this->queryMock;
                 });
-        $matcherFour = $this->exactly(2);
-        $this->queryMock->expects($matcherFour)
+        $matcherThree = $this->exactly(2);
+        $this->queryMock->expects($matcherThree)
                 ->method('getCommandToExecute')
-                ->willReturnCallback(function ($cmdType) use ($matcherFour) {
-                    switch ($matcherFour->numberOfInvocations()) {
-                        case 1:
-                            $this->assertEquals(Statement::insert, $cmdType);
-                            break;
-                        case 2:
-                            $this->assertEquals(Statement::update, $cmdType);
-                            break;
-                    }
+                ->willReturnCallback(function ($cmdType) use ($matcherThree) {
+                    $this->assertEquals($matcherThree->numberOfInvocations() === 1 ? Statement::insert : Statement::update, $cmdType);
                     return 'query';
                 });
-        $entityWithEncryptedPropertyTwo = new EntityWithEncryptedPropertyTwo();
-        $entityWithEncryptedPropertyTwo->encryptedPropertyOne = $propertyValueOne;
-        $entityWithEncryptedPropertyTwo->encryptedPropertyTwo = $propertyValueTwo;
+        $entity->encryptedPropertyOne = $propertyValueOne;
+        $entity->encryptedPropertyTwo = $propertyValueTwo;
         $dataMapper = $this->createDataMapperWithMockedAdapter();
-        $dataMapper->save($entityWithEncryptedPropertyTwo, $this->queryMock);
-        $entityWithEncryptedPropertyTwo->encryptedPropertyTwo = $propertyValueThree;
-        $dataMapper->save($entityWithEncryptedPropertyTwo, $this->queryMock);
+        $dataMapper->save($entity, $this->queryMock);
+        $entity->encryptedPropertyTwo = $propertyValueThree;
+        $dataMapper->save($entity, $this->queryMock);
+    }
+
+    public function testUpdateRewritesOnlyInitializationVectorOfSavedProperty()
+    {
+        $this->initializeQueryStub();
+        $previousInitializationVector = Encryptor::createInitializationVector();
+        $propertyValueOne = 'test-value-one';
+        $this->baseAdapterMock->expects($this->once())
+                ->method('execute')
+                ->willReturnCallback(function ($param1, $param2, $param3) use ($propertyValueOne, $previousInitializationVector) {
+                    $this->assertEquals([DataType::typeBinary, DataType::typeString, DataType::typeInteger], $param3);
+                    $this->assertNotEquals($previousInitializationVector, $param2[0]);
+                    $this->assertEquals(Encryptor::encryptString($propertyValueOne, $param2[0]), $param2[1]);
+                    $this->assertSame(1, $param2[2]);
+                    return true;
+                });
+        $entity = new EntityWithEncryptedPropertyOne();
+        $entity->id = 1;
+        $entity->encryptedPropertyOneInitializationVector = $previousInitializationVector;
+        $entity->encryptedPropertyOne = $propertyValueOne;
+        $dataMapper = $this->createDataMapperWithMockedAdapter();
+        $dataMapper->save($entity, $this->queryMock);
+        $this->assertNotEquals($previousInitializationVector, $entity->encryptedPropertyOneInitializationVector);
+        $this->assertNull($entity->encryptedPropertyTwoInitializationVector);
+    }
+
+    public function testSaveEntityWithNullEncryptedPropertyKeepsNull()
+    {
+        $this->initializeMock();
+        $initializationVector = null;
+        $encryptedValue = 'test-value';
+        $nullableValue = 'test-nullable-value';
+        $matcherOne = $this->exactly(2);
+        $this->baseAdapterMock->expects($matcherOne)
+                ->method('execute')
+                ->willReturnCallback(function ($param1, $param2, $param3) use ($encryptedValue, $nullableValue, $matcherOne, &$initializationVector) {
+                    $this->assertEquals('query', $param1);
+                    switch ($matcherOne->numberOfInvocations()) {
+                        case 1:
+                            $this->assertEquals([DataType::typeString, DataType::typeBinary, DataType::typeString], $param3);
+                            $this->assertNull($param2[0]);
+                            $initializationVector = $param2[1];
+                            $this->assertEquals(Encryptor::encryptString($encryptedValue, $initializationVector), $param2[2]);
+                            break;
+                        case 2:
+                            $this->assertEquals([DataType::typeBinary, DataType::typeString, DataType::typeBinary, DataType::typeString, DataType::typeInteger], $param3);
+                            $this->assertNotEquals($param2[0], $param2[2]);
+                            $this->assertNotEquals($initializationVector, $param2[2]);
+                            $this->assertEquals(Encryptor::encryptString($nullableValue, $param2[0]), $param2[1]);
+                            $this->assertEquals(Encryptor::encryptString($encryptedValue, $param2[2]), $param2[3]);
+                    }
+                    return true;
+                });
+        $this->baseAdapterMock->expects($this->once())
+                ->method('lastInsertId')
+                ->willReturn(1);
+        $matcherTwo = $this->exactly(7);
+        $this->queryMock->expects($matcherTwo)
+                ->method('appendColumnValue')
+                ->willReturnCallback(function ($column, $value, $foreignKey) use ($matcherTwo) {
+                    $this->assertEquals(Placeholder::placeholder, $value);
+                    $this->assertFalse($foreignKey);
+                    $expectedColumns = [
+                        1 => 'nullableEncryptedProperty',
+                        2 => 'encryptedPropertyInitializationVector',
+                        3 => 'encryptedProperty',
+                        4 => 'nullableEncryptedPropertyInitializationVector',
+                        5 => 'nullableEncryptedProperty',
+                        6 => 'encryptedPropertyInitializationVector',
+                        7 => 'encryptedProperty',
+                    ];
+                    $this->assertEquals($expectedColumns[$matcherTwo->numberOfInvocations()], $column);
+                    return $this->queryMock;
+                });
+        $matcherThree = $this->exactly(2);
+        $this->queryMock->expects($matcherThree)
+                ->method('getCommandToExecute')
+                ->willReturnCallback(function ($cmdType) use ($matcherThree) {
+                    $this->assertEquals($matcherThree->numberOfInvocations() === 1 ? Statement::insert : Statement::update, $cmdType);
+                    return 'query';
+                });
+        $entityWithNullableEncryptedProperty = new EntityWithNullableEncryptedProperty();
+        $entityWithNullableEncryptedProperty->encryptedProperty = $encryptedValue;
+        $dataMapper = $this->createDataMapperWithMockedAdapter();
+        $dataMapper->save($entityWithNullableEncryptedProperty, $this->queryMock);
+        $entityWithNullableEncryptedProperty->nullableEncryptedProperty = $nullableValue;
+        $dataMapper->save($entityWithNullableEncryptedProperty, $this->queryMock);
     }
 
     public function testSaveNewDependentEntityWithForeignKeyIndex()
@@ -946,7 +917,7 @@ class DataMapperTest extends TestCase
                             break;
                         case 3:
                             $this->assertEquals('', $param1);
-                            $this->assertEquals([1, 1, null, 1, '2020-01-02 00:00:00', '2020-01-02', '10:25:31', '2020-01-01 00:00:00', '2020-01-01', '10:31:25', null, null, null, 'T', 'O', null, "base sample", "base sample", null, null, 1], $param2);
+                            $this->assertEquals([1, 1, null, 1, '2020-01-02 00:00:00', '2020-01-02', '10:25:31', '2020-01-01 00:00:00', '2020-01-01', '10:31:25', null, null, null, '{"name":"base sample","tags":["one","two"]}', null, 'T', 'O', null, "base sample", "base sample", null, null, 1], $param2);
                             $this->assertEquals([
                                 DataType::typeEntity,
                                 DataType::typeEntity,
@@ -961,6 +932,8 @@ class DataMapperTest extends TestCase
                                 DataType::typeDate,
                                 DataType::typeDate,
                                 DataType::typeDate,
+                                DataType::typeJson,
+                                DataType::typeJson,
                                 DataType::typeEnumeration,
                                 DataType::typeEnumeration,
                                 DataType::typeEnumeration,
@@ -1156,6 +1129,65 @@ class DataMapperTest extends TestCase
         $dataMapper->save($simpleEntity);
         $simpleEntity->string = 'test-modified';
         $dataMapper->save($simpleEntity);
+    }
+
+    public function testRollbackTransaction()
+    {
+        $this->initializeBaseAdapterMock();
+        $this->baseAdapterMock->expects($this->once())
+                ->method('beginTransaction')
+                ->willReturn(true);
+        $this->baseAdapterMock->expects($this->once())
+                ->method('execute')
+                ->willReturn(true);
+        $this->baseAdapterMock->expects($this->once())
+                ->method('rollbackTransaction')
+                ->willReturn(true);
+        $this->baseAdapterMock->expects($this->never())
+                ->method('commitTransaction');
+        $processedEntitiesCollection = new ProcessedEntitiesCollection();
+        $dataMapper = $this->createDataMapperWithMockedAdapter($processedEntitiesCollection);
+        $simpleEntity = new SimpleEntity($dataMapper, $processedEntitiesCollection);
+        $simpleEntity->string = 'test';
+        $dataMapper->startTransaction();
+        $dataMapper->save($simpleEntity);
+        $this->assertTrue($processedEntitiesCollection->has($simpleEntity));
+        $dataMapper->rollbackTransaction();
+        $dataMapper->commitTransaction();
+        $this->assertFalse($processedEntitiesCollection->has($simpleEntity));
+    }
+
+    public function testRollbackTransactionWithoutActiveTransaction()
+    {
+        $this->initializeBaseAdapterMock();
+        $this->baseAdapterMock->expects($this->never())
+                ->method('rollbackTransaction');
+        $dataMapper = $this->createDataMapperWithMockedAdapter(new ProcessedEntitiesCollection());
+        $dataMapper->rollbackTransaction();
+    }
+
+    public function testSaveDoesNotAutoloadBuiltinTypeNames()
+    {
+        $this->initializeBaseAdapterMock();
+        $this->baseAdapterMock->expects($this->once())
+                ->method('execute')
+                ->willReturn(true);
+        $dataMapper = $this->createDataMapperWithMockedAdapter(new ProcessedEntitiesCollection());
+        $simpleEntity = new SimpleEntity($dataMapper);
+        $simpleEntity->string = 'test';
+        $autoloadedClassNames = [];
+        $autoloader = function (string $className) use (&$autoloadedClassNames) {
+            if (str_contains($className, '\\') === false) {
+                $autoloadedClassNames[] = $className;
+            }
+        };
+        spl_autoload_register($autoloader, true, true);
+        try {
+            $dataMapper->save($simpleEntity);
+        } finally {
+            spl_autoload_unregister($autoloader);
+        }
+        $this->assertSame([], $autoloadedClassNames);
     }
 
     public function testSaveModificationOnSubnidificateCollection()

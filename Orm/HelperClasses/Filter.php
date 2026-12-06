@@ -30,6 +30,7 @@ use SismaFramework\Orm\BaseClasses\BaseEntity;
 use SismaFramework\Orm\CustomTypes\SismaDate;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
 use SismaFramework\Orm\CustomTypes\SismaTime;
+use SismaFramework\Orm\CustomTypes\SismaJson;
 
 /**
  *
@@ -37,7 +38,7 @@ use SismaFramework\Orm\CustomTypes\SismaTime;
  */
 class Filter
 {
-    public function noFilter($value): bool
+    public function noFilter(mixed $value): bool
     {
         return true;
     }
@@ -49,7 +50,7 @@ class Filter
 
     public function isNotNull(mixed $value): bool
     {
-        return is_null($value) ? false : true;
+        return $value !== null;
     }
 
     public function isNotFalse(mixed $value): bool
@@ -191,7 +192,7 @@ class Filter
     {
         $result = true;
         $result = ($this->isNumeric($value)) ? $result : false;
-        $result = (is_integer($value)) ? $result : false;
+        $result = (is_int($value)) ? $result : false;
         return $result;
     }
 
@@ -242,6 +243,16 @@ class Filter
         $result = ($this->isNotEmpty($value)) ? $result : false;
         if ($result) {
             $result = $value instanceof SismaTime;
+        }
+        return $result;
+    }
+
+    public function isJson(mixed $value): bool
+    {
+        $result = true;
+        $result = ($this->isNotEmpty($value)) ? $result : false;
+        if ($result) {
+            $result = $value instanceof SismaJson;
         }
         return $result;
     }

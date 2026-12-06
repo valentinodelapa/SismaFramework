@@ -42,6 +42,7 @@
  *   - Logica di persistenza (insert, update, delete): Riportata come metodi privati in DataMapper per evitare accoppiamento circolare
  *   - DataType::fromReflection(): Risoluzione automatica dei tipi di dato per il binding
  * - Ottimizzazione dipendenze: Utilizzo di singleton pattern per BaseAdapter e ProcessedEntitiesCollection
+ * - Aggiunta di rollbackTransaction() per l'annullamento esplicito delle transazioni (v12.18.0)
  */
 
 namespace SismaFramework\Orm\HelperClasses;
@@ -132,7 +133,7 @@ class DataMapper
                 return true;
             } else {
                 $this->transactionManager->rollback();
-                throw new DataMapperException('Failed to save entity: ' . get_class($entity));
+                throw new DataMapperException('Failed to save entity: ' . $entity::class);
             }
         }
     }
@@ -182,8 +183,7 @@ class DataMapper
 
     private function parseValues(BaseEntity $entity, Query $query, array &$bindValues, array &$bindTypes): void
     {
-        $reflectionClass = new \ReflectionClass($entity);
-        foreach ($reflectionClass->getProperties() as $reflectionProperty) {
+        foreach (BaseEntity::getFinalClassReflectionProperties($entity) as $reflectionProperty) {
             if ($this->propertyIsParsable($reflectionProperty, $entity)) {
                 $this->parseSingleProperty($reflectionProperty, $entity, $query, $bindValues, $bindTypes);
             }
@@ -192,9 +192,7 @@ class DataMapper
 
     private function propertyIsParsable(\ReflectionProperty $reflectionProperty, BaseEntity $entity): bool
     {
-        if (BaseEntity::checkFinalClassReflectionProperty($reflectionProperty) === false) {
-            return false;
-        } elseif ($reflectionProperty->isInitialized($entity) === false) {
+        if ($reflectionProperty->isInitialized($entity) === false) {
             return false;
         } elseif ($entity->isPrimaryKey($reflectionProperty->getName())) {
             return false;
@@ -212,20 +210,16 @@ class DataMapper
             $this->save($currentValue);
         }
         $parsedValue = Parser::unparseValue($currentValue);
-        if ($entity->isEncryptedProperty($reflectionProperty->getName())) {
-            $initializationVectorPropertyName = $entity->getInitializationVectorPropertyName();
-            if (empty($entity->$initializationVectorPropertyName)) {
-                $entity->{$entity->getInitializationVectorPropertyName()} = Encryptor::createInitializationVector();
-            }
-            if ($query->hasColumn($initializationVectorPropertyName) === false) {
-                $query->appendColumnValue($initializationVectorPropertyName);
-                $bindTypes[] = DataType::typeBinary;
-                $bindValues[] = Parser::unparseValue($entity->$initializationVectorPropertyName);
-            }
+        if ($entity->isEncryptedProperty($reflectionProperty->getName()) && ($parsedValue !== null)) {
+            $initializationVectorPropertyName = $entity->getPropertyInitializationVectorName($reflectionProperty->getName());
+            $entity->$initializationVectorPropertyName = Encryptor::createInitializationVector();
+            $query->appendColumnValue($initializationVectorPropertyName);
+            $bindTypes[] = DataType::typeBinary;
+            $bindValues[] = Parser::unparseValue($entity->$initializationVectorPropertyName);
             $parsedValue = Encryptor::encryptString($parsedValue, $entity->$initializationVectorPropertyName);
         }
         $bindTypes[] = DataType::fromReflection($reflectionProperty->getType(), $parsedValue);
-        $query->appendColumnValue($reflectionProperty->getName(), Placeholder::placeholder, is_subclass_of($reflectionProperty->getType()->getName(), BaseEntity::class));
+        $query->appendColumnValue($reflectionProperty->getName(), Placeholder::placeholder, ($reflectionProperty->getType()->isBuiltin() === false) && is_subclass_of($reflectionProperty->getType()->getName(), BaseEntity::class));
         $bindValues[] = $parsedValue;
     }
 
@@ -281,6 +275,11 @@ class DataMapper
     public function commitTransaction(bool $checkAnnidation = true): void
     {
         $this->transactionManager->commit($checkAnnidation);
+    }
+
+    public function rollbackTransaction(): void
+    {
+        $this->transactionManager->rollback();
     }
 
     public function delete(BaseEntity $entity, Query $query = new Query()): bool

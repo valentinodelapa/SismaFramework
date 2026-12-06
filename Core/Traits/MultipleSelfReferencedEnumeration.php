@@ -26,22 +26,23 @@
 
 namespace SismaFramework\Core\Traits;
 
+use SismaFramework\Core\HelperClasses\Localizator;
+
 /**
  * @author Valentino de Lapa
  */
 trait MultipleSelfReferencedEnumeration
 {
-
     use SelectableEnumeration;
 
     abstract public function getSons(): array;
 
-    public function getChoiceByMultipleParent(Language $language): array
+    public function getChoiceByMultipleParent(Localizator $localizator = new Localizator()): array
     {
         $choice = $sons = [];
         $sons = $this->getSons();
         foreach ($sons as $case) {
-            $choice[$case->getFriendlyLabel($language)] = $case->value;
+            $choice[$case->getFriendlyLabel([], $localizator)] = $case->value;
         }
         return $choice;
     }

@@ -6,13 +6,32 @@
         "sampleType": {
             "one": "uno",
             "two": "due"
+        },
+        "sampleRank": {
+            "knight": {
+                "label": "Cavaliere",
+                "description": "Primo grado",
+                "initials": null,
+                "male": {
+                    "label": "Cavaliere",
+                    "initial": "Cav."
+                },
+                "female": "Dama"
+            },
+            "officer": {
+                "male": "Ufficiale",
+                "female": "Ufficiale"
+            }
         }
     },
     "pages": {
         "common": {
-
+            "siteName": "Sisma"
         },
         "sample": {
+            "common": {
+                "section": "Esempi"
+            },
             "index": {
                 "title": "Homepage"
             },
@@ -30,6 +49,28 @@
         }
     },
     "templates": {
-
+        "common": {
+            "signature": "Il team di Sisma"
+        },
+        "emails": {
+            "common": {
+                "greeting": "Ciao"
+            },
+            "welcome": {
+                "subject": "Benvenuto"
+            },
+            "account": {
+                "common": {
+                    "footer": "Gestione account"
+                },
+                "activation": {
+                    "subject": "Attivazione account",
+                    "greeting": "Gentile utente"
+                }
+            }
+        },
+        "emails/reminder": {
+            "subject": "Promemoria"
+        }
     }
 }

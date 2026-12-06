@@ -37,8 +37,6 @@ use SismaFramework\Core\HttpClasses\Request;
 class Session
 {
 
-    private \stdClass $sessionProperties;
-
     public function __construct(Request $request = new Request())
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -48,18 +46,86 @@ class Session
 
     public static function start(Request $request = new Request()): void
     {
-        ini_set('session.gc_maxlifetime', 3600);
+        $config = Config::getInstance();
+        ini_set('session.gc_maxlifetime', $config->sessionLifetime);
         session_set_cookie_params([
-            "lifetime" => 3600,
-            "path" => "/",
-            "domain" => $request->server["HTTP_HOST"],
+            "lifetime" => $config->sessionLifetime,
+            "path" => $config->sessionCookiePath,
+            "domain" => $config->sessionCookieDomain,
             "secure" => Communication::getCommunicationProtocol($request) === CommunicationProtocol::https,
-            "httponly" => true,
-            "samesite" => "Lax",
+            "httponly" => $config->sessionCookieHttpOnly,
+            "samesite" => $config->sessionCookieSameSite,
         ]);
         session_start();
+        if (self::followRotationChainOfPresentedId() === false) {
+            self::rotateIdKeepingPreviousSessionDuringGracePeriod();
+        }
+        if (self::hasItem($config->sessionTokenKey) === false) {
+            self::setItem($config->sessionTokenKey, self::getClientFingerprint($request, $config));
+        }
+    }
+
+    private static function getClientFingerprint(Request $request, Config $config): string
+    {
+        $remoteAddress = $config->sessionTokenIncludesRemoteAddress ? ($request->server['REMOTE_ADDR'] ?? null) : null;
+        return hash($config->sessionTokenHashAlgorithm, ($request->server['HTTP_USER_AGENT'] ?? null) . $remoteAddress);
+    }
+
+    private static function followRotationChainOfPresentedId(): bool
+    {
+        $hasFollowedRotation = false;
+        $maximumRotationHops = Config::getInstance()->sessionMaximumRotationHops;
+        for ($hop = 0; ($hop < $maximumRotationHops) && self::isCurrentSessionRotated(); $hop++) {
+            if (self::isRotationStillFollowable() === false) {
+                self::replaceWithEmptySession();
+                return true;
+            }
+            self::switchToSession($_SESSION[Config::getInstance()->sessionNextSessionIdKey]);
+            $hasFollowedRotation = true;
+        }
+        return $hasFollowedRotation;
+    }
+
+    private static function isCurrentSessionRotated(): bool
+    {
+        return isset($_SESSION[Config::getInstance()->sessionRotatedAtKey]);
+    }
+
+    private static function isRotationStillFollowable(): bool
+    {
+        $config = Config::getInstance();
+        $isWithinGracePeriod = $_SESSION[$config->sessionRotatedAtKey] >= time() - $config->sessionRotationGraceSeconds;
+        return $isWithinGracePeriod && isset($_SESSION[$config->sessionNextSessionIdKey]);
+    }
+
+    private static function replaceWithEmptySession(): void
+    {
+        $_SESSION = [];
         session_regenerate_id(true);
-        self::setItem('token', hash("sha512", ($request->server['HTTP_USER_AGENT'] ?? null) . ($request->server['REMOTE_ADDR'] ?? null)));
+    }
+
+    private static function rotateIdKeepingPreviousSessionDuringGracePeriod(): void
+    {
+        $previousSessionId = session_id();
+        session_regenerate_id(false);
+        $nextSessionId = session_id();
+        self::switchToSession($previousSessionId);
+        self::markCurrentSessionAsRotatedTo($nextSessionId);
+        self::switchToSession($nextSessionId);
+    }
+
+    private static function markCurrentSessionAsRotatedTo(string $nextSessionId): void
+    {
+        $config = Config::getInstance();
+        $_SESSION[$config->sessionRotatedAtKey] = time();
+        $_SESSION[$config->sessionNextSessionIdKey] = $nextSessionId;
+    }
+
+    private static function switchToSession(string $sessionId): void
+    {
+        session_write_close();
+        session_id($sessionId);
+        session_start();
     }
 
     public function __set($name, $value)
@@ -133,19 +199,19 @@ class Session
         if (count($matches[1]) > 0) {
             $match = [];
             preg_match("/^[^\\[]*/", $key, $match);
-            self::unsetItemRecursive($_SESSION[$match[0]], $matches[1]);
+            self::unsetItemRecursive($_SESSION, [$match[0], ...$matches[1]]);
         } else {
             unset($_SESSION[$key]);
         }
     }
 
-    private static function unsetItemRecursive(mixed &$currentPosition, array $keys): void
+    private static function unsetItemRecursive(array &$currentPosition, array $keys): void
     {
         $actualKey = array_shift($keys);
-        if (count($keys) > 0) {
-            self::unsetItemRecursive($currentPosition[$actualKey], $keys);
-        } else {
+        if (count($keys) === 0) {
             unset($currentPosition[$actualKey]);
+        } elseif (isset($currentPosition[$actualKey]) && is_array($currentPosition[$actualKey])) {
+            self::unsetItemRecursive($currentPosition[$actualKey], $keys);
         }
     }
 
@@ -164,17 +230,17 @@ class Session
             return unserialize($_SESSION[$key]);
         } elseif (count($matches[1]) > 0) {
             preg_match("/^[^\\[]*/", $key, $match);
-            return self::getItemRecursive($_SESSION[$match[0]], $matches[1]);
+            return self::getItemRecursive($_SESSION, [$match[0], ...$matches[1]]);
         } else {
             return $_SESSION[$key];
         }
     }
 
-    private static function getItemRecursive(mixed &$currentPosition, array $keys): mixed
+    private static function getItemRecursive(mixed $currentPosition, array $keys): mixed
     {
         $actualKey = array_shift($keys);
         if (count($keys) > 0) {
-            return self::getItemRecursive($currentPosition[$actualKey], $keys);
+            return self::getItemRecursive($currentPosition[$actualKey] ?? null, $keys);
         } else {
             return $currentPosition[$actualKey];
         }
@@ -193,17 +259,17 @@ class Session
         }
         if (count($matches[1]) > 0) {
             preg_match("/^[^\\[]*/", $key, $match);
-            return self::hasItemRecursive($_SESSION[$match[0]], $matches[1]);
+            return self::hasItemRecursive($_SESSION, [$match[0], ...$matches[1]]);
         } else {
             return isset($_SESSION[$key]);
         }
     }
 
-    private static function hasItemRecursive(mixed &$currentPosition, array $keys): bool
+    private static function hasItemRecursive(mixed $currentPosition, array $keys): bool
     {
         $actualKey = array_shift($keys);
         if (count($keys) > 0) {
-            return self::hasItemRecursive($currentPosition[$actualKey], $keys);
+            return self::hasItemRecursive($currentPosition[$actualKey] ?? null, $keys);
         } else {
             return isset($currentPosition[$actualKey]);
         }
@@ -211,8 +277,8 @@ class Session
 
     public static function isValidSession(Request $request = new Request()): bool
     {
-        $value = hash("sha512", ($request->server['HTTP_USER_AGENT'] ?? null) . ($request->server['REMOTE_ADDR'] ?? null));
-        return hash_equals((string) self::getItem('token'), $value);
+        $config = Config::getInstance();
+        return hash_equals((string) self::getItem($config->sessionTokenKey), self::getClientFingerprint($request, $config));
     }
 
     public static function end(): void

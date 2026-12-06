@@ -103,6 +103,8 @@ class InstallationManagerTest extends TestCase
         $this->assertFileExists($configFile);
 
         $content = file_get_contents($configFile);
+        $this->assertStringContainsString("namespace Config;", $content);
+        $this->assertStringNotContainsString("namespace SismaFramework\\Config;", $content);
         $this->assertMatchesRegularExpression("/const PROJECT = ['\"]" . preg_quote($projectName, '/') . "['\"]/", $content);
         $this->assertMatchesRegularExpression("/const APPLICATION = ['\"]Application['\"]/", $content);
         $this->assertStringContainsString("const REFERENCE_CACHE_DIRECTORY = ROOT_PATH . CACHE . DIRECTORY_SEPARATOR;", $content);
@@ -121,7 +123,86 @@ class InstallationManagerTest extends TestCase
 
         $content = file_get_contents($indexFile);
         $this->assertStringContainsString("'SismaFramework' . DIRECTORY_SEPARATOR . 'Autoload'", $content);
-        $this->assertStringContainsString("'Config' . DIRECTORY_SEPARATOR . 'configFramework.php'", $content);
+        $this->assertStringContainsString("'Config' . DIRECTORY_SEPARATOR . 'bootstrap.php'", $content);
+        $this->assertStringNotContainsString("configFramework.php", $content);
+    }
+
+    public function testInstallCreatesBootstrapFile(): void
+    {
+        $this->manager->install('MyTestProject');
+
+        $bootstrapFile = $this->testProjectRoot . '/Config/bootstrap.php';
+        $this->assertFileExists($bootstrapFile);
+
+        $content = file_get_contents($bootstrapFile);
+        $this->assertStringContainsString("require_once __DIR__ . DIRECTORY_SEPARATOR . 'configFramework.php';", $content);
+        $this->assertStringNotContainsString("'config.php'", $content);
+        $this->assertStringContainsString("'vendor' . DIRECTORY_SEPARATOR . 'autoload.php'", $content);
+    }
+
+    public function testInstallDoesNotOverwriteExistingBootstrapWithoutForce(): void
+    {
+        mkdir($this->testProjectRoot . '/Config', 0755, true);
+        $existingContent = "<?php
+require_once __DIR__ . '/configFramework.php';
+require_once __DIR__ . '/configModule.php';
+";
+        file_put_contents($this->testProjectRoot . '/Config/bootstrap.php', $existingContent);
+
+        $this->manager->install('MyTestProject');
+
+        $this->assertEquals($existingContent, file_get_contents($this->testProjectRoot . '/Config/bootstrap.php'));
+    }
+
+    public function testInstallOverwritesExistingBootstrapWithForce(): void
+    {
+        mkdir($this->testProjectRoot . '/Config', 0755, true);
+        file_put_contents($this->testProjectRoot . '/Config/bootstrap.php', "<?php
+require_once __DIR__ . '/configModule.php';
+");
+
+        $this->manager->setForce(true);
+        $this->manager->install('MyTestProject');
+
+        $content = file_get_contents($this->testProjectRoot . '/Config/bootstrap.php');
+        $this->assertStringNotContainsString('configModule.php', $content);
+        $this->assertStringContainsString("'configFramework.php'", $content);
+    }
+
+    public function testInstalledBootstrapLoadsProjectConfigurationAndVendorAutoload(): void
+    {
+        $realFrameworkBootstrap = dirname(__DIR__, 4) . '/Config/bootstrap.php';
+        copy($realFrameworkBootstrap, $this->testFrameworkPath . '/Config/bootstrap.php');
+        $this->manager->install('MyTestProject');
+        file_put_contents($this->testProjectRoot . '/Config/configFramework.php', "<?php
+\$GLOBALS['sismaBootstrapLoaded'][] = 'configFramework';
+");
+        mkdir($this->testProjectRoot . '/vendor', 0755, true);
+        file_put_contents($this->testProjectRoot . '/vendor/autoload.php', "<?php
+\$GLOBALS['sismaBootstrapLoaded'][] = 'vendor';
+");
+        $GLOBALS['sismaBootstrapLoaded'] = [];
+
+        require $this->testProjectRoot . '/Config/bootstrap.php';
+
+        $this->assertSame(['configFramework', 'vendor'], $GLOBALS['sismaBootstrapLoaded']);
+        unset($GLOBALS['sismaBootstrapLoaded']);
+    }
+
+    public function testInstalledBootstrapSkipsMissingVendorAutoload(): void
+    {
+        $realFrameworkBootstrap = dirname(__DIR__, 4) . '/Config/bootstrap.php';
+        copy($realFrameworkBootstrap, $this->testFrameworkPath . '/Config/bootstrap.php');
+        $this->manager->install('MyTestProject');
+        file_put_contents($this->testProjectRoot . '/Config/configFramework.php', "<?php
+\$GLOBALS['sismaBootstrapLoaded'][] = 'configFramework';
+");
+        $GLOBALS['sismaBootstrapLoaded'] = [];
+
+        require $this->testProjectRoot . '/Config/bootstrap.php';
+
+        $this->assertSame(['configFramework'], $GLOBALS['sismaBootstrapLoaded']);
+        unset($GLOBALS['sismaBootstrapLoaded']);
     }
 
     public function testInstallWithDatabaseConfig(): void
@@ -298,20 +379,17 @@ PHP,
         $this->assertEquals('^2.0 || ^3.0', $composer['require']['psr/log']);
     }
 
-    public function testInstallAddsVendorAutoloadToIndexPhp(): void
+    public function testInstallLoadsBootstrapBeforeFrameworkAutoloadInIndexPhp(): void
     {
-        $projectName = 'MyTestProject';
+        $this->manager->install('MyTestProject');
 
-        $this->manager->install($projectName);
+        $content = file_get_contents($this->testProjectRoot . '/Public/index.php');
 
-        $indexFile = $this->testProjectRoot . '/Public/index.php';
-        $content = file_get_contents($indexFile);
-
-        $this->assertStringContainsString("'vendor' . DIRECTORY_SEPARATOR . 'autoload.php'", $content);
-
-        $vendorAutoloadPos = strpos($content, "'vendor' . DIRECTORY_SEPARATOR . 'autoload.php'");
+        $bootstrapPos = strpos($content, "'Config' . DIRECTORY_SEPARATOR . 'bootstrap.php'");
         $frameworkAutoloadPos = strpos($content, "'SismaFramework' . DIRECTORY_SEPARATOR . 'Autoload'");
-        $this->assertLessThan($vendorAutoloadPos, $frameworkAutoloadPos);
+        $this->assertNotFalse($bootstrapPos);
+        $this->assertNotFalse($frameworkAutoloadPos);
+        $this->assertLessThan($frameworkAutoloadPos, $bootstrapPos);
     }
 
     public function testInstallCopiesHtaccessFile(): void
@@ -368,6 +446,7 @@ PHP,
             $configDir . '/config.php',
             <<<'PHP'
 <?php
+namespace SismaFramework\Config;
 const PROJECT = 'TestProject';
 const APPLICATION = 'Sample';
 const CACHE = 'Cache';
@@ -382,6 +461,16 @@ const MODULE_FOLDERS = [
 ];
 PHP,
         );
+        file_put_contents(
+            $configDir . '/bootstrap.php',
+            <<<'PHP'
+<?php
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'config.php';
+if (file_exists(dirname(__DIR__) . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php')) {
+    require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php';
+}
+PHP
+        );
 
         // Crea Public/index.php con il formato reale del framework
         $publicDir = $this->testFrameworkPath . '/Public';
@@ -390,7 +479,7 @@ PHP,
             $publicDir . '/index.php',
             <<<'PHP'
 <?php
-require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'Config' . DIRECTORY_SEPARATOR . 'config.php';
+require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'Config' . DIRECTORY_SEPARATOR . 'bootstrap.php';
 require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'Autoload' . DIRECTORY_SEPARATOR . 'autoload.php';
 PHP,
         );
@@ -401,8 +490,6 @@ PHP,
             <<<'HTACCESS'
 <IfModule mod_rewrite.c>
 RewriteEngine On
-RewriteCond %{QUERY_STRING} fbclid= [NC]
-RewriteRule ^(.*)$ /$1? [R=301,L]
 RewriteCond %{THE_REQUEST} \ /(.+/)?index\.php\/(.*)$ [NC]
 RewriteRule ^(.+/)?index\.php\/(.*)$ /$1$2 [R=301,L]
 RewriteCond %{THE_REQUEST} \ /(.+/)?index\.php(.*)$ [NC]

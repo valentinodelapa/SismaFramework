@@ -64,8 +64,9 @@ sisma install NomeDelProgetto
 ```
 
 Questo comando creerà automaticamente:
-- La cartella `Config/` con il file `configFramework.php` pre-configurato con il nome del progetto
-- La cartella `Public/` con `index.php` configurato (path dell'autoloader aggiornati automaticamente)
+- La cartella `Config/` con il file `configFramework.php` pre-configurato con il nome del progetto e il file `bootstrap.php`, che carica la configurazione del progetto e `vendor/autoload.php` (vedi [Bootstrap del Progetto](configuration-reference.md#bootstrap-del-progetto-e-configurazioni-dei-moduli))
+- La cartella `Public/` con `index.php` configurato (path dell'autoloader aggiornati automaticamente) e il relativo `.htaccess`
+- Il file `.htaccess` nella root del progetto, che indirizza le richieste alla cartella `Public/`
 - Le cartelle `Cache/`, `Logs/` e `filesystemMedia/` con permessi **0777** (lettura, scrittura, esecuzione per tutti)
 
 #### Configurazione Interattiva del Database
@@ -164,13 +165,13 @@ sisma install BlogPersonale \
 
 #### Comportamento con File Esistenti
 
-Se esegui il comando `install` in una directory dove `Config/configFramework.php` esiste già, il comando **fallirà** per proteggere da sovrascritture accidentali. Per forzare la sovrascrittura, usa l'opzione `--force`:
+Se esegui il comando `install` in una directory dove `Config/configFramework.php` esiste già, il comando **fallirà** per proteggere da sovrascritture accidentali. Un `Config/bootstrap.php` già presente viene lasciato invariato. Per forzare la sovrascrittura, usa l'opzione `--force`:
 
 ```bash
 sisma install MyProject --force
 ```
 
-⚠️ **Attenzione:** L'opzione `--force` sovrascriverà tutti i file di configurazione esistenti. Usala solo se sei sicuro.
+⚠️ **Attenzione:** L'opzione `--force` sovrascriverà tutti i file di configurazione esistenti, compreso `Config/bootstrap.php` con le configurazioni dei moduli che vi hai aggiunto. Usala solo se sei sicuro.
 
 #### Note sui Permessi delle Cartelle
 
@@ -185,18 +186,17 @@ chmod 755 Cache Logs filesystemMedia
 
 ### Passo 4: Configura il Web Server
 
-Crea un file `.htaccess` nella root del progetto:
+Con Apache non serve altro: il comando di installazione copia il `.htaccess` della root, che indirizza tutte le richieste a `Public/`, e quello di `Public/`, che le passa a `index.php`. Il routing legge il percorso dall'URL della richiesta (`REQUEST_URI`). Con `mod_rewrite` abilitato, la tua applicazione è ora pronta! ✅
 
-```apacheconf
-<IfModule mod_rewrite.c>
-    RewriteEngine On
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteRule ^(.*)$ Public/index.php?url=$1 [QSA,L]
-</IfModule>
+Con Nginx, imposta `Public/` come document root e inoltra a `index.php` le richieste che non corrispondono a un file:
+
+```nginx
+root /percorso/del/progetto/Public;
+
+location / {
+    try_files $uri $uri/ /index.php?$query_string;
+}
 ```
-
-La tua applicazione è ora pronta! ✅
 
 ---
 
@@ -232,18 +232,29 @@ Se preferisci configurare manualmente il progetto, segui questi passaggi.
 
 ### Passo 2: Prepara la struttura del progetto
 
-Per garantire che gli aggiornamenti del framework non sovrascrivano le tue configurazioni, devi copiare le cartelle `Config` e `Public` dalla libreria alla root del tuo progetto.
+Per garantire che gli aggiornamenti del framework non sovrascrivano le tue configurazioni, devi copiare il file di configurazione del framework, il file di bootstrap e la cartella `Public` dalla libreria alla root del tuo progetto. Il file di configurazione va copiato come `Config/configFramework.php`; gli altri file di `SismaFramework/Config/` (come `openssl.cnf`) restano nel modulo, da cui il framework li legge.
 
 ```bash
-cp -R SismaFramework/Config/ .
+mkdir Config
+cp SismaFramework/Config/config.php Config/configFramework.php
+cp SismaFramework/Config/bootstrap.php Config/bootstrap.php
 cp -R SismaFramework/Public/ .
+cp SismaFramework/.htaccess .
 ```
 
-Rinomina il file di configurazione del framework:
+Nel bootstrap copiato sostituisci `'config.php'` con `'configFramework.php'`, così che carichi la configurazione del progetto:
 
 ```bash
-mv Config/config.php Config/configFramework.php
+sed -i "s/'config.php'/'configFramework.php'/" Config/bootstrap.php
 ```
+
+Nel file copiato sostituisci il namespace del modulo con quello del progetto, cioè la riga `namespace SismaFramework\Config;` con `namespace Config;`:
+
+```bash
+sed -i 's/^namespace SismaFramework\\Config;/namespace Config;/' Config/configFramework.php
+```
+
+Il framework cerca ogni costante prima nel namespace `Config` (il tuo file) e poi in `SismaFramework\Config` (il file del modulo, che fornisce i valori di default): lasciando il namespace del modulo le costanti verrebbero dichiarate due volte. Vedi [Configurazione del Progetto e Valori di Default](configuration-reference.md#configurazione-del-progetto-e-valori-di-default).
 
 Crea le cartelle necessarie con i permessi appropriati:
 
@@ -259,10 +270,13 @@ La struttura della tua cartella di progetto dovrebbe ora essere simile a questa:
 ```
 il-mio-progetto/
 ├── Cache/
+├── .htaccess
 ├── Config/
+│   ├── bootstrap.php
 │   └── configFramework.php
 ├── Logs/
 ├── Public/
+│   ├── .htaccess
 │   └── index.php
 ├── filesystemMedia/
 └── SismaFramework/
@@ -275,19 +289,17 @@ Ora devi modificare i file che hai appena copiato per farli puntare correttament
 
 1. **Modifica `Public/index.php`**
 
-   Apri il file `Public/index.php` e modifica i percorsi di inclusione per puntare alla sottocartella `SismaFramework`.
+   Apri il file `Public/index.php` e modifica il percorso dell'autoloader per puntare alla sottocartella `SismaFramework`. Il bootstrap resta quello del progetto, in `Config/bootstrap.php`.
 
-   _Cerca queste righe:_
+   _Cerca questa riga:_
 
    ```php
-   require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'Config' . DIRECTORY_SEPARATOR . 'config.php';
    require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'Autoload' . DIRECTORY_SEPARATOR . 'autoload.php';
    ```
 
-   _E modificale in:_
+   _E modificala in:_
 
    ```php
-   require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'SismaFramework' . DIRECTORY_SEPARATOR . 'Config' . DIRECTORY_SEPARATOR . 'config.php';
    require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'SismaFramework' . DIRECTORY_SEPARATOR . 'Autoload' . DIRECTORY_SEPARATOR . 'autoload.php';
    ```
 
@@ -295,57 +307,52 @@ Ora devi modificare i file che hai appena copiato per farli puntare correttament
 
    Apri il file `Config/configFramework.php` e imposta le costanti necessarie per il tuo ambiente.
 
-   * **Impostazioni del Progetto:**
+   * **Impostazioni del Progetto:** il file copiato contiene i valori del modulo del framework, da adattare al progetto come fa il comando di installazione:
 
      ```php
      const PROJECT = 'NomeDelTuoProgetto';
-     // ROOT_PATH viene calcolato automaticamente
+     const APPLICATION = 'Application';   // nel modulo vale 'Sample'
+     const MODULE_FOLDERS = [];           // nel modulo vale ['SismaFramework']: aggiungi qui i tuoi moduli
+
+     // Il file si trova in Config/ del progetto, un livello sotto la root: rimuovi un DIRECTORY_UP
+     const ROOT_PATH = __DIR__ . DIRECTORY_SEPARATOR . DIRECTORY_UP . DIRECTORY_SEPARATOR;
+
+     // Cache e log nelle cartelle Cache/ e Logs/ della root del progetto
+     const REFERENCE_CACHE_DIRECTORY = ROOT_PATH . CACHE . DIRECTORY_SEPARATOR;
+     const LOG_DIRECTORY_PATH = ROOT_PATH . LOGS . DIRECTORY_SEPARATOR;
      ```
 
-   * **Impostazioni del Database Relazionale (ORM):**
+   * **Impostazioni del Database Relazionale (ORM):** le credenziali sono lette dalle variabili d'ambiente `ORM_DATABASE_*`; il secondo valore di ogni riga è quello usato quando la variabile non è impostata. Imposta le variabili d'ambiente (consigliato in produzione) oppure modifica questi valori, senza aggiungere altre dichiarazioni delle stesse costanti. `DEFAULT_ORM_ADAPTER_TYPE` vale `'mysql'`, l'adapter per MySQL e MariaDB.
 
      ```php
-     const DEFAULT_ORM_ADAPTER_TYPE = 'mysql'; // o 'mariadb'
-     define(__NAMESPACE__ . '\ORM_DATABASE_HOST', getenv('ORM_DATABASE_HOST') ?: '127.0.0.1');
-     define(__NAMESPACE__ . '\ORM_DATABASE_NAME', getenv('ORM_DATABASE_NAME') ?: 'nome_database');
-     define(__NAMESPACE__ . '\ORM_DATABASE_USERNAME', getenv('ORM_DATABASE_USERNAME') ?: 'utente_db');
-     define(__NAMESPACE__ . '\ORM_DATABASE_PASSWORD', getenv('ORM_DATABASE_PASSWORD') ?: 'password_db');
-     define(__NAMESPACE__ . '\ORM_DATABASE_PORT', getenv('ORM_DATABASE_PORT') ?: '3306');
+     define(__NAMESPACE__ . '\ORM_DATABASE_HOST', getenv('ORM_DATABASE_HOST') ?: "127.0.0.1");
+     define(__NAMESPACE__ . '\ORM_DATABASE_NAME', getenv('ORM_DATABASE_NAME') ?: "nome_database");
+     define(__NAMESPACE__ . '\ORM_DATABASE_PASSWORD', getenv('ORM_DATABASE_PASSWORD') ?: "password_db");
+     define(__NAMESPACE__ . '\ORM_DATABASE_PORT', getenv('ORM_DATABASE_PORT') ?: "3306");
+     define(__NAMESPACE__ . '\ORM_DATABASE_USERNAME', getenv('ORM_DATABASE_USERNAME') ?: "utente_db");
      ```
 
-   * **Impostazioni del Database Non Relazionale (ODM, opzionale):** se il tuo progetto usa anche MongoDB, configura analogamente le costanti `ODM_DATABASE_*`. Vedi la guida [ODM](odm.md) per i dettagli.
+   * **Impostazioni del Database Non Relazionale (ODM, opzionale):** se il tuo progetto usa anche MongoDB, configura allo stesso modo le costanti `ODM_DATABASE_*`, lette dalle variabili d'ambiente omonime. `DEFAULT_ODM_ADAPTER_TYPE` vale `'mongodb'`. Vedi la guida [ODM](odm.md) per i dettagli.
 
      ```php
-     const DEFAULT_ODM_ADAPTER_TYPE = 'mongodb';
-     define(__NAMESPACE__ . '\ODM_DATABASE_HOST', getenv('ODM_DATABASE_HOST') ?: '127.0.0.1');
-     define(__NAMESPACE__ . '\ODM_DATABASE_NAME', getenv('ODM_DATABASE_NAME') ?: 'nome_database');
-     define(__NAMESPACE__ . '\ODM_DATABASE_USERNAME', getenv('ODM_DATABASE_USERNAME') ?: 'utente_db');
-     define(__NAMESPACE__ . '\ODM_DATABASE_PASSWORD', getenv('ODM_DATABASE_PASSWORD') ?: 'password_db');
-     define(__NAMESPACE__ . '\ODM_DATABASE_PORT', getenv('ODM_DATABASE_PORT') ?: '27017');
+     define(__NAMESPACE__ . '\ODM_DATABASE_HOST', getenv('ODM_DATABASE_HOST') ?: "127.0.0.1");
+     define(__NAMESPACE__ . '\ODM_DATABASE_NAME', getenv('ODM_DATABASE_NAME') ?: "nome_database");
+     define(__NAMESPACE__ . '\ODM_DATABASE_PASSWORD', getenv('ODM_DATABASE_PASSWORD') ?: "password_db");
+     define(__NAMESPACE__ . '\ODM_DATABASE_PORT', getenv('ODM_DATABASE_PORT') ?: "27017");
+     define(__NAMESPACE__ . '\ODM_DATABASE_USERNAME', getenv('ODM_DATABASE_USERNAME') ?: "utente_db");
      ```
 
-   * **Chiave di Cifratura:** Genera una chiave sicura e inseriscila qui. È fondamentale per la crittografia dei dati.
+   * **Chiave di Cifratura:** Genera una chiave sicura e impostala nella variabile d'ambiente `ENCRYPTION_PASSPHRASE`, o come valore di ripiego della riga corrispondente. È fondamentale per la crittografia dei dati.
 
      ```php
-     const ENCRYPTION_PASSPHRASE = 'una-frase-segreta-molto-lunga-e-casuale';
+     define(__NAMESPACE__ . '\ENCRYPTION_PASSPHRASE', getenv('ENCRYPTION_PASSPHRASE') ?: "una-frase-segreta-molto-lunga-e-casuale");
      ```
 
 ### Passo 4: Configura il Web Server
 
 Il framework utilizza un unico punto di accesso (`Public/index.php`). Tutte le richieste devono essere reindirizzate a questo file.
 
-**Esempio per Apache (`.htaccess`)**
-
-Crea un file `.htaccess` nella root del tuo progetto (`il-mio-progetto/.htaccess`) con il seguente contenuto:
-
-```apacheconf
-<IfModule mod_rewrite.c>
-    RewriteEngine On
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteRule ^(.*)$ Public/index.php?url=$1 [QSA,L]
-</IfModule>
-```
+Con Apache bastano i due `.htaccess` copiati al passo 2: quello della root indirizza le richieste a `Public/`, quello di `Public/` le passa a `index.php`. Con Nginx, imposta `Public/` come document root e inoltra a `index.php` le richieste che non corrispondono a un file, come indicato nel [metodo automatico](#passo-4-configura-il-web-server).
 
 A questo punto, la tua applicazione dovrebbe essere configurata e funzionante. Punta il tuo browser all'URL del progetto per verificare.
 

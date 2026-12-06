@@ -26,19 +26,15 @@
 
 namespace SismaFramework\Core\HelperClasses;
 
-use SismaFramework\Core\HelperClasses\Config;
 use SismaFramework\Core\Enumerations\Language;
 use SismaFramework\Core\Enumerations\Resource;
 use SismaFramework\Core\Exceptions\LocalizatorException;
 
 /**
- * @internal
- *
  * @author Valentino de Lapa
  */
 class Localizator
 {
-
     private static ?Language $injectedLanguage = null;
     private ?Language $customLanguage = null;
     private Config $config;
@@ -49,16 +45,20 @@ class Localizator
         $this->config = $customConfig ?? Config::getInstance();
     }
 
+    /**
+     * @internal
+     */
     public function getPageLocaleArray(string $view): array
     {
-        $viewParts = \explode('/', $view);
-        $locale = $this->getLocale();
-        $actualLocale = $locale['pages'];
-        $commonLocale = $locale['pages']['common'];
-        foreach ($viewParts as $part) {
-            if (isset($actualLocale['common'])) {
-                $commonLocale = array_merge($commonLocale, $actualLocale['common']);
-            }
+        return $this->getHierarchicalLocaleArray($this->getLocale()['pages'] ?? [], $view);
+    }
+
+    private function getHierarchicalLocaleArray(array $sectionLocale, string $path): array
+    {
+        $actualLocale = $sectionLocale;
+        $commonLocale = [];
+        foreach (\explode('/', $path) as $part) {
+            $commonLocale = array_merge($commonLocale, $actualLocale['common'] ?? []);
             $actualLocale = $actualLocale[$part] ?? [];
         }
         return array_merge($commonLocale, $actualLocale);
@@ -77,30 +77,63 @@ class Localizator
         return ModuleManager::getConsequentFilePath($this->config->localesPath . $language->value, Resource::json);
     }
 
+    /**
+     * @internal
+     */
     public function getTemplateLocaleArray(string $template): array
     {
-        $locale = $this->getLocale();
-        $actualLocale = array_key_exists($template, $locale['templates']) ? $locale['templates'][$template] : [];
-        return $actualLocale;
+        return $this->getHierarchicalLocaleArray($this->getLocale()['templates'] ?? [], $template);
     }
 
-    public function getEnumerationLocaleArray(\UnitEnum $enumeration): string
+    /**
+     * @internal
+     */
+    public function getEnumerationLocaleLabel(\UnitEnum $enumeration, string ...$path): string
     {
-        return $this->getEnumerationLocaleField($enumeration);
+        $field = $this->getEnumerationLocaleField($enumeration, $path);
+        $label = is_array($field) ? ($field['label'] ?? null) : $field;
+        if (is_string($label) === false) {
+            throw new LocalizatorException('Il valore di localizzazione per ' . $this->getEnumerationLocaleReference($enumeration, $path) . ' non ha una label');
+        }
+        return $label;
     }
 
-    public function getComposedEnumerationLocaleArray(\UnitEnum $enumeration): array
+    /**
+     * @internal
+     */
+    public function getComposedEnumerationLocale(\UnitEnum $enumeration, string ...$path): array
     {
-        return $this->getEnumerationLocaleField($enumeration);
+        $field = $this->getEnumerationLocaleField($enumeration, $path);
+        if (is_array($field) === false) {
+            throw new LocalizatorException('Il valore di localizzazione per ' . $this->getEnumerationLocaleReference($enumeration, $path) . ' non è composto');
+        }
+        return $field;
     }
 
-    private function getEnumerationLocaleField(\UnitEnum $enumeration): string|array
+    /**
+     * @internal
+     */
+    public function getEnumerationLocaleAttribute(\UnitEnum $enumeration, string ...$path): string|array|null
     {
-        $reflectionEnumeration = new \ReflectionClass($enumeration);
-        $enumerationName = $reflectionEnumeration->getShortName();
-        $locale = $this->getLocale();
-        $field = $locale['enumerations'][lcfirst($enumerationName)];
-        return $field[$enumeration->name];
+        return $this->getEnumerationLocaleField($enumeration, $path);
+    }
+
+    private function getEnumerationLocaleField(\UnitEnum $enumeration, array $path): string|array|null
+    {
+        $enumerationName = (new \ReflectionClass($enumeration))->getShortName();
+        $field = $this->getLocale();
+        foreach (['enumerations', lcfirst($enumerationName), $enumeration->name, ...$path] as $key) {
+            if ((is_array($field) && array_key_exists($key, $field)) === false) {
+                throw new LocalizatorException('Valore di localizzazione non trovato per ' . $this->getEnumerationLocaleReference($enumeration, $path));
+            }
+            $field = $field[$key];
+        }
+        return $field;
+    }
+
+    private function getEnumerationLocaleReference(\UnitEnum $enumeration, array $path): string
+    {
+        return implode('.', [$enumeration::class . '::' . $enumeration->name, ...$path]);
     }
 
     public static function setLanguage(Language $language): void

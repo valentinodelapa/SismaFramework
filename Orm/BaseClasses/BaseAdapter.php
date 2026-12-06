@@ -47,6 +47,14 @@
  *   * Modifica di buildJoinOnForeignKey() per includere relatedEntityClass nei metadati
  *   * Modifica di allColumns() per accettare parametro opzionale $table e restituire table.* per qualificazione colonne
  *   * Supporto per eager loading gerarchico multi-entità con hydration automatica
+ * - Introduzione del supporto alle query su colonne JSON (v12.7.0):
+ *   * Aggiunta di escapeJsonPath() per la validazione dei path JSON letterali
+ *   * Aggiunta di opJsonCondition() per la composizione delle condizioni su valori estratti da documenti JSON
+ *   * Aggiunta dei metodi astratti opJsonExtract(), opJsonContains(), opJsonContainsPath() e opJsonIsNull()
+ * - Alias delle JOIN in snake_case tramite escapeTable() in buildJoinOnForeignKey() e buildJoinedColumns(), e aggiunta
+ *   della chiave aliasPath nei metadati di buildJoinOnForeignKey(); clausola ON omessa in buildJoinClause() per le JOIN
+ *   senza condizione, come la CROSS JOIN (v12.17.2).
+ * - Aggiunta di opExists() per le condizioni EXISTS su subquery (v12.18.0).
  */
 
 namespace SismaFramework\Orm\BaseClasses;
@@ -61,12 +69,14 @@ use SismaFramework\Orm\Enumerations\ComparisonOperator;
 use SismaFramework\Orm\Enumerations\Condition;
 use SismaFramework\Orm\Enumerations\Indexing;
 use SismaFramework\Orm\Enumerations\JoinType;
+use SismaFramework\Orm\Enumerations\JsonValueType;
 use SismaFramework\Orm\Enumerations\Keyword;
 use SismaFramework\Orm\Enumerations\Placeholder;
 use SismaFramework\Orm\Enumerations\LogicalOperator;
 use SismaFramework\Orm\Enumerations\Statement;
 use SismaFramework\Orm\Enumerations\TextSearchMode;
 use SismaFramework\Orm\BaseClasses\BaseResultSet;
+use SismaFramework\Orm\Exceptions\AdapterException;
 use SismaFramework\Orm\HelperClasses\Query;
 
 /**
@@ -96,7 +106,7 @@ abstract class BaseAdapter
      */
     protected function ensureConnected(): void
     {
-        if (!$this->isConnected) {
+        if ((!$this->isConnected) || (self::$connection === null)) {
             $this->connect($this->connectionOptions);
             $this->isConnected = true;
         }
@@ -146,7 +156,7 @@ abstract class BaseAdapter
 
     public function escapeIdentifier(string $name): string
     {
-        $parsedName = preg_replace("/([^a-zA-Z_]+)/", "", $name);
+        $parsedName = preg_replace("/([^a-zA-Z0-9_]+)/", "", $name);
         return $parsedName;
     }
 
@@ -277,6 +287,11 @@ abstract class BaseAdapter
         return $column;
     }
 
+    public function opExists(Query $subquery): string
+    {
+        return Keyword::exists->getAdapterVersion($this->adapterType) . ' ' . $this->opSubquery($subquery);
+    }
+
     public function parseSet(string $variable, string $value): string
     {
         return Statement::set->getAdapterVersion($this->adapterType) . ' ' . $variable . ' = ' . $value;
@@ -284,7 +299,7 @@ abstract class BaseAdapter
 
     public function buildJoinOnForeignKey(JoinType $joinType, string $foreignKeyProperty, string $relatedEntityClass, string $mainTable): array
     {
-        $tableAlias = $this->escapeIdentifier($foreignKeyProperty);
+        $tableAlias = $this->escapeTable($foreignKeyProperty);
         $relatedTable = $this->escapeTable(NotationManager::convertEntityNameToTableName($relatedEntityClass));
         $foreignKeyColumn = $this->escapeColumn($foreignKeyProperty, true);
 
@@ -294,6 +309,7 @@ abstract class BaseAdapter
             'type' => $joinType,
             'table' => $relatedTable,
             'alias' => $tableAlias,
+            'aliasPath' => $foreignKeyProperty,
             'on' => $onCondition,
             'entityClass' => $relatedEntityClass,
             'relatedEntityClass' => $relatedEntityClass,
@@ -314,21 +330,20 @@ abstract class BaseAdapter
 
     public function buildJoinedColumns(string $tableAlias, string $entityClass): array
     {
-        $reflection = new \ReflectionClass($entityClass);
         $columns = [];
         $separator = '__';
 
-        foreach ($reflection->getProperties(\ReflectionProperty::IS_PROTECTED) as $property) {
-            if (BaseEntity::checkFinalClassReflectionProperty($property)) {
+        foreach (BaseEntity::getFinalClassReflectionProperties($entityClass) as $property) {
+            if ($property->isProtected()) {
                 $propertyName = $property->getName();
                 $columnName = $this->escapeColumn($propertyName);
-                $isForeignKey = $property->getType() !== null && is_subclass_of($property->getType()->getName(), BaseEntity::class);
+                $isForeignKey = ($property->getType() !== null) && ($property->getType()->isBuiltin() === false) && is_subclass_of($property->getType()->getName(), BaseEntity::class);
 
                 if ($isForeignKey) {
                     $columnName = $this->escapeColumn($propertyName, true);
                 }
 
-                $columns[] = $tableAlias . '.' . $columnName . ' ' .
+                $columns[] = $this->escapeTable($tableAlias) . '.' . $columnName . ' ' .
                         Keyword::as->getAdapterVersion($this->adapterType) . ' ' .
                         $tableAlias . $separator . $propertyName;
             }
@@ -349,8 +364,8 @@ abstract class BaseAdapter
                     Keyword::join->getAdapterVersion($this->adapterType) . ' ' .
                     $join['table'] . ' ' .
                     Keyword::as->getAdapterVersion($this->adapterType) . ' ' .
-                    $join['alias'] . ' ' .
-                    'ON ' . $join['on'];
+                    $join['alias'] .
+                    ($join['on'] === '' ? '' : ' ON ' . $join['on']);
         }
 
         return implode(' ', $clauses) . ' ';
@@ -422,6 +437,34 @@ abstract class BaseAdapter
     abstract public function opDecryptFunction(string $column, string $initializationVectorColumn): string;
 
     abstract public function fulltextConditionSintax(array $columns, Placeholder|string $value, TextSearchMode $textSearchMode): string;
+
+    public function escapeJsonPath(Placeholder|string $path): string
+    {
+        if ($path instanceof Placeholder) {
+            return $path->getAdapterVersion($this->adapterType);
+        } elseif (preg_match('/^\$(\.[A-Za-z_][A-Za-z0-9_]*|\[[0-9]+\])*$/', $path) === 1) {
+            return "'" . $path . "'";
+        } else {
+            throw new AdapterException('Invalid JSON path: ' . $path);
+        }
+    }
+
+    public function opJsonCondition(string $column, Placeholder|string $path, ComparisonOperator $operator, Placeholder|string|array $value, JsonValueType $jsonValueType): string
+    {
+        if ($jsonValueType === JsonValueType::json) {
+            throw new AdapterException('JSON values cannot be compared as documents: use a JSON contains condition');
+        } else {
+            return $this->opJsonExtract($column, $path, $jsonValueType) . ' ' . $this->parseComparisonOperator($operator) . ' ' . $this->escapeValue($value, $operator);
+        }
+    }
+
+    abstract public function opJsonExtract(string $column, Placeholder|string $path, JsonValueType $jsonValueType, ?string $columnAlias = null): string;
+
+    abstract public function opJsonContains(string $column, Placeholder|string $value, JsonValueType $jsonValueType, Placeholder|string|null $path = null): string;
+
+    abstract public function opJsonContainsPath(string $column, Placeholder|string $path): string;
+
+    abstract public function opJsonIsNull(string $column, Placeholder|string $path): string;
 
     public function lastInsertId(): int
     {

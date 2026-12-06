@@ -53,6 +53,7 @@ class InstallationManager
         try {
             $this->createProjectStructure();
             $this->copyConfigFolder($projectName);
+            $this->copyBootstrapFile();
             $this->copyPublicFolder();
             $this->copyHtaccessFile();
             $this->createAdditionalFolders();
@@ -100,6 +101,7 @@ class InstallationManager
             throw new \RuntimeException("Failed to copy config file.");
         }
         $content = file_get_contents($destConfig);
+        $content = str_replace("namespace SismaFramework\\Config;", "namespace Config;", $content);
         $content = preg_replace("/(const\s+PROJECT\s*=\s*)(['\"])[^'\"]*\\2/", "$1$2{$projectName}$2", $content);
         $content = preg_replace("/(const\s+APPLICATION\s*=\s*)(['\"])[^'\"]*\\2/", "$1$2Application$2", $content);
         $content = str_replace("__DIR__ . DIRECTORY_SEPARATOR . DIRECTORY_UP . DIRECTORY_SEPARATOR . DIRECTORY_UP . DIRECTORY_SEPARATOR;", "__DIR__ . DIRECTORY_SEPARATOR . DIRECTORY_UP . DIRECTORY_SEPARATOR;", $content);
@@ -108,6 +110,22 @@ class InstallationManager
         $content = preg_replace("/const\s+MODULE_FOLDERS\s*=\s*\[[^\]]*\];/s", "const MODULE_FOLDERS = [];", $content);
         if (!file_put_contents($destConfig, $content)) {
             throw new \RuntimeException("Failed to update project name in config file.");
+        }
+    }
+
+    private function copyBootstrapFile(): void
+    {
+        $sourceBootstrap = $this->frameworkPath . DIRECTORY_SEPARATOR . "Config" . DIRECTORY_SEPARATOR . "bootstrap.php";
+        $destBootstrap = $this->projectRoot . DIRECTORY_SEPARATOR . "Config" . DIRECTORY_SEPARATOR . "bootstrap.php";
+        if (!file_exists($sourceBootstrap)) {
+            throw new \RuntimeException("Source bootstrap file not found in framework.");
+        }
+        if (file_exists($destBootstrap) && !$this->force) {
+            return;
+        }
+        $content = str_replace("'config.php'", "'configFramework.php'", file_get_contents($sourceBootstrap));
+        if (!file_put_contents($destBootstrap, $content)) {
+            throw new \RuntimeException("Failed to create bootstrap file.");
         }
     }
 
@@ -124,7 +142,6 @@ class InstallationManager
         $indexPath = $destPublic . DIRECTORY_SEPARATOR . "index.php";
         if (file_exists($indexPath)) {
             $content = file_get_contents($indexPath);
-            $content = str_replace("'Config' . DIRECTORY_SEPARATOR . 'config.php'", "'Config' . DIRECTORY_SEPARATOR . 'configFramework.php'", $content);
             $content = str_replace("dirname(__DIR__) . DIRECTORY_SEPARATOR . 'Autoload'", "dirname(__DIR__) . DIRECTORY_SEPARATOR . 'SismaFramework' . DIRECTORY_SEPARATOR . 'Autoload'", $content);
             file_put_contents($indexPath, $content);
         }
@@ -167,12 +184,8 @@ class InstallationManager
         foreach ($config as $key => $value) {
             $constPattern = "/(const\s+{$key}\s*=\s*)(['\"])[^'\"]*\\2/";
             $envPattern = "/(define\(__NAMESPACE__ \. '\\\\{$key}', getenv\('{$key}'\) \?: )(['\"])[^'\"]*\\2(\))/";
-            $content = preg_replace_callback($constPattern, function (array $matches) use ($value): string {
-                return $matches[1] . $matches[2] . $value . $matches[2];
-            }, $content);
-            $content = preg_replace_callback($envPattern, function (array $matches) use ($value): string {
-                return $matches[1] . $matches[2] . $value . $matches[2] . $matches[3];
-            }, $content);
+            $content = preg_replace_callback($constPattern, fn(array $matches): string => $matches[1] . $matches[2] . $value . $matches[2], $content);
+            $content = preg_replace_callback($envPattern, fn(array $matches): string => $matches[1] . $matches[2] . $value . $matches[2] . $matches[3], $content);
         }
         if (!file_put_contents($configPath, $content)) {
             throw new \RuntimeException("Failed to update config file.");

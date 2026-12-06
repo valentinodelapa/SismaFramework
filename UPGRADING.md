@@ -4,15 +4,385 @@ Questa guida fornisce istruzioni dettagliate per aggiornare SismaFramework tra v
 
 ## Indice
 
+- [Da 12.x a 13.x](#da-12x-a-13x)
 - [Da 11.x a 12.x](#da-11x-a-12x)
 - [Da 10.x a 11.x](#da-10x-a-11x)
 - [Da 9.x a 10.x](#da-9x-a-10x)
 
 ---
 
+## Da 12.x a 13.x
+
+> **Nota**: la 13.0.0 è al momento distribuita come pre-release (alpha). L'elenco dei breaking change in questa sezione riflette lo stato corrente e potrebbe crescere prima del rilascio definitivo.
+
+La versione 13.0.0 introduce un breaking change nella collocazione a modulo di `BaseForm`, `Filter` e `FilterType`, rimuove il supporto alla chiave piatta per la localizzazione dei template in sottocartelle, rimuove il metodo `configure()` dei comandi console, deprecato nella 12.5.0 a favore di `help()`, rende `CustomDateTimeInterface` un'estensione di `CustomTypeInterface`, rimuove il vettore d'inizializzazione condiviso delle proprietà cifrate, deprecato nella 12.11.0 a favore del vettore per proprietà, legge `DEVELOPMENT_ENVIRONMENT` da una variabile d'ambiente, con l'ambiente di produzione come default, rimuove l'estensione `.jsm` dalle risorse statiche, deprecata nella 12.15.0, rimuove il caricamento diretto di `Config/configFramework.php` da parte del comando `sisma`, deprecato nella 12.16.0 a favore di `Config/bootstrap.php`, e rimuove dai trait delle enumerazioni gli argomenti `Language`, deprecati nella 12.17.0 a favore di `Localizator`.
+
+### Breaking Changes
+
+#### 1. `BaseForm`, `Filter`, `FilterType` spostate dal modulo `Core` al modulo `Orm`
+
+**Impatto**: Alto
+**Componenti interessati**: Tutti i form applicativi che estendono `BaseForm` o referenziano `Filter`/`FilterType`
+
+Le tre classi sono state spostate dal modulo `Core` al modulo `Orm` per allinearne la collocazione al dominio a cui appartengono concettualmente (`BaseForm` dipende da `BaseEntity`, `SismaCollection` e `DataMapper`, tutte classi `Orm`; `Filter`/`FilterType` esistono a supporto della validazione dei form). Nessuna firma pubblica è cambiata: è uno spostamento di namespace, non un cambio di comportamento.
+
+**Prima (12.x)**:
+```php
+use SismaFramework\Core\BaseClasses\BaseForm;
+use SismaFramework\Core\HelperClasses\Filter;
+use SismaFramework\Core\Enumerations\FilterType;
+
+class ProductForm extends BaseForm
+{
+    // ...
+}
+```
+
+**Dopo (13.x)**:
+```php
+use SismaFramework\Orm\BaseClasses\BaseForm;
+use SismaFramework\Orm\HelperClasses\Filter;
+use SismaFramework\Orm\Enumerations\FilterType;
+
+class ProductForm extends BaseForm
+{
+    // ...
+}
+```
+
+Lo stesso vale per le classi interne di supporto, se referenziate direttamente:
+- `SismaFramework\Core\BaseClasses\BaseForm\EntityResolver` → `SismaFramework\Orm\BaseClasses\BaseForm\EntityResolver`
+- `SismaFramework\Core\BaseClasses\BaseForm\FilterManager` → `SismaFramework\Orm\BaseClasses\BaseForm\FilterManager`
+- `SismaFramework\Core\BaseClasses\BaseForm\FormValidator` → `SismaFramework\Orm\BaseClasses\BaseForm\FormValidator`
+
+**Azione richiesta**:
+- Cercare tutte le occorrenze di `SismaFramework\Core\BaseClasses\BaseForm`, `SismaFramework\Core\HelperClasses\Filter` e `SismaFramework\Core\Enumerations\FilterType` nel codebase del progetto (inclusi gli `use` statement nei form generati da scaffolding)
+- Sostituire il segmento di namespace `Core` con `Orm` per le sei classi elencate sopra
+- Se si estende direttamente `EntityResolver`, `FilterManager` o `FormValidator`, aggiornare anche i relativi `use` statement
+
+#### 2. Rimossa la chiave piatta nella localizzazione dei template
+
+**Impatto**: Basso
+**Componenti interessati**: File di localizzazione (`Locales/*.json`) che definiscono label per template in sottocartelle con una chiave contenente `/`
+
+Dalla 12.4.0 le label dei template seguono la struttura delle sottocartelle di `Templates/`, come già avveniva per le viste. La chiave piatta con il percorso completo del template, deprecata nella 12.4.0, viene ora ignorata: le label definite in quella forma non raggiungono più il template, senza alcun errore.
+
+**Prima (12.x)**:
+```json
+"templates": {
+    "emails/welcome": {
+        "subject": "Benvenuto"
+    }
+}
+```
+
+**Dopo (13.x)**:
+```json
+"templates": {
+    "emails": {
+        "welcome": {
+            "subject": "Benvenuto"
+        }
+    }
+}
+```
+
+**Azione richiesta**:
+- Cercare, nella sezione `templates` di ogni file di localizzazione, le chiavi contenenti `/`
+- Trasformare ciascuna in chiavi annidate, un livello per ogni segmento del percorso
+- Le label comuni a più template della stessa cartella possono essere spostate in una chiave `common` di quella cartella
+
+Questa modifica non è gestita da `sisma upgrade`, che trasforma solo il codice PHP.
+
+#### 3. Rimosso `BaseCommand::configure()`, `help()` obbligatorio
+
+**Impatto**: Basso
+**Componenti interessati**: Comandi console dei moduli che estendono `BaseCommand`
+
+> **Importante**: questa conversione va completata **prima** di aggiornare alla 13. All'avvio la console carica le classi di tutti i comandi dei moduli: un comando non convertito provoca un fatal error che blocca qualunque comando `sisma`, compreso `sisma upgrade`.
+
+Dalla 12.4.2 `configure()` viene chiamato solo con l'opzione `--help`, e il suo unico compito è stampare il testo d'aiuto del comando. La 12.5.0 lo ha deprecato a favore di `help(): string`, che restituisce il testo invece di stamparlo. Nella 13 `configure()` è rimosso e `help(): string` è astratto: un comando che non lo implementa, o che dichiara ancora `configure()` con `#[\Override]`, non può essere caricato.
+
+**Prima (12.x)**:
+```php
+#[\Override]
+protected function configure(): void
+{
+    $this->output(<<<OUTPUT
+Usage: php SismaFramework/Console/sisma report <module>
+OUTPUT);
+}
+```
+
+**Dopo (13.x)**:
+```php
+#[\Override]
+protected function help(): string
+{
+    return <<<OUTPUT
+Usage: php SismaFramework/Console/sisma report <module>
+OUTPUT;
+}
+```
+
+**Azione richiesta** (sulla 12.5.x, prima dell'aggiornamento):
+- In ogni comando che estende `BaseCommand`, rinominare `configure(): void` in `help(): string` e restituire il testo d'aiuto invece di passarlo a `$this->output()`
+- Sostituire eventuali chiamate esplicite `$this->configure();` con `$this->output($this->help());`
+- Nei comandi che estendono un altro comando, sostituire `parent::configure()` con `parent::help()`, concatenandone il risultato al testo restituito
+- Verificare con `sisma <comando> --help` che nessun comando emetta più l'avviso di deprecazione
+
+Questa modifica non è gestita da `sisma upgrade`, che sulla 13 non può avviarsi finché i comandi non sono convertiti.
+
+#### 4. `CustomDateTimeInterface` estende `CustomTypeInterface`
+
+**Impatto**: Basso
+**Componenti interessati**: Classi applicative che implementano direttamente `CustomDateTimeInterface`; il codice che usa `SismaDate`, `SismaDateTime` e `SismaTime` non è interessato
+
+La 12.6.0 ha introdotto `CustomTypeInterface`, l'interfaccia dei tipi custom confrontabili tramite `equals()`, lasciandola separata da `CustomDateTimeInterface` per non rompere le implementazioni esistenti. Nella 13 `CustomDateTimeInterface` la estende e non dichiara più un proprio `equals()`: il metodo ereditato è `equals(CustomTypeInterface $other): bool`. Una classe che dichiara ancora `equals(CustomDateTimeInterface $other)` restringe il tipo del parametro e provoca un fatal error al caricamento.
+
+**Prima (12.x)**:
+```php
+use SismaFramework\Orm\Interfaces\CustomDateTimeInterface;
+
+class FiscalDate extends \DateTimeImmutable implements CustomDateTimeInterface
+{
+    public function equals(CustomDateTimeInterface $other): bool
+    {
+        return $this->format('Y-m-d') === $other->format('Y-m-d');
+    }
+}
+```
+
+**Dopo (13.x)**:
+```php
+use SismaFramework\Orm\Interfaces\CustomDateTimeInterface;
+use SismaFramework\Orm\Interfaces\CustomTypeInterface;
+
+class FiscalDate extends \DateTimeImmutable implements CustomDateTimeInterface
+{
+    public function equals(CustomTypeInterface $other): bool
+    {
+        return ($other instanceof CustomDateTimeInterface) && ($this->format('Y-m-d') === $other->format('Y-m-d'));
+    }
+}
+```
+
+Il controllo `instanceof` è necessario perché `equals()` può ora ricevere qualunque tipo custom, per esempio un `SismaJson`, che non espone i metodi delle date.
+
+**Azione richiesta**:
+- Cercare le classi che implementano `CustomDateTimeInterface`
+- Cambiare il tipo del parametro di `equals()` in `CustomTypeInterface` e restituire `false` quando l'argomento non è un `CustomDateTimeInterface`
+
+Sulla 12.x la firma `equals(CustomTypeInterface $other)` provoca a sua volta un fatal error, perché lì `CustomTypeInterface` non è un supertipo di `CustomDateTimeInterface`. Per preparare il codice già sulla 12.6.x, prima dell'aggiornamento, si può dichiarare il parametro con il tipo unione `CustomDateTimeInterface|CustomTypeInterface`, compatibile con entrambe le versioni, e ridurlo a `CustomTypeInterface` dopo il passaggio alla 13. Questa modifica non è gestita da `sisma upgrade`.
+
+#### 5. Rimosso il vettore d'inizializzazione condiviso delle proprietà cifrate
+
+**Impatto**: Alto, per le applicazioni che cifrano proprietà delle entità
+**Componenti interessati**: Entità che dichiarano proprietà cifrate con `addEncryptedProperty()` e la proprietà `initializationVector`; dati già cifrati nel database
+
+> **Importante**: la migrazione dei dati va completata **prima** di aggiornare alla 13, sulla 12.11.x. La 13 non legge più la colonna `initialization_vector`: un valore cifrato che non ha il proprio vettore viene restituito così com'è, cioè come testo cifrato, senza errori.
+
+La 12.11.0 ha introdotto il vettore d'inizializzazione per proprietà: ogni proprietà cifrata ha una propria colonna con il vettore, rigenerato a ogni salvataggio, invece di condividere con le altre proprietà cifrate della riga la colonna `initialization_vector`. Il vettore condiviso, deprecato, è rimosso nella 13 insieme a:
+- la proprietà `BaseEntity::$initializationVectorPropertyName` e il metodo `BaseEntity::getInitializationVectorPropertyName()`;
+- il ripiego sul vettore condiviso in lettura;
+- la protezione che, sulle entità caricate solo in parte, manteneva il vettore condiviso invece di rigenerarlo.
+
+Una proprietà cifrata senza la proprietà del proprio vettore viene salvata in chiaro, come avveniva nella 12.x per le entità prive di `initializationVector`.
+
+**Prima (12.x)**:
+```php
+class Certificate extends BaseEntity
+{
+    protected int $id;
+    protected ?string $privateKey = null;
+    protected ?string $initializationVector = null;
+
+    protected function setEncryptedProperties(): void
+    {
+        $this->addEncryptedProperty('privateKey');
+    }
+}
+```
+
+**Dopo (13.x)**:
+```php
+class Certificate extends BaseEntity
+{
+    protected int $id;
+    protected ?string $privateKey = null;
+    protected ?string $privateKeyInitializationVector = null;
+
+    protected function setEncryptedProperties(): void
+    {
+        $this->addEncryptedProperty('privateKey');
+    }
+}
+```
+
+**Azione richiesta** (sulla 12.11.x, prima dell'aggiornamento):
+- Per ogni proprietà cifrata, aggiungere alla tabella la colonna `<proprietà>_initialization_vector`, binaria e nullable, e all'entità la proprietà `<proprietà>InitializationVector`, lasciando per il momento `initializationVector`
+- Ricifrare tutte le righe esistenti salvando di nuovo ogni entità, caricata per intero: l'update scrive tutte le proprietà inizializzate, ciascuna con un vettore nuovo
+  ```php
+  foreach ($certificateModel->getEntityCollection() as $certificate) {
+      $certificate->modified = true;
+      $dataMapper->save($certificate);
+  }
+  ```
+- Verificare che non resti alcuna riga da migrare, per ogni proprietà cifrata: `SELECT COUNT(*) FROM certificate WHERE private_key IS NOT NULL AND private_key_initialization_vector IS NULL` deve restituire `0`
+- Dopo l'aggiornamento alla 13, rimuovere dall'entità la proprietà `initializationVector` e dalla tabella la colonna `initialization_vector`
+- Nelle query con `Query::appendConditionOnEncryptedColumn()`, sostituire `initialization_vector` con la colonna del vettore della proprietà
+- Rimuovere eventuali override di `$initializationVectorPropertyName` e chiamate a `getInitializationVectorPropertyName()`; il nome della proprietà del vettore si ottiene con `getPropertyInitializationVectorName()`
+
+Questa modifica non è gestita da `sisma upgrade`, perché richiede di modificare lo schema del database e di ricifrare i dati.
+
+#### 6. `DEVELOPMENT_ENVIRONMENT` letta dalla variabile d'ambiente, produzione come default
+
+**Impatto**: Basso, per le nuove installazioni e per chi allinea il proprio `configFramework.php` al `config.php` del modulo
+**Componenti interessati**: Costante `DEVELOPMENT_ENVIRONMENT` in `Config/config.php`
+
+Come già avviene per le credenziali del database e per `ENCRYPTION_PASSPHRASE`, `DEVELOPMENT_ENVIRONMENT` è risolta tramite `getenv()`. Il valore viene convertito con `FILTER_VALIDATE_BOOLEAN`: `true`, `1`, `on` e `yes` attivano l'ambiente di sviluppo, qualsiasi altro valore o la variabile assente attivano l'ambiente di produzione. Il default passa quindi da `true` a `false`, così un deployment in cui la variabile non viene impostata non espone stack trace e debug bar.
+
+**Prima (12.x)**:
+```php
+const DEVELOPMENT_ENVIRONMENT = true;
+```
+
+**Dopo (13.x)**:
+```php
+define(__NAMESPACE__ . '\DEVELOPMENT_ENVIRONMENT', filter_var(getenv('DEVELOPMENT_ENVIRONMENT'), FILTER_VALIDATE_BOOLEAN));
+```
+
+I `Config/configFramework.php` dei progetti esistenti, generati in installazione, non vengono modificati dall'aggiornamento e continuano a usare il valore che contengono.
+
+**Azione richiesta**:
+- Nei progetti installati con la 13, impostare `DEVELOPMENT_ENVIRONMENT=true` negli ambienti di sviluppo (Docker `env_file`, `SetEnv` del web server, `systemd EnvironmentFile`, export manuale, ecc.), altrimenti l'applicazione gira in modalità produzione
+- Facoltativamente, nei progetti esistenti, sostituire in `Config/configFramework.php` la costante con la versione basata su `getenv()`, impostando la variabile negli ambienti di sviluppo e verificando che sia assente o `false` in produzione
+
+Questa modifica non è gestita da `sisma upgrade`, perché riguarda la configurazione dell'ambiente di esecuzione.
+
+#### 7. Rimossa l'estensione `.jsm` dalle risorse statiche
+
+**Impatto**: Basso, solo per i moduli che servono file `.jsm`
+**Componenti interessati**: Enumerazioni `Resource` e `ContentType`
+
+`.jsm` era l'estensione dei moduli JavaScript proprietari di Mozilla, dismessi da Firefox a favore dei moduli ECMAScript standard, che usano `.mjs`. L'estensione, deprecata in 12.15.0, non è più gestita dal framework: le richieste di file `.jsm` non vengono servite come risorse statiche, salvo che l'estensione sia dichiarata nella configurazione del progetto.
+
+**Azione richiesta**:
+- Rinominare in `.mjs` i file `.jsm` presenti in `Assets` dei moduli, aggiornando i riferimenti nei template e negli `import` degli altri moduli JavaScript
+- In alternativa, per continuare a servirli con l'estensione attuale, dichiararla in `Config/configFramework.php`:
+
+```php
+const CUSTOM_RENDERABLE_RESOURCE_TYPES = [
+    'jsm' => 'text/javascript',
+];
+```
+
+Questa modifica non è gestita da `sisma upgrade`, perché riguarda i file statici e non il codice PHP.
+
+#### 8. Il comando `sisma` richiede `Config/bootstrap.php`
+
+**Impatto**: Medio, per i progetti installati prima della 12.16.0
+**Componenti interessati**: Comando `sisma`, `Config/bootstrap.php` del progetto
+
+La 12.16.0 ha introdotto `Config/bootstrap.php`, il file del progetto che carica la configurazione del framework, quelle dei moduli e `vendor/autoload.php`, mantenendo per compatibilità il caricamento diretto di `Config/configFramework.php` quando il bootstrap manca, con un avviso di deprecazione. Quel fallback è rimosso: `sisma` carica il bootstrap del progetto e, se manca, quello del modulo SismaFramework. In un progetto senza bootstrap la console non segnala errori, ma usa la configurazione del modulo invece di quella del progetto. Le richieste web non sono interessate: `Public/index.php` carica i file che vi sono indicati.
+
+**Azione richiesta** (prima dell'aggiornamento, sulla 12.16.x, finché `sisma` mostra l'avviso di deprecazione):
+- Creare `Config/bootstrap.php` nella root del progetto:
+
+```php
+<?php
+
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'configFramework.php';
+if (file_exists(dirname(__DIR__) . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php')) {
+    require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php';
+}
+```
+
+- Aggiungere in coda i `require_once` dei file di configurazione dei moduli, oggi presenti in `Public/index.php`
+- Facoltativamente, sostituire in `Public/index.php` i `require_once` della configurazione e di `vendor/autoload.php` con quello del bootstrap (vedi [Bootstrap del Progetto e Configurazioni dei Moduli](docs/configuration-reference.md#bootstrap-del-progetto-e-configurazioni-dei-moduli))
+
+Questa modifica non è gestita da `sisma upgrade`, che senza bootstrap verrebbe eseguito con la configurazione del modulo.
+
+#### 9. I trait delle enumerazioni non accettano più `Language`
+
+**Impatto**: Medio, per le applicazioni che leggono le label degli enum indicando la lingua
+**Componenti interessati**: Trait `LocalizableEnumeration`, `SelectableEnumeration`, `ReferencedSelectableEnumeration` e `MultipleSelfReferencedEnumeration`
+
+La 12.17.0 ha allineato le enumerazioni a viste e template: la lingua viene scelta da `Localizator`, che usa la lingua indicata per la singola chiamata, quella della richiesta impostata con `Localizator::setLanguage()` o quella di configurazione. Per compatibilità i trait accettavano ancora un `Language`, deprecato. Ora accettano solo un `Localizator`, e passare un `Language` provoca un `TypeError`.
+
+**Prima (12.x)**:
+```php
+$label = $stato->getFriendlyLabel($language);
+$scelte = Stato::getChoiceFromEnumerations($language);
+$figli = $permesso->getChoiceByMultipleParent($language);
+$citta = City::rome->getRegionChoiceBy($language, Region::north);
+```
+
+**Dopo (13.x)**, con la lingua della richiesta:
+```php
+Localizator::setLanguage($language);
+
+$label = $stato->getFriendlyLabel();
+$scelte = Stato::getChoiceFromEnumerations();
+$figli = $permesso->getChoiceByMultipleParent();
+$citta = City::rome->getRegionChoiceBy(new Localizator(), Region::north);
+```
+
+**Dopo (13.x)**, con una lingua diversa da quella della richiesta:
+```php
+$localizator = new Localizator($language);
+
+$label = $stato->getFriendlyLabel([], $localizator);
+$scelte = Stato::getChoiceFromEnumerations([], $localizator);
+$figli = $permesso->getChoiceByMultipleParent($localizator);
+$citta = City::rome->getRegionChoiceBy($localizator, Region::north);
+```
+
+**Azione richiesta** (anche prima dell'aggiornamento, sulla 12.17.x):
+- Impostare la lingua della richiesta con `Localizator::setLanguage()`, tipicamente nel costruttore del controller, e omettere la lingua nelle chiamate che usano quella dell'interfaccia
+- Nelle chiamate che richiedono una lingua diversa, passare un `Localizator` costruito con quella lingua
+- Sostituire con `Localizator::setLanguage()` o con un `Localizator` anche le chiamate che passano `Config::getInstance()->language`
+
+Questa modifica non è gestita da `sisma upgrade`: le applicazioni possono dichiarare metodi con gli stessi nomi e firme proprie (ad esempio un `getFriendlyLabel(Language $language, Gender $gender)` in un trait applicativo), che una riscrittura automatica romperebbe.
+
+### Checklist di Migrazione
+
+- [ ] **Form applicativi che estendono `BaseForm`**
+  - [ ] Aggiornati tutti gli `use SismaFramework\Core\BaseClasses\BaseForm` in `use SismaFramework\Orm\BaseClasses\BaseForm`
+- [ ] **Codice che referenzia `Filter`/`FilterType`**
+  - [ ] Aggiornati tutti gli `use SismaFramework\Core\HelperClasses\Filter` in `use SismaFramework\Orm\HelperClasses\Filter`
+  - [ ] Aggiornati tutti gli `use SismaFramework\Core\Enumerations\FilterType` in `use SismaFramework\Orm\Enumerations\FilterType`
+- [ ] **File di localizzazione**
+  - [ ] Convertite in forma gerarchica tutte le chiavi con `/` nella sezione `templates`
+- [ ] **Comandi console dei moduli** (prima dell'aggiornamento, sulla 12.5.x)
+  - [ ] Sostituito `configure(): void` con `help(): string` in tutti i comandi che estendono `BaseCommand`
+  - [ ] Sostituite le chiamate `$this->configure();` e `parent::configure()`
+- [ ] **Tipi custom di data e ora** (se presenti)
+  - [ ] Convertito in `equals(CustomTypeInterface $other): bool` il metodo delle classi che implementano `CustomDateTimeInterface`
+- [ ] **Proprietà cifrate** (prima dell'aggiornamento, sulla 12.11.x)
+  - [ ] Aggiunte le colonne `<proprietà>_initialization_vector` e le proprietà `<proprietà>InitializationVector`
+  - [ ] Ricifrate tutte le righe esistenti e verificato che nessun valore cifrato abbia il vettore proprio a `NULL`
+  - [ ] Dopo l'aggiornamento, rimossi la proprietà `initializationVector` e la colonna `initialization_vector`
+- [ ] **Ambiente di sviluppo**
+  - [ ] Impostata `DEVELOPMENT_ENVIRONMENT=true` negli ambienti di sviluppo dei progetti che leggono la costante da `getenv()`
+  - [ ] Verificato che in produzione la variabile sia assente o `false`
+- [ ] **File JavaScript `.jsm`** (se presenti)
+  - [ ] Rinominati in `.mjs`, con i relativi riferimenti, o dichiarata l'estensione in `CUSTOM_RENDERABLE_RESOURCE_TYPES`
+- [ ] **Bootstrap del progetto** (prima dell'aggiornamento, sulla 12.16.x)
+  - [ ] Creato `Config/bootstrap.php` con `configFramework.php`, `vendor/autoload.php` e le configurazioni dei moduli
+  - [ ] Verificato che `sisma` non mostri più l'avviso di deprecazione
+- [ ] **Label delle enumerazioni** (anche prima dell'aggiornamento, sulla 12.17.x)
+  - [ ] Impostata la lingua della richiesta con `Localizator::setLanguage()`
+  - [ ] Rimosso o sostituito con un `Localizator` ogni `Language` passato a `getFriendlyLabel()`, `getChoiceFromEnumerations()`, `{metodo}ChoiceBy()` e `getChoiceByMultipleParent()`
+- [ ] **Testing**
+  - [ ] Eseguiti tutti i test unitari
+  - [ ] Verificato che tutti i form dell'applicazione validino correttamente
+
+---
+
 ## Da 11.x a 12.x
 
-La versione 12.0.0 introduce due breaking changes nella nomenclatura dei model e nella firma di un metodo di `Query`.
+La versione 12.0.0 introduce cinque breaking changes: la nomenclatura dei model, la firma di un metodo di `Query`, la rimozione dei metodi legacy dei model e delle classi base `LogException`/`NoLogException`, e la rimozione di costanti di configurazione non utilizzate. Il comando `sisma upgrade` corregge automaticamente le prime due e segnala i punti delle altre da rivedere a mano (vedi [Upgrade dei Moduli](docs/upgrade.md#strategia-di-upgrade-11x---1200)).
 
 ### Breaking Changes
 
@@ -102,6 +472,56 @@ $query->setFulltextIndexColumn(
 
 ---
 
+#### 3. Rimozione dei metodi legacy di `DependentModel` e `SelfDependentModel`
+
+**Impatto**: Medio
+**Componenti interessati**: Codice che usa i metodi deprecati dalla 10.1.0
+
+`getEntityCollectionByEntity()`, `countEntityCollectionByEntity()`, `deleteEntityCollectionByEntity()` e le varianti `...ByParentAndEntity()` sono stati rimossi. Si usano le query dinamiche:
+
+**Prima (11.x)**:
+```php
+$posts = $postModel->getEntityCollectionByEntity(['author' => $user]);
+```
+
+**Dopo (12.x)**:
+```php
+$posts = $postModel->getByAuthor($user);
+```
+
+---
+
+#### 4. Rimozione di `LogException` e `NoLogException`
+
+**Impatto**: Basso
+**Componenti interessati**: Eccezioni dell'applicazione che estendono queste classi
+
+Le eccezioni estendono direttamente `BaseException`; quelle che vanno registrate nel log implementano anche `ShouldBeLoggedException`.
+
+**Prima (11.x)**:
+```php
+class PaymentException extends LogException
+```
+
+**Dopo (12.x)**:
+```php
+use SismaFramework\Security\BaseClasses\BaseException;
+use SismaFramework\Security\Interfaces\Exceptions\ShouldBeLoggedException;
+
+class PaymentException extends BaseException implements ShouldBeLoggedException
+```
+
+---
+
+#### 5. Costanti di configurazione rimosse
+
+**Impatto**: Basso
+**Componenti interessati**: Codice che legge direttamente le costanti rimosse
+
+Sono state rimosse da `Config/config.php` le costanti non utilizzate dal framework: `ADAPTERS`, `ADAPTER_NAMESPACE`, `ADAPTER_PATH`, `CONFIGURATION_PASSWORD`, `CORE`, `CORE_NAMESPACE`, `CORE_PATH`, `DEFAULT_CONTROLLER`, `DEFAULT_CONTROLLER_NAMESPACE`, `DEFAULT_CONTROLLER_PATH`, `DEFAULT_META_URL`, `MODEL_PATH`, `ORM`, `ORM_NAMESPACE`, `ORM_PATH`, `PUBLIC_PATH`, `STRUCTURAL_RESOURCES_PATH`, `THIS_DIRECTORY`, `LOG_WARNING_ROW` e `LOG_DANGER_ROW`. Un modulo che le usa direttamente (`\Config\NOME`) deve dichiararle nella propria configurazione.
+
+---
+
 ### Checklist di Migrazione
 
 - [ ] **Model che estendono `SelfReferencedModel`**
@@ -113,6 +533,15 @@ $query->setFulltextIndexColumn(
 - [ ] **Chiamate a `Query::setFulltextIndexColumn()`**
   - [ ] Cercate tutte le chiamate nel codebase
   - [ ] Verificato l'ordine degli argomenti posizionali per ogni chiamata con più di 2 argomenti
+
+- [ ] **Metodi legacy dei model**
+  - [ ] Sostituite le chiamate a `...EntityCollectionByEntity()` e `...EntityCollectionByParentAndEntity()` con le query dinamiche
+
+- [ ] **Eccezioni**
+  - [ ] Sostituiti `extends LogException` ed `extends NoLogException` con `extends BaseException` (più `implements ShouldBeLoggedException` per le eccezioni da registrare)
+
+- [ ] **Configurazione**
+  - [ ] Verificato che il codice non usi le costanti rimosse
 
 - [ ] **Testing**
   - [ ] Eseguiti tutti i test unitari

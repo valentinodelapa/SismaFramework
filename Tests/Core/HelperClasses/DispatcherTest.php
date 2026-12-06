@@ -82,6 +82,9 @@ class DispatcherTest extends TestCase
     {
         $systemPath = dirname(__DIR__, 3) . DIRECTORY_SEPARATOR;
         return [
+            ['authenticationRememberMeField', 'rememberMe'],
+            ['sessionLockKey', '__sismaSessionLockedAt'],
+            ['sessionLockLastActivityKey', '__sismaSessionLastActivity'],
             ['applicationAssetsPath', 'TestsApplication' . DIRECTORY_SEPARATOR . 'Assets' . DIRECTORY_SEPARATOR],
             ['controllerNamespace', 'TestsApplication\\Controllers\\'],
             ['defaultAction', 'index'],
@@ -92,7 +95,19 @@ class DispatcherTest extends TestCase
             ['localesPath', 'TestsApplication' . DIRECTORY_SEPARATOR . 'Locales' . DIRECTORY_SEPARATOR],
             ['maxReloadAttempts', 3],
             ['moduleFolders', ['SismaFramework']],
+            ['preservedQueryStringParameters', ['utm_source']],
             ['rootPath', $rootPath],
+            ['sessionCookieDomain', ''],
+            ['sessionCookieHttpOnly', true],
+            ['sessionCookiePath', '/'],
+            ['sessionCookieSameSite', 'Lax'],
+            ['sessionLifetime', 3600],
+            ['sessionMaximumRotationHops', 10],
+            ['sessionNextSessionIdKey', '__sismaNextSessionId'],
+            ['sessionRotatedAtKey', '__sismaSessionRotatedAt'],
+            ['sessionRotationGraceSeconds', 30],
+            ['sessionTokenHashAlgorithm', 'sha512'],
+            ['sessionTokenKey', 'token'],
             ['systemPath', $systemPath],
             ['structuralAssetsPath', $systemPath . 'Structural' . DIRECTORY_SEPARATOR . 'Assets' . DIRECTORY_SEPARATOR],
             ['viewsPath', 'TestsApplication' . DIRECTORY_SEPARATOR . 'Views' . DIRECTORY_SEPARATOR],
@@ -135,6 +150,7 @@ class DispatcherTest extends TestCase
         $dispatcher = $this->createDispatcherWithResourceMakerMock();
         $this->requestMock->server['REQUEST_URI'] = 'sample/error?message=error';
         $this->requestMock->server['QUERY_STRING'] = 'message=error';
+        $this->requestMock->query = ['message' => 'error'];
         $this->resourceMakerMock->expects($this->once())
                 ->method('isAcceptedResourceFile')
                 ->willReturn(false);
@@ -150,13 +166,13 @@ class DispatcherTest extends TestCase
     public function testStructuralFileFopen()
     {
         $dispatcher = $this->createDispatcherWithResourceMakerMock();
-        $this->requestMock->server['REQUEST_URI'] = '/css/debugBar.css';
+        $this->requestMock->server['REQUEST_URI'] = '/svg/logo.svg';
         $this->resourceMakerMock->expects($this->exactly(2))
                 ->method('isAcceptedResourceFile')
                 ->willReturn(true);
         $this->resourceMakerMock->expects($this->once())
                 ->method('makeResource')
-                ->with($this->configStub->structuralAssetsPath . 'css' . DIRECTORY_SEPARATOR . 'debugBar.css');
+                ->with($this->configStub->structuralAssetsPath . 'svg' . DIRECTORY_SEPARATOR . 'logo.svg');
         $this->assertInstanceOf(Response::class, $dispatcher->run());
     }
 
@@ -329,6 +345,24 @@ class DispatcherTest extends TestCase
         $this->assertInstanceOf(Response::class, $dispatcher->run());
     }
 
+    public function testPathWithRememberMeAuthenticationParameter()
+    {
+        $this->expectOutputRegex('/(?=.*other - action-with-remember-me-authentication)(?=.*remember me is not requested)/s');
+        $this->requestMock->server['REQUEST_URI'] = '/other/action-with-remember-me-authentication/';
+        $this->requestMock->server['REQUEST_METHOD'] = 'GET';
+        $dispatcher = $this->createDispatcherWithResourceMakerStub();
+        $this->assertInstanceOf(Response::class, $dispatcher->run());
+    }
+
+    public function testPathWithSessionLockParameter()
+    {
+        $this->expectOutputRegex('/(?=.*other - action-with-session-lock)(?=.*session is not locked)/s');
+        $this->requestMock->server['REQUEST_URI'] = '/other/action-with-session-lock/';
+        $this->requestMock->server['REQUEST_METHOD'] = 'GET';
+        $dispatcher = $this->createDispatcherWithResourceMakerStub();
+        $this->assertInstanceOf(Response::class, $dispatcher->run());
+    }
+
     public function testPathWithDefaultValueParameter()
     {
         $this->expectOutputRegex('/(?=.*other - action-with-default-value)(?=.*is default)/s');
@@ -399,6 +433,70 @@ class DispatcherTest extends TestCase
         $this->requestMock->server['REQUEST_URI'] = '/slug/real-action-with-1-number-in-name/';
         $dispatcher = $this->createDispatcherWithResourceMakerStub();
         $this->assertInstanceOf(Response::class, $dispatcher->run());
+    }
+
+    public function testPostWithQueryStringDoesNotReload()
+    {
+        $this->expectOutputRegex('/(?=.*sample - notify)(?=.*post message)/s');
+        $this->requestMock->server['REQUEST_METHOD'] = 'POST';
+        $this->requestMock->server['REQUEST_URI'] = '/notify?message=post+message';
+        $this->requestMock->server['QUERY_STRING'] = 'message=post+message';
+        $this->requestMock->query = ['message' => 'post message'];
+        $dispatcher = $this->createDispatcherWithResourceMakerStub();
+        $this->assertInstanceOf(Response::class, $dispatcher->run());
+    }
+
+    public function testPathWithTrailingEmptyParameter()
+    {
+        $this->expectOutputRegex('/(?=.*other - index)/s');
+        $this->requestMock->server['REQUEST_URI'] = '/other/parameter//';
+        $dispatcher = $this->createDispatcherWithResourceMakerStub();
+        $this->assertInstanceOf(Response::class, $dispatcher->run());
+        $this->assertSame(['parameter' => ''], $this->requestMock->query);
+    }
+
+    public function testGetWithOnlyPreservedQueryStringDoesNotReload()
+    {
+        $this->expectOutputRegex('/(?=.*Hello World)/s');
+        $this->requestMock->server['REQUEST_METHOD'] = 'GET';
+        $this->requestMock->server['REQUEST_URI'] = '/sample/index/?utm_source=google';
+        $this->requestMock->server['QUERY_STRING'] = 'utm_source=google';
+        $this->requestMock->query = ['utm_source' => 'google'];
+        $routerServiceMock = $this->createMock(\SismaFramework\Core\Services\RouterService::class);
+        $routerServiceMock->expects($this->never())
+                ->method('reloadWithParsedQueryString');
+        \SismaFramework\Core\Services\RouterService::setInstance($routerServiceMock);
+        $dispatcher = $this->createDispatcherWithResourceMakerStub();
+        $this->assertInstanceOf(Response::class, $dispatcher->run(new Router()));
+        \SismaFramework\Core\Services\RouterService::resetInstance();
+        $this->assertSame(['utmSource' => 'google'], $this->requestMock->query);
+    }
+
+    public function testPathWithMultipleTrailingSlashes()
+    {
+        $this->expectOutputRegex('/(?=.*sample - index)/s');
+        $this->requestMock->server['REQUEST_URI'] = '/sample/index///';
+        $dispatcher = $this->createDispatcherWithResourceMakerStub();
+        $this->assertInstanceOf(Response::class, $dispatcher->run());
+        $this->assertSame([], $this->requestMock->query);
+    }
+
+    public function testPathWithEmptyValueFollowedByOtherParameters()
+    {
+        $this->expectOutputRegex('/(?=.*sample - index)/s');
+        $this->requestMock->server['REQUEST_URI'] = '/sample/index/q//page/2/';
+        $dispatcher = $this->createDispatcherWithResourceMakerStub();
+        $this->assertInstanceOf(Response::class, $dispatcher->run());
+        $this->assertSame(['q' => '', 'page' => '2'], $this->requestMock->query);
+    }
+
+    public function testPathWithNestedArrayParameters()
+    {
+        $this->expectOutputRegex('/(?=.*sample - index)/s');
+        $this->requestMock->server['REQUEST_URI'] = '/sample/index/filter%5Bstatus%5D/active/filter%5Btags%5D%5B%5D/php/filter%5Btags%5D%5B%5D/orm/';
+        $dispatcher = $this->createDispatcherWithResourceMakerStub();
+        $this->assertInstanceOf(Response::class, $dispatcher->run());
+        $this->assertSame(['filter' => ['status' => 'active', 'tags' => ['php', 'orm']]], $this->requestMock->query);
     }
 
     public function tearDown(): void

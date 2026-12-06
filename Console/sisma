@@ -5,10 +5,11 @@ namespace SismaFramework\Console;
 
 use SismaFramework\Console\HelperClasses\CommandDispatcher;
 use SismaFramework\Console\HelperClasses\CommandLineInterfaceSettingsChecker;
+use SismaFramework\Core\HelperClasses\Config;
 use SismaFramework\Core\HelperClasses\ErrorHandler;
 
-$projectConfig = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'Config' . DIRECTORY_SEPARATOR . 'configFramework.php';
-require_once file_exists($projectConfig) ? $projectConfig : dirname(__DIR__, 1) . DIRECTORY_SEPARATOR . 'Config' . DIRECTORY_SEPARATOR . 'config.php';
+$projectBootstrap = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'Config' . DIRECTORY_SEPARATOR . 'bootstrap.php';
+require_once file_exists($projectBootstrap) ? $projectBootstrap : dirname(__DIR__, 1) . DIRECTORY_SEPARATOR . 'Config' . DIRECTORY_SEPARATOR . 'bootstrap.php';
 require_once dirname(__DIR__, 1) . DIRECTORY_SEPARATOR . 'Autoload' . DIRECTORY_SEPARATOR . 'autoload.php';
 
 ErrorHandler::enableErrorDisplay();
@@ -17,9 +18,9 @@ date_default_timezone_set('Europe/Rome');
 try {
     ErrorHandler::handleCommandLineInterfaceNonThrowableError();
     CommandLineInterfaceSettingsChecker::checkIsCommandLineInterfaceMode(php_sapi_name());
-    CommandLineInterfaceSettingsChecker::checkIsProjectDirectory(\Config\SYSTEM_PATH);
+    CommandLineInterfaceSettingsChecker::checkIsProjectDirectory(Config::getInstance()->systemPath);
     $commandDispatcher = new CommandDispatcher(array_slice($argv, 1));
-    $commandDispatcher->run();
+    exit($commandDispatcher->run() ? 0 : 1);
 } catch (\Throwable $e) {
     echo "Error: " . $e->getMessage() . PHP_EOL;
     exit(1);

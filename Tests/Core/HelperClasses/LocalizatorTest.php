@@ -27,8 +27,14 @@
 namespace SismaFramework\Tests\Core\HelperClasses;
 
 use PHPUnit\Framework\TestCase;
+use SismaFramework\Core\HelperClasses\Config;
 use SismaFramework\Core\HelperClasses\Localizator;
+use SismaFramework\Core\HelperClasses\ModuleManager;
 use SismaFramework\Core\Enumerations\Language;
+use SismaFramework\Core\Enumerations\Resource;
+use SismaFramework\Core\Exceptions\LocalizatorException;
+use SismaFramework\TestsApplication\Enumerations\SampleRank;
+use SismaFramework\TestsApplication\Enumerations\SampleType;
 
 /**
  * @author Valentino de Lapa
@@ -74,18 +80,18 @@ class LocalizatorTest extends TestCase
         $this->assertTrue($reflection->getMethod('getTemplateLocaleArray')->isPublic());
     }
 
-    public function testGetEnumerationLocaleArrayMethodExists()
+    public function testGetEnumerationLocaleLabelMethodExists()
     {
         $reflection = new \ReflectionClass(Localizator::class);
-        $this->assertTrue($reflection->hasMethod('getEnumerationLocaleArray'));
-        $this->assertTrue($reflection->getMethod('getEnumerationLocaleArray')->isPublic());
+        $this->assertTrue($reflection->hasMethod('getEnumerationLocaleLabel'));
+        $this->assertTrue($reflection->getMethod('getEnumerationLocaleLabel')->isPublic());
     }
 
-    public function testGetComposedEnumerationLocaleArrayMethodExists()
+    public function testGetComposedEnumerationLocaleMethodExists()
     {
         $reflection = new \ReflectionClass(Localizator::class);
-        $this->assertTrue($reflection->hasMethod('getComposedEnumerationLocaleArray'));
-        $this->assertTrue($reflection->getMethod('getComposedEnumerationLocaleArray')->isPublic());
+        $this->assertTrue($reflection->hasMethod('getComposedEnumerationLocale'));
+        $this->assertTrue($reflection->getMethod('getComposedEnumerationLocale')->isPublic());
     }
 
     public function testSetLanguageMethodExists()
@@ -108,6 +114,105 @@ class LocalizatorTest extends TestCase
     {
         Localizator::setLanguage(Language::english);
         Localizator::unsetLanguage();
-        $this->assertTrue(true); 
+        $this->assertTrue(true);
+    }
+
+    public function testGetPageLocaleArrayMergesCommonOfEveryLevel()
+    {
+        $this->assertEquals([
+            'siteName' => 'Sisma',
+            'section' => 'Esempi',
+            'title' => 'Homepage',
+        ], $this->getTestsApplicationLocalizator()->getPageLocaleArray('sample/index'));
+    }
+
+    public function testGetPageLocaleArrayWithoutViewLocaleReturnsCommonOnly()
+    {
+        $this->assertEquals([
+            'siteName' => 'Sisma',
+            'section' => 'Esempi',
+        ], $this->getTestsApplicationLocalizator()->getPageLocaleArray('sample/missing'));
+    }
+
+    public function testGetTemplateLocaleArrayFollowsTemplateFolders()
+    {
+        $this->assertEquals([
+            'signature' => 'Il team di Sisma',
+            'greeting' => 'Ciao',
+            'subject' => 'Benvenuto',
+        ], $this->getTestsApplicationLocalizator()->getTemplateLocaleArray('emails/welcome'));
+    }
+
+    public function testGetTemplateLocaleArraySpecificLevelOverridesCommon()
+    {
+        $this->assertEquals([
+            'signature' => 'Il team di Sisma',
+            'greeting' => 'Gentile utente',
+            'footer' => 'Gestione account',
+            'subject' => 'Attivazione account',
+        ], $this->getTestsApplicationLocalizator()->getTemplateLocaleArray('emails/account/activation'));
+    }
+
+    public function testGetTemplateLocaleArrayWithoutTemplateLocaleReturnsCommonOnly()
+    {
+        $this->assertEquals([
+            'signature' => 'Il team di Sisma',
+        ], $this->getTestsApplicationLocalizator()->getTemplateLocaleArray('missing'));
+    }
+
+    public function testGetTemplateLocaleArrayIgnoresFlatKey()
+    {
+        $this->assertEquals([
+            'signature' => 'Il team di Sisma',
+            'greeting' => 'Ciao',
+        ], $this->getTestsApplicationLocalizator()->getTemplateLocaleArray('emails/reminder'));
+    }
+
+    public function testGetEnumerationLocaleLabelWithPath()
+    {
+        $this->assertEquals('Dama', $this->getTestsApplicationLocalizator()->getEnumerationLocaleLabel(SampleRank::knight, 'female'));
+    }
+
+    public function testGetEnumerationLocaleLabelWithoutLabelThrowsException()
+    {
+        $this->expectException(LocalizatorException::class);
+        $this->getTestsApplicationLocalizator()->getEnumerationLocaleLabel(SampleRank::officer);
+    }
+
+    public function testGetComposedEnumerationLocaleOnSimpleValueThrowsException()
+    {
+        $this->expectException(LocalizatorException::class);
+        $this->getTestsApplicationLocalizator()->getComposedEnumerationLocale(SampleType::one);
+    }
+
+    public function testGetEnumerationLocaleAttributeWithNestedPath()
+    {
+        $this->assertEquals('Cav.', $this->getTestsApplicationLocalizator()->getEnumerationLocaleAttribute(SampleRank::knight, 'male', 'initial'));
+    }
+
+    public function testGetEnumerationLocaleAttributeWithNullValue()
+    {
+        $this->assertNull($this->getTestsApplicationLocalizator()->getEnumerationLocaleAttribute(SampleRank::knight, 'initials'));
+    }
+
+    public function testGetEnumerationLocaleAttributeWithMissingPathThrowsException()
+    {
+        $this->expectException(LocalizatorException::class);
+        $this->getTestsApplicationLocalizator()->getEnumerationLocaleAttribute(SampleRank::knight, 'male', 'missing');
+    }
+
+    private function getTestsApplicationLocalizator(): Localizator
+    {
+        $configStub = $this->createStub(Config::class);
+        $configStub->method('__get')
+                ->willReturnMap([
+                    ['rootPath', dirname(__DIR__, 4) . DIRECTORY_SEPARATOR],
+                    ['localesPath', 'TestsApplication' . DIRECTORY_SEPARATOR . 'Locales' . DIRECTORY_SEPARATOR],
+        ]);
+        Config::setInstance($configStub);
+        ModuleManager::setApplicationModule('SismaFramework');
+        ModuleManager::unsetCustomVisualizationModule();
+        ModuleManager::getExistingFilePath($configStub->localesPath . Language::italian->value, Resource::json, $configStub);
+        return new Localizator(Language::italian, $configStub);
     }
 }

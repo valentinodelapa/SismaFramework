@@ -27,8 +27,9 @@ class InstallationCommandTest extends TestCase
         $this->assertFalse($this->command->checkCompatibility('scaffold'));
     }
 
-    public function testConfigureShowsHelpMessage(): void
+    public function testHelpOptionShowsHelpMessage(): void
     {
+        $this->command->setOptions(['help' => true]);
         ob_start();
         $this->command->run();
         $output = ob_get_clean();
@@ -58,8 +59,9 @@ class InstallationCommandTest extends TestCase
         }
     }
 
-    public function testConfigureShowsSkipDbOption(): void
+    public function testHelpOptionShowsSkipDbOption(): void
     {
+        $this->command->setOptions(['help' => true]);
         ob_start();
         $this->command->run();
         $output = ob_get_clean();
@@ -78,8 +80,9 @@ class InstallationCommandTest extends TestCase
         $output = ob_get_clean();
 
         $this->assertFalse($result);
-        $this->assertStringContainsString('Usage: php SismaFramework/Console/sisma install', $output);
+        $this->assertStringNotContainsString('Usage: php SismaFramework/Console/sisma install', $output);
         $this->assertStringContainsString('Error: Project name is required', $output);
+        $this->assertStringContainsString('Use --help for usage information.', $output);
     }
 
     public function testSuccessfulInstallationWithSkipDb(): void

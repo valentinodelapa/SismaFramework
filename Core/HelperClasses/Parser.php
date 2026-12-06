@@ -32,6 +32,7 @@ use SismaFramework\Odm\HelperClasses\DocumentMapper;
 use SismaFramework\Orm\BaseClasses\BaseEntity;
 use SismaFramework\Orm\CustomTypes\SismaDate;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
+use SismaFramework\Orm\CustomTypes\SismaJson;
 use SismaFramework\Orm\CustomTypes\SismaTime;
 use SismaFramework\Orm\HelperClasses\DataMapper;
 
@@ -45,7 +46,7 @@ class Parser
     public static function parseValue(
         \ReflectionNamedType $reflectionNamedType,
         string|array|null $value,
-        $parseEntity = true,
+        bool $parseEntity = true,
         DataMapper $dataMapper = new DataMapper(),
         DocumentMapper $documentMapper = new DocumentMapper(),
         ?Config $customConfig = null,
@@ -57,9 +58,9 @@ class Parser
             return $value;
         } elseif (is_subclass_of($reflectionNamedType->getName(), BaseEntity::class)) {
             if ($parseEntity) {
-                return self::parseEntity($reflectionNamedType->getName(), intval($value), $dataMapper, $customConfig);
+                return self::parseEntity($reflectionNamedType->getName(), (int) $value, $dataMapper, $customConfig);
             } else {
-                return intval($value);
+                return (int) $value;
             }
         } elseif (is_subclass_of($reflectionNamedType->getName(), BaseDocument::class)) {
             return self::parseDocument($reflectionNamedType->getName(), (string) $value, $documentMapper, $customConfig);
@@ -71,6 +72,8 @@ class Parser
             return new SismaDateTime($value);
         } elseif (is_a($reflectionNamedType->getName(), SismaTime::class, true)) {
             return SismaTime::createFromStandardTimeFormat($value);
+        } elseif (is_a($reflectionNamedType->getName(), SismaJson::class, true)) {
+            return self::parseJson($value, $reflectionNamedType->allowsNull());
         } elseif (($reflectionNamedType->getName() === 'array') && is_array($value)) {
             return $value;
         } else {
@@ -114,6 +117,21 @@ class Parser
         }
     }
 
+    public static function parseJson(string|array $value, bool $allowsNull = false): ?SismaJson
+    {
+        if (is_array($value)) {
+            return new SismaJson($value);
+        } elseif ($allowsNull && (trim($value) === 'null')) {
+            return null;
+        } else {
+            try {
+                return SismaJson::fromJson($value);
+            } catch (\JsonException) {
+                throw new InvalidArgumentException(SismaJson::class);
+            }
+        }
+    }
+
     public static function unparseValues(array &$arrayValues): void
     {
         foreach ($arrayValues as &$value) {
@@ -135,6 +153,8 @@ class Parser
             return $value->format("Y-m-d H:i:s");
         } elseif ($value instanceof SismaTime) {
             return $value->formatToStandardTimeFormat();
+        } elseif ($value instanceof SismaJson) {
+            return $value->toJson();
         } else {
             return $value;
         }

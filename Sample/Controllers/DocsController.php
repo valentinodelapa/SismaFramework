@@ -164,12 +164,13 @@ class DocsController extends BaseController
         // Step 2: Proteggi inline code
         $inlineCodes = [];
         $html = preg_replace_callback(
-            "/`([^`]+)`/",
+            "/(?<!`)(`+)(?!`)(.+?)(?<!`)\\1(?!`)/",
             function ($matches) use (&$inlineCodes) {
+                $content = preg_replace('/^ (.*) $/', '$1', $matches[2]);
                 $placeholder = "___INLINECODE_" . count($inlineCodes) . "___";
                 $inlineCodes[$placeholder] =
                     "<code>" .
-                    htmlspecialchars($matches[1], ENT_QUOTES, "UTF-8") .
+                    htmlspecialchars($content, ENT_QUOTES, "UTF-8") .
                     "</code>";
                 return $placeholder;
             },
@@ -186,7 +187,8 @@ class DocsController extends BaseController
                 );
                 $rows = array_filter(explode("\n", trim($matches[2])));
 
-                $table = '<table class="table table-striped table-bordered">';
+                $table =
+                    '<div class="table-responsive"><table class="table table-striped table-bordered">';
 
                 // Header
                 $table .= "<thead><tr>";
@@ -211,7 +213,7 @@ class DocsController extends BaseController
                     }
                     $table .= "</tr>";
                 }
-                $table .= "</tbody></table>";
+                $table .= "</tbody></table></div>";
 
                 return $table;
             },
@@ -286,7 +288,7 @@ class DocsController extends BaseController
 
         // Step 9: Inline formatting (bold, italic, links)
         $html = preg_replace(
-            "/\*\*([^\*]+)\*\*/",
+            "/\*\*([^\*\n]+)\*\*/",
             '<strong>$1</strong>',
             $html,
         );

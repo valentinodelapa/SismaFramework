@@ -31,6 +31,8 @@ use SismaFramework\Core\HelperClasses\Config;
 use SismaFramework\Core\HelperClasses\ModuleManager;
 use SismaFramework\Core\Enumerations\Language;
 use SismaFramework\Core\Enumerations\Resource;
+use SismaFramework\Core\HelperClasses\Localizator;
+use SismaFramework\TestsApplication\Enumerations\SampleRank;
 use SismaFramework\TestsApplication\Enumerations\SampleType;
 
 /**
@@ -56,19 +58,39 @@ class SelectableEnumerationTest extends TestCase
     {
         ModuleManager::setApplicationModule('SismaFramework');
         ModuleManager::getExistingFilePath('TestsApplication' . DIRECTORY_SEPARATOR . 'Views' . DIRECTORY_SEPARATOR . 'sample' . DIRECTORY_SEPARATOR . 'index', Resource::php);
-        $this->assertEquals('uno', SampleType::one->getFriendlyLabel(Language::italian));
-        $this->assertEquals('due', SampleType::two->getFriendlyLabel(Language::italian));
+        $this->assertEquals('uno', SampleType::one->getFriendlyLabel([], new Localizator(Language::italian)));
+        $this->assertEquals('due', SampleType::two->getFriendlyLabel([], new Localizator(Language::italian)));
     }
 
     public function testGetChoiceFromEnumerations()
     {
         ModuleManager::setApplicationModule('SismaFramework');
         ModuleManager::getExistingFilePath('TestsApplication' . DIRECTORY_SEPARATOR . 'Views' . DIRECTORY_SEPARATOR . 'sample' . DIRECTORY_SEPARATOR . 'index', Resource::php);
-        $choices = SampleType::getChoiceFromEnumerations(Language::italian);
+        $choices = SampleType::getChoiceFromEnumerations([], new Localizator(Language::italian));
         $this->assertIsArray($choices);
         $this->assertEquals([
             "uno" => "O",
             "due" => "T"
                 ], $choices);
+    }
+
+    public function testGetChoiceFromEnumerationsUsesContextualLanguage()
+    {
+        ModuleManager::setApplicationModule('SismaFramework');
+        ModuleManager::getExistingFilePath('TestsApplication' . DIRECTORY_SEPARATOR . 'Views' . DIRECTORY_SEPARATOR . 'sample' . DIRECTORY_SEPARATOR . 'index', Resource::php);
+        $this->assertEquals([
+            "uno" => "O",
+            "due" => "T"
+                ], SampleType::getChoiceFromEnumerations());
+    }
+
+    public function testGetChoiceFromEnumerationsWithPath()
+    {
+        ModuleManager::setApplicationModule('SismaFramework');
+        ModuleManager::getExistingFilePath('TestsApplication' . DIRECTORY_SEPARATOR . 'Views' . DIRECTORY_SEPARATOR . 'sample' . DIRECTORY_SEPARATOR . 'index', Resource::php);
+        $this->assertEquals([
+            "Cavaliere" => "K",
+            "Ufficiale" => "O"
+                ], SampleRank::getChoiceFromEnumerations('male', new Localizator(Language::italian)));
     }
 }

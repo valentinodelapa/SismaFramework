@@ -37,7 +37,9 @@ use SismaFramework\Orm\CustomTypes\SismaCollection;
 use SismaFramework\TestsApplication\Models\BaseSampleModel;
 use SismaFramework\TestsApplication\Entities\BaseSample;
 use SismaFramework\TestsApplication\Entities\ReferencedSample;
+use SismaFramework\Orm\Enumerations\ComparisonOperator;
 use SismaFramework\Orm\Enumerations\DataType;
+use SismaFramework\Orm\Enumerations\Placeholder;
 
 /**
  * Test for DependentModel class
@@ -63,6 +65,7 @@ class DependentModelTest extends TestCase
                     ['defaultPrimaryKeyPropertyName', 'id'],
                     ['developmentEnvironment', false],
                     ['encryptionPassphrase', 'encryption-key'],
+                    ['encryptedPropertyInitializationVectorSuffix', 'InitializationVector'],
                     ['encryptionAlgorithm', 'AES-256-CBC'],
                     ['entityNamespace', 'TestsApplication\\Entities\\'],
                     ['entityPath', 'TestsApplication' . DIRECTORY_SEPARATOR . 'Entities' . DIRECTORY_SEPARATOR],
@@ -301,8 +304,26 @@ class DependentModelTest extends TestCase
         $this->queryMock->expects($this->once())
                 ->method('setWhere');
 
-        $this->queryMock->expects($this->exactly(2))
-                ->method('appendCondition');
+        $invokedCount = $this->exactly(2);
+        $this->queryMock->expects($invokedCount)
+                ->method('appendCondition')
+                ->willReturnCallback(function ($column, $operator, $value = Placeholder::placeholder, $foreignKey = false) use ($invokedCount, $propertyName) {
+                    switch ($invokedCount->numberOfInvocations()) {
+                        case 1:
+                            $this->assertEquals('id', $column);
+                            $this->assertEquals(ComparisonOperator::notEqual, $operator);
+                            $this->assertEquals(Placeholder::placeholder, $value);
+                            $this->assertFalse($foreignKey);
+                            break;
+                        case 2:
+                            $this->assertEquals($propertyName, $column);
+                            $this->assertEquals(ComparisonOperator::equal, $operator);
+                            $this->assertEquals(Placeholder::placeholder, $value);
+                            $this->assertTrue($foreignKey);
+                            break;
+                    }
+                    return $this->queryMock;
+                });
 
         $this->queryMock->expects($this->once())
                 ->method('appendAnd');
@@ -312,17 +333,18 @@ class DependentModelTest extends TestCase
 
         $this->dataMapperMock->expects($this->once())
                 ->method('find')
+                ->with(BaseSample::class, $this->queryMock, [$excludedEntity, $referencedEntity], [DataType::typeEntity, DataType::typeEntity])
                 ->willReturn($expectedCollection);
 
         $result = $this->model->getOtherEntityCollectionByEntity($excludedEntity, $propertyName, $referencedEntity);
-        $this->assertInstanceOf(SismaCollection::class, $result);
+        $this->assertSame($expectedCollection, $result);
     }
 
     public function testGetOtherEntityCollectionByEntityWithNullEntity()
     {
         $this->initializeMock();
         $excludedEntity = $this->createStub(BaseSample::class);
-        $propertyName = 'referencedEntityWithInitialization';
+        $propertyName = 'nullableReferencedEntityWithInitialization';
         $expectedCollection = new SismaCollection(BaseSample::class);
 
         $this->dataMapperMock->expects($this->once())
@@ -332,8 +354,25 @@ class DependentModelTest extends TestCase
         $this->queryMock->expects($this->once())
                 ->method('setWhere');
 
-        $this->queryMock->expects($this->exactly(2))
-                ->method('appendCondition');
+        $invokedCount = $this->exactly(2);
+        $this->queryMock->expects($invokedCount)
+                ->method('appendCondition')
+                ->willReturnCallback(function ($column, $operator, $value = Placeholder::placeholder, $foreignKey = false) use ($invokedCount, $propertyName) {
+                    switch ($invokedCount->numberOfInvocations()) {
+                        case 1:
+                            $this->assertEquals('id', $column);
+                            $this->assertEquals(ComparisonOperator::notEqual, $operator);
+                            $this->assertFalse($foreignKey);
+                            break;
+                        case 2:
+                            $this->assertEquals($propertyName, $column);
+                            $this->assertEquals(ComparisonOperator::isNull, $operator);
+                            $this->assertEquals('', $value);
+                            $this->assertTrue($foreignKey);
+                            break;
+                    }
+                    return $this->queryMock;
+                });
 
         $this->queryMock->expects($this->once())
                 ->method('appendAnd');
@@ -343,11 +382,11 @@ class DependentModelTest extends TestCase
 
         $this->dataMapperMock->expects($this->once())
                 ->method('find')
+                ->with(BaseSample::class, $this->queryMock, [$excludedEntity], [DataType::typeEntity])
                 ->willReturn($expectedCollection);
 
-        $referencedEntity = $this->createStub(ReferencedSample::class);
-        $result = $this->model->getOtherEntityCollectionByEntity($excludedEntity, $propertyName, $referencedEntity);
-        $this->assertInstanceOf(SismaCollection::class, $result);
+        $result = $this->model->getOtherEntityCollectionByEntity($excludedEntity, $propertyName, null);
+        $this->assertSame($expectedCollection, $result);
     }
 
     public function testMagicMethodCountByEntityWithSearchKey()
@@ -519,9 +558,49 @@ class DependentModelTest extends TestCase
     }
 
     /**
+     * Test che verifica che il quarto parametro di appendCondition sia corretto
+     * quando una proprietà foreign key riceve valore null.
+     *
+     * Questo test avrebbe catturato il bug per cui buildPropertiesConditions()
+     * usava `$propertyValue instanceof ReferencedEntity` per determinare se una
+     * proprietà è una foreign key: con valore null l'instanceof è sempre false,
+     * anche quando la proprietà è dichiarata come ReferencedEntity, generando
+     * una condizione SQL sulla colonna sbagliata (priva del suffisso "Id").
+     */
+    public function testBuildPropertiesConditionsPassesCorrectFourthParameterForNullForeignKeyValue()
+    {
+        $this->initializeMock();
+
+        $this->dataMapperMock->expects($this->once())
+                ->method('initQuery')
+                ->willReturn($this->queryMock);
+
+        $this->queryMock->expects($this->once())
+                ->method('setWhere');
+
+        $this->queryMock->expects($this->once())
+                ->method('appendCondition')
+                ->willReturnCallback(function ($column, $operator, $value, $isForeignKey = false) {
+                    $this->assertEquals('nullableReferencedEntityWithInitialization', $column);
+                    $this->assertTrue($isForeignKey, 'Il quarto parametro deve essere TRUE per una proprietà ReferencedEntity anche quando il valore è null');
+                    return $this->queryMock;
+                });
+
+        $this->queryMock->expects($this->once())
+                ->method('close');
+
+        $this->dataMapperMock->expects($this->once())
+                ->method('getCount')
+                ->willReturn(3);
+
+        $result = $this->model->countByNullableReferencedEntityWithInitialization(null);
+        $this->assertEquals(3, $result);
+    }
+
+    /**
      * Test che verifica che i bind types siano determinati correttamente
      * per proprietà miste (entity e builtin).
-     * 
+     *
      * Questo test avrebbe catturato il bug della versione 10.1.0 dove
      * buildPropertyConditions hardcodava DataType::typeEntity per tutte
      * le proprietà invece di usare DataType::fromReflection().

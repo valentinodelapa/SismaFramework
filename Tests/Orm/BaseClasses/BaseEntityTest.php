@@ -28,16 +28,22 @@ namespace SismaFramework\Tests\Orm\BaseClasses;
 
 use PHPUnit\Framework\TestCase;
 use SismaFramework\Core\HelperClasses\Config;
+use SismaFramework\Orm\BaseClasses\BaseAdapter;
+use SismaFramework\Orm\BaseClasses\BaseEntity;
 use SismaFramework\Orm\Exceptions\InvalidPropertyException;
 use SismaFramework\Orm\HelperClasses\DataMapper;
 use SismaFramework\Orm\HelperClasses\ProcessedEntitiesCollection;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
 use SismaFramework\Orm\CustomTypes\SismaDate;
 use SismaFramework\Orm\CustomTypes\SismaTime;
+use SismaFramework\Orm\CustomTypes\SismaJson;
 use SismaFramework\TestsApplication\Entities\BaseSample;
 use SismaFramework\TestsApplication\Entities\DependentEntityThree;
+use SismaFramework\TestsApplication\Entities\EntityWithEncryptedPropertyOne;
 use SismaFramework\TestsApplication\Entities\EntityWithOneCollectionOne;
 use SismaFramework\TestsApplication\Entities\ReferencedSample;
+use SismaFramework\TestsApplication\Entities\ReflectionCacheSample;
+use SismaFramework\TestsApplication\Entities\SimpleEntity;
 use SismaFramework\TestsApplication\Enumerations\SampleType;
 
 /**
@@ -59,6 +65,7 @@ class BaseEntityTest extends TestCase
                 ->willReturnMap([
                     ['defaultPrimaryKeyPropertyName', 'id'],
                     ['developmentEnvironment', false],
+                    ['encryptedPropertyInitializationVectorSuffix', 'InitializationVector'],
                     ['entityNamespace', 'TestsApplication\\Entities\\'],
                     ['logDevelopmentMaxRow', 100],
                     ['logDirectoryPath', $logDirectoryPath],
@@ -69,6 +76,8 @@ class BaseEntityTest extends TestCase
                     ['ormCache', true],
         ]);
         Config::setInstance($this->configStub);
+        $baseAdapterStub = $this->createStub(BaseAdapter::class);
+        BaseAdapter::setDefault($baseAdapterStub);
         $this->dataMapperMock = $this->createStub(DataMapper::class);
         $this->processedEntitiesCollectionMock = $this->createStub(ProcessedEntitiesCollection::class);
     }
@@ -333,6 +342,37 @@ class BaseEntityTest extends TestCase
         $this->assertTrue($baseSampleThree->modified);
     }
 
+    public function testEntityWithSismaJsonProperty()
+    {
+        $baseSampleOne = new BaseSample($this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub);
+        $this->assertFalse($baseSampleOne->modified);
+        $baseSampleOne->jsonWithoutInitialization = new SismaJson(['key' => 'value']);
+        $this->assertTrue($baseSampleOne->modified);
+        $baseSampleOne->modified = false;
+        $baseSampleOne->jsonWithoutInitialization = new SismaJson(['key' => 'value']);
+        $this->assertFalse($baseSampleOne->modified);
+        $baseSampleOne->jsonWithoutInitialization = $baseSampleOne->jsonWithoutInitialization->with('key', 'other value');
+        $this->assertTrue($baseSampleOne->modified);
+
+        $baseSampleTwo = new BaseSample($this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub);
+        $this->assertFalse($baseSampleTwo->modified);
+        $baseSampleTwo->jsonWithInitialization = SismaJson::fromJson('{"tags":["one","two"],"name":"base sample"}');
+        $this->assertFalse($baseSampleTwo->modified);
+        $baseSampleTwo->jsonWithInitialization = SismaJson::fromJson('{"name":"base sample","tags":["two","one"]}');
+        $this->assertTrue($baseSampleTwo->modified);
+
+        $baseSampleThree = new BaseSample($this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub);
+        $baseSampleThree->jsonNullableWithInitialization = null;
+        $this->assertFalse($baseSampleThree->modified);
+        $baseSampleThree->jsonNullableWithInitialization = new SismaJson(['key' => 'value']);
+        $this->assertTrue($baseSampleThree->modified);
+        $baseSampleThree->modified = false;
+        $baseSampleThree->jsonNullableWithInitialization = new SismaJson(['key' => 'value']);
+        $this->assertFalse($baseSampleThree->modified);
+        $baseSampleThree->jsonNullableWithInitialization = null;
+        $this->assertTrue($baseSampleThree->modified);
+    }
+
     public function testToArrayGood()
     {
         $dependentEntityThree = new DependentEntityThree($this->dataMapperMock);
@@ -380,5 +420,61 @@ class BaseEntityTest extends TestCase
         $dependentEntityThree->entityWithOneCollectionOne = $entityWithOneCollectionOne;
         $dependentEntityThree->entityWithOneCollectionTwo = 3;
         $dependentEntityThree->toArray();
+    }
+
+    public function testReflectionMetadataIsCachedPerEntityClass()
+    {
+        $baseSample = new BaseSample($this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub);
+        $reflectionClassFromName = BaseEntity::getReflectionClass(BaseSample::class);
+        $reflectionClassFromInstance = BaseEntity::getReflectionClass($baseSample);
+        $this->assertSame($reflectionClassFromName, $reflectionClassFromInstance);
+
+        $reflectionPropertyFromName = BaseEntity::getReflectionProperty(BaseSample::class, 'stringWithoutInitialization');
+        $reflectionPropertyFromInstance = BaseEntity::getReflectionProperty($baseSample, 'stringWithoutInitialization');
+        $this->assertSame($reflectionPropertyFromName, $reflectionPropertyFromInstance);
+
+        $finalProperties = BaseEntity::getFinalClassReflectionProperties($baseSample);
+        $this->assertArrayHasKey('stringWithoutInitialization', $finalProperties);
+        $this->assertArrayNotHasKey('modified', $finalProperties);
+        $this->assertArrayNotHasKey('config', $finalProperties);
+        $this->assertSame($reflectionPropertyFromName, $finalProperties['stringWithoutInitialization']);
+    }
+
+    public function testPropertyInitializationVectorName()
+    {
+        $entityWithEncryptedPropertyOne = new EntityWithEncryptedPropertyOne($this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub);
+        $this->assertSame('encryptedPropertyOneInitializationVector', $entityWithEncryptedPropertyOne->getPropertyInitializationVectorName('encryptedPropertyOne'));
+        $this->assertTrue($entityWithEncryptedPropertyOne->isInitializationVector('encryptedPropertyOneInitializationVector'));
+        $this->assertFalse($entityWithEncryptedPropertyOne->isInitializationVector('initializationVector'));
+        $this->assertFalse($entityWithEncryptedPropertyOne->isInitializationVector('encryptedPropertyOne'));
+    }
+
+    public function testBuiltinPropertiesDoNotAutoloadTypeNames()
+    {
+        $autoloadedClassNames = [];
+        $autoloader = function (string $className) use (&$autoloadedClassNames) {
+            if (str_contains($className, '\\') === false) {
+                $autoloadedClassNames[] = $className;
+            }
+        };
+        spl_autoload_register($autoloader, true, true);
+        try {
+            $simpleEntity = new SimpleEntity($this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub);
+            $simpleEntity->id = 1;
+            $simpleEntity->string = 'test';
+            $simpleEntity->string = 'test-modified';
+            $simpleEntity->toArray();
+        } finally {
+            spl_autoload_unregister($autoloader);
+        }
+        $this->assertSame([], $autoloadedClassNames);
+    }
+
+    public function testReflectionPropertyCachedBeforeFinalClassPropertiesIsReused()
+    {
+        $reflectionProperty = BaseEntity::getReflectionProperty(ReflectionCacheSample::class, 'text');
+        $finalProperties = BaseEntity::getFinalClassReflectionProperties(ReflectionCacheSample::class);
+        $this->assertSame($reflectionProperty, $finalProperties['text']);
+        $this->assertSame($reflectionProperty, BaseEntity::getReflectionProperty(ReflectionCacheSample::class, 'text'));
     }
 }

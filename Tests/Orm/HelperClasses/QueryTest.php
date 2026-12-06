@@ -32,6 +32,8 @@ use SismaFramework\Orm\HelperClasses\Query;
 use SismaFramework\Orm\Enumerations\AdapterType;
 use SismaFramework\Orm\Enumerations\ComparisonOperator;
 use SismaFramework\Orm\Enumerations\Indexing;
+use SismaFramework\Orm\Enumerations\JoinType;
+use SismaFramework\Orm\Enumerations\JsonValueType;
 use SismaFramework\Orm\Enumerations\Placeholder;
 use SismaFramework\Orm\Enumerations\Statement;
 use SismaFramework\Orm\Enumerations\TextSearchMode;
@@ -336,12 +338,12 @@ class QueryTest extends TestCase
                 ->willReturnCallback(function ($columns, $value, $textSearchMode) use ($matcherTwo) {
                     switch ($matcherTwo->numberOfInvocations()) {
                         case 1:
-                            $this->assertEquals(['fulltextColumn'], $columns);
+                            $this->assertEquals(['table_name.fulltextColumn'], $columns);
                             $this->assertEquals(Placeholder::placeholder, $value);
                             $this->assertEquals(TextSearchMode::inNaturaLanguageMode, $textSearchMode);
                             return 'MATCH (filltext_column) AGAINST ?';
                         case 2:
-                            $this->assertEquals(['fulltextColumn'], $columns);
+                            $this->assertEquals(['table_name.fulltextColumn'], $columns);
                             $this->assertEquals('value', $value);
                             $this->assertEquals(TextSearchMode::inNaturaLanguageMode, $textSearchMode);
                             return 'MATCH (filltext_column) AGAINST value';
@@ -412,7 +414,7 @@ class QueryTest extends TestCase
         $baseAdapterMock->expects($this->once())
                 ->method('fulltextConditionSintax')
                 ->willReturnCallback(function ($columns, $value, $textSearchMode) {
-                    $this->assertEquals(['fulltextColumn'], $columns);
+                    $this->assertEquals(['table_name.fulltextColumn'], $columns);
                     $this->assertEquals(Placeholder::placeholder, $value);
                     $this->assertEquals(TextSearchMode::inBooleanMode, $textSearchMode);
                     return 'MATCH (filltext_column) AGAINST ? IN BOOLEAN MODE';
@@ -452,7 +454,7 @@ class QueryTest extends TestCase
         $baseAdapterMock->expects($this->once())
                 ->method('fulltextConditionSintax')
                 ->willReturnCallback(function ($columns, $value, $textSearchMode) {
-                    $this->assertEquals(['fulltextColumn'], $columns);
+                    $this->assertEquals(['table_name.fulltextColumn'], $columns);
                     $this->assertEquals(Placeholder::placeholder, $value);
                     $this->assertEquals(TextSearchMode::withQueryExpansion, $textSearchMode);
                     return 'MATCH (filltext_column) AGAINST ? WITH QUERY EXPANSION';
@@ -570,21 +572,21 @@ class QueryTest extends TestCase
                 ->willReturnCallback(function ($column, $foreignKey) use ($matcherOne) {
                     switch ($matcherOne->numberOfInvocations()) {
                         case 1:
-                            $this->assertEquals('columnOne', $column);
+                            $this->assertEquals('table_name.columnOne', $column);
                             $this->assertFalse($foreignKey);
-                            return 'column_one';
+                            return 'table_name.column_one';
                         case 2:
-                            $this->assertEquals('columnTwo', $column);
+                            $this->assertEquals('table_name.columnTwo', $column);
                             $this->assertFalse($foreignKey);
-                            return 'column_two';
+                            return 'table_name.column_two';
                         case 3:
-                            $this->assertEquals('columnTree', $column);
+                            $this->assertEquals('table_name.columnTree', $column);
                             $this->assertFalse($foreignKey);
-                            return 'column_tree';
+                            return 'table_name.column_tree';
                         case 4:
-                            $this->assertEquals('columnFour', $column);
+                            $this->assertEquals('table_name.columnFour', $column);
                             $this->assertTrue($foreignKey);
-                            return 'column_four_id';
+                            return 'table_name.column_four_id';
                     }
                 });
         $matcherTwo = $this->exactly(4);
@@ -647,15 +649,15 @@ class QueryTest extends TestCase
         $baseAdapterMock->expects($this->once())
                 ->method('parseSelect')
                 ->with(false, ['table_name.*'], 'table_name', [
-                    'column_one = ?',
+                    'table_name.column_one = ?',
                     'AND',
                     '(',
-                    'column_two > 1',
+                    'table_name.column_two > 1',
                     'OR',
-                    'column_tree <= value',
+                    'table_name.column_tree <= value',
                     ')',
                     'NOT',
-                    'column_four_id IS NULL ',
+                    'table_name.column_four_id IS NULL ',
                         ], [], [], [], 0, 0);
         $query = new Query($baseAdapterMock);
         $query->setTable('tableName')
@@ -828,12 +830,163 @@ class QueryTest extends TestCase
                 });
         $baseAdapterMock->expects($this->once())
                 ->method('parseSelect')
-                ->with(false, ['table_name.*'], 'table_name as a', [], [], [], [], 0, 0);
+                ->with(false, ['a.*'], 'table_name as a', [], [], [], [], 0, 0);
         $query = new Query($baseAdapterMock);
         $query->setTable('tableName', 'A')
                 ->setWhere()
                 ->close();
         $this->assertEquals('', $query->getCommandToExecute());
+    }
+
+    public function testAppendColumnWithTableAlias()
+    {
+        $baseAdapterMock = $this->createMock(BaseAdapter::class);
+        $baseAdapterMock->expects($this->exactly(2))
+                ->method('escapeTable')
+                ->willReturnCallback(fn($tableName) => $tableName === 'tableName' ? 'table_name' : 'a');
+        $baseAdapterMock->expects($this->once())
+                ->method('allColumns')
+                ->willReturnCallback(fn($table = '') => $table ? $table . '.*' : '*');
+        $baseAdapterMock->expects($this->once())
+                ->method('parseSelect')
+                ->with(false, ['a.*', 'column'], 'table_name as a', [], [], [], [], 0, 0);
+        $query = new Query($baseAdapterMock);
+        $query->setTable('tableName', 'A')
+                ->appendColumn('column')
+                ->setWhere()
+                ->close();
+        $this->assertEquals('', $query->getCommandToExecute());
+    }
+
+    public function testAppendConditionWithTableAlias()
+    {
+        $baseAdapterMock = $this->createMock(BaseAdapter::class);
+        $baseAdapterMock->expects($this->exactly(2))
+                ->method('escapeTable')
+                ->willReturnCallback(fn($tableName) => $tableName === 'tableName' ? 'table_name' : 'a');
+        $baseAdapterMock->expects($this->once())
+                ->method('allColumns')
+                ->willReturnCallback(fn($table = '') => $table ? $table . '.*' : '*');
+        $baseAdapterMock->expects($this->once())
+                ->method('escapeColumn')
+                ->with('a.column', false)
+                ->willReturn('a.column');
+        $baseAdapterMock->expects($this->once())
+                ->method('escapeValue')
+                ->willReturn('?');
+        $baseAdapterMock->expects($this->once())
+                ->method('parseComparisonOperator')
+                ->willReturn('=');
+        $baseAdapterMock->expects($this->once())
+                ->method('parseSelect')
+                ->with(false, ['a.*'], 'table_name as a', ['a.column = ?'], [], [], [], 0, 0);
+        $query = new Query($baseAdapterMock);
+        $query->setTable('tableName', 'A')
+                ->setWhere()
+                ->appendCondition('column', ComparisonOperator::equal)
+                ->close();
+        $this->assertEquals('', $query->getCommandToExecute());
+    }
+
+    public function testAppendConditionWithQualifiedColumn()
+    {
+        $baseAdapterMock = $this->createMock(BaseAdapter::class);
+        $baseAdapterMock->expects($this->once())
+                ->method('escapeTable')
+                ->willReturn('table_name');
+        $baseAdapterMock->expects($this->once())
+                ->method('allColumns')
+                ->willReturnCallback(fn($table = '') => $table ? $table . '.*' : '*');
+        $baseAdapterMock->expects($this->once())
+                ->method('escapeColumn')
+                ->with('author.country', false)
+                ->willReturn('author.country');
+        $baseAdapterMock->expects($this->once())
+                ->method('escapeValue')
+                ->willReturn('?');
+        $baseAdapterMock->expects($this->once())
+                ->method('parseComparisonOperator')
+                ->willReturn('=');
+        $baseAdapterMock->expects($this->once())
+                ->method('parseSelect')
+                ->with(false, ['table_name.*'], 'table_name', ['author.country = ?'], [], [], [], 0, 0);
+        $query = new Query($baseAdapterMock);
+        $query->setTable('tableName')
+                ->setWhere()
+                ->appendCondition('author.country', ComparisonOperator::equal)
+                ->close();
+        $this->assertEquals('', $query->getCommandToExecute());
+    }
+
+    public function testAppendHavingConditionWithTable()
+    {
+        $baseAdapterMock = $this->createMock(BaseAdapter::class);
+        $baseAdapterMock->expects($this->once())
+                ->method('escapeTable')
+                ->willReturn('table_name');
+        $baseAdapterMock->expects($this->once())
+                ->method('allColumns')
+                ->willReturnCallback(fn($table = '') => $table ? $table . '.*' : '*');
+        $baseAdapterMock->expects($this->once())
+                ->method('escapeColumn')
+                ->with('_numrows', false)
+                ->willReturn('_numrows');
+        $baseAdapterMock->expects($this->once())
+                ->method('escapeValue')
+                ->willReturn('?');
+        $baseAdapterMock->expects($this->once())
+                ->method('parseComparisonOperator')
+                ->willReturn('>');
+        $baseAdapterMock->expects($this->once())
+                ->method('parseSelect')
+                ->with(false, ['table_name.*'], 'table_name', [], [], ['_numrows > ?'], [], 0, 0);
+        $query = new Query($baseAdapterMock);
+        $query->setTable('tableName')
+                ->setHaving()
+                ->appendCondition('_numrows', ComparisonOperator::greater)
+                ->close();
+        $this->assertEquals('', $query->getCommandToExecute());
+    }
+
+    public function testAppendConditionWithoutTable()
+    {
+        $baseAdapterMock = $this->createMock(BaseAdapter::class);
+        $baseAdapterMock->expects($this->once())
+                ->method('allColumns')
+                ->willReturnCallback(fn($table = '') => $table ? $table . '.*' : '*');
+        $baseAdapterMock->expects($this->once())
+                ->method('escapeColumn')
+                ->with('column', false)
+                ->willReturn('column');
+        $baseAdapterMock->expects($this->once())
+                ->method('escapeValue')
+                ->willReturn('?');
+        $baseAdapterMock->expects($this->once())
+                ->method('parseComparisonOperator')
+                ->willReturn('=');
+        $baseAdapterMock->expects($this->once())
+                ->method('parseSelect')
+                ->with(false, ['*'], '', ['column = ?'], [], [], [], 0, 0);
+        $query = new Query($baseAdapterMock);
+        $query->setWhere()
+                ->appendCondition('column', ComparisonOperator::equal)
+                ->close();
+        $this->assertEquals('', $query->getCommandToExecute());
+    }
+
+    public function testAppendJoinOnForeignKeyWithTableAlias()
+    {
+        $baseAdapterMock = $this->createMock(BaseAdapter::class);
+        $baseAdapterMock->expects($this->exactly(2))
+                ->method('escapeTable')
+                ->willReturnCallback(fn($tableName) => $tableName === 'tableName' ? 'table_name' : 'a');
+        $baseAdapterMock->expects($this->once())
+                ->method('buildJoinOnForeignKey')
+                ->with(JoinType::left, 'foreignKey', 'RelatedEntity', 'a')
+                ->willReturn([]);
+        $query = new Query($baseAdapterMock);
+        $query->setTable('tableName', 'A')
+                ->appendJoinOnForeignKey(JoinType::left, 'foreignKey', 'RelatedEntity');
     }
 
     public function testOffsetLimit()
@@ -940,6 +1093,139 @@ class QueryTest extends TestCase
         $query = new Query($baseAdapterMock);
         $query->setWhere()
                 ->setGroupBy(['columnNameOne', 'columnNameTwo'])
+                ->close();
+        $this->assertEquals('', $query->getCommandToExecute());
+    }
+
+    public function testSelectJsonExtractColumn()
+    {
+        $baseAdapterMock = $this->createMock(BaseAdapter::class);
+        $baseAdapterMock->expects($this->once())
+                ->method('allColumns')
+                ->willReturnCallback(fn($table = '') => $table ? $table . '.*' : '*');
+        $matcherOne = $this->exactly(2);
+        $baseAdapterMock->expects($matcherOne)
+                ->method('opJsonExtract')
+                ->willReturnCallback(function ($column, $path, $jsonValueType, $columnAlias) use ($matcherOne) {
+                    $this->assertEquals('attributes', $column);
+                    switch ($matcherOne->numberOfInvocations()) {
+                        case 1:
+                            $this->assertEquals('$.color', $path);
+                            $this->assertEquals(JsonValueType::string, $jsonValueType);
+                            $this->assertNull($columnAlias);
+                            return 'COLOR';
+                        case 2:
+                            $this->assertEquals(Placeholder::placeholder, $path);
+                            $this->assertEquals(JsonValueType::decimal, $jsonValueType);
+                            $this->assertEquals('price', $columnAlias);
+                            return 'PRICE as price';
+                    }
+                });
+        $matcherTwo = $this->exactly(2);
+        $baseAdapterMock->expects($matcherTwo)
+                ->method('parseSelect')
+                ->willReturnCallback(function ($distinct, $select) use ($matcherTwo) {
+                    switch ($matcherTwo->numberOfInvocations()) {
+                        case 1:
+                            $this->assertEquals(['COLOR'], $select);
+                            break;
+                        case 2:
+                            $this->assertEquals(['*', 'PRICE as price'], $select);
+                            break;
+                    }
+                    return '';
+                });
+        $queryOne = new Query($baseAdapterMock);
+        $queryOne->setJsonExtractColumn('attributes', '$.color')
+                ->close();
+        $this->assertEquals('', $queryOne->getCommandToExecute());
+        $queryTwo = new Query($baseAdapterMock);
+        $queryTwo->setJsonExtractColumn('attributes', Placeholder::placeholder, JsonValueType::decimal, 'price', true)
+                ->close();
+        $this->assertEquals('', $queryTwo->getCommandToExecute());
+    }
+
+    public function testSelectJsonConditionsInWhereAndHaving()
+    {
+        $baseAdapterMock = $this->createMock(BaseAdapter::class);
+        $baseAdapterMock->method('allColumns')
+                ->willReturnCallback(fn($table = '') => $table ? $table . '.*' : '*');
+        $baseAdapterMock->method('opAND')
+                ->willReturn('AND');
+        $baseAdapterMock->expects($this->exactly(2))
+                ->method('opJsonCondition')
+                ->with('attributes', '$.price', ComparisonOperator::greater, Placeholder::placeholder, JsonValueType::decimal)
+                ->willReturn('PRICE > ?');
+        $baseAdapterMock->expects($this->exactly(2))
+                ->method('opJsonContains')
+                ->with('attributes', Placeholder::placeholder, JsonValueType::string, '$.tags')
+                ->willReturn('TAGS CONTAINS ?');
+        $baseAdapterMock->expects($this->exactly(2))
+                ->method('opJsonContainsPath')
+                ->with('attributes', '$.discount')
+                ->willReturn('DISCOUNT EXISTS');
+        $baseAdapterMock->expects($this->exactly(2))
+                ->method('opJsonIsNull')
+                ->with('attributes', '$.discount')
+                ->willReturn('DISCOUNT IS JSON NULL');
+        $expectedConditions = ['PRICE > ?', 'AND', 'TAGS CONTAINS ?', 'AND', 'DISCOUNT EXISTS', 'AND', 'DISCOUNT IS JSON NULL'];
+        $matcher = $this->exactly(2);
+        $baseAdapterMock->expects($matcher)
+                ->method('parseSelect')
+                ->willReturnCallback(function ($distinct, $select, $from, $where, $groupby, $having) use ($matcher, $expectedConditions) {
+                    switch ($matcher->numberOfInvocations()) {
+                        case 1:
+                            $this->assertEquals($expectedConditions, $where);
+                            $this->assertEquals([], $having);
+                            break;
+                        case 2:
+                            $this->assertEquals([], $where);
+                            $this->assertEquals($expectedConditions, $having);
+                            break;
+                    }
+                    return '';
+                });
+        $queryOne = new Query($baseAdapterMock);
+        $queryOne->setWhere();
+        $this->appendJsonConditions($queryOne);
+        $queryOne->close();
+        $this->assertEquals('', $queryOne->getCommandToExecute());
+        $queryTwo = new Query($baseAdapterMock);
+        $queryTwo->setHaving();
+        $this->appendJsonConditions($queryTwo);
+        $queryTwo->close();
+        $this->assertEquals('', $queryTwo->getCommandToExecute());
+    }
+
+    private function appendJsonConditions(Query $query): void
+    {
+        $query->appendJsonCondition('attributes', '$.price', ComparisonOperator::greater, Placeholder::placeholder, JsonValueType::decimal)
+                ->appendAnd()
+                ->appendJsonContainsCondition('attributes', JsonValueType::string, Placeholder::placeholder, '$.tags')
+                ->appendAnd()
+                ->appendJsonPathExistsCondition('attributes', '$.discount')
+                ->appendAnd()
+                ->appendJsonNullCondition('attributes', '$.discount');
+    }
+
+    public function testOrderByJsonPath()
+    {
+        $baseAdapterMock = $this->createMock(BaseAdapter::class);
+        $baseAdapterMock->method('allColumns')
+                ->willReturnCallback(fn($table = '') => $table ? $table . '.*' : '*');
+        $baseAdapterMock->expects($this->once())
+                ->method('opJsonExtract')
+                ->with('attributes', '$.price', JsonValueType::decimal)
+                ->willReturn('PRICE');
+        $baseAdapterMock->expects($this->once())
+                ->method('escapeOrderIndexing')
+                ->with(Indexing::desc)
+                ->willReturn('DESC');
+        $baseAdapterMock->expects($this->once())
+                ->method('parseSelect')
+                ->with(false, ['*'], '', [], [], [], ['PRICE DESC'], 0, 0);
+        $query = new Query($baseAdapterMock);
+        $query->appendOrderByJsonPath('attributes', '$.price', Indexing::desc, JsonValueType::decimal)
                 ->close();
         $this->assertEquals('', $query->getCommandToExecute());
     }

@@ -112,7 +112,7 @@ $frameworkReleaseDate ??= "";
         }
 
         .hero-section h1 {
-            font-size: 3rem;
+            font-size: clamp(2rem, 10vw, 3rem);
             font-weight: 700;
         }
 
@@ -185,6 +185,10 @@ $frameworkReleaseDate ??= "";
         }
 
         /* Docs content */
+        .docs-content {
+            overflow-wrap: break-word;
+        }
+
         .docs-content h1 {
             border-bottom: 3px solid var(--primary-color);
             padding-bottom: 0.5rem;
@@ -348,6 +352,9 @@ $frameworkReleaseDate ??= "";
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="/docs/changelog"><i class="bi bi-journal-text"></i> Changelog</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/home/donate"><i class="bi bi-heart-fill text-danger"></i> Donazioni</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="https://github.com/valentinodelapa/SismaFramework" target="_blank">

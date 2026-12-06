@@ -46,7 +46,7 @@ class Cache
 
     public static function setEntity(BaseEntity $entity): void
     {
-        static::$entityCache[get_class($entity)][$entity->id] = $entity;
+        static::$entityCache[$entity::class][$entity->id] = $entity;
     }
 
     public static function checkEntityPresenceInCache(string $entityName, int $entityId): bool
@@ -161,21 +161,20 @@ class Cache
         self::$locker->lockFolder($config->referenceCacheDirectory);
     }
 
-    private static function scanModuleEntities($module, $directory, Config $config): void
+    private static function scanModuleEntities(string $module, string $directory, Config $config): void
     {
         foreach (array_diff(scandir($directory), ['.', '..']) as $entityFileName) {
             $entitySimpleName = str_replace('.php', '', $entityFileName);
             $entityName = $module . '\\' . $config->entityNamespace . $entitySimpleName;
-            $reflectionEntity = new \ReflectionClass($entityName);
-            foreach ($reflectionEntity->getProperties(\ReflectionProperty::IS_PROTECTED) as $property) {
-                if (BaseEntity::checkFinalClassReflectionProperty($property) && (is_subclass_of($property->getType()->getName(), BaseEntity::class, true))) {
+            foreach (BaseEntity::getFinalClassReflectionProperties($entityName) as $property) {
+                if ($property->isProtected() && ($property->getType()->isBuiltin() === false) && is_subclass_of($property->getType()->getName(), BaseEntity::class, true)) {
                     static::$foreighKeyDataCache[$property->getType()->getName()][lcfirst($entitySimpleName)][$property->getName()] = $entityName;
                 }
             }
         }
     }
 
-    public static function clearForeighKeyDataCache()
+    public static function clearForeighKeyDataCache(): void
     {
         self::$foreighKeyDataCache = [];
     }

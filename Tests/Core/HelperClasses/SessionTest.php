@@ -36,17 +36,14 @@ use SismaFramework\Core\HttpClasses\Request;
  */
 class SessionTest extends TestCase
 {
+    private const ROTATION_GRACE_SECONDS = 30;
+    private const ROTATED_AT_KEY = '__sismaSessionRotatedAt';
+
     private Request $requestMock;
 
     public function setUp(): void
     {
-        $configStub = $this->createStub(Config::class);
-        $configStub->method('__get')
-                ->willReturnMap([
-                    ['developmentEnvironment', true],
-                    ['httpsIsForced', false],
-        ]);
-        Config::setInstance($configStub);
+        $this->setConfiguration();
         Session::end();
         $this->requestMock = $this->createStub(Request::class);
         $this->requestMock->server = [
@@ -54,6 +51,30 @@ class SessionTest extends TestCase
             'HTTP_USER_AGENT' => '',
             'REMOTE_ADDR' => '',
         ];
+    }
+
+    private function setConfiguration(array $customValues = []): void
+    {
+        $values = array_merge([
+            'developmentEnvironment' => true,
+            'httpsIsForced' => false,
+            'sessionLifetime' => 3600,
+            'sessionCookiePath' => '/',
+            'sessionCookieDomain' => '',
+            'sessionCookieHttpOnly' => true,
+            'sessionCookieSameSite' => 'Lax',
+            'sessionTokenKey' => 'token',
+            'sessionTokenHashAlgorithm' => 'sha512',
+            'sessionTokenIncludesRemoteAddress' => true,
+            'sessionRotationGraceSeconds' => self::ROTATION_GRACE_SECONDS,
+            'sessionMaximumRotationHops' => 10,
+            'sessionRotatedAtKey' => self::ROTATED_AT_KEY,
+            'sessionNextSessionIdKey' => '__sismaNextSessionId',
+                ], $customValues);
+        $configStub = $this->createStub(Config::class);
+        $configStub->method('__get')
+                ->willReturnCallback(fn(string $name) => $values[$name]);
+        Config::setInstance($configStub);
     }
 
     public function testSessionStart()
@@ -69,29 +90,193 @@ class SessionTest extends TestCase
         $this->assertEquals(PHP_SESSION_ACTIVE, session_status());
     }
 
-    public function testSessionRegenerateIdInvalidatesPreviousId()
+    public function testSessionRotationKeepsDataAlongLegitimateChain()
     {
         $this->assertEquals(PHP_SESSION_NONE, session_status());
         Session::start($this->requestMock);
-        $staleId = session_id();
+        $firstId = session_id();
         Session::setItem('marker', 'present');
         session_write_close();
-        $this->assertEquals(PHP_SESSION_NONE, session_status());
 
-        session_id($staleId);
+        session_id($firstId);
         Session::start($this->requestMock);
-        $this->assertNotEquals($staleId, session_id());
+        $secondId = session_id();
+        $this->assertNotEquals($firstId, $secondId);
         $this->assertEquals('present', Session::getItem('marker'));
+        $this->assertFalse(Session::hasItem(self::ROTATED_AT_KEY));
         session_write_close();
-        $this->assertEquals(PHP_SESSION_NONE, session_status());
 
-        session_id($staleId);
+        session_id($secondId);
         Session::start($this->requestMock);
-        $this->assertNotEquals($staleId, session_id());
-        $this->assertFalse(Session::hasItem('marker'));
+        $this->assertNotEquals($secondId, session_id());
+        $this->assertEquals('present', Session::getItem('marker'));
 
         Session::end();
         $this->assertEquals(PHP_SESSION_NONE, session_status());
+    }
+
+    public function testConcurrentRequestWithStaleSessionIdWithinGracePeriodJoinsCurrentSession()
+    {
+        $staleId = $this->startSessionWithMarker('present');
+        $currentId = $this->startRequestRotatingSessionId($staleId);
+
+        $this->startRequestWithSessionId($staleId);
+        $this->assertEquals($currentId, session_id());
+        $this->assertEquals('present', Session::getItem('marker'));
+
+        Session::end();
+    }
+
+    public function testStaleSessionIdFollowsRotationChainToLatestSession()
+    {
+        $staleId = $this->startSessionWithMarker('present');
+        $currentId = $this->startRequestRotatingSessionId($staleId);
+        $this->startRequestWithSessionId($currentId);
+        $latestId = session_id();
+        Session::setItem('marker', 'updated');
+        session_write_close();
+
+        $this->startRequestWithSessionId($staleId);
+        $this->assertEquals($latestId, session_id());
+        $this->assertEquals('updated', Session::getItem('marker'));
+
+        Session::end();
+    }
+
+    public function testStaleSessionIdAfterGracePeriodGetsEmptySession()
+    {
+        $staleId = $this->startSessionWithMarker('present');
+        $currentId = $this->startRequestRotatingSessionId($staleId);
+        $this->expireRotationGracePeriodOf($staleId);
+
+        $this->startRequestWithSessionId($staleId);
+        $this->assertNotEquals($staleId, session_id());
+        $this->assertNotEquals($currentId, session_id());
+        $this->assertFalse(Session::hasItem('marker'));
+
+        Session::end();
+    }
+
+    private function startSessionWithMarker(string $marker): string
+    {
+        Session::start($this->requestMock);
+        Session::setItem('marker', $marker);
+        $sessionId = session_id();
+        session_write_close();
+        return $sessionId;
+    }
+
+    private function startRequestWithSessionId(string $sessionId): void
+    {
+        session_id($sessionId);
+        Session::start($this->requestMock);
+    }
+
+    private function startRequestRotatingSessionId(string $sessionId): string
+    {
+        $this->startRequestWithSessionId($sessionId);
+        $rotatedSessionId = session_id();
+        session_write_close();
+        return $rotatedSessionId;
+    }
+
+    private function expireRotationGracePeriodOf(string $sessionId): void
+    {
+        session_id($sessionId);
+        session_start();
+        $_SESSION[self::ROTATED_AT_KEY] = time() - self::ROTATION_GRACE_SECONDS - 1;
+        session_write_close();
+    }
+
+    public function testSessionCookieIsBoundToExactHost()
+    {
+        $this->requestMock->server['HTTP_HOST'] = 'example.test:8080';
+        Session::start($this->requestMock);
+        $this->assertSame('', session_get_cookie_params()['domain']);
+        Session::end();
+    }
+
+    public function testSessionCookieAndTokenFollowConfiguration()
+    {
+        $this->setConfiguration([
+            'sessionLifetime' => 600,
+            'sessionCookiePath' => '/area',
+            'sessionCookieDomain' => 'example.test',
+            'sessionCookieHttpOnly' => false,
+            'sessionCookieSameSite' => 'Strict',
+            'sessionTokenKey' => 'fingerprint',
+            'sessionTokenHashAlgorithm' => 'sha256',
+        ]);
+
+        Session::start($this->requestMock);
+        $cookieParameters = session_get_cookie_params();
+
+        $this->assertSame(600, $cookieParameters['lifetime']);
+        $this->assertSame('/area', $cookieParameters['path']);
+        $this->assertSame('example.test', $cookieParameters['domain']);
+        $this->assertFalse($cookieParameters['httponly']);
+        $this->assertSame('Strict', $cookieParameters['samesite']);
+        $this->assertSame(hash('sha256', ''), Session::getItem('fingerprint'));
+        $this->assertFalse(Session::hasItem('token'));
+        $this->assertTrue(Session::isValidSession($this->requestMock));
+
+        Session::end();
+    }
+
+    public function testSessionTokenIsBoundToFirstRequest()
+    {
+        $firstRequest = $this->createStub(Request::class);
+        $firstRequest->server = ['HTTP_HOST' => '', 'HTTP_USER_AGENT' => 'agent-a', 'REMOTE_ADDR' => '10.0.0.1'];
+        $otherRequest = $this->createStub(Request::class);
+        $otherRequest->server = ['HTTP_HOST' => '', 'HTTP_USER_AGENT' => 'agent-b', 'REMOTE_ADDR' => '10.0.0.2'];
+        Session::start($firstRequest);
+        $sessionId = session_id();
+        session_write_close();
+
+        session_id($sessionId);
+        Session::start($otherRequest);
+        $this->assertTrue(Session::isValidSession($firstRequest));
+        $this->assertFalse(Session::isValidSession($otherRequest));
+
+        Session::end();
+    }
+
+    public function testSessionTokenWithoutRemoteAddressSurvivesAddressChange()
+    {
+        $this->setConfiguration(['sessionTokenIncludesRemoteAddress' => false]);
+        $firstRequest = $this->createStub(Request::class);
+        $firstRequest->server = ['HTTP_HOST' => '', 'HTTP_USER_AGENT' => 'agent-a', 'REMOTE_ADDR' => '10.0.0.1'];
+        $sameClientOtherAddressRequest = $this->createStub(Request::class);
+        $sameClientOtherAddressRequest->server = ['HTTP_HOST' => '', 'HTTP_USER_AGENT' => 'agent-a', 'REMOTE_ADDR' => '2001:db8::1'];
+        $otherClientRequest = $this->createStub(Request::class);
+        $otherClientRequest->server = ['HTTP_HOST' => '', 'HTTP_USER_AGENT' => 'agent-b', 'REMOTE_ADDR' => '10.0.0.1'];
+        Session::start($firstRequest);
+        $this->assertTrue(Session::isValidSession($sameClientOtherAddressRequest));
+        $this->assertFalse(Session::isValidSession($otherClientRequest));
+        Session::end();
+    }
+
+    public function testSessionTokenWithRemoteAddressIsInvalidatedByAddressChange()
+    {
+        $firstRequest = $this->createStub(Request::class);
+        $firstRequest->server = ['HTTP_HOST' => '', 'HTTP_USER_AGENT' => 'agent-a', 'REMOTE_ADDR' => '10.0.0.1'];
+        $sameClientOtherAddressRequest = $this->createStub(Request::class);
+        $sameClientOtherAddressRequest->server = ['HTTP_HOST' => '', 'HTTP_USER_AGENT' => 'agent-a', 'REMOTE_ADDR' => '2001:db8::1'];
+        Session::start($firstRequest);
+        $this->assertFalse(Session::isValidSession($sameClientOtherAddressRequest));
+        Session::end();
+    }
+
+    public function testReadingMissingNestedItemDoesNotWriteSession()
+    {
+        Session::start($this->requestMock);
+        $sessionBefore = $_SESSION;
+        $this->assertFalse(Session::hasItem('cart[items][0]'));
+        $this->assertNull(@Session::getItem('cart[items][0]'));
+        Session::unsetItem('cart[items][0]');
+        $this->assertSame($sessionBefore, $_SESSION);
+        $this->assertFalse(Session::hasItem('cart'));
+        Session::end();
     }
 
     public function testSessionSetUnsetSampleItemStatic()

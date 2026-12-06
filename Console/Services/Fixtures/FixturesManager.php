@@ -89,7 +89,7 @@ class FixturesManager
         }
     }
 
-    private function executeFixture($fixture): void
+    private function executeFixture(string $fixture): void
     {
         if ($this->fixturesArray[$fixture] === false) {
             $fixtureInstance = is_subclass_of($fixture, BaseDocumentFixture::class)

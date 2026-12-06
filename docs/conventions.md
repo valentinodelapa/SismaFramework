@@ -9,20 +9,14 @@ SismaFramework si basa su una serie di convenzioni per automatizzare molte attiv
     *   **URL:** `/user-profile/show-details`
     *   **Controller:** `UserProfileController`
     *   **Action:** `showDetails()`
-*   **Controller di Default:** Se l'URL è vuoto, viene eseguita l'action `index()` del `SampleController` (configurabile in `config.php`).
+*   **Controller di Default:** Se l'URL è vuoto, viene eseguita l'action indicata da `DEFAULT_ACTION` (default `index`) del controller indicato da `DEFAULT_PATH` (configurabili in `config.php`).
 
 ## Moduli e Configurazione
 
-*   **Registrazione Moduli:** I moduli devono essere dichiarati nell'array `MODULE_FOLDERS` in `Config/config.php`.
-*   **Modulo Framework:** `'SismaFramework'` contiene l'applicazione di esempio (cartella `Sample/`).
-    *   **Opzionale:** Puoi mantenerlo se vuoi accedere agli esempi del framework
-    *   **Setup pulito:** Rimuovilo e usa solo i tuoi moduli personalizzati
+*   **Registrazione Moduli:** I moduli devono essere dichiarati nell'array `MODULE_FOLDERS` in `Config/config.php`, nell'ordine in cui vanno cercati controller e asset.
+*   **Modulo Framework:** `'SismaFramework'` non va indicato: le sue classi sono caricate comunque, e l'applicazione di esempio che contiene (cartella `Sample/`) è il sito del framework, non un modulo da usare nei progetti. L'installazione genera la configurazione con `MODULE_FOLDERS` vuoto.
 
 ```php
-// Opzione A: Con esempi del framework (opzionale)
-const MODULE_FOLDERS = ['SismaFramework', 'Blog', 'UserModule'];
-
-// Opzione B: Solo moduli personalizzati (setup pulito)
 const MODULE_FOLDERS = ['Blog', 'UserModule', 'ApiModule'];
 ```
 
@@ -48,11 +42,13 @@ const MODULE_FOLDERS = ['Blog', 'UserModule', 'ApiModule'];
     *   `Post` -> tabella `post`
     *   `User` -> tabella `user`
     *   `PostComment` -> tabella `post_comment`
+    *   `Oauth2Client` -> tabella `oauth2_client`
     *
-    **⚠️ Importante:** SismaFramework utilizza nomi di tabelle al **singolare**, non al plurale come altri framework.
+    **⚠️ Importante:** SismaFramework utilizza nomi di tabelle al **singolare**, non al plurale come altri framework. Eventuali numeri nei nomi di entità o proprietà fanno parte della parola che li precede senza underscore aggiuntivo prima della cifra (es. `$sha256Hash` <-> `sha256_hash`).
 *   **Chiave Primaria:** Si assume che la colonna della chiave primaria si chiami `id`.
 *   **Chiavi Esterne:** Vengono inferite dal nome della proprietà e dal suo tipo.
     *   `protected User $author;` -> colonna `author_id`.
+    *   Una proprietà scalare il cui nome termina in `Id` non è una chiave esterna: si mappa sulla colonna con lo stesso nome in `snake_case`, sia in scrittura sia in lettura (es. `protected int $externalEventId;` <-> `external_event_id`, utile per gli identificativi provenienti da sistemi esterni). Una colonna che termina in `_id` viene trattata come chiave esterna solo se la proprietà senza suffisso esiste ed è di tipo entità.
 *   **Collezioni Inverse (Lazy-Loaded):** Una "proprietà magica" viene aggiunta a un'entità per accedere alle entità che la referenziano.
     *   `$user->postCollection` -> restituisce una collezione di tutti i `Post` il cui `author` è `$user`.
 
@@ -74,15 +70,16 @@ const MODULE_FOLDERS = ['Blog', 'UserModule', 'ApiModule'];
 ## Internazionalizzazione (i18n)
 
 *   **Posizione:** `NomeModulo/Application/Locales/`
-*   **Nome File:** Deve corrispondere esattamente alla costante `LANGUAGE` in `config.php`, con estensione `.php` o `.json`.
-    *   `LANGUAGE = 'it_IT'` -> `it_IT.php` o `it_IT.json`.
-*   **Variabili:** Le chiavi definite nel file di lingua diventano variabili PHP disponibili nella vista.
+*   **Nome File:** Deve corrispondere esattamente alla costante `LANGUAGE` in `config.php`, con estensione `.json`.
+    *   `LANGUAGE = 'it_IT'` -> `it_IT.json`.
+*   **Struttura:** Le chiavi delle sezioni `pages` e `templates` rispecchiano la struttura delle cartelle `Views/` e `Templates/`, con label `common` facoltative a ogni livello.
+*   **Variabili:** Le label definite per una vista diventano variabili PHP disponibili nella vista; quelle definite per un template diventano segnaposto `{{...}}` del template.
 
 ## Asset Statici
 
 *   **Posizione:** `NomeModulo/Application/Assets/`
-*   **URL:** Il percorso nell'URL rispecchia la struttura all'interno della cartella `Assets`.
-    *   `/assets/css/style.css` viene cercato in `NomeModulo/Application/Assets/css/style.css` in tutti i moduli registrati.
+*   **URL:** Il percorso nell'URL rispecchia la struttura all'interno della cartella `Assets`, senza prefisso.
+    *   `/css/style.css` viene cercato in `NomeModulo/Application/Assets/css/style.css` nei moduli registrati, nell'ordine di `MODULE_FOLDERS`.
 
 ## Altre Convenzioni
 
