@@ -107,6 +107,39 @@ $article->author = [
 ];
 ```
 
+### Tipi dei valori
+
+L'adapter salva i valori nei tipi nativi del database e li converte al ritorno:
+
+| Valore PHP | Salvato in MongoDB come | Riletto come |
+|---|---|---|
+| `SismaDateTime`, `SismaDate`, qualsiasi `DateTimeInterface` | `UTCDateTime` | `SismaDateTime` nel fuso orario predefinito |
+| `bool`, `int`, `float`, `string`, `null` | tipo nativo | stesso tipo |
+| array | array o documento annidato | array |
+| entità (`BaseEntity`) | `id` dell'entità | `int` |
+| documento (`BaseDocument`) | `_id` del documento, come stringa | `string` |
+| enum | `value` del case | valore grezzo (`int` o `string`) |
+| `SismaTime` | stringa `H:i:s` | `string` |
+| `SismaJson` | stringa JSON | `string` |
+
+Poiché il documento non dichiara i tipi dei campi, enum, riferimenti a entità e documenti, orari e JSON tornano come valore grezzo: ricostruiscili dove servono, ad esempio con `Stato::from($documento->stato)`. Una `SismaDate` torna come `SismaDateTime` a mezzanotte.
+
+Le stesse conversioni si applicano ai valori dei filtri, per cui puoi filtrare passando direttamente date, enum, entità e documenti:
+
+```php
+$model->findByStatus(ArticleStatus::published);
+$model->findByAuthor($authorDocument);
+```
+
+### Rimuovere un campo
+
+`unset()` rimuove il campo dal documento; al salvataggio il campo viene eliminato anche dal database:
+
+```php
+unset($article->subtitle);
+$model->save($article);
+```
+
 ---
 
 ## Creare un Modello
@@ -287,6 +320,6 @@ Odm/
 | Primary key | `int $id` (auto-increment SQL) | `string $_id` (ObjectId MongoDB) |
 | Relazioni | FK tipizzate, lazy loading | Embedded documents o riferimenti manuali |
 | Query builder | `Query` (frammenti SQL) | `DocumentQuery` (AST neutro) |
-| Tipi custom | `SismaDateTime`, `SismaDate`, enum | Qualsiasi valore PHP serializzabile |
-| Transazioni | ACID via PDO | Multi-documento (richiede replica set) |
+| Tipi custom | `SismaDateTime`, `SismaDate`, `SismaTime`, `SismaJson`, enum ed entità ricostruiti in lettura | Date rilette come `SismaDateTime`, gli altri tipi come valore grezzo (vedi [Tipi dei valori](#tipi-dei-valori)) |
+| Transazioni | ACID via PDO | Non supportate |
 | Change tracking | Via `__set` su proprietà dichiarate | Via `__set` su array interno |

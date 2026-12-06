@@ -229,6 +229,67 @@ class AdapterMongodbTest extends TestCase
         $this->adapter->compileQuery($query);
     }
 
+    public function testCompileQueryConvertsDateToUtcDateTime(): void
+    {
+        $date = new SismaDateTime('2024-03-15 10:30:00');
+        $query = (new DocumentQuery())->where('publishedAt', FilterOperator::greater, $date);
+
+        $filter = $this->adapter->compileQuery($query);
+
+        $this->assertInstanceOf(UTCDateTime::class, $filter['publishedAt']['$gt']);
+        $this->assertSame($date->getTimestamp(), $filter['publishedAt']['$gt']->toDateTime()->getTimestamp());
+    }
+
+    public function testCompileQueryKeepsBooleanValue(): void
+    {
+        $query = (new DocumentQuery())->where('published', FilterOperator::equal, true);
+
+        $this->assertSame(['published' => ['$eq' => true]], $this->adapter->compileQuery($query));
+    }
+
+    public function testToBsonValueConvertsNestedDates(): void
+    {
+        $date = new SismaDateTime('2024-01-01 00:00:00');
+
+        $result = $this->invokePrivate('toBsonValue', ['title' => 'Test', 'author' => ['joinedAt' => $date]]);
+
+        $this->assertSame('Test', $result['title']);
+        $this->assertInstanceOf(UTCDateTime::class, $result['author']['joinedAt']);
+        $this->assertSame($date->getTimestamp(), $result['author']['joinedAt']->toDateTime()->getTimestamp());
+    }
+
+    public function testDateRoundTripKeepsTheSameValue(): void
+    {
+        $date = new SismaDateTime('2024-03-15 10:30:00');
+
+        $stored = $this->invokePrivate('toBsonValue', ['publishedAt' => $date]);
+        $result = $this->invokeBsonToArray($stored);
+
+        $this->assertInstanceOf(SismaDateTime::class, $result['publishedAt']);
+        $this->assertSame('2024-03-15 10:30:00', $result['publishedAt']->format('Y-m-d H:i:s'));
+    }
+
+    public function testBuildUpdateOperationsSetsDataAndUnsetsRemovedFields(): void
+    {
+        $operations = $this->invokePrivate('buildUpdateOperations', ['title' => 'Test'], ['subtitle', 'tags']);
+
+        $this->assertSame(['$set' => ['title' => 'Test'], '$unset' => ['subtitle' => '', 'tags' => '']], $operations);
+    }
+
+    public function testBuildUpdateOperationsWithoutRemovedFieldsHasNoUnset(): void
+    {
+        $operations = $this->invokePrivate('buildUpdateOperations', ['title' => 'Test'], []);
+
+        $this->assertSame(['$set' => ['title' => 'Test']], $operations);
+    }
+
+    public function testBuildUpdateOperationsWithoutDataHasNoSet(): void
+    {
+        $operations = $this->invokePrivate('buildUpdateOperations', [], ['subtitle']);
+
+        $this->assertSame(['$unset' => ['subtitle' => '']], $operations);
+    }
+
     public function testBsonToArrayConvertsObjectIdToString(): void
     {
         $id = new ObjectId();
@@ -245,7 +306,8 @@ class AdapterMongodbTest extends TestCase
         $result = $this->invokeBsonToArray(['publishedAt' => $utcDateTime]);
 
         $this->assertInstanceOf(SismaDateTime::class, $result['publishedAt']);
-        $this->assertEquals('2024-03-15 10:30:00', $result['publishedAt']->format('Y-m-d H:i:s'));
+        $this->assertSame($utcDateTime->toDateTime()->getTimestamp(), $result['publishedAt']->getTimestamp());
+        $this->assertSame(date_default_timezone_get(), $result['publishedAt']->getTimezone()->getName());
     }
 
     public function testBsonToArrayConvertsNestedArraysRecursively(): void
@@ -267,7 +329,12 @@ class AdapterMongodbTest extends TestCase
 
     private function invokeBsonToArray(array $raw): array
     {
-        $method = new \ReflectionMethod(AdapterMongodb::class, 'bsonToArray');
-        return $method->invoke($this->adapter, $raw);
+        return $this->invokePrivate('bsonToArray', $raw);
+    }
+
+    private function invokePrivate(string $methodName, mixed ...$arguments): mixed
+    {
+        $method = new \ReflectionMethod(AdapterMongodb::class, $methodName);
+        return $method->invoke($this->adapter, ...$arguments);
     }
 }

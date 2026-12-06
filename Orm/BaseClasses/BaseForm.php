@@ -69,10 +69,10 @@ abstract class BaseForm
         ?BaseEntity $baseEntity = null,
         DataMapper $dataMapper = new DataMapper(),
         FilterManager $filterManager = new FilterManager(),
-        DocumentMapper $documentMapper = new DocumentMapper(),
         ?FormValidator $formValidator = null,
         EntityResolver $entityResolver = new EntityResolver(),
         ?Debugger $debugger = null,
+        DocumentMapper $documentMapper = new DocumentMapper(),
     ) {
         $this->initSubmittable();
         $this->dataMapper = $dataMapper;

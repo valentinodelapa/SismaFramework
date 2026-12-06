@@ -177,24 +177,24 @@ class AdapterMongodb extends BaseAdapter
                 throw new AdapterException('Il valore per gli operatori in/notIn deve essere un array.');
             }
             foreach ($value as $item) {
-                $this->assertScalarOrNullOrObjectId($item);
+                $this->assertAllowedFilterValue($item);
             }
             return;
         }
-        $this->assertScalarOrNullOrObjectId($value);
+        $this->assertAllowedFilterValue($value);
     }
 
-    private function assertScalarOrNullOrObjectId(mixed $value): void
+    private function assertAllowedFilterValue(mixed $value): void
     {
-        if ($value !== null && !is_scalar($value) && !($value instanceof ObjectId)) {
-            throw new AdapterException('Valore filtro non valido: sono ammessi solo scalari, null o ObjectId.');
+        if ($value !== null && !is_scalar($value) && !($value instanceof ObjectId) && !($value instanceof \DateTimeInterface)) {
+            throw new AdapterException('Valore filtro non valido: sono ammessi solo scalari, null, date o ObjectId.');
         }
     }
 
     private function convertFieldValue(string $field, mixed $value): mixed
     {
         if ($field !== '_id' || $value === null) {
-            return $value;
+            return $this->toBsonValue($value);
         }
         if (is_array($value)) {
             return array_map(fn(mixed $item): mixed => $this->toObjectId($item), $value);
@@ -263,7 +263,7 @@ class AdapterMongodb extends BaseAdapter
             $result = $this->client
                 ->selectDatabase($this->databaseName)
                 ->selectCollection($collection)
-                ->insertOne($data);
+                ->insertOne($this->toBsonValue($data));
 
             return (string) $result->getInsertedId();
         } catch (\Exception $e) {
@@ -272,16 +272,32 @@ class AdapterMongodb extends BaseAdapter
     }
 
     #[\Override]
-    public function update(string $collection, string $id, array $data): void
+    public function update(string $collection, string $id, array $data, array $removedFields = []): void
     {
+        $operations = $this->buildUpdateOperations($data, $removedFields);
+        if (empty($operations)) {
+            return;
+        }
         try {
             $this->client
                 ->selectDatabase($this->databaseName)
                 ->selectCollection($collection)
-                ->updateOne(['_id' => new ObjectId($id)], ['$set' => $data]);
+                ->updateOne(['_id' => new ObjectId($id)], $operations);
         } catch (\Exception $e) {
             throw new AdapterException('Errore update MongoDB: ' . $e->getMessage(), $e->getCode(), $e);
         }
+    }
+
+    private function buildUpdateOperations(array $data, array $removedFields): array
+    {
+        $operations = [];
+        if (!empty($data)) {
+            $operations['$set'] = $this->toBsonValue($data);
+        }
+        if (!empty($removedFields)) {
+            $operations['$unset'] = array_fill_keys($removedFields, '');
+        }
+        return $operations;
     }
 
     #[\Override]
@@ -356,11 +372,22 @@ class AdapterMongodb extends BaseAdapter
             return (string) $value;
         }
         if ($value instanceof UTCDateTime) {
-            return SismaDateTime::createFromInterface($value->toDateTime());
+            return SismaDateTime::createFromInterface($value->toDateTime()->setTimezone(new \DateTimeZone(date_default_timezone_get())));
         }
         if (is_array($value)) {
             return $this->bsonToArray($value);
         }
         return $value;
+    }
+
+    private function toBsonValue(mixed $value): mixed
+    {
+        if (is_array($value)) {
+            return array_map(fn(mixed $item): mixed => $this->toBsonValue($item), $value);
+        } elseif ($value instanceof \DateTimeInterface) {
+            return new UTCDateTime($value);
+        } else {
+            return $value;
+        }
     }
 }

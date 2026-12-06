@@ -76,7 +76,7 @@ class DocumentMapperTest extends TestCase
         $this->assertFalse($document->modified);
     }
 
-    public function testSaveConvertsSismaDateTimeToFormattedString(): void
+    public function testSaveKeepsSismaDateTimeForTheAdapter(): void
     {
         $document = new SampleDocument();
         $document->title = 'New Doc';
@@ -86,7 +86,7 @@ class DocumentMapperTest extends TestCase
         $this->adapterMock->expects($this->once())
             ->method('insert')
             ->with('sample_document', $this->callback(
-                fn(array $data) => $data['publishedAt'] === '2024-03-15 10:30:00'
+                fn(array $data) => $data['publishedAt'] instanceof SismaDateTime && $data['publishedAt']->format('Y-m-d H:i:s') === '2024-03-15 10:30:00'
             ))
             ->willReturn('new-id-123');
 
@@ -120,11 +120,42 @@ class DocumentMapperTest extends TestCase
         $this->adapterMock->expects($this->once())
             ->method('insert')
             ->with('sample_document', $this->callback(
-                fn(array $data) => $data['author']['joinedAt'] === '2024-01-01 00:00:00' && $data['author']['name'] === 'Valentino'
+                fn(array $data) => $data['author']['joinedAt'] instanceof SismaDateTime && $data['author']['name'] === 'Valentino'
             ))
             ->willReturn('new-id-123');
 
         $this->mapper->save($document);
+    }
+
+    public function testSaveKeepsBooleanValues(): void
+    {
+        $document = new SampleDocument();
+        $document->title = 'New Doc';
+        $document->published = true;
+
+        $this->adapterMock->expects($this->once())
+            ->method('insert')
+            ->with('sample_document', $this->callback(
+                fn(array $data) => $data['published'] === true
+            ))
+            ->willReturn('new-id-123');
+
+        $this->mapper->save($document);
+    }
+
+    public function testSaveExistingDocumentPassesRemovedFieldsToUpdate(): void
+    {
+        $document = new SampleDocument();
+        $document->hydrate(['_id' => 'existing-id', 'title' => 'Title', 'subtitle' => 'Subtitle']);
+        unset($document->subtitle);
+
+        $this->adapterMock->expects($this->once())
+            ->method('update')
+            ->with('sample_document', 'existing-id', ['title' => 'Title'], ['subtitle']);
+
+        $this->mapper->save($document);
+
+        $this->assertSame([], $document->getRemovedFields());
     }
 
     public function testSaveExistingDocumentCallsUpdate(): void

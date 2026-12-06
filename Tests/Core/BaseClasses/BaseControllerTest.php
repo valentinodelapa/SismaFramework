@@ -174,7 +174,7 @@ class BaseControllerTest extends TestCase
         $customDataMapper = $this->createStub(DataMapper::class);
         $customDebugger = $this->createStub(Debugger::class);
         
-        $controller = new TestController($customDataMapper, debugger: $customDebugger);
+        $controller = new TestController($customDataMapper, $customDebugger);
         
         $reflection = new \ReflectionClass($controller);
         

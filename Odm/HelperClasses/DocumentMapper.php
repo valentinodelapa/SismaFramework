@@ -27,7 +27,6 @@
 namespace SismaFramework\Odm\HelperClasses;
 
 use SismaFramework\Core\HelperClasses\Config;
-use SismaFramework\Core\HelperClasses\Parser;
 use SismaFramework\Odm\BaseClasses\BaseAdapter;
 use SismaFramework\Odm\BaseClasses\BaseDocument;
 use SismaFramework\Odm\Exceptions\DocumentMapperException;
@@ -60,30 +59,23 @@ class DocumentMapper
 
         $this->getAdapter()->ensureConnected();
         $collection = $document->getCollectionName();
-        $data = $this->unparseData($document->toArray());
+        $data = ValueNormalizer::normalize($document->toArray());
 
         if (isset($data['_id']) && $data['_id'] !== null && $data['_id'] !== '') {
             $id = (string) $data['_id'];
             unset($data['_id']);
-            $this->getAdapter()->update($collection, $id, $data);
+            $this->getAdapter()->update($collection, $id, $data, $document->getRemovedFields());
         } else {
             unset($data['_id']);
             $newId = $this->getAdapter()->insert($collection, $data);
             $document->_id = $newId;
         }
 
+        $document->clearRemovedFields();
         $document->modified = false;
         if ($this->config->odmCache) {
             Cache::setDocument($document);
         }
-    }
-
-    private function unparseData(array $data): array
-    {
-        foreach ($data as $key => $value) {
-            $data[$key] = is_array($value) ? $this->unparseData($value) : Parser::unparseValue($value);
-        }
-        return $data;
     }
 
     public function delete(BaseDocument $document): void

@@ -105,7 +105,7 @@ class DocumentQuery
             'type'     => 'condition',
             'field'    => $field,
             'operator' => $operator,
-            'value'    => $value,
+            'value'    => ValueNormalizer::normalize($value),
         ];
     }
 }

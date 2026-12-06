@@ -44,8 +44,8 @@ abstract class BaseController
 
     public function __construct(
         protected DataMapper $dataMapper = new DataMapper(),
-        protected DocumentMapper $documentMapper = new DocumentMapper(),
         ?Debugger $debugger = null,
+        protected DocumentMapper $documentMapper = new DocumentMapper(),
     ) {
         $this->debugger = $debugger ?? Debugger::getInstance();
         $this->router = RouterService::getInstance();

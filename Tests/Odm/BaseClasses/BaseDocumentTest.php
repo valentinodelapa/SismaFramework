@@ -126,6 +126,37 @@ class BaseDocumentTest extends TestCase
         $this->assertFalse($this->document->modified);
     }
 
+    public function testUnsetRecordsRemovedField(): void
+    {
+        $this->document->hydrate(['_id' => 'abc', 'title' => 'Test']);
+        unset($this->document->title);
+        $this->assertSame(['title'], $this->document->getRemovedFields());
+    }
+
+    public function testSetAfterUnsetForgetsRemovedField(): void
+    {
+        $this->document->hydrate(['_id' => 'abc', 'title' => 'Test']);
+        unset($this->document->title);
+        $this->document->title = 'Again';
+        $this->assertSame([], $this->document->getRemovedFields());
+    }
+
+    public function testHydrateClearsRemovedFields(): void
+    {
+        $this->document->hydrate(['_id' => 'abc', 'title' => 'Test']);
+        unset($this->document->title);
+        $this->document->hydrate(['_id' => 'abc']);
+        $this->assertSame([], $this->document->getRemovedFields());
+    }
+
+    public function testClearRemovedFields(): void
+    {
+        $this->document->hydrate(['_id' => 'abc', 'title' => 'Test']);
+        unset($this->document->title);
+        $this->document->clearRemovedFields();
+        $this->assertSame([], $this->document->getRemovedFields());
+    }
+
     public function testHydratePopulatesData(): void
     {
         $this->document->hydrate(['_id' => 'abc123', 'title' => 'Hydrated', 'status' => 'active']);

@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-Modifiche presenti nel ramo della versione 13 e non ancora incluse in una release. Oltre a tutte le modifiche già rilasciate fino alla 12.20.0, comprende la rimozione del supporto alla chiave piatta per la localizzazione dei template in sottocartelle, deprecata in [12.4.0](#1240---2026-09-27---localizzazione-gerarchica-dei-template-e-label-common-facoltative-in-localizator), la rimozione del metodo `configure()` dei comandi console, deprecato in 12.5.0 a favore di `help()`, l'unificazione delle interfacce dei tipi custom introdotte con la 12.6.0, la rimozione del vettore d'inizializzazione condiviso delle proprietà cifrate, deprecato in 12.11.0 a favore del vettore per proprietà, la lettura di `DEVELOPMENT_ENVIRONMENT` da variabile d'ambiente con l'ambiente di produzione come default, la lettura di `HTTPS_IS_FORCED` da variabile d'ambiente, la rimozione dell'estensione `.jsm` dalle risorse statiche, deprecata in 12.15.0, la rimozione del caricamento diretto di `Config/configFramework.php` da parte del comando `sisma`, deprecato in 12.16.0 a favore di `Config/bootstrap.php`, e la rimozione degli argomenti `Language` dei trait delle enumerazioni, deprecati in [12.17.0](#12170---2026-11-22---localizator-come-api-pubblica-trait-localizableenumeration-e-label-dei-template) a favore di `Localizator`.
+Modifiche presenti nel ramo della versione 13 e non ancora incluse in una release. Oltre a tutte le modifiche già rilasciate fino alla 12.20.0, comprende la rimozione del supporto alla chiave piatta per la localizzazione dei template in sottocartelle, deprecata in [12.4.0](#1240---2026-09-27---localizzazione-gerarchica-dei-template-e-label-common-facoltative-in-localizator), la rimozione del metodo `configure()` dei comandi console, deprecato in 12.5.0 a favore di `help()`, l'unificazione delle interfacce dei tipi custom introdotte con la 12.6.0, la rimozione del vettore d'inizializzazione condiviso delle proprietà cifrate, deprecato in 12.11.0 a favore del vettore per proprietà, la lettura di `DEVELOPMENT_ENVIRONMENT` da variabile d'ambiente con l'ambiente di produzione come default, la lettura di `HTTPS_IS_FORCED` da variabile d'ambiente, la rimozione dell'estensione `.jsm` dalle risorse statiche, deprecata in 12.15.0, la rimozione del caricamento diretto di `Config/configFramework.php` da parte del comando `sisma`, deprecato in 12.16.0 a favore di `Config/bootstrap.php`, la rimozione degli argomenti `Language` dei trait delle enumerazioni, deprecati in [12.17.0](#12170---2026-11-22---localizator-come-api-pubblica-trait-localizableenumeration-e-label-dei-template) a favore di `Localizator`, e l'Object Document Mapper per MongoDB, con la ridenominazione delle costanti del database relazionale.
 
 ### 💥 Breaking Changes
 
@@ -240,7 +240,76 @@ public function getChoiceByMultipleParent(Localizator $localizator = new Localiz
 
 **Migrazione**: Impostare la lingua della richiesta con `Localizator::setLanguage()` e omettere l'argomento, oppure passare un `Localizator`: `getFriendlyLabel($language)` diventa `getFriendlyLabel([], new Localizator($language))`. La migrazione si può fare già sulla 12.17.x. Vedi [UPGRADING.md](UPGRADING.md#da-12x-a-13x).
 
+#### `Config/config.php` — costanti del database relazionale rinominate con il prefisso `ORM_`
+
+Con l'introduzione dell'ODM la configurazione distingue il database relazionale da quello documentale. Le costanti `DATABASE_HOST`, `DATABASE_NAME`, `DATABASE_PASSWORD`, `DATABASE_PORT` e `DATABASE_USERNAME` diventano `ORM_DATABASE_*`, e `DEFAULT_ADAPTER_TYPE` diventa `DEFAULT_ORM_ADAPTER_TYPE`. Cambiano allo stesso modo le variabili d'ambiente lette da `config.php` e le proprietà di `Config` (`databaseHost` diventa `ormDatabaseHost`, `defaultAdapterType` diventa `defaultOrmAdapterType`). Una costante con il vecchio nome dichiarata nel `configFramework.php` del progetto viene ignorata senza errori, e senza la variabile d'ambiente `ORM_DATABASE_*` l'ORM tenta la connessione con credenziali vuote.
+
+**Prima (12.x)**:
+```php
+const DEFAULT_ADAPTER_TYPE = "mysql";
+
+define(__NAMESPACE__ . '\DATABASE_HOST', getenv('DATABASE_HOST') ?: "");
+```
+
+**Dopo (13.x)**:
+```php
+const DEFAULT_ORM_ADAPTER_TYPE = "mysql";
+
+define(__NAMESPACE__ . '\ORM_DATABASE_HOST', getenv('ORM_DATABASE_HOST') ?: "");
+```
+
+**File modificati**:
+- **`Config/config.php`**: costanti `DATABASE_*` e `DEFAULT_ADAPTER_TYPE` rinominate in `ORM_DATABASE_*` e `DEFAULT_ORM_ADAPTER_TYPE`, lette dalle variabili d'ambiente `ORM_DATABASE_*`
+- **`Core/HelperClasses/Config.php`**: proprietà `ormDatabase*` e `defaultOrmAdapterType`
+- **`Orm/BaseClasses/BaseAdapter.php`**, **`Orm/HelperClasses/DataMapper.php`**, **`Orm/HelperClasses/DataMapper/QueryExecutor.php`**, **`Orm/HelperClasses/DataMapper/TransactionManager.php`**: usano le proprietà rinominate
+- **`.env.example`**: variabili `ORM_DATABASE_*`
+- **`Console/Services/Upgrade/Strategies/Upgrade12to13Strategy.php`**: aggiunto il breaking change, da applicare a mano
+- **`Tests/Console/Services/Upgrade/Strategies/Upgrade12to13StrategyTest.php`**: aggiornati il numero atteso di breaking change e le voci attese
+- **`UPGRADING.md`**: aggiunto il breaking change 10 e la voce corrispondente nella checklist della sezione "Da 12.x a 13.x"
+- **`docs/configuration-reference.md`**, **`docs/installation.md`**: documentate le costanti rinominate
+
+**Migrazione**: Rinominare le costanti in `Config/configFramework.php` e le variabili d'ambiente in tutti gli ambienti; sostituire gli accessi a `$config->database*` e `$config->defaultAdapterType` nel codice dei moduli. Vedi [UPGRADING.md](UPGRADING.md#da-12x-a-13x).
+
 ### ✨ Nuove Funzionalità
+
+#### `Odm` — Object Document Mapper per i database documentali
+
+Nuovo modulo `Odm`, parallelo e indipendente dall'ORM, per lavorare con database documentali tramite oggetti PHP. Il primo adapter è MongoDB. Un documento estende `BaseDocument`, con campi a schema libero gestiti da un array interno e il tracciamento delle modifiche, e dichiara la propria collezione in `getCollectionName()`; il relativo modello estende `Odm\BaseClasses\BaseModel`, con `getDocumentCollection()`, `getDocumentById()`, `countDocumentCollection()`, `save()`, `deleteDocumentById()` e i metodi dinamici `findBy…`, `countBy…` e `deleteBy…`. Le query si costruiscono con `DocumentQuery` (filtri in AND e OR, ordinamento, limite e offset), che ogni adapter compila nel proprio formato.
+
+I valori vengono salvati nei tipi nativi del database: le date (`SismaDate`, `SismaDateTime` e qualsiasi `DateTimeInterface`) come `UTCDateTime` di MongoDB, rilette come `SismaDateTime` nel fuso orario predefinito, e i booleani come booleani. Entità e documenti vengono salvati come identificativo, gli enum come valore, `SismaTime` e `SismaJson` come stringa; la stessa conversione si applica ai valori dei filtri, per cui `findByStato(Stato::attivo)` e `findByAutore($autore)` funzionano come nell'ORM. Un campo rimosso con `unset()` viene eliminato dal documento salvato.
+
+L'ODM è integrato nel framework: le action ricevono i documenti come argomenti, risolti per `_id` come le entità; `BaseController` e `BaseForm` accettano un `DocumentMapper` come ultimo parametro del costruttore, per cui le chiamate esistenti non cambiano; `BaseDocumentFixture` popola le collezioni; `sisma scaffold --document` genera documento e modello; `sisma install` chiede o accetta con `--odm-*` le credenziali del database documentale. La connessione viene aperta al primo accesso, per cui un progetto che usa solo l'ORM non ne risente.
+
+L'adapter MongoDB richiede l'estensione PHP `ext-mongodb` e la libreria `mongodb/mongodb`, indicate tra i pacchetti suggeriti di `composer.json`.
+
+**Esempio**:
+```php
+$article = new ArticleDocument();
+$article->title = 'Titolo';
+$article->publishedAt = new SismaDateTime();
+$model->save($article);
+
+$query = (new DocumentQuery())
+    ->where('status', FilterOperator::equal, 'published')
+    ->orderBy('publishedAt', Indexing::desc)
+    ->limit(10);
+$articles = $model->getDocumentCollection($query);
+```
+
+**File modificati**:
+- **`Odm/`**: nuovo modulo con `BaseDocument`, `BaseModel`, `BaseAdapter`, `BaseResultSet`, `DocumentMapper`, `DocumentQuery`, `ValueNormalizer`, `Cache`, `AdapterMongodb`, `ResultSetMongodb`, le enumerazioni `AdapterType`, `FilterOperator`, `LogicalOperator` e `Indexing`, il trait `OdmKeyword` e le eccezioni `AdapterException` e `DocumentMapperException`
+- **`Config/config.php`**, **`Core/HelperClasses/Config.php`**: costanti e proprietà `ODM_DATABASE_*`, `DEFAULT_ODM_ADAPTER_TYPE`, `ODM_CACHE`, `DOCUMENT_NAMESPACE` e `DOCUMENT_MODEL_NAMESPACE`
+- **`Core/HelperClasses/Parser.php`**: `parseDocument()`; `unparseValue()` converte un documento nel suo `_id`
+- **`Core/HelperClasses/Dispatcher.php`**, **`Core/HelperClasses/Dispatcher/ActionArgumentsParser.php`**, **`Core/HelperClasses/Dispatcher/ControllerFactory.php`**: risoluzione dei documenti negli argomenti delle action
+- **`Core/BaseClasses/BaseController.php`**, **`Orm/BaseClasses/BaseForm.php`**, **`Orm/BaseClasses/BaseForm/FormValidator.php`**: accettano un `DocumentMapper`, nei costruttori pubblici come ultimo parametro
+- **`Core/BaseClasses/BaseDocumentFixture.php`**, **`Console/Services/Fixtures/FixturesManager.php`**: fixture dei documenti
+- **`Console/Commands/ScaffoldCommand.php`**, **`Console/Services/Scaffolding/ScaffoldingManager.php`**, **`Console/Services/Scaffolding/Templates/Document.tpl`**, **`Console/Services/Scaffolding/Templates/DocumentModel.tpl`**: opzione `--document`
+- **`Console/Commands/InstallationCommand.php`**: opzioni `--odm-host`, `--odm-name`, `--odm-user`, `--odm-pass` e `--odm-port` e prompt dedicato
+- **`.env.example`**: variabili `ODM_DATABASE_*`
+- **`composer.json`**: `ext-mongodb` e `mongodb/mongodb` tra i pacchetti suggeriti
+- **`phpunit.xml`**: test e sorgenti del modulo `Odm` inclusi nella suite
+- **`Tests/Odm/`**, **`TestsApplication/Documents/`**, **`TestsApplication/DocumentModels/`**, **`TestsApplication/Fixtures/SampleDocumentFixture.php`**: test del modulo; i test di `AdapterMongodb` vengono saltati senza `ext-mongodb`
+- **`docs/odm.md`**: nuova guida; **`docs/index.md`**, **`docs/configuration-reference.md`**, **`docs/installation.md`**, **`docs/testing.md`**, **`docs/troubleshooting.md`**: aggiornati
 
 #### `Config/config.php` — `HTTPS_IS_FORCED` letta dalla variabile d'ambiente
 
@@ -291,6 +360,8 @@ Lo spostamento di `Filter` dal modulo `Core` al modulo `Orm` non aveva aggiornat
 - **Cambiamento di comportamento di `sisma upgrade`**: i file in `Console/Commands` dei moduli vengono ora elaborati da tutti i transformer della strategia applicata.
 - **Breaking change per i progetti senza `Config/bootstrap.php`**: la console usa la configurazione del modulo SismaFramework invece di quella del progetto, senza errori; le richieste web non sono interessate.
 - **Breaking change per le applicazioni che passano un `Language` ai trait delle enumerazioni**: la chiamata provoca un `TypeError`; le chiamate senza argomenti o con un `Localizator` non sono interessate.
+- **Breaking change per la configurazione del database relazionale**: le costanti `DATABASE_*` e `DEFAULT_ADAPTER_TYPE` e le variabili d'ambiente `DATABASE_*` vengono ignorate senza errori, e l'ORM si connette con le credenziali vuote del default; vanno rinominate con il prefisso `ORM_`.
+- **ODM**: i progetti che non lo usano non devono dichiarare le nuove costanti `ODM_*`, e non richiedono `ext-mongodb` né `mongodb/mongodb`.
 
 ---
 

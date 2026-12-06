@@ -126,7 +126,7 @@ class BaseFormTest extends TestCase
     public function testAddEntityFromFormWithException()
     {
         $this->expectException(FormException::class);
-        $baseSampleFormWithFakeEntityFromForm = new BaseSampleFormWithFakeEntityFromForm(null, $this->dataMapperMock, $this->filterManager, formValidator: $this->formValidator);
+        $baseSampleFormWithFakeEntityFromForm = new BaseSampleFormWithFakeEntityFromForm(null, $this->dataMapperMock, $this->filterManager, $this->formValidator);
         $baseSampleFormWithFakeEntityFromForm->handleRequest($this->requestMock);
     }
 
@@ -170,7 +170,7 @@ class BaseFormTest extends TestCase
 
     public function testFormForBaseEntityNotSubmitted()
     {
-        $baseSampleForm = new BaseSampleForm(null, $this->dataMapperMock, $this->filterManager, formValidator: $this->formValidator);
+        $baseSampleForm = new BaseSampleForm(null, $this->dataMapperMock, $this->filterManager, $this->formValidator);
         $baseSampleForm->handleRequest($this->requestMock);
         $this->assertFalse($baseSampleForm->isSubmitted());
         $this->assertFalse($baseSampleForm->isValid());

@@ -33,6 +33,7 @@ abstract class BaseDocument
 {
     public bool $modified = false;
     private array $data = [];
+    private array $removedFields = [];
 
     public function __construct()
     {
@@ -43,6 +44,7 @@ abstract class BaseDocument
     public function hydrate(array $data): void
     {
         $this->data = $data;
+        $this->removedFields = [];
         $this->modified = false;
     }
 
@@ -57,6 +59,7 @@ abstract class BaseDocument
             $this->modified = true;
         }
         $this->data[$name] = $value;
+        unset($this->removedFields[$name]);
     }
 
     public function __isset(string $name): bool
@@ -69,12 +72,23 @@ abstract class BaseDocument
         if (array_key_exists($name, $this->data)) {
             $this->modified = true;
             unset($this->data[$name]);
+            $this->removedFields[$name] = $name;
         }
     }
 
     public function toArray(): array
     {
         return $this->data;
+    }
+
+    public function getRemovedFields(): array
+    {
+        return array_values($this->removedFields);
+    }
+
+    public function clearRemovedFields(): void
+    {
+        $this->removedFields = [];
     }
 
     abstract public function getCollectionName(): string;

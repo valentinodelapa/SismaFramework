@@ -15,7 +15,7 @@ Questa guida fornisce istruzioni dettagliate per aggiornare SismaFramework tra v
 
 > **Nota**: la 13.0.0 è al momento distribuita come pre-release (alpha). L'elenco dei breaking change in questa sezione riflette lo stato corrente e potrebbe crescere prima del rilascio definitivo.
 
-La versione 13.0.0 introduce un breaking change nella collocazione a modulo di `BaseForm`, `Filter` e `FilterType`, rimuove il supporto alla chiave piatta per la localizzazione dei template in sottocartelle, rimuove il metodo `configure()` dei comandi console, deprecato nella 12.5.0 a favore di `help()`, rende `CustomDateTimeInterface` un'estensione di `CustomTypeInterface`, rimuove il vettore d'inizializzazione condiviso delle proprietà cifrate, deprecato nella 12.11.0 a favore del vettore per proprietà, legge `DEVELOPMENT_ENVIRONMENT` da una variabile d'ambiente, con l'ambiente di produzione come default, rimuove l'estensione `.jsm` dalle risorse statiche, deprecata nella 12.15.0, rimuove il caricamento diretto di `Config/configFramework.php` da parte del comando `sisma`, deprecato nella 12.16.0 a favore di `Config/bootstrap.php`, e rimuove dai trait delle enumerazioni gli argomenti `Language`, deprecati nella 12.17.0 a favore di `Localizator`.
+La versione 13.0.0 introduce un breaking change nella collocazione a modulo di `BaseForm`, `Filter` e `FilterType`, rimuove il supporto alla chiave piatta per la localizzazione dei template in sottocartelle, rimuove il metodo `configure()` dei comandi console, deprecato nella 12.5.0 a favore di `help()`, rende `CustomDateTimeInterface` un'estensione di `CustomTypeInterface`, rimuove il vettore d'inizializzazione condiviso delle proprietà cifrate, deprecato nella 12.11.0 a favore del vettore per proprietà, legge `DEVELOPMENT_ENVIRONMENT` da una variabile d'ambiente, con l'ambiente di produzione come default, rimuove l'estensione `.jsm` dalle risorse statiche, deprecata nella 12.15.0, rimuove il caricamento diretto di `Config/configFramework.php` da parte del comando `sisma`, deprecato nella 12.16.0 a favore di `Config/bootstrap.php`, rimuove dai trait delle enumerazioni gli argomenti `Language`, deprecati nella 12.17.0 a favore di `Localizator`, e, con l'introduzione dell'ODM, rinomina con il prefisso `ORM_` le costanti di configurazione del database relazionale.
 
 ### Breaking Changes
 
@@ -345,6 +345,49 @@ $citta = City::rome->getRegionChoiceBy($localizator, Region::north);
 
 Questa modifica non è gestita da `sisma upgrade`: le applicazioni possono dichiarare metodi con gli stessi nomi e firme proprie (ad esempio un `getFriendlyLabel(Language $language, Gender $gender)` in un trait applicativo), che una riscrittura automatica romperebbe.
 
+#### 10. Costanti del database relazionale rinominate con il prefisso `ORM_`
+
+**Impatto**: Alto, per tutti i progetti che usano l'ORM
+**Componenti interessati**: Costanti `DATABASE_*` e `DEFAULT_ADAPTER_TYPE` in `Config/config.php`, variabili d'ambiente omonime, proprietà corrispondenti di `Config`
+
+Con l'introduzione dell'ODM la configurazione distingue il database relazionale, usato dall'ORM, da quello documentale, usato dall'ODM. Le costanti del database relazionale prendono il prefisso `ORM_`, affiancate dalle nuove costanti `ODM_`:
+
+| 12.x | 13.x |
+|---|---|
+| `DATABASE_HOST` | `ORM_DATABASE_HOST` |
+| `DATABASE_NAME` | `ORM_DATABASE_NAME` |
+| `DATABASE_PASSWORD` | `ORM_DATABASE_PASSWORD` |
+| `DATABASE_PORT` | `ORM_DATABASE_PORT` |
+| `DATABASE_USERNAME` | `ORM_DATABASE_USERNAME` |
+| `DEFAULT_ADAPTER_TYPE` | `DEFAULT_ORM_ADAPTER_TYPE` |
+
+Cambiano allo stesso modo le variabili d'ambiente lette da `Config/config.php` (`DATABASE_HOST` diventa `ORM_DATABASE_HOST`, e così via) e le proprietà di `Config` (`$config->databaseHost` diventa `$config->ormDatabaseHost`, `$config->defaultAdapterType` diventa `$config->defaultOrmAdapterType`).
+
+**Prima (12.x)**:
+```php
+const DEFAULT_ADAPTER_TYPE = "mysql";
+
+define(__NAMESPACE__ . '\DATABASE_HOST', getenv('DATABASE_HOST') ?: "");
+```
+
+**Dopo (13.x)**:
+```php
+const DEFAULT_ORM_ADAPTER_TYPE = "mysql";
+
+define(__NAMESPACE__ . '\ORM_DATABASE_HOST', getenv('ORM_DATABASE_HOST') ?: "");
+```
+
+Il cambiamento non produce errori: una costante con il vecchio nome dichiarata in `Config/configFramework.php` viene ignorata, `Config` usa il default del modulo, che legge la variabile d'ambiente `ORM_DATABASE_*`, e senza quella variabile l'ORM tenta la connessione con credenziali vuote.
+
+**Azione richiesta**:
+- Rinominare in `Config/configFramework.php` le costanti `DATABASE_*` e `DEFAULT_ADAPTER_TYPE`
+- Rinominare le variabili d'ambiente `DATABASE_*` in tutti gli ambienti (Docker `env_file`, `SetEnv` del web server, `systemd EnvironmentFile`, pipeline di deploy, ecc.)
+- Sostituire nel codice dei moduli gli eventuali accessi a `$config->databaseHost`, `$config->databaseName`, `$config->databasePassword`, `$config->databasePort`, `$config->databaseUsername` e `$config->defaultAdapterType`
+
+Le nuove costanti `ODM_*`, `DEFAULT_ODM_ADAPTER_TYPE`, `ODM_CACHE`, `DOCUMENT_NAMESPACE` e `DOCUMENT_MODEL_NAMESPACE` non vanno aggiunte se il progetto non usa l'ODM: `Config` usa i default del modulo, e la connessione a MongoDB viene aperta solo al primo accesso.
+
+Questa modifica non è gestita da `sisma upgrade`, che elabora i file dei moduli e non `Config/configFramework.php` del progetto né la configurazione dell'ambiente di esecuzione.
+
 ### Checklist di Migrazione
 
 - [ ] **Form applicativi che estendono `BaseForm`**
@@ -374,6 +417,10 @@ Questa modifica non è gestita da `sisma upgrade`: le applicazioni possono dichi
 - [ ] **Label delle enumerazioni** (anche prima dell'aggiornamento, sulla 12.17.x)
   - [ ] Impostata la lingua della richiesta con `Localizator::setLanguage()`
   - [ ] Rimosso o sostituito con un `Localizator` ogni `Language` passato a `getFriendlyLabel()`, `getChoiceFromEnumerations()`, `{metodo}ChoiceBy()` e `getChoiceByMultipleParent()`
+- [ ] **Configurazione del database relazionale**
+  - [ ] Rinominate in `Config/configFramework.php` le costanti `DATABASE_*` in `ORM_DATABASE_*` e `DEFAULT_ADAPTER_TYPE` in `DEFAULT_ORM_ADAPTER_TYPE`
+  - [ ] Rinominate le variabili d'ambiente `DATABASE_*` in `ORM_DATABASE_*` in tutti gli ambienti
+  - [ ] Sostituiti gli accessi a `$config->database*` e `$config->defaultAdapterType` nel codice dei moduli
 - [ ] **Testing**
   - [ ] Eseguiti tutti i test unitari
   - [ ] Verificato che tutti i form dell'applicazione validino correttamente

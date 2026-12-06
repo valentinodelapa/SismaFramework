@@ -75,7 +75,7 @@ abstract class BaseAdapter
 
     abstract public function insert(string $collection, array $data): string;
 
-    abstract public function update(string $collection, string $id, array $data): void;
+    abstract public function update(string $collection, string $id, array $data, array $removedFields = []): void;
 
     abstract public function delete(string $collection, string $id): void;
 

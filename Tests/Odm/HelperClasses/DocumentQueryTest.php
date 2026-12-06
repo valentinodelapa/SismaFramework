@@ -31,6 +31,8 @@ use SismaFramework\Odm\Enumerations\FilterOperator;
 use SismaFramework\Odm\Enumerations\LogicalOperator;
 use SismaFramework\Odm\Enumerations\Indexing;
 use SismaFramework\Odm\HelperClasses\DocumentQuery;
+use SismaFramework\Orm\CustomTypes\SismaDateTime;
+use SismaFramework\TestsApplication\Documents\SampleDocument;
 
 /**
  * @author Valentino de Lapa
@@ -66,6 +68,33 @@ class DocumentQueryTest extends TestCase
         $this->assertEquals('status', $conditions[0]['field']);
         $this->assertSame(FilterOperator::equal, $conditions[0]['operator']);
         $this->assertEquals('active', $conditions[0]['value']);
+    }
+
+    public function testWhereNormalizesEnumValue(): void
+    {
+        $query = (new DocumentQuery())->where('direction', FilterOperator::equal, Indexing::desc);
+        $this->assertSame(-1, $query->getConditions()[0]['value']);
+    }
+
+    public function testWhereNormalizesDocumentToItsId(): void
+    {
+        $document = new SampleDocument();
+        $document->hydrate(['_id' => '507f1f77bcf86cd799439011']);
+        $query = (new DocumentQuery())->where('author', FilterOperator::equal, $document);
+        $this->assertSame('507f1f77bcf86cd799439011', $query->getConditions()[0]['value']);
+    }
+
+    public function testWhereKeepsDateValue(): void
+    {
+        $date = new SismaDateTime('2024-03-15 10:30:00');
+        $query = (new DocumentQuery())->where('publishedAt', FilterOperator::greater, $date);
+        $this->assertSame($date, $query->getConditions()[0]['value']);
+    }
+
+    public function testWhereKeepsBooleanValue(): void
+    {
+        $query = (new DocumentQuery())->where('published', FilterOperator::equal, false);
+        $this->assertFalse($query->getConditions()[0]['value']);
     }
 
     public function testWhereReplacesExistingConditions(): void
