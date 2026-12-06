@@ -79,6 +79,9 @@ class DispatcherTest extends TestCase
     {
         $systemPath = dirname(__DIR__, 3) . DIRECTORY_SEPARATOR;
         return [
+            ['authenticationRememberMeField', 'rememberMe'],
+            ['sessionLockKey', '__sismaSessionLockedAt'],
+            ['sessionLockLastActivityKey', '__sismaSessionLastActivity'],
             ['applicationAssetsPath', 'TestsApplication' . DIRECTORY_SEPARATOR . 'Assets' . DIRECTORY_SEPARATOR],
             ['controllerNamespace', 'TestsApplication\\Controllers\\'],
             ['defaultAction', 'index'],
@@ -320,6 +323,24 @@ class DispatcherTest extends TestCase
         $this->expectOutputRegex('/(?=.*other - action-with-authentication)(?=.*is not submitted)/s');
         $_POST['username'] = 'username';
         $this->requestMock->server['REQUEST_URI'] = '/other/action-with-authentication/';
+        $this->requestMock->server['REQUEST_METHOD'] = 'GET';
+        $dispatcher = $this->createDispatcherWithResourceMakerStub();
+        $this->assertInstanceOf(Response::class, $dispatcher->run());
+    }
+
+    public function testPathWithRememberMeAuthenticationParameter()
+    {
+        $this->expectOutputRegex('/(?=.*other - action-with-remember-me-authentication)(?=.*remember me is not requested)/s');
+        $this->requestMock->server['REQUEST_URI'] = '/other/action-with-remember-me-authentication/';
+        $this->requestMock->server['REQUEST_METHOD'] = 'GET';
+        $dispatcher = $this->createDispatcherWithResourceMakerStub();
+        $this->assertInstanceOf(Response::class, $dispatcher->run());
+    }
+
+    public function testPathWithSessionLockParameter()
+    {
+        $this->expectOutputRegex('/(?=.*other - action-with-session-lock)(?=.*session is not locked)/s');
+        $this->requestMock->server['REQUEST_URI'] = '/other/action-with-session-lock/';
         $this->requestMock->server['REQUEST_METHOD'] = 'GET';
         $dispatcher = $this->createDispatcherWithResourceMakerStub();
         $this->assertInstanceOf(Response::class, $dispatcher->run());

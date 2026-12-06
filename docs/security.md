@@ -16,6 +16,8 @@ Il sistema di autenticazione è fondato su una classe astratta base:
 - **`BaseAuthentication`** (`Security/BaseClasses/`) — classe `@internal` che centralizza le dipendenze comuni a tutti i flussi (request, filter, session, authenticable interface).
 - **`Authentication`** (`Security/HttpClasses/`) — flusso form-based classico; usa `SubmittableTrait` per la gestione di submission e degli errori di validazione.
 - **`OAuthAuthentication`** (`Security/HttpClasses/`) — flusso OAuth 2.0 Authorization Code; non usa `SubmittableTrait` perché non esiste un form da sottomettere.
+- **`RememberMeAuthentication`** (`Security/HttpClasses/`, v12.19.0+) — accesso persistente ("ricordami") con un cookie che ricostruisce l'accesso quando la sessione è scaduta.
+- **`SessionLock`** (`Security/HttpClasses/`, v12.20.0+) — blocco della sessione per inattività o a richiesta: la sessione resta aperta, ma per riprenderla serve di nuovo la password.
 
 ### Autenticazione Form-Based (`Authentication`)
 
@@ -58,7 +60,7 @@ class SecurityController extends BaseController
             if ($auth->checkAuthenticable()) {
                 // 3. Recupera l'entità autenticata e persisti l'ID in sessione
                 $user = $auth->getAuthenticableInterface();
-                Session::setItem('userId', $user->getId());
+                Session::setItem('userId', $user->id);
 
                 return $this->router->redirect('dashboard/index');
             }
@@ -166,6 +168,7 @@ Il flusso OAuth si articola in due action: una che avvia il redirect verso il pr
 namespace MyModule\Application\Controllers;
 
 use SismaFramework\Core\BaseClasses\BaseController;
+use SismaFramework\Core\Enumerations\ResponseType;
 use SismaFramework\Core\HelperClasses\Session;
 use SismaFramework\Core\HttpClasses\Request;
 use SismaFramework\Core\HttpClasses\Response;
@@ -176,48 +179,257 @@ use MyModule\Application\Wrappers\GoogleOAuthWrapper;
 class OAuthController extends BaseController
 {
     // Fase 1: Reindirizza l'utente al provider OAuth
-    public function redirectToProvider(OAuthAuthentication $auth): Response
+    public function redirectToProvider(Request $request): Response
     {
-        $wrapper = new GoogleOAuthWrapper(
-            clientId: 'YOUR_CLIENT_ID',
-            clientSecret: 'YOUR_CLIENT_SECRET',
-            redirectUri: 'https://myapp.com/oauth/callback',
-        );
-        $auth->setOAuthWrapperInterface($wrapper);
+        $auth = new OAuthAuthentication($request);
+        $auth->setOAuthWrapperInterface($this->createWrapper());
 
         // getAuthorizationUrl() genera lo state anti-CSRF, lo salva in sessione
         // e restituisce l'URL completo del provider
-        $url = $auth->getAuthorizationUrl();
-
-        return $this->router->redirectToUrl($url);
+        header('Location: ' . $auth->getAuthorizationUrl());
+        return new Response(ResponseType::httpFound);
     }
 
     // Fase 2: Gestisce il callback del provider
-    public function callback(Request $request, OAuthAuthentication $auth): Response
+    public function callback(Request $request): Response
     {
-        $wrapper = new GoogleOAuthWrapper(
-            clientId: 'YOUR_CLIENT_ID',
-            clientSecret: 'YOUR_CLIENT_SECRET',
-            redirectUri: 'https://myapp.com/oauth/callback',
-        );
-        $auth->setOAuthWrapperInterface($wrapper);
+        $auth = new OAuthAuthentication($request);
+        $auth->setOAuthWrapperInterface($this->createWrapper());
         $auth->setAuthenticableModelInterface(new UserModel($this->dataMapper));
 
         // checkCallback() verifica lo state anti-CSRF, scambia il code per
         // un identificatore e recupera l'utente dal modello
         if ($auth->checkCallback()) {
             $user = $auth->getAuthenticableInterface();
-            Session::setItem('userId', $user->getId());
+            Session::setItem('userId', $user->id);
             return $this->router->redirect('dashboard/index');
         }
 
         $this->vars['error'] = 'Autenticazione OAuth fallita.';
         return $this->render->generateView('security/oauth-error', $this->vars);
     }
+
+    private function createWrapper(): GoogleOAuthWrapper
+    {
+        return new GoogleOAuthWrapper(
+            clientId: 'YOUR_CLIENT_ID',
+            clientSecret: 'YOUR_CLIENT_SECRET',
+            redirectUri: 'https://myapp.com/oauth/callback',
+        );
+    }
 }
 ```
 
+`OAuthAuthentication` non viene iniettata automaticamente nelle action, a differenza di `Authentication`: si crea passando la `Request`. `RouterService::redirect()` accetta solo percorsi interni all'applicazione, per cui il redirect verso il provider si fa con l'header `Location`.
+
 > **Protezione CSRF in OAuth**: `getAuthorizationUrl()` genera automaticamente uno `state` casuale di `OAUTH_STATE_BYTES` byte (default 16) e lo persiste in sessione, nella chiave `OAUTH_STATE_KEY` (default `oauthState`). `checkCallback()` lo verifica in modo timing-safe tramite `hash_equals()`, seguendo lo stesso pattern difensivo di `checkCsrfToken()` nella classe `Authentication`.
+
+### Accesso Persistente (`RememberMeAuthentication`)
+
+La sessione scade dopo `SESSION_LIFETIME` secondi di inattività e si perde quando il server cancella i file di sessione (riavvio di un container, pulizia della cartella temporanea). `RememberMeAuthentication` (v12.19.0+) permette all'utente che lo chiede al login di restare riconosciuto più a lungo con un cookie persistente, fino a `REMEMBER_ME_LIFETIME` secondi (30 giorni per default) dall'accesso con la password.
+
+Il cookie `REMEMBER_ME_COOKIE_NAME` contiene un **selettore** e un **validatore** casuali (`selettore:validatore`, in esadecimale):
+
+- nel database si salva solo l'hash del validatore (`REMEMBER_ME_HASH_ALGORITHM`, default `sha256`), confrontato in tempo costante con `hash_equals()`: chi legge la tabella non può costruire un cookie valido. Basta un hash veloce perché il validatore è casuale (`REMEMBER_ME_VALIDATOR_BYTES`, default 32 byte) e non una password;
+- il selettore serve a cercare il token senza confrontare gli hash di tutti i token;
+- **ogni uso riuscito sostituisce il token** con uno nuovo, con selettore e validatore nuovi: un cookie copiato vale al più fino al successivo uso da parte dell'utente, poi il suo selettore non esiste più e il cookie viene rifiutato;
+- **la scadenza è assoluta**: il token nuovo eredita la scadenza di quello che sostituisce, quindi l'accesso persistente dura al più `REMEMBER_ME_LIFETIME` dall'accesso con la password. Una scadenza che si rinnovasse a ogni uso renderebbe eterno un cookie sottratto da un dispositivo che l'utente non usa più, perché chi lo ha sottratto lo farebbe ruotare;
+- il token viene cancellato prima di emettere quello nuovo, e se la cancellazione non riesce il ripristino non avviene: il token usato non resta mai valido accanto al nuovo;
+- `remember()` revoca il token del cookie già presente sul dispositivo (un nuovo accesso con "ricordami"), che il cookie nuovo sostituisce; `forget()` e `remember()` revocano il token presentato solo se il validatore è corretto, così chi conosce soltanto un selettore non può farlo revocare;
+- il cookie deve avere esattamente il formato atteso (selettore e validatore esadecimali della lunghezza configurata), altrimenti viene cancellato senza interrogare il database;
+- un validatore sbagliato per un selettore esistente indica che qualcuno conosce il selettore (per esempio da una copia del database) e prova a indovinare il validatore: vengono **revocati tutti i token** dell'utente;
+- un selettore sconosciuto (token già sostituito, scaduto o revocato) non cancella il cookie: con più richieste parallele, la risposta che lo cancella potrebbe arrivare dopo quella che ha inviato il token nuovo.
+
+Il cookie è sempre `HttpOnly`, `Secure` quando la richiesta è in HTTPS (come il cookie di sessione, quindi coerente con `HTTPS_IS_FORCED`), con path, dominio e `SameSite` del cookie di sessione. Lo scrive la classe `Cookie` (`Core/HelperClasses/`), da iniettare come `Session` per verificare il codice senza inviare intestazioni.
+
+Come `Authentication`, la classe **valida soltanto**: la sessione la imposta l'applicazione. Si inietta come parametro di un'action (come `Authentication`) o si crea con `new RememberMeAuthentication($request)`.
+
+Da tenere presente:
+
+- con l'**autenticazione a due fattori**, `remember()` va chiamato dopo la verifica del secondo fattore (`checkMultiFactor()`), non dopo la sola password: il ripristino dal cookie non chiede di nuovo il secondo fattore;
+- **dietro un reverse proxy** che termina HTTPS (per esempio `tailscale serve` o un bilanciatore) la richiesta arriva in HTTP: senza `HTTPS_IS_FORCED` il cookie non riceve l'attributo `Secure`;
+- due richieste **parallele** con lo stesso cookie e senza sessione possono leggere il token prima che una delle due lo cancelli: entrambe ripristinano l'accesso, e uno dei due token nuovi resta senza cookie fino alla scadenza. Non è un'escalation (vale per lo stesso utente e la stessa scadenza), ma significa che un cookie sottratto e usato nello stesso istante dell'utente non viene rifiutato;
+- il ripristino non chiede la password: chi ha accesso al browser dell'utente entra fino alla scadenza o al logout. L'applicazione dovrebbe sconsigliare la casella sui computer condivisi e richiedere la password per le operazioni delicate.
+
+#### Entità e model del token
+
+```php
+use SismaFramework\Orm\BaseClasses\BaseEntity;
+use SismaFramework\Orm\CustomTypes\SismaDateTime;
+use SismaFramework\Security\Interfaces\Entities\AuthenticableInterface;
+use SismaFramework\Security\Interfaces\Entities\RememberMeInterface;
+
+class RememberMe extends BaseEntity implements RememberMeInterface
+{
+    protected int $id;
+    protected User $user;
+    protected string $selector;
+    protected string $tokenHash;
+    protected SismaDateTime $expirationDate;
+
+    public function getAuthenticableInterface(): AuthenticableInterface
+    {
+        return $this->user;
+    }
+
+    public function getTokenHash(): string
+    {
+        return $this->tokenHash;
+    }
+
+    public function getExpirationDate(): \DateTimeInterface
+    {
+        return $this->expirationDate;
+    }
+
+    protected function setEncryptedProperties(): void {}
+
+    protected function setPropertyDefaultValue(): void {}
+}
+```
+
+A differenza delle altre interfacce delle entità di sicurezza, `RememberMeInterface` dichiara i metodi di lettura: il collegamento all'utente ha il nome scelto dall'applicazione (`user`, `utente`, …), che il framework non può conoscere. Per lo stesso motivo il token lo crea il model, mentre lo salva e lo cancella il framework:
+
+```php
+use SismaFramework\Orm\CustomTypes\SismaCollection;
+use SismaFramework\Orm\CustomTypes\SismaDateTime;
+use SismaFramework\Orm\ExtendedClasses\DependentModel;
+use SismaFramework\Security\Interfaces\Entities\AuthenticableInterface;
+use SismaFramework\Security\Interfaces\Entities\RememberMeInterface;
+use SismaFramework\Security\Interfaces\Models\RememberMeModelInterface;
+
+class RememberMeModel extends DependentModel implements RememberMeModelInterface
+{
+    // getEntityName() e appendSearchCondition() come negli altri model
+
+    public function getRememberMeInterfaceBySelector(string $selector): ?RememberMeInterface
+    {
+        foreach ($this->getBySelector($selector) as $rememberMe) {
+            // solo se l'utente può ancora accedere
+            return $rememberMe->user->active ? $rememberMe : null;
+        }
+        return null;
+    }
+
+    public function createRememberMeInterface(AuthenticableInterface $authenticableInterface, string $selector, string $tokenHash, SismaDateTime $expirationDate): RememberMeInterface
+    {
+        $rememberMe = new RememberMe($this->dataMapper);
+        $rememberMe->user = $authenticableInterface;
+        $rememberMe->selector = $selector;
+        $rememberMe->tokenHash = $tokenHash;
+        $rememberMe->expirationDate = $expirationDate;
+        return $rememberMe;
+    }
+
+    public function getRememberMeInterfaceCollectionByAuthenticableInterface(AuthenticableInterface $authenticableInterface): SismaCollection
+    {
+        return $this->getByUser($authenticableInterface);
+    }
+}
+```
+
+La colonna del selettore va resa univoca (`UNIQUE KEY`), e la chiave esterna verso l'utente può cancellare i token con l'utente (`ON DELETE CASCADE`).
+
+#### Esempio: login, ripristino e logout
+
+```php
+public function login(Request $request, Authentication $auth, RememberMeAuthentication $rememberMe): Response
+{
+    if ($auth->isSubmitted()) {
+        $auth->setAuthenticableModelInterface(new UserModel($this->dataMapper));
+        $auth->setPasswordModelInterface(new PasswordModel($this->dataMapper));
+        if ($auth->checkAuthenticable()) {
+            $user = $auth->getAuthenticableInterface();
+            Session::setItem('userId', $user->id);
+            if ($rememberMe->isRememberMeRequested()) {   // casella del campo AUTHENTICATION_REMEMBER_ME_FIELD
+                $rememberMe->setRememberMeModelInterface(new RememberMeModel($this->dataMapper));
+                $rememberMe->remember($user, $this->dataMapper);
+            }
+            return $this->router->redirect('dashboard/index');
+        }
+    }
+    // ...
+}
+
+// dove l'applicazione verifica l'accesso (per esempio nel controller base delle aree riservate)
+if (Session::hasItem('userId') === false) {
+    $rememberMe = new RememberMeAuthentication($request);
+    $rememberMe->setRememberMeModelInterface(new RememberMeModel($this->dataMapper));
+    if ($rememberMe->checkRememberMe($this->dataMapper)) {
+        Session::setItem('userId', $rememberMe->getAuthenticableInterface()->id);
+    } else {
+        // reindirizza al login
+    }
+}
+
+public function logout(RememberMeAuthentication $rememberMe): Response
+{
+    $rememberMe->setRememberMeModelInterface(new RememberMeModel($this->dataMapper));
+    $rememberMe->forget($this->dataMapper);
+    Session::end();
+    return $this->router->redirect('security/login');
+}
+```
+
+Al cambio della password o alla disattivazione dell'utente si chiama `forgetAll($user, $dataMapper)`, che revoca i token di tutti i dispositivi. Non cancella il cookie della richiesta, che può essere di un altro utente (l'amministratore che cambia la password di un collaboratore): un cookie revocato resta senza effetto. Per lasciare riconosciuto il dispositivo dell'utente che ha cambiato la propria password si chiama poi di nuovo `remember()`. I token scaduti restano nella tabella finché non vengono presentati: l'applicazione può cancellarli periodicamente in base alla data di scadenza.
+
+### Blocco della Sessione (`SessionLock`)
+
+`SessionLock` (v12.20.0+) blocca la sessione dopo un periodo di inattività o a richiesta dell'utente (il "blocca schermo" dell'applicazione): la sessione resta aperta, ma finché l'utente non inserisce di nuovo la propria password l'applicazione rifiuta ogni richiesta che non sia lo sblocco.
+
+Lo stato vive solo nella sessione sul server, nelle chiavi `SESSION_LOCK_KEY` (istante del blocco), `SESSION_LOCK_LAST_ACTIVITY_KEY` (ultima attività) e `SESSION_LOCK_FAILED_ATTEMPTS_KEY` (password sbagliate): il client non può falsificarlo. Un'eventuale patina grafica nel browser è solo la parte visibile; il blocco vero è il rifiuto delle richieste sul server.
+
+| Metodo | Effetto |
+|---|---|
+| `registerActivity()` | registra l'attività dell'utente; non ha effetto sulla sessione bloccata |
+| `lock()` | blocca la sessione (se è già bloccata conserva l'istante del primo blocco) |
+| `lockIfIdleFor(int $idleSecondsBeforeLock)` | blocca la sessione se dall'ultimo `registerActivity()` sono passati più di `$idleSecondsBeforeLock` secondi; con zero non fa nulla |
+| `isLocked()` | `true` se la sessione è bloccata; non ha effetti |
+| `getSecondsSinceLock()` | secondi trascorsi dal blocco, `null` se non è bloccata |
+| `unlock(AuthenticableInterface $user)` | verifica il token CSRF e la password (campi `CSRF_TOKEN_KEY` e `AUTHENTICATION_PASSWORD_FIELD`) e restituisce un `SessionUnlockResult` |
+| `getRemainingAttempts()` | tentativi di sblocco rimasti |
+
+`unlock()` restituisce:
+- `SessionUnlockResult::unlocked` — sessione sbloccata, tentativi azzerati, attività registrata;
+- `invalidCsrfToken` — il tentativo non viene contato;
+- `wrongPassword` — password sbagliata, tentativo contato;
+- `attemptsExhausted` — raggiunti `SESSION_LOCK_MAXIMUM_ATTEMPTS` errori (5 per default): **l'applicazione deve chiudere la sessione**, perché da qui in poi neanche la password giusta sblocca. Senza un limite chi trova il computer bloccato potrebbe provare password all'infinito.
+
+La password si verifica con il `PasswordModelInterface` dell'applicazione, impostato con `setPasswordModelInterface()`, e con la stessa logica di `Authentication::checkPassword()`. Come `Authentication`, `SessionLock` si inietta come parametro di un'action o si crea con `new SessionLock($request)`. A differenza delle classi di autenticazione non riceve un'istanza di `Session`: lavora sulla sessione già avviata dal front controller con i metodi statici di `Session`, perché viene creata a ogni richiesta autenticata e non deve avviarne una (per esempio nei test).
+
+#### Esempio: controllo a ogni richiesta e sblocco
+
+```php
+$sessionLock = new SessionLock($request);
+$sessionLock->lockIfIdleFor($user->idleLockMinutes * 60);
+if ($sessionLock->isLocked()) {
+    throw new SessionLockedException();
+}
+$sessionLock->registerActivity();
+
+public function unlock(Request $request, SessionLock $sessionLock, RememberMeAuthentication $rememberMe): Response
+{
+    $sessionLock->setPasswordModelInterface(new PasswordModel($this->dataMapper));
+    switch ($sessionLock->unlock($this->user)) {
+        case SessionUnlockResult::unlocked:
+            return $this->router->redirect('dashboard/index');
+        case SessionUnlockResult::attemptsExhausted:
+            $rememberMe->setRememberMeModelInterface(new RememberMeModel($this->dataMapper));
+            $rememberMe->forget($this->dataMapper);
+            Session::end();
+            return $this->router->redirect('security/login');
+        default:
+            // di nuovo il form di sblocco, con getRemainingAttempts()
+    }
+}
+```
+
+Da tenere presente:
+
+- **Accesso persistente**: con `RememberMeAuthentication`, un accesso ricostruito dal cookie va bloccato subito con `lock()` se l'utente ha il blocco attivo. Il cookie si usa solo quando la sessione non c'è più, cioè dopo un'inattività più lunga della sessione o un riavvio del server: senza `lock()` chi trova il computer bloccato aspetterebbe la scadenza della sessione e ricaricherebbe la pagina per entrare già sbloccato. Lo stesso vale se il blocco è scattato solo nel browser e il server non l'ha saputo;
+- **attività senza richieste**: chi compila un modulo lungo non fa richieste al server, che lo crederebbe inattivo. L'interfaccia deve segnalare l'attività reale con una richiesta leggera che chiama `registerActivity()`, senza farlo per i timer o le chiamate automatiche, altrimenti la sessione non si bloccherebbe mai;
+- **durata della sessione**: la sessione bloccata scade comunque dopo `SESSION_LIFETIME` senza richieste. Per tenerla aperta l'interfaccia può fare richieste periodiche anche da bloccata, con un tetto sulla durata del blocco letto da `getSecondsSinceLock()`, oltre il quale chiudere la sessione;
+- **contenuto già caricato**: una patina sopra la pagina non toglie i dati dalla memoria del browser, leggibili dagli strumenti di sviluppo. Il blocco impedisce di navigare, salvare e scaricare, non di leggere ciò che era già sullo schermo; per toglierlo bisogna sostituire la pagina, perdendo i dati non salvati.
 
 ### Sistema di Autorizzazione (Voters e Permissions)
 
@@ -264,7 +476,7 @@ class PostVoter extends BaseVoter
         }
 
         // L'utente è l'autore del post?
-        return $post->getAuthor()->getId() === $user->getId();
+        return $post->author->id === $user->id;
     }
 }
 ```
@@ -278,6 +490,7 @@ Crea una `PostPermission` nella cartella `Permissions` che utilizzi il `PostVote
 namespace MyBlog\Application\Permissions;
 
 use SismaFramework\Security\BaseClasses\BasePermission;
+use SismaFramework\Security\BaseClasses\BaseVoter;
 use MyBlog\Application\Voters\PostVoter;
 
 class PostPermission extends BasePermission
@@ -286,9 +499,9 @@ class PostPermission extends BasePermission
     protected function callParentPermissions(): void {}
 
     // Specifica quale Voter deve essere usato
-    protected function getVoter(): string
+    protected function getVoter(): BaseVoter
     {
-        return PostVoter::class;
+        return new PostVoter();
     }
 }
 ```
@@ -298,18 +511,25 @@ class PostPermission extends BasePermission
 Ora, all'inizio dell'action `edit` del tuo `PostController`, invoca la `Permission`.
 
 ```php
+use MyBlog\Application\Models\UserModel;
 use MyBlog\Application\Permissions\PostPermission;
+use SismaFramework\Core\HelperClasses\Session;
 use SismaFramework\Security\Enumerations\AccessControlEntry;
 
 class PostController extends BaseController
 {
-    public function edit(Request $request, Post $post, Authentication $auth): Response
+    public function edit(Request $request, Post $post): Response
     {
+        // L'utente loggato si recupera dalla sessione, dove l'ha salvato il login
+        $user = Session::hasItem('userId')
+            ? (new UserModel($this->dataMapper))->getEntityById(Session::getItem('userId'))
+            : null;
+
         // 1. Controlla il permesso. Se fallisce, lancia un'eccezione 403.
         PostPermission::isAllowed(
             $post,                         // Il soggetto su cui decidere
             AccessControlEntry::check,     // Il tipo di controllo
-            $auth->getAuthenticableInterface() // L'utente attualmente loggato
+            $user                          // L'utente attualmente loggato, o null
         );
 
         // 2. Se il controllo passa, prosegui con la logica del form...
@@ -379,7 +599,7 @@ $isCorrect = Encryptor::verifyBlowfishHash('password_utente', $hashedPassword);
 
 **Configurazione workload in `Config/config.php`:**
 ```php
-const BLOWFISH_HASH_WORKLOAD = 12; // Range: 4-31 (default: 10)
+const BLOWFISH_HASH_WORKLOAD = 12; // Range: 4-31 (default: 12)
 ```
 
 **Note di sicurezza:**
@@ -513,7 +733,7 @@ if ($privateKeyPem === false) {
 ```
 
 - **Algoritmi**: per default la chiave è ricavata dalla password con PBKDF2-HMAC-SHA256 (600.000 iterazioni, minimo 100.000) e un sale casuale di 16 byte; i dati sono cifrati con AES-256-GCM, che ne garantisce anche l'integrità. Hash, cifrario (purché autenticato) e lunghezze sono configurabili.
-- **Involucro autodescrittivo**: il risultato è una stringa `sisma-pw2$<cifrario>$pbkdf2-<hash>$<iterazioni>$<sale>$<iv>$<tag>$<dati>` (campi binari in base64) che contiene tutto il necessario per decifrare, password esclusa: non serve conservare a parte sale o IV, e cambiare la configurazione non rende indecifrabili gli involucri esistenti. L'intestazione (versione, cifrario, hash, iterazioni, sale) è autenticata insieme ai dati, quindi un involucro con i parametri alterati non si decifra. Gli involucri `sisma-pw1` della 12.8.x non sono piÃ¹ supportati.
+- **Involucro autodescrittivo**: il risultato è una stringa `sisma-pw2$<cifrario>$pbkdf2-<hash>$<iterazioni>$<sale>$<iv>$<tag>$<dati>` (campi binari in base64) che contiene tutto il necessario per decifrare, password esclusa: non serve conservare a parte sale o IV, e cambiare la configurazione non rende indecifrabili gli involucri esistenti. L'intestazione (versione, cifrario, hash, iterazioni, sale) è autenticata insieme ai dati, quindi un involucro con i parametri alterati non si decifra. Gli involucri `sisma-pw1` della 12.8.x non sono più supportati.
 - **Configurazione**: il costo di default e l'intervallo ammesso delle iterazioni sono letti da `PASSWORD_KEY_DERIVATION_DEFAULT_ITERATIONS`, `PASSWORD_KEY_DERIVATION_MINIMUM_ITERATIONS` e `PASSWORD_KEY_DERIVATION_MAXIMUM_ITERATIONS`; il terzo argomento di `encryptWithPassword()` permette di scegliere un costo diverso per il singolo involucro. Le iterazioni effettive sono scritte nell'involucro, quindi alzare il default non rende indecifrabili gli involucri già creati.
 - **Errori**: `encryptWithPassword()` solleva `InvalidArgumentException` per una password vuota o un numero di iterazioni fuori dall'intervallo ammesso; `decryptWithPassword()` non solleva eccezioni e restituisce `false`, come `decryptString()`.
 
@@ -521,107 +741,102 @@ La robustezza dipende dalla password: un PIN numerico corto resiste a un attacco
 
 ### Interfacce di Autenticazione
 
-#### `AuthenticableInterface`
+`Authentication` lavora con entità e model dell'applicazione attraverso le interfacce di `Security/Interfaces/`.
 
-Definisce il contratto per entità che possono essere autenticate:
+#### Interfacce delle Entità
 
-```php
-use SismaFramework\Security\Interfaces\Entities\AuthenticableInterface;
+Le interfacce delle entità (`Security/Interfaces/Entities/`) non dichiarano metodi: identificano il ruolo di ciascuna entità. `Authentication` legge direttamente alcune proprietà:
 
-class User implements AuthenticableInterface
-{
-    public function getAuthIdentifier(): string
-    {
-        return $this->email; // o $this->username
-    }
+| Interfaccia | Entità | Proprietà lette da `Authentication` |
+|---|---|---|
+| `AuthenticableInterface` | l'utente | — |
+| `PasswordInterface` | la password dell'utente | `password`: hash prodotto da `Encryptor::getBlowfishHash()` |
+| `MultiFactorInterface` | il secondo fattore dell'utente | — (lo verifica il wrapper) |
+| `MultiFactorRecoveryInterface` | un codice di recupero del secondo fattore | `token`: hash del codice prodotto da `Encryptor::getBlowfishHash()`; il codice usato viene cancellato |
 
-    public function getAuthPassword(): string
-    {
-        return $this->passwordHash;
-    }
-}
-```
+`RememberMeInterface` (il token dell'accesso persistente, v12.19.0+) dichiara invece i metodi `getAuthenticableInterface()`, `getTokenHash()` e `getExpirationDate()`: vedi [Accesso persistente](#accesso-persistente-remembermeauthentication).
 
-#### `PasswordInterface`
+#### Interfacce dei Model
 
-Per entità che gestiscono reset password:
+| Interfaccia | Metodo da implementare |
+|---|---|
+| `AuthenticableModelInterface` | `getValidAuthenticableInterfaceByIdentifier(string $identifier): ?AuthenticableInterface` |
+| `PasswordModelInterface` | `getPasswordByAuthenticableInterface(AuthenticableInterface $authenticableIntherface): ?PasswordInterface` |
+| `MultiFactorModelInterface` | `getLastActiveMultiFactorByAuthenticableInterface(AuthenticableInterface $userInterface): ?MultiFactorInterface` |
+| `MultiFactorRecoveryModelInterface` | `getMultiFactorRecoveryInterfaceCollectionByMultiFactorInterface(MultiFactorInterface $multiFactorInterface): SismaCollection` |
+| `RememberMeModelInterface` | `getRememberMeInterfaceBySelector(string $selector): ?RememberMeInterface`, `createRememberMeInterface(AuthenticableInterface $authenticableInterface, string $selector, string $tokenHash, SismaDateTime $expirationDate): RememberMeInterface`, `getRememberMeInterfaceCollectionByAuthenticableInterface(AuthenticableInterface $authenticableInterface): SismaCollection` |
 
-```php
-use SismaFramework\Security\Interfaces\Entities\PasswordInterface;
-
-class User implements PasswordInterface
-{
-    public function getEmailForPasswordReset(): string
-    {
-        return $this->email;
-    }
-
-    public function getPasswordResetToken(): ?string
-    {
-        return $this->resetToken;
-    }
-
-    public function setPasswordResetToken(?string $token): void
-    {
-        $this->resetToken = $token;
-        $this->resetTokenExpiry = $token ? (new DateTime())->add(new DateInterval('P1D')) : null;
-    }
-}
-```
-
-#### `MultiFactorInterface`
-
-Per autenticazione a due fattori:
-
-```php
-use SismaFramework\Security\Interfaces\Entities\MultiFactorInterface;
-
-class User implements MultiFactorInterface
-{
-    public function isMfaEnabled(): bool
-    {
-        return $this->mfaSecret !== null;
-    }
-
-    public function getMfaSecret(): ?string
-    {
-        return $this->mfaSecret;
-    }
-
-    public function setMfaSecret(?string $secret): void
-    {
-        $this->mfaSecret = $secret;
-    }
-}
-```
+Il secondo fattore è verificato da un `MultiFactorWrapperInterface` (`Security/Interfaces/Wrappers/`), che implementa `testCodeForLogin(MultiFactorInterface $multiFactorInterface, string $code): bool`, ad esempio con un algoritmo TOTP.
 
 ## Esempi Pratici
 
-### 1. Sistema di Login Sicuro
+### 1. Entità e Model per il Login
+
+Le entità e i model usati dall'esempio di [login](#esempio-creare-una-pagina-di-login): l'utente è identificato dall'email, e la password è un'entità separata.
 
 ```php
-class AuthController extends BaseController
+use SismaFramework\Orm\BaseClasses\BaseEntity;
+use SismaFramework\Orm\BaseClasses\BaseModel;
+use SismaFramework\Orm\ExtendedClasses\DependentModel;
+use SismaFramework\Orm\ExtendedClasses\ReferencedEntity;
+use SismaFramework\Orm\HelperClasses\Query;
+use SismaFramework\Security\Interfaces\Entities\AuthenticableInterface;
+use SismaFramework\Security\Interfaces\Entities\PasswordInterface;
+use SismaFramework\Security\Interfaces\Models\AuthenticableModelInterface;
+use SismaFramework\Security\Interfaces\Models\PasswordModelInterface;
+
+class User extends ReferencedEntity implements AuthenticableInterface
 {
-    public function login(Request $request): Response
+    protected int $id;
+    protected string $email;
+    protected bool $active = true;
+
+    protected function setEncryptedProperties(): void {}
+    protected function setPropertyDefaultValue(): void {}
+}
+
+class Password extends BaseEntity implements PasswordInterface
+{
+    protected int $id;
+    protected User $user;
+    protected string $password; // hash Blowfish
+
+    protected function setEncryptedProperties(): void {}
+    protected function setPropertyDefaultValue(): void {}
+}
+
+class UserModel extends BaseModel implements AuthenticableModelInterface
+{
+    protected function getEntityName(): string
     {
-        $email = $request->input['email'] ?? '';
-        $password = $request->input['password'] ?? '';
+        return User::class;
+    }
 
-        $user = $this->userModel->getByEmail($email);
+    protected function appendSearchCondition(Query &$query, string $searchKey, array &$bindValues, array &$bindTypes): void {}
 
-        if ($user && Encryptor::verifyBlowfishHash($password, $user->getAuthPassword())) {
-            // Login riuscito
-            Session::setItem('userId', $user->getId());
-            Session::setItem('sessionToken', Encryptor::getSimpleRandomToken());
+    public function getValidAuthenticableInterfaceByIdentifier(string $identifier): ?AuthenticableInterface
+    {
+        return $this->getByEmailAndActive($identifier, true)[0] ?? null;
+    }
+}
 
-            return $this->router->redirect('dashboard');
-        }
+class PasswordModel extends DependentModel implements PasswordModelInterface
+{
+    protected function getEntityName(): string
+    {
+        return Password::class;
+    }
 
-        $this->vars['error'] = 'Credenziali non valide';
-        return $this->render->generateView('auth/login', $this->vars);
+    protected function appendSearchCondition(Query &$query, string $searchKey, array &$bindValues, array &$bindTypes): void {}
+
+    public function getPasswordByAuthenticableInterface(AuthenticableInterface $authenticableIntherface): ?PasswordInterface
+    {
+        return $this->getByUser($authenticableIntherface)[0] ?? null;
     }
 }
 ```
+
+Per salvare una nuova password: `$password->password = Encryptor::getBlowfishHash($newPassword);`.
 
 ### 2. Crittografia Dati Utente
 
@@ -649,44 +864,48 @@ class UserProfile
 
 ### 3. Reset Password Sicuro
 
+L'entità `User` dell'esempio 1 ha in più le proprietà `?string $resetTokenHash` e `?SismaDateTime $resetTokenExpiry`. Nel database si salva solo l'hash del token: chi legge la tabella non può usarlo.
+
 ```php
 class PasswordResetController extends BaseController
 {
     public function requestReset(Request $request): Response
     {
-        $email = $request->input['email'] ?? '';
-        $user = $this->userModel->getByEmail($email);
+        $userModel = new UserModel($this->dataMapper);
+        $user = $userModel->getValidAuthenticableInterfaceByIdentifier($request->input['email'] ?? '');
 
-        if ($user) {
-            // Genera token sicuro
+        if ($user instanceof User) {
+            // Genera token sicuro e ne salva l'hash con la scadenza
             $token = Encryptor::getSimpleRandomToken();
-            $user->setPasswordResetToken($token);
+            $user->resetTokenHash = Encryptor::getSimpleHash($token);
+            $user->resetTokenExpiry = new SismaDateTime('+1 day');
             $this->dataMapper->save($user);
 
             // Invia email con link di reset
-            $resetLink = "https://mysite.com/reset-password?token={$token}";
+            $resetLink = "https://mysite.com/password-reset/reset-password/token/{$token}";
             // ... codice invio email
         }
 
+        // Stessa risposta che l'utente esista o no, per non rivelare quali email sono registrate
         return $this->render->generateView('auth/reset-sent', $this->vars);
     }
 
-    public function resetPassword(Request $request): Response
+    public function resetPassword(Request $request, string $token): Response
     {
-        $token = $request->query['token'] ?? '';
+        $user = (new UserModel($this->dataMapper))->getByResetTokenHash(Encryptor::getSimpleHash($token))[0] ?? null;
         $newPassword = $request->input['password'] ?? '';
 
-        $user = $this->userModel->getByResetToken($token);
+        if (($user instanceof User) && ($user->resetTokenExpiry > new SismaDateTime()) && (new Filter())->isSecurePassword($newPassword)) {
+            $password = (new PasswordModel($this->dataMapper))->getPasswordByAuthenticableInterface($user);
+            $password->password = Encryptor::getBlowfishHash($newPassword);
+            $this->dataMapper->save($password);
 
-        if ($user && $this->isTokenValid($user)) {
-            // Hash nuova password
-            $hashedPassword = Encryptor::getBlowfishHash($newPassword);
-            $user->setPassword($hashedPassword);
-            $user->setPasswordResetToken(null); // Invalida token
-
+            // Invalida il token
+            $user->resetTokenHash = null;
+            $user->resetTokenExpiry = null;
             $this->dataMapper->save($user);
 
-            return $this->router->redirect('login');
+            return $this->router->redirect('security/login');
         }
 
         $this->vars['error'] = 'Token non valido o scaduto';

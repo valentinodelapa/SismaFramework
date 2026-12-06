@@ -134,14 +134,18 @@ const MAX_RELOAD_ATTEMPTS = 3;
 
 ## Configurazione Database
 
+Nel `config.php` del framework le credenziali del database sono lette dalle variabili d'ambiente, con un valore di ripiego:
+
 ```php
 // Connessione database
-const DATABASE_HOST = 'localhost';
-const DATABASE_NAME = 'my_database';
-const DATABASE_USERNAME = 'db_user';
-const DATABASE_PASSWORD = 'db_password';
-const DATABASE_PORT = '3306';
+define(__NAMESPACE__ . '\DATABASE_HOST', getenv('DATABASE_HOST') ?: "");
+define(__NAMESPACE__ . '\DATABASE_NAME', getenv('DATABASE_NAME') ?: "");
+define(__NAMESPACE__ . '\DATABASE_PASSWORD', getenv('DATABASE_PASSWORD') ?: "");
+define(__NAMESPACE__ . '\DATABASE_PORT', getenv('DATABASE_PORT') ?: "");
+define(__NAMESPACE__ . '\DATABASE_USERNAME', getenv('DATABASE_USERNAME') ?: "");
 ```
+
+Nel file del progetto si possono impostare le variabili d'ambiente (consigliato in produzione), modificare i valori di ripiego oppure sostituire ogni riga con una dichiarazione `const`, come negli esempi di questa pagina. La stessa costante non va dichiarata due volte nello stesso file. Lo stesso vale per `ENCRYPTION_PASSPHRASE` e `OPENSSL_CONFIG_PATH`.
 
 ### Parametri Database
 
@@ -151,7 +155,9 @@ const DATABASE_PORT = '3306';
 | `DATABASE_NAME` | Nome del database | `'my_app_db'` |
 | `DATABASE_USERNAME` | Username per connessione | `'db_user'` |
 | `DATABASE_PASSWORD` | Password per connessione | `'secure_password'` |
-| `DATABASE_PORT` | Porta del database | `'3306'` (MySQL), `'5432'` (PostgreSQL) |
+| `DATABASE_PORT` | Porta del database | `'3306'` |
+
+L'unico adapter disponibile è quello per MySQL e MariaDB (`DEFAULT_ADAPTER_TYPE = 'mysql'`).
 
 **Configurazione di Esempio**:
 ```php
@@ -161,13 +167,6 @@ const DATABASE_NAME = 'sisma_app';
 const DATABASE_USERNAME = 'sisma_user';
 const DATABASE_PASSWORD = 'MySecurePassword123!';
 const DATABASE_PORT = '3306';
-
-// PostgreSQL
-const DATABASE_HOST = 'localhost';
-const DATABASE_NAME = 'sisma_app';
-const DATABASE_USERNAME = 'postgres';
-const DATABASE_PASSWORD = 'postgres_password';
-const DATABASE_PORT = '5432';
 ```
 
 ---
@@ -310,7 +309,6 @@ const PRESERVED_QUERY_STRING_PARAMETERS = ["utm_source", "utm_medium", "utm_camp
 ```php
 // Lista moduli attivi
 const MODULE_FOLDERS = [
-    'SismaFramework',
     'Blog',
     'User',
     'Shop'
@@ -329,13 +327,12 @@ const AUTOLOAD_CLASS_MAPPER = [
 
 #### MODULE_FOLDERS
 - **Tipo**: `array`
-- **Descrizione**: Lista ordinata dei moduli da caricare
-- **Ordine**: Importante per override di rotte e risorse
+- **Descrizione**: Lista ordinata dei moduli dell'applicazione. Il framework non va indicato: le sue classi sono caricate comunque
+- **Ordine**: Importante per override di rotte e risorse: un controller o un asset presente in più moduli viene preso dal primo
 
 **Esempio Configurazione Multi-Modulo**:
 ```php
 const MODULE_FOLDERS = [
-    'SismaFramework',  // Framework core (sempre primo)
     'Core',            // Funzionalità core app
     'User',            // Gestione utenti
     'Blog',            // Sistema blog
@@ -483,6 +480,10 @@ const SESSION_ROTATION_GRACE_SECONDS = 30;
 const SESSION_MAXIMUM_ROTATION_HOPS = 10;
 const SESSION_ROTATED_AT_KEY = '__sismaSessionRotatedAt';
 const SESSION_NEXT_SESSION_ID_KEY = '__sismaNextSessionId';
+const SESSION_LOCK_KEY = '__sismaSessionLockedAt';
+const SESSION_LOCK_LAST_ACTIVITY_KEY = '__sismaSessionLastActivity';
+const SESSION_LOCK_FAILED_ATTEMPTS_KEY = '__sismaSessionUnlockFailedAttempts';
+const SESSION_LOCK_MAXIMUM_ATTEMPTS = 5;
 ```
 
 #### SESSION_LIFETIME
@@ -525,7 +526,17 @@ const SESSION_NEXT_SESSION_ID_KEY = '__sismaNextSessionId';
 - **Default**: `'__sismaSessionRotatedAt'` / `'__sismaNextSessionId'`
 - **Descrizione**: chiavi di `$_SESSION` in cui la sessione ruotata registra l'istante della rotazione e il nuovo ID. Non devono coincidere con chiavi usate dall'applicazione. Cambiarle con sessioni aperte fa perdere l'aggancio alle richieste concorrenti per al più `SESSION_ROTATION_GRACE_SECONDS`
 
-Vedi [Sicurezza](security.md#rotazione-dellid-di-sessione).
+#### SESSION_LOCK_KEY / SESSION_LOCK_LAST_ACTIVITY_KEY / SESSION_LOCK_FAILED_ATTEMPTS_KEY
+- **Tipo**: `string` / `string` / `string`
+- **Default**: `'__sismaSessionLockedAt'` / `'__sismaSessionLastActivity'` / `'__sismaSessionUnlockFailedAttempts'`
+- **Descrizione**: chiavi di `$_SESSION` in cui `SessionLock` (v12.20.0+) registra l'istante del blocco, l'ultima attività dell'utente e le password sbagliate al momento dello sblocco. Non devono coincidere con chiavi usate dall'applicazione. Cambiarle sblocca le sessioni bloccate
+
+#### SESSION_LOCK_MAXIMUM_ATTEMPTS
+- **Tipo**: `int`
+- **Default**: `5`
+- **Descrizione**: password sbagliate ammesse per sbloccare una sessione bloccata con `SessionLock`. Raggiunto il limite `unlock()` restituisce `SessionUnlockResult::attemptsExhausted` e l'applicazione deve chiudere la sessione
+
+Vedi [Sicurezza](security.md#rotazione-dellid-di-sessione) e [Blocco della sessione](security.md#blocco-della-sessione-sessionlock).
 
 ### Autenticazione
 
@@ -534,6 +545,7 @@ const CSRF_TOKEN_KEY = 'csrfToken';
 const AUTHENTICATION_IDENTIFIER_FIELD = 'identifier';
 const AUTHENTICATION_PASSWORD_FIELD = 'password';
 const AUTHENTICATION_MULTI_FACTOR_CODE_FIELD = 'code';
+const AUTHENTICATION_REMEMBER_ME_FIELD = 'rememberMe';
 const OAUTH_STATE_KEY = 'oauthState';
 const OAUTH_STATE_BYTES = 16;
 ```
@@ -548,6 +560,11 @@ const OAUTH_STATE_BYTES = 16;
 - **Default**: `'identifier'` / `'password'` / `'code'`
 - **Descrizione**: nomi dei campi del form da cui `Authentication` legge l'identificatore dell'utente (`checkAuthenticable()`), la password (`checkPassword()`) e il codice dell'autenticazione a due fattori (`checkMultiFactor()`). I campi `name` dei form di login e di verifica devono corrispondere
 
+#### AUTHENTICATION_REMEMBER_ME_FIELD
+- **Tipo**: `string`
+- **Default**: `'rememberMe'`
+- **Descrizione**: nome della casella del form di login con cui l'utente chiede l'accesso persistente, letta da `RememberMeAuthentication::isRememberMeRequested()` (v12.19.0+). La richiesta vale per qualsiasi valore non vuoto diverso da `'0'`
+
 #### OAUTH_STATE_KEY
 - **Tipo**: `string`
 - **Default**: `'oauthState'`
@@ -557,6 +574,38 @@ const OAUTH_STATE_BYTES = 16;
 - **Tipo**: `int`
 - **Default**: `16`
 - **Descrizione**: byte casuali dello `state` generato da `getAuthorizationUrl()`; lo `state` esadecimale inviato al provider è lungo il doppio. Alcuni provider limitano la lunghezza dei parametri dell'URL di autorizzazione
+
+### Accesso Persistente
+
+Costanti di `RememberMeAuthentication` (v12.19.0+). Il cookie usa path, dominio e `SameSite` del cookie di sessione (`SESSION_COOKIE_PATH`, `SESSION_COOKIE_DOMAIN`, `SESSION_COOKIE_SAME_SITE`) ed è sempre `HttpOnly`.
+
+```php
+const REMEMBER_ME_COOKIE_NAME = 'sismaRememberMe';
+const REMEMBER_ME_LIFETIME = 2592000;
+const REMEMBER_ME_SELECTOR_BYTES = 12;
+const REMEMBER_ME_VALIDATOR_BYTES = 32;
+const REMEMBER_ME_HASH_ALGORITHM = 'sha256';
+```
+
+#### REMEMBER_ME_COOKIE_NAME
+- **Tipo**: `string`
+- **Default**: `'sismaRememberMe'`
+- **Descrizione**: nome del cookie persistente. Cambiarlo fa perdere l'accesso persistente a tutti gli utenti, che devono accedere di nuovo
+
+#### REMEMBER_ME_LIFETIME
+- **Tipo**: `int`
+- **Default**: `2592000` (30 giorni)
+- **Descrizione**: durata massima in secondi dell'accesso persistente, dall'accesso con la password. La scadenza è assoluta: il token sostituito a ogni ripristino mantiene la scadenza di quello originale, poi l'utente deve accedere di nuovo con la password
+
+#### REMEMBER_ME_SELECTOR_BYTES / REMEMBER_ME_VALIDATOR_BYTES
+- **Tipo**: `int` / `int`
+- **Default**: `12` / `32`
+- **Descrizione**: byte casuali del selettore (con cui si cerca il token, salvato in chiaro) e del validatore (salvato solo come hash); in esadecimale sono lunghi il doppio. La colonna del selettore deve contenerne la versione esadecimale
+
+#### REMEMBER_ME_HASH_ALGORITHM
+- **Tipo**: `string`
+- **Default**: `'sha256'`
+- **Descrizione**: algoritmo di `hash()` con cui si salva il validatore. Basta un hash veloce perché il validatore è casuale e non una password. Cambiarlo invalida i token esistenti
 
 ---
 
@@ -773,7 +822,6 @@ const DATABASE_HOST = 'localhost:3306'; // ❌ Porta va in DATABASE_PORT
 ```php
 // Assicurati che i moduli esistano
 const MODULE_FOLDERS = [
-    'SismaFramework',  // ✓ Deve esistere
     'MyModule',        // ✓ Verifica che la cartella MyModule esista
     'NonExistent'      // ❌ Causerà errori
 ];
@@ -782,7 +830,7 @@ const MODULE_FOLDERS = [
 #### 3. Path Non Corretti
 ```php
 // I path sono auto-generati, verifica costanti base
-const APPLICATION = 'MyApp';          // Nome modulo principale
+const APPLICATION = 'Application';    // Cartella dell'applicazione dentro ogni modulo
 const SYSTEM = 'SismaFramework';       // Nome cartella framework
 ```
 

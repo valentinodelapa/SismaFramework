@@ -15,7 +15,7 @@
                     Framework PHP MVC moderno, robusto e manutenibile per lo sviluppo di applicazioni web professionali.
                     Sfrutta le potenzialità di PHP 8.3+ con tipizzazione forte, ORM potente e sicurezza integrata.
                 </p>
-                <div class="d-flex gap-3">
+                <div class="d-flex flex-wrap gap-3">
                     <a href="/docs/view/file/getting-started" class="btn btn-light btn-lg">
                         <i class="bi bi-rocket-takeoff"></i> Getting Started
                     </a>

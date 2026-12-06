@@ -112,7 +112,7 @@ $frameworkReleaseDate ??= "";
         }
 
         .hero-section h1 {
-            font-size: 3rem;
+            font-size: clamp(2rem, 10vw, 3rem);
             font-weight: 700;
         }
 
@@ -185,6 +185,10 @@ $frameworkReleaseDate ??= "";
         }
 
         /* Docs content */
+        .docs-content {
+            overflow-wrap: break-word;
+        }
+
         .docs-content h1 {
             border-bottom: 3px solid var(--primary-color);
             padding-bottom: 0.5rem;

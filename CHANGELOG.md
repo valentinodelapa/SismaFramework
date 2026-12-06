@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-Modifiche presenti nel ramo della versione 13 e non ancora incluse in una release. Oltre a tutte le modifiche già rilasciate fino alla 12.11.0, comprende la rimozione del supporto alla chiave piatta per la localizzazione dei template in sottocartelle, deprecata in [12.4.0](#1240---2026-09-27---localizzazione-gerarchica-dei-template-e-label-common-facoltative-in-localizator), la rimozione del metodo `configure()` dei comandi console, deprecato in 12.5.0 a favore di `help()`, l'unificazione delle interfacce dei tipi custom introdotte con la 12.6.0, la rimozione del vettore d'inizializzazione condiviso delle proprietà cifrate, deprecato in 12.11.0 a favore del vettore per proprietà, la lettura di `DEVELOPMENT_ENVIRONMENT` da variabile d'ambiente con l'ambiente di produzione come default, la lettura di `HTTPS_IS_FORCED` da variabile d'ambiente, la rimozione dell'estensione `.jsm` dalle risorse statiche, deprecata in 12.15.0, la rimozione del caricamento diretto di `Config/configFramework.php` da parte del comando `sisma`, deprecato in 12.16.0 a favore di `Config/bootstrap.php`, e la rimozione degli argomenti `Language` dei trait delle enumerazioni, deprecati in [12.17.0](#12170---2026-11-22---localizator-come-api-pubblica-trait-localizableenumeration-e-label-dei-template) a favore di `Localizator`.
+Modifiche presenti nel ramo della versione 13 e non ancora incluse in una release. Oltre a tutte le modifiche già rilasciate fino alla 12.20.0, comprende la rimozione del supporto alla chiave piatta per la localizzazione dei template in sottocartelle, deprecata in [12.4.0](#1240---2026-09-27---localizzazione-gerarchica-dei-template-e-label-common-facoltative-in-localizator), la rimozione del metodo `configure()` dei comandi console, deprecato in 12.5.0 a favore di `help()`, l'unificazione delle interfacce dei tipi custom introdotte con la 12.6.0, la rimozione del vettore d'inizializzazione condiviso delle proprietà cifrate, deprecato in 12.11.0 a favore del vettore per proprietà, la lettura di `DEVELOPMENT_ENVIRONMENT` da variabile d'ambiente con l'ambiente di produzione come default, la lettura di `HTTPS_IS_FORCED` da variabile d'ambiente, la rimozione dell'estensione `.jsm` dalle risorse statiche, deprecata in 12.15.0, la rimozione del caricamento diretto di `Config/configFramework.php` da parte del comando `sisma`, deprecato in 12.16.0 a favore di `Config/bootstrap.php`, e la rimozione degli argomenti `Language` dei trait delle enumerazioni, deprecati in [12.17.0](#12170---2026-11-22---localizator-come-api-pubblica-trait-localizableenumeration-e-label-dei-template) a favore di `Localizator`.
 
 ### 💥 Breaking Changes
 
@@ -291,6 +291,232 @@ Lo spostamento di `Filter` dal modulo `Core` al modulo `Orm` non aveva aggiornat
 - **Cambiamento di comportamento di `sisma upgrade`**: i file in `Console/Commands` dei moduli vengono ora elaborati da tutti i transformer della strategia applicata.
 - **Breaking change per i progetti senza `Config/bootstrap.php`**: la console usa la configurazione del modulo SismaFramework invece di quella del progetto, senza errori; le richieste web non sono interessate.
 - **Breaking change per le applicazioni che passano un `Language` ai trait delle enumerazioni**: la chiamata provoca un `TypeError`; le chiamate senza argomenti o con un `Localizator` non sono interessate.
+
+---
+
+## [12.20.0] - 2026-12-02 - Blocco della Sessione
+
+Minor release che aggiunge il blocco della sessione per inattività o a richiesta dell'utente: la sessione resta aperta, ma per riprenderla serve di nuovo la password.
+
+### ✨ Nuove Funzionalità
+
+#### `Security/HttpClasses/SessionLock` — blocco della sessione
+
+Nuova classe che tiene nella sessione sul server lo stato del blocco, l'ultima attività dell'utente e le password sbagliate:
+- A ogni richiesta autenticata **`registerActivity()`** registra l'attività; non ha effetto sulla sessione bloccata;
+- Un blocco a richiesta si ottiene con **`lock()`**, che conserva l'istante del primo blocco;
+- Gli utenti inattivi da più dei secondi indicati vengono bloccati da **`lockIfIdleFor(int $idleSecondsBeforeLock)`**; con zero non fa nulla;
+- Un controllo senza effetti è **`isLocked()`**, che indica soltanto se la sessione è bloccata;
+- Restano leggibili con **`getSecondsSinceLock()`** i secondi trascorsi dal blocco, per porre un tetto alla sua durata;
+- Il token CSRF e la password dell'utente collegato sono verificati da **`unlock()`** con il `PasswordModelInterface` impostato da `setPasswordModelInterface()`, come `Authentication::checkPassword()`;
+- Finiti i `SESSION_LOCK_MAXIMUM_ATTEMPTS` tentativi, `unlock()` restituisce `attemptsExhausted` e non sblocca più, neanche con la password giusta: l'applicazione deve chiudere la sessione;
+- Rimangono a disposizione i tentativi indicati da **`getRemainingAttempts()`**; un token CSRF non valido non conta come tentativo;
+- Al pari di `Authentication`, `SessionLock` si può dichiarare come parametro di un'action e il dispatcher la inietta.
+
+Non riceve un'istanza di `Session`: lavora sulla sessione già avviata dal front controller con i metodi statici, perché viene creata a ogni richiesta autenticata e non deve avviarne una.
+
+#### `Security/Enumerations/SessionUnlockResult`
+
+Esito dello sblocco: `unlocked`, `invalidCsrfToken`, `wrongPassword`, `attemptsExhausted`.
+
+#### Costanti di configurazione
+
+Nuove costanti `SESSION_LOCK_KEY` (`'__sismaSessionLockedAt'`), `SESSION_LOCK_LAST_ACTIVITY_KEY` (`'__sismaSessionLastActivity'`), `SESSION_LOCK_FAILED_ATTEMPTS_KEY` (`'__sismaSessionUnlockFailedAttempts'`) e `SESSION_LOCK_MAXIMUM_ATTEMPTS` (`5`). Le applicazioni che non le definiscono usano i valori del framework.
+
+### 📖 Documentazione
+
+- **`docs/security.md`**: nuova sezione sul blocco della sessione, con l'esempio del controllo a ogni richiesta e dello sblocco e i punti da curare: accesso persistente (bloccare l'accesso ricostruito dal cookie), attività senza richieste, durata della sessione bloccata, contenuto già caricato nel browser.
+- **`docs/configuration-reference.md`**: costanti `SESSION_LOCK_*`.
+- **`docs/api-reference.md`**: sezione `SessionLock`.
+
+### 🧪 Test
+
+- **`Tests/Security/HttpClasses/SessionLockTest`**: sessione nuova, attività, blocco per inattività e a richiesta, tempo zero, `registerActivity()` che non sblocca, istante del primo blocco, sblocco riuscito, token CSRF non valido non contato, tentativi esauriti anche con la password giusta, campo password assente.
+- **`Tests/Core/HelperClasses/DispatcherTest`**: iniezione di `SessionLock` come parametro di un'action.
+
+### ♻️ Pulizia Codice
+
+#### `Security/HttpClasses/RememberMeAuthentication`, `Security/Interfaces/Entities/RememberMeInterface`, `Security/Interfaces/Models/RememberMeModelInterface` e `Core/HelperClasses/Cookie` — commenti rimossi
+
+Rimossi i commenti descrittivi introdotti nella 12.19.0, come nel resto del framework: il comportamento è descritto in `docs/security.md`. Il metodo privato che legge il token del cookie solo con il validatore corretto si chiama ora `getPresentedRememberMeInterfaceWithCorrectValidator()`. L'API pubblica non cambia.
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change**: classe, enumerazione e costanti nuove; le applicazioni esistenti non cambiano comportamento.
+
+---
+
+## [12.19.0] - 2026-11-29 - Accesso Persistente ("Ricordami")
+
+Minor release che aggiunge l'accesso persistente: l'utente che lo chiede al login resta riconosciuto anche dopo la scadenza della sessione, con un cookie che ricostruisce l'accesso.
+
+### ✨ Nuove Funzionalità
+
+#### `Security/HttpClasses/RememberMeAuthentication` — accesso persistente ("ricordami")
+
+Nuova classe di autenticazione, accanto ad `Authentication` e `OAuthAuthentication`, che gestisce un token persistente nel formato selettore:validatore:
+- **`remember()`** crea il token e invia il cookie `REMEMBER_ME_COOKIE_NAME`, valido per `REMEMBER_ME_LIFETIME` secondi (30 giorni per default). Nel database si salva solo l'hash del validatore (`REMEMBER_ME_HASH_ALGORITHM`), confrontato in tempo costante. Il token del cookie già presente sul dispositivo viene revocato;
+- **`checkRememberMe()`** verifica il cookie quando la sessione non c'è più. Se il token è valido lo sostituisce con uno nuovo e rende disponibile l'entità con `getAuthenticableInterface()`. Il token nuovo ha selettore e validatore nuovi, quindi un cookie copiato vale al più fino al successivo uso da parte dell'utente, e la stessa scadenza: l'accesso persistente dura al più `REMEMBER_ME_LIFETIME` dall'accesso con la password. Se il token usato non si può cancellare, il ripristino non avviene. Un validatore sbagliato per un selettore esistente (selettore noto, per esempio da una copia del database) revoca tutti i token dell'entità. Il selettore sconosciuto, per esempio un token già sostituito da una richiesta parallela, non cancella il cookie;
+- **`forget()`** revoca il token presentato e cancella il cookie (logout). **`forgetAll()`** revoca tutti i token dell'entità (cambio della password, disattivazione) senza toccare il cookie della richiesta, che può essere di un'altra entità;
+- **`isRememberMeRequested()`** legge la casella del form di login `AUTHENTICATION_REMEMBER_ME_FIELD`.
+
+Il cookie è `HttpOnly`, `Secure` in HTTPS e usa path, dominio e `SameSite` del cookie di sessione; un cookie che non ha esattamente il formato atteso viene cancellato senza interrogare il database. Come `Authentication`, la classe valida soltanto: la sessione la imposta l'applicazione. `RememberMeAuthentication` si può dichiarare come parametro di un'action e il dispatcher la inietta come `Authentication`.
+
+#### `Security/Interfaces` — `RememberMeInterface` e `RememberMeModelInterface`
+
+- **`RememberMeInterface`** dichiara `getAuthenticableInterface()`, `getTokenHash()` e `getExpirationDate()`. A differenza delle altre interfacce delle entità di sicurezza dichiara i metodi, perché il collegamento all'entità autenticabile ha il nome scelto dall'applicazione.
+- **`RememberMeModelInterface`** cerca il token per selettore (solo se l'entità autenticabile può ancora accedere), crea il token senza salvarlo e restituisce i token di un'entità. Il salvataggio e la cancellazione li fa il framework con il `DataMapper`.
+
+#### `Core/HelperClasses/Cookie`
+
+Nuova classe che scrive e cancella i cookie della risposta, da iniettare come `Session` per verificare il codice senza inviare intestazioni HTTP.
+
+#### Costanti di configurazione
+
+Nuove costanti `AUTHENTICATION_REMEMBER_ME_FIELD` (`'rememberMe'`), `REMEMBER_ME_COOKIE_NAME` (`'sismaRememberMe'`), `REMEMBER_ME_LIFETIME` (`2592000`), `REMEMBER_ME_SELECTOR_BYTES` (`12`), `REMEMBER_ME_VALIDATOR_BYTES` (`32`) e `REMEMBER_ME_HASH_ALGORITHM` (`'sha256'`). Le applicazioni che non le definiscono usano i valori del framework.
+
+### 📖 Documentazione
+
+- **`docs/security.md`**: nuova sezione sull'accesso persistente, con le garanzie e i limiti (secondo fattore, reverse proxy, richieste parallele), l'entità e il model del token e l'esempio di login, ripristino e logout; interfacce aggiornate.
+- **`docs/configuration-reference.md`**: costante `AUTHENTICATION_REMEMBER_ME_FIELD` e sezione "Accesso Persistente".
+- **`docs/api-reference.md`**: sezione `RememberMeAuthentication`.
+
+### 🧪 Test
+
+- **`Tests/Security/HttpClasses/RememberMeAuthenticationTest`**: emissione del token (solo l'hash nel database, cookie `Secure` in HTTPS, revoca del token già presente solo con il validatore corretto), ripristino con rotazione e scadenza invariata, ripristino annullato se il token usato non si cancella, cookie assente o malformato (separatore, caratteri, lunghezze), selettore sconosciuto, validatore sbagliato con revoca di tutti i token, token scaduto, `forget()` con validatore corretto e sbagliato, `forgetAll()`.
+- **`Tests/Core/HelperClasses/DispatcherTest`**: iniezione di `RememberMeAuthentication` come parametro di un'action.
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change**: classi, interfacce e costanti nuove; le applicazioni esistenti non cambiano comportamento.
+
+---
+
+## [12.18.2] - 2026-11-29 - Pagine del Sito di Autopromozione Più Larghe dello Schermo su Smartphone
+
+Patch del sito di autopromozione che corregge le pagine che su smartphone, in particolare su iPhone, erano più larghe dello schermo e venivano tagliate sul bordo destro.
+
+### 🐛 Bug Fix
+
+#### `Sample/Views/commonParts/siteLayoutHeader.php` e `Sample/Views/home/index.php` — titolo e pulsanti del hero
+
+Il titolo "SismaFramework" del hero della home aveva una dimensione fissa di `3rem`, troppo larga per lo schermo di un telefono. La dimensione si adatta ora alla larghezza dello schermo, fino a `3rem`, e i pulsanti del hero vanno a capo quando non c'è spazio.
+
+#### `Sample/Controllers/DocsController::parseMarkdown()` — codice inline delimitato da più backtick
+
+Il parser non riconosceva il codice inline delimitato da più backtick, usato per mostrare codice che contiene a sua volta dei backtick. Da quel punto l'abbinamento dei backtick si sfasava: nel changelog il testo fino alla fine del file veniva interpretato in modo errato, alcuni blocchi di codice non venivano ripristinati e testi come `<DEFAULT_PATH>` finivano nella pagina come tag HTML. Il parser riconosce ora le sequenze di backtick di qualsiasi lunghezza, su una sola riga, e il grassetto non si estende più su più righe.
+
+#### Tabelle e parole lunghe nella documentazione e nel changelog
+
+Le tabelle sono racchiuse in un contenitore che scorre orizzontalmente, e i percorsi e i nomi lunghi vanno a capo invece di allargare la pagina.
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change**: le modifiche riguardano solo il sito di autopromozione.
+
+---
+
+## [12.18.1] - 2026-11-25 - Incongruenze tra Documentazione e Codice
+
+Patch della documentazione che corregge le incongruenze tra documentazione e codice emerse da una revisione completa della documentazione: esempi scritti con API, case di enumerazione e metodi inesistenti, firme non aggiornate e alcune guide da riscrivere sull'API reale. Comprende la correzione di `docs/upgrade.md` della 11.9.19.
+
+### 📖 Documentazione
+
+#### `docs/upgrade.md` — `ResponseType::Json` inesistente
+
+L'esempio della conversione del costruttore di `Response` usava `ResponseType::Json`, che non esiste: i case di `ResponseType` sono i codici di stato HTTP. Sostituito con `ResponseType::httpOk`.
+
+#### `docs/forms.md` e `docs/enumerations.md` — filtri dei form con case di `FilterType` inesistenti
+
+Gli esempi dei filtri usavano case inesistenti (`FilterType::string`, `datetime`, `boolean`, `required`, `email`, `minLength`, …), parametri con chiavi inventate (`['minLength' => 3]`), un metodo `withValue()` e un metodo `configureFilters()` che `BaseForm` non ha; la sezione `FilterType` di `enumerations.md` descriveva un enum con valori stringa. La sezione elenca ora tutti i case reali con i loro parametri, e mostra `addFilterFieldMode()`, `applyFilter()` e `fromPhpType()`.
+
+`docs/forms.md` è stato corretto anche nel resto del flusso:
+- `isSubmitted()` richiede il campo `submitted`, che il form HTML d'esempio non inviava;
+- `$errors->titleError` vale `true`/`false`, non il messaggio, e il messaggio personalizzato si imposta in `customFilter()` su `$this->formFilterError`, con i dati validati in `$this->entityData`;
+- `resolveEntity()` non salva l'entità; il controller non usa più variabili non definite (`$post`) e passa a `generateView()` il codice di stato restituito da `getResponseType()`;
+- le viste leggono le proprietà delle entità invece di getter inesistenti (`getTitle()`), e il messaggio standard viene dal file di localizzazione `.json`;
+- `injectRequest()` legge la sessione con `Session::hasItem()`/`getItem()` invece di un `$this->session` inesistente, e imposta la chiave esterna con il nome della proprietà (`author`);
+- la sezione su `Request` indica `cookie` (non `cookies`), `headers`, `data` e `input`.
+
+#### Getter e setter inesistenti sulle entità
+
+Gli esempi di `docs/getting-started.md`, `docs/data-fixtures.md`, `docs/views.md`, `docs/orm.md` e `docs/security.md` usavano getter e setter (`getTitle()`, `setUsername()`, `getId()`, `getAuthor()`, …) che le entità non hanno: le proprietà si leggono e si scrivono direttamente (`$post->title`).
+
+#### `docs/getting-started.md`, `docs/data-fixtures.md` e `docs/controllers.md` — fixture e parametri delle action
+
+- Le fixture creavano più entità in un ciclo, ma ogni fixture salva una sola entità: `addEntity()` sostituisce la precedente. `data-fixtures.md` indicava inoltre un metodo `load()` inesistente.
+- `getEntityName()` del `PostModel` di `getting-started.md` era ancora `static`.
+- Gli URL d'esempio usavano la chiave `id` per un parametro `Post $post`, mentre la chiave è il nome del parametro (`/post/show/post/1`); `controllers.md` dichiarava due parametri obbligatori come alternativi. Documentati anche `SismaDate` e `SismaTime` tra i tipi dei parametri.
+
+#### `docs/enumerations.md` — esempi di `RequestType`, `ResponseType` e `AccessControlEntry`
+
+Gli esempi usavano API inesistenti: `Request::getMethod()`, `Response::setStatusCode()`, `setContent()` e `setHeader()`, `jsonResponse()`, `MethodNotAllowedException`, un `PostVoter::vote()` che restituiva un `AccessControlEntry`, un `entityManager` e un `addError()` sui form. `AccessControlEntry` è descritto com'è usato: il tipo di accesso richiesto che il Voter legge in `$this->accessControlEntry`, con un risultato booleano.
+
+#### `docs/security.md` — OAuth, Voter, Permission e interfacce di autenticazione
+
+- `OAuthAuthentication` non viene iniettata nelle action, e `redirectToUrl()` non esiste: il controller d'esempio crea l'oggetto dalla `Request` e reindirizza al provider con l'header `Location`.
+- `getVoter()` di `BasePermission` restituisce un'istanza di `BaseVoter`, non il nome della classe.
+- L'esempio della Permission passava `getAuthenticableInterface()`, che è valorizzato solo nella richiesta di login: l'utente si recupera dalla sessione.
+- La sezione "Interfacce di Autenticazione" attribuiva metodi (`getAuthIdentifier()`, `getAuthPassword()`, `isMfaEnabled()`, …) a interfacce che non ne dichiarano: descrive ora le interfacce delle entità, le proprietà lette da `Authentication` (`password`, `token`) e i metodi delle interfacce dei model e del wrapper.
+- Gli esempi di login e di reset della password usano model e proprietà reali; il token di reset è salvato come hash.
+- Il default di `BLOWFISH_HASH_WORKLOAD` è 12, non 10.
+
+#### `docs/custom-types.md` — integrazione di `FormFilterError` con `BaseForm`
+
+Gli esempi ridefinivano `getFilterErrors()` e il costruttore nei form, usavano un `DataMapper` fittizio con `$this->pdo` e attribuivano a `FormFilterErrorCollection` un controllo del tipo degli elementi che non esiste. Mostrano ora `customFilter()` con `$this->formFilterError`, gli errori dei form annidati e `StandardEntity` restituita da `select()`.
+
+#### `docs/helper-classes.md` e `docs/api-reference.md` — `BufferManager`, `Router` e classi dell'ORM
+
+- `BufferManager::getContents()` e `end()` non esistono: i metodi sono `start()`, `flush()`, `clear()` e `discardAll()`.
+- L'indice di `api-reference.md` rimandava a una sezione `Router` inesistente, ora aggiunta.
+- La sezione sulle classi dell'ORM di `api-reference.md` era inventata (`DataMapper::findBy()` e `query()`, `BaseModel::create()` e `update()`, `StandardEntity::toArray()`, namespace errati): riporta ora le firme reali di `DataMapper`, `BaseModel` e `StandardEntity`.
+- Corretti anche `BaseFixture` (metodo `load()` inesistente), `BaseForm` (nessuna protezione CSRF, `resolveEntity()` non salva), `BaseController` (proprietà e costruttore), `BasePermission::getVoter()`, `Response` (nessuna proprietà pubblica) e l'esempio di `UrlGenerator`, che produceva `/user-profile-controller`.
+
+#### `docs/testing.md` — riscrittura sull'API reale
+
+La guida usava setter sulle entità, `Query::where()`, `BaseModel::find()` e `findAll()`, `handleRequest()` senza richiesta, voter con `vote()`, un database SQLite in memoria che l'ORM non supporta, un file `Tests/Config/config.php` con costanti inesistenti e le annotazioni `@dataProvider`, non più supportate da PHPUnit 13. È stata riscritta: stub di `Config` con `Config::setInstance()`, mock dell'adapter con `BaseAdapter::setDefault()`, SQL verificato con `AdapterMysql`, form testati valorizzando `Request::$input`, voter testati con `isAllowed()` e test di integrazione su un database MySQL configurato con le variabili `DATABASE_*`.
+
+#### `docs/orm.md` — namespace errati
+
+L'esempio delle query personalizzate importava `DependentModel` da `Orm\BaseClasses` e `SismaCollection` da `Orm\HelperClasses`: i namespace corretti sono `Orm\ExtendedClasses` e `Orm\CustomTypes`.
+
+#### `docs/installation.md` e `docs/configuration-reference.md` — web server, credenziali e installazione manuale
+
+- Il `.htaccess` proposto (`Public/index.php?url=$1`) non era quello del framework, che il comando di installazione copia già insieme a quello di `Public/`: la guida descrive ora i due file reali e aggiunge la configurazione per Nginx. L'installazione manuale copia anche il `.htaccess` della root.
+- Le credenziali del database e `ENCRYPTION_PASSPHRASE` erano mostrate come costanti `const` da aggiungere, mentre `config.php` le dichiara con `define()` leggendo le variabili d'ambiente: aggiungerle accanto alle righe esistenti le dichiara due volte. Le guide spiegano ora come impostarle.
+- `DATABASE_ADAPTER_TYPE` e `'mariadb'` non esistono: la costante è `DEFAULT_ADAPTER_TYPE`, e l'unico adapter è `mysql`, per MySQL e MariaDB. Rimosso anche l'esempio di configurazione per PostgreSQL, che non ha un adapter.
+- L'installazione manuale non adattava il file di configurazione copiato come fa `sisma install`: `APPLICATION` restava `Sample`, `ROOT_PATH` puntava una cartella troppo in alto, cache e log restavano nel modulo del framework e `MODULE_FOLDERS` conteneva `SismaFramework`. Le modifiche da fare sono ora elencate.
+
+#### Modulo `SismaFramework` in `MODULE_FOLDERS`
+
+`docs/getting-started.md`, `docs/conventions.md` e `docs/configuration-reference.md` indicavano di registrare `'SismaFramework'` in `MODULE_FOLDERS`, "sempre primo", per accedere agli esempi. In un progetto `APPLICATION` vale `Application`, quindi il modulo non espone l'applicazione di esempio (`Sample/`), che è il sito del framework; le classi del framework sono caricate comunque, e l'installazione genera `MODULE_FOLDERS` vuoto. Corretto anche il commento di `APPLICATION`, che è la cartella dell'applicazione dentro ogni modulo, non il nome di un modulo.
+
+#### Asset statici senza prefisso `/assets/`
+
+`docs/static-assets.md`, `docs/conventions.md` e `docs/troubleshooting.md` indicavano URL come `/assets/css/style.css` per il file `Application/Assets/css/style.css`: il percorso dell'URL è relativo alla cartella `Assets`, quindi l'URL corretto è `/css/style.css`. Descritto anche l'ordine di ricerca del file (root del progetto, asset strutturali, cartella `Assets` dei moduli) e l'esclusione dei file PHP e delle cartelle bloccate.
+
+#### Percorsi di `Logs/` e `Cache/`
+
+`docs/deployment.md`, `docs/troubleshooting.md` e `docs/orm-additional-features.md` indicavano `SismaFramework/Application/Logs` e `SismaFramework/Application/Cache`, mentre in un progetto le cartelle sono `Logs/` e `Cache/` nella root.
+
+#### `docs/upgrade.md` e `UPGRADING.md` — strategia 11.x → 12.0.0
+
+La strategia applica quattro transformer, non due: aggiunti `ExceptionBaseClassTransformer` e `DeprecatedMethodUsageTransformer`, e corretto il namespace di `SelfReferencedModel`/`SelfDependentModel` (`Orm\ExtendedClasses`, non `Orm\BaseClasses`). `UPGRADING.md` elencava due breaking change della 12.0.0 su cinque: aggiunte la rimozione dei metodi legacy, di `LogException`/`NoLogException` e delle costanti di configurazione non utilizzate. Il backup ZIP viene salvato nella cartella che contiene il modulo, non al suo interno.
+
+#### Altre correzioni
+
+- **`docs/conventions.md`**: il controller di default non è `SampleController`, ma quello indicato da `DEFAULT_PATH`.
+- **`docs/scaffolding.md`**: il flag dei campi nullable è il quarto argomento di `addFilterFieldMode()`, non il terzo, e le cartelle mancanti del modulo vengono create automaticamente, senza `--force`.
+- **`docs/debug-bar.md`**: la sezione Database non mostra i tempi delle query, e il tempo di esecuzione è in millisecondi.
+- **`docs/error-handling-and-logging.md`**: `LOG_VERBOSE_ACTIVE` aggiunge lo stack trace agli errori registrati, non i messaggi informativi, e `LOG_*_MAX_ROW` tronca il file alle righe più recenti invece di archiviarlo.
+- **`docs/best-practices.md`** e **`docs/overview.md`**: i form non gestiscono la protezione CSRF, verificata da `Authentication::checkCsrfToken()`; i file di traduzione sono solo JSON.
+- **`docs/orm-additional-features.md`**: l'Identity Map dipende da `ORM_CACHE` e riguarda `getEntityById()`, non un metodo `find(42)`.
+- **`README.md`**: ripristinati i link alla documentazione e alla guida di installazione.
+- **`CONTRIBUTING.md`**: `phpunit.xml` non definisce una suite `Core`; i test di un'area si eseguono indicandone la cartella.
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change**: la modifica riguarda solo la documentazione.
 
 ---
 

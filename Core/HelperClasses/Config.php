@@ -161,14 +161,26 @@ class Config
     protected readonly int $sessionMaximumRotationHops;
     protected readonly string $sessionRotatedAtKey;
     protected readonly string $sessionNextSessionIdKey;
+    protected readonly string $sessionLockKey;
+    protected readonly string $sessionLockLastActivityKey;
+    protected readonly string $sessionLockFailedAttemptsKey;
+    protected readonly int $sessionLockMaximumAttempts;
 
     /* Authentication Constants */
     protected readonly string $csrfTokenKey;
     protected readonly string $authenticationIdentifierField;
     protected readonly string $authenticationPasswordField;
     protected readonly string $authenticationMultiFactorCodeField;
+    protected readonly string $authenticationRememberMeField;
     protected readonly string $oauthStateKey;
     protected readonly int $oauthStateBytes;
+
+    /* Remember Me Constants */
+    protected readonly string $rememberMeCookieName;
+    protected readonly int $rememberMeLifetime;
+    protected readonly int $rememberMeSelectorBytes;
+    protected readonly int $rememberMeValidatorBytes;
+    protected readonly string $rememberMeHashAlgorithm;
 
     /* Database Constant */
     protected readonly string $databaseHost;
