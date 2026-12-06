@@ -26,6 +26,7 @@
 
 namespace SismaFramework\Tests\Odm\BaseClasses;
 
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use SismaFramework\Core\HelperClasses\Config;
 use SismaFramework\Odm\Enumerations\FilterOperator;
@@ -41,6 +42,7 @@ use SismaFramework\TestsApplication\Documents\SampleDocument;
 /**
  * @author Valentino de Lapa
  */
+#[AllowMockObjectsWithoutExpectations]
 class BaseModelTest extends TestCase
 {
     private DocumentMapper $mapperMock;

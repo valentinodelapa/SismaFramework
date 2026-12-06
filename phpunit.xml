@@ -27,6 +27,7 @@ THE SOFTWARE.
         <testsuite name="Application Test Suite">
             <directory suffix="Test.php">./Tests/Console</directory>
             <directory suffix="Test.php">./Tests/Core</directory>
+            <directory suffix="Test.php">./Tests/Odm</directory>
             <directory suffix="Test.php">./Tests/Orm</directory>
             <directory suffix="Test.php">./Tests/Security</directory>
         </testsuite>
@@ -56,6 +57,7 @@ THE SOFTWARE.
             <directory suffix=".php">./Autoload</directory>
             <directory suffix=".php">./Console</directory>
             <directory suffix=".php">./Core</directory>
+            <directory suffix=".php">./Odm</directory>
             <directory suffix=".php">./Orm</directory>
             <directory suffix=".php">./Security</directory>
         </include>

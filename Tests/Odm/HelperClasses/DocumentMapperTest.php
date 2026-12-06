@@ -26,6 +26,7 @@
 
 namespace SismaFramework\Tests\Odm\HelperClasses;
 
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use SismaFramework\Core\HelperClasses\Config;
 use SismaFramework\Odm\BaseClasses\BaseAdapter;
@@ -42,6 +43,7 @@ use SismaFramework\TestsApplication\Documents\SampleDocument;
 /**
  * @author Valentino de Lapa
  */
+#[AllowMockObjectsWithoutExpectations]
 class DocumentMapperTest extends TestCase
 {
     private BaseAdapter $adapterMock;

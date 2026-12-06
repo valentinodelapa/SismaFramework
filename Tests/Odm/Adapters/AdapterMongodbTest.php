@@ -28,6 +28,7 @@ namespace SismaFramework\Tests\Odm\Adapters;
 
 use MongoDB\BSON\ObjectId;
 use MongoDB\BSON\UTCDateTime;
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 use SismaFramework\Odm\Adapters\AdapterMongodb;
 use SismaFramework\Odm\Enumerations\FilterOperator;
@@ -38,6 +39,7 @@ use SismaFramework\Orm\CustomTypes\SismaDateTime;
 /**
  * @author Valentino de Lapa
  */
+#[RequiresPhpExtension('mongodb')]
 class AdapterMongodbTest extends TestCase
 {
     private AdapterMongodb $adapter;
