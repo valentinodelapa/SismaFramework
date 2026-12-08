@@ -29,15 +29,20 @@ namespace SismaFramework\Odm\Adapters;
 use MongoDB\Client;
 use MongoDB\BSON\ObjectId;
 use MongoDB\BSON\UTCDateTime;
+use MongoDB\Collection;
+use MongoDB\Driver\Session;
 use SismaFramework\Core\HelperClasses\Config;
+use SismaFramework\Core\HelperClasses\Debugger;
 use SismaFramework\Odm\BaseClasses\BaseAdapter;
 use SismaFramework\Odm\BaseClasses\BaseResultSet;
+use SismaFramework\Odm\Enumerations\AdapterCapability;
+use SismaFramework\Odm\Enumerations\AdapterType;
+use SismaFramework\Odm\Enumerations\ArrayOperation;
 use SismaFramework\Odm\Enumerations\FilterOperator;
 use SismaFramework\Odm\Enumerations\LogicalOperator;
-use SismaFramework\Odm\Enumerations\AdapterType;
-use SismaFramework\Odm\Enumerations\Indexing;
 use SismaFramework\Odm\Exceptions\AdapterException;
 use SismaFramework\Odm\HelperClasses\DocumentQuery;
+use SismaFramework\Odm\HelperClasses\Index;
 use SismaFramework\Odm\ResultSets\ResultSetMongodb;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
 
@@ -46,41 +51,135 @@ use SismaFramework\Orm\CustomTypes\SismaDateTime;
  */
 class AdapterMongodb extends BaseAdapter
 {
+    private const string PRIMARY_INDEX_NAME = '_id_';
+    private const array TYPE_MAP = ['root' => 'array', 'document' => 'array', 'array' => 'array'];
+
     private ?Client $client = null;
+    private ?Session $session = null;
     private string $databaseName = '';
     private string $lastErrorMsg = '';
-    private int|string $lastErrorCode = 0;
+    private string $lastErrorCode = '';
+    private Config $config;
+    private Debugger $debugger;
+
+    public function __construct(?Config $config = null, ?Debugger $debugger = null)
+    {
+        $this->config = $config ?? Config::getInstance();
+        $this->debugger = $debugger ?? Debugger::getInstance();
+    }
 
     #[\Override]
     protected function connect(): void
     {
         if (!extension_loaded('mongodb')) {
-            throw new AdapterException('L\'estensione PHP ext-mongodb è necessaria per usare AdapterMongodb.');
+            throw new AdapterException('The ext-mongodb PHP extension is required by AdapterMongodb');
         }
+        $this->databaseName = $this->config->odmDatabaseName;
+        if ($this->databaseName === '') {
+            throw new AdapterException('MongoDB: the database name is not configured');
+        }
+        $this->runOperation('connect', function (): void {
+            $this->client = new Client($this->buildConnectionUri());
+        });
+    }
 
-        $config = Config::getInstance();
-        $this->databaseName = $config->odmDatabaseName;
+    private function buildConnectionUri(): string
+    {
+        if ($this->config->odmDatabaseUri !== '') {
+            return $this->config->odmDatabaseUri;
+        }
+        if ($this->config->odmDatabaseHost === '') {
+            throw new AdapterException('MongoDB: neither the connection URI nor the host is configured');
+        }
+        $credentials = '';
+        if ($this->config->odmDatabaseUsername !== '') {
+            $credentials = rawurlencode($this->config->odmDatabaseUsername) . ':' . rawurlencode($this->config->odmDatabasePassword) . '@';
+        }
+        $port = $this->config->odmDatabasePort !== '' ? ':' . $this->config->odmDatabasePort : '';
+        return 'mongodb://' . $credentials . $this->config->odmDatabaseHost . $port;
+    }
 
-        $uri = sprintf(
-            'mongodb://%s:%s@%s:%s',
-            urlencode($config->odmDatabaseUsername),
-            urlencode($config->odmDatabasePassword),
-            $config->odmDatabaseHost,
-            $config->odmDatabasePort
-        );
-
+    private function runOperation(string $operationName, callable $operation): mixed
+    {
         try {
-            $this->client = new Client($uri);
+            return $operation();
+        } catch (AdapterException $e) {
+            throw $e;
         } catch (\Exception $e) {
-            $this->lastErrorMsg = $e->getMessage();
-            $this->lastErrorCode = $e->getCode();
-            throw new AdapterException('Connessione MongoDB fallita: ' . $e->getMessage(), $e->getCode(), $e);
+            $this->recordError($e);
+            throw new AdapterException('MongoDB: ' . $operationName . ' failed: ' . $e->getMessage(), (int) $e->getCode(), $e);
         }
+    }
+
+    private function recordError(\Exception $exception): void
+    {
+        $this->lastErrorMsg = $exception->getMessage();
+        $this->lastErrorCode = (string) $exception->getCode();
+    }
+
+    private function getCollection(string $collection): Collection
+    {
+        return $this->client->selectDatabase($this->databaseName)->selectCollection($collection);
+    }
+
+    private function buildOptions(array $options = []): array
+    {
+        if ($this->session !== null) {
+            $options['session'] = $this->session;
+        }
+        return $options;
+    }
+
+    private function logOperation(string $collection, string $operation, array $arguments, string $modifiers = ''): void
+    {
+        $maskedArguments = array_map(fn(array $argument): string => $this->encodeForLog($this->maskValues($argument)), $arguments);
+        $this->debugger->addQueryExecuted('db.' . $collection . '.' . $operation . '(' . implode(', ', $maskedArguments) . ')' . $modifiers);
+    }
+
+    private function encodeForLog(array|object $value): string
+    {
+        return json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    }
+
+    private function buildFindModifiersForLog(DocumentQuery $query): string
+    {
+        $modifiers = '';
+        $sort = $this->compileSortOptions($query);
+        if (!empty($sort)) {
+            $modifiers .= '.sort(' . $this->encodeForLog($sort) . ')';
+        }
+        if ($query->getOffset() !== null) {
+            $modifiers .= '.skip(' . $query->getOffset() . ')';
+        }
+        if ($query->getLimit() !== null) {
+            $modifiers .= '.limit(' . $query->getLimit() . ')';
+        }
+        return $modifiers;
+    }
+
+    private function maskValues(array $values): array|object
+    {
+        if (empty($values)) {
+            return new \stdClass();
+        }
+        $masked = [];
+        foreach ($values as $key => $value) {
+            $masked[$key] = is_array($value) && !empty($value) ? $this->maskValues($value) : '?';
+        }
+        return $masked;
+    }
+
+    #[\Override]
+    public function supports(AdapterCapability $capability): bool
+    {
+        return true;
     }
 
     #[\Override]
     public function close(): void
     {
+        $this->session?->endSession();
+        $this->session = null;
         $this->client = null;
         $this->isConnected = false;
     }
@@ -92,13 +191,14 @@ class AdapterMongodb extends BaseAdapter
     }
 
     #[\Override]
-    public function compileQuery(DocumentQuery $query): array
+    protected function compileQueryToDelegateAdapter(DocumentQuery $query): array
     {
         $conditions = $query->getConditions();
-        if (empty($conditions)) {
-            return [];
+        $filter = empty($conditions) ? [] : $this->compileConditions($conditions);
+        if ($query->getSearch() !== null) {
+            $filter = ['$text' => ['$search' => $query->getSearch()]] + $filter;
         }
-        return $this->compileConditions($conditions);
+        return $filter;
     }
 
     private function compileConditions(array $conditions): array
@@ -163,7 +263,7 @@ class AdapterMongodb extends BaseAdapter
     private function assertSafeField(string $field): void
     {
         if ($field === '' || $field[0] === '$') {
-            throw new AdapterException('Nome campo non valido: ' . $field);
+            throw new AdapterException('Invalid field name: ' . $field);
         }
     }
 
@@ -174,7 +274,7 @@ class AdapterMongodb extends BaseAdapter
         }
         if ($operator === FilterOperator::in || $operator === FilterOperator::notIn) {
             if (!is_array($value)) {
-                throw new AdapterException('Il valore per gli operatori in/notIn deve essere un array.');
+                throw new AdapterException('The value of the in and notIn operators must be an array');
             }
             foreach ($value as $item) {
                 $this->assertAllowedFilterValue($item);
@@ -187,7 +287,7 @@ class AdapterMongodb extends BaseAdapter
     private function assertAllowedFilterValue(mixed $value): void
     {
         if ($value !== null && !is_scalar($value) && !($value instanceof ObjectId) && !($value instanceof \DateTimeInterface)) {
-            throw new AdapterException('Valore filtro non valido: sono ammessi solo scalari, null, date o ObjectId.');
+            throw new AdapterException('Invalid filter value: only scalars, null, dates and ObjectId are allowed');
         }
     }
 
@@ -210,7 +310,7 @@ class AdapterMongodb extends BaseAdapter
         try {
             return new ObjectId((string) $value);
         } catch (\Exception $e) {
-            throw new AdapterException('ObjectId non valido: ' . $value, $e->getCode(), $e);
+            throw new AdapterException('Invalid ObjectId: ' . $value, (int) $e->getCode(), $e);
         }
     }
 
@@ -224,51 +324,82 @@ class AdapterMongodb extends BaseAdapter
     }
 
     #[\Override]
-    public function find(string $collection, DocumentQuery $query): BaseResultSet
+    protected function findToDelegateAdapter(string $collection, DocumentQuery $query): BaseResultSet
     {
-        try {
-            $filter  = $this->compileQuery($query);
-            $options = [
-                'sort' => $this->compileSortOptions($query),
-                'typeMap' => ['root' => 'array', 'document' => 'array', 'array' => 'array'],
-            ];
+        return $this->runOperation('find', function () use ($collection, $query): BaseResultSet {
+            $filter = $this->compileQuery($query);
+            $options = ['sort' => $this->compileSortOptions($query), 'typeMap' => self::TYPE_MAP];
             if ($query->getLimit() !== null) {
                 $options['limit'] = $query->getLimit();
             }
             if ($query->getOffset() !== null) {
                 $options['skip'] = $query->getOffset();
             }
-
-            $cursor = $this->client
-                ->selectDatabase($this->databaseName)
-                ->selectCollection($collection)
-                ->find($filter, $options);
-
+            $this->logOperation($collection, 'find', [$filter], $this->buildFindModifiersForLog($query));
             $rows = [];
-            foreach ($cursor as $bsonDoc) {
-                $rows[] = $this->bsonToArray($bsonDoc);
+            foreach ($this->getCollection($collection)->find($filter, $this->buildOptions($options)) as $bsonDocument) {
+                $rows[] = $this->bsonToArray($bsonDocument);
             }
             return new ResultSetMongodb($rows);
-        } catch (AdapterException $e) {
-            throw $e;
-        } catch (\Exception $e) {
-            throw new AdapterException('Errore find MongoDB: ' . $e->getMessage(), $e->getCode(), $e);
-        }
+        });
+    }
+
+    #[\Override]
+    protected function distinctToDelegateAdapter(string $collection, string $field, DocumentQuery $query): array
+    {
+        $this->assertSafeField($field);
+        return $this->runOperation('distinct', function () use ($collection, $field, $query): array {
+            $filter = $this->compileQuery($query);
+            $this->logOperation($collection, 'distinct', [[$field], $filter]);
+            $values = $this->getCollection($collection)->distinct($field, $filter, $this->buildOptions(['typeMap' => self::TYPE_MAP]));
+            return array_map(fn(mixed $value): mixed => $this->convertBsonValue($value), $values);
+        });
+    }
+
+    #[\Override]
+    protected function aggregateToDelegateAdapter(string $collection, array $pipeline): array
+    {
+        return $this->runOperation('aggregate', function () use ($collection, $pipeline): array {
+            $this->logOperation($collection, 'aggregate', [$pipeline]);
+            $rows = [];
+            foreach ($this->getCollection($collection)->aggregate($this->toBsonValue($pipeline), $this->buildOptions(['typeMap' => self::TYPE_MAP])) as $bsonDocument) {
+                $rows[] = $this->bsonToArray($bsonDocument);
+            }
+            return $rows;
+        });
+    }
+
+    #[\Override]
+    protected function countToDelegateAdapter(string $collection, DocumentQuery $query): int
+    {
+        return $this->runOperation('count', function () use ($collection, $query): int {
+            $filter = $this->compileQuery($query);
+            $this->logOperation($collection, 'countDocuments', [$filter]);
+            return (int) $this->getCollection($collection)->countDocuments($filter, $this->buildOptions());
+        });
     }
 
     #[\Override]
     public function insert(string $collection, array $data): string
     {
-        try {
-            $result = $this->client
-                ->selectDatabase($this->databaseName)
-                ->selectCollection($collection)
-                ->insertOne($this->toBsonValue($data));
-
+        return $this->runOperation('insert', function () use ($collection, $data): string {
+            $this->logOperation($collection, 'insertOne', [$data]);
+            $result = $this->getCollection($collection)->insertOne($this->toBsonValue($data), $this->buildOptions());
             return (string) $result->getInsertedId();
-        } catch (\Exception $e) {
-            throw new AdapterException('Errore insert MongoDB: ' . $e->getMessage(), $e->getCode(), $e);
+        });
+    }
+
+    #[\Override]
+    public function insertMany(string $collection, array $documentsData): array
+    {
+        if (empty($documentsData)) {
+            return [];
         }
+        return $this->runOperation('insertMany', function () use ($collection, $documentsData): array {
+            $this->logOperation($collection, 'insertMany', [$documentsData]);
+            $result = $this->getCollection($collection)->insertMany(array_values($this->toBsonValue($documentsData)), $this->buildOptions());
+            return array_map(fn(mixed $id): string => (string) $id, array_values($result->getInsertedIds()));
+        });
     }
 
     #[\Override]
@@ -278,18 +409,32 @@ class AdapterMongodb extends BaseAdapter
         if (empty($operations)) {
             return;
         }
-        try {
-            $this->client
-                ->selectDatabase($this->databaseName)
-                ->selectCollection($collection)
-                ->updateOne(['_id' => new ObjectId($id)], $operations);
-        } catch (\Exception $e) {
-            throw new AdapterException('Errore update MongoDB: ' . $e->getMessage(), $e->getCode(), $e);
+        $objectId = $this->toObjectId($id);
+        $this->runOperation('update', function () use ($collection, $id, $objectId, $operations): void {
+            $this->logOperation($collection, 'updateOne', [['_id' => $id], $operations]);
+            $this->getCollection($collection)->updateOne(['_id' => $objectId], $operations, $this->buildOptions());
+        });
+    }
+
+    #[\Override]
+    protected function updateManyToDelegateAdapter(string $collection, DocumentQuery $query, array $data, array $removedFields): int
+    {
+        $operations = $this->buildUpdateOperations($data, $removedFields);
+        if (empty($operations)) {
+            return 0;
         }
+        return $this->runOperation('updateMany', function () use ($collection, $query, $operations): int {
+            $filter = $this->compileQuery($query);
+            $this->logOperation($collection, 'updateMany', [$filter, $operations]);
+            return (int) $this->getCollection($collection)->updateMany($filter, $operations, $this->buildOptions())->getModifiedCount();
+        });
     }
 
     private function buildUpdateOperations(array $data, array $removedFields): array
     {
+        foreach (array_merge(array_keys($data), $removedFields) as $field) {
+            $this->assertSafeField((string) $field);
+        }
         $operations = [];
         if (!empty($data)) {
             $operations['$set'] = $this->toBsonValue($data);
@@ -301,48 +446,129 @@ class AdapterMongodb extends BaseAdapter
     }
 
     #[\Override]
+    protected function updateArrayToDelegateAdapter(string $collection, string $id, ArrayOperation $operation, string $field, mixed $value): void
+    {
+        $this->assertSafeField($field);
+        $objectId = $this->toObjectId($id);
+        $operations = [$operation->getAdapterVersion(AdapterType::mongodb) => [$field => $this->toBsonValue($value)]];
+        $this->runOperation('updateArray', function () use ($collection, $id, $objectId, $operations): void {
+            $this->logOperation($collection, 'updateOne', [['_id' => $id], $operations]);
+            $this->getCollection($collection)->updateOne(['_id' => $objectId], $operations, $this->buildOptions());
+        });
+    }
+
+    #[\Override]
     public function delete(string $collection, string $id): void
     {
+        $objectId = $this->toObjectId($id);
+        $this->runOperation('delete', function () use ($collection, $id, $objectId): void {
+            $this->logOperation($collection, 'deleteOne', [['_id' => $id]]);
+            $this->getCollection($collection)->deleteOne(['_id' => $objectId], $this->buildOptions());
+        });
+    }
+
+    #[\Override]
+    protected function deleteManyToDelegateAdapter(string $collection, DocumentQuery $query): int
+    {
+        return $this->runOperation('deleteMany', function () use ($collection, $query): int {
+            $filter = $this->compileQuery($query);
+            $this->logOperation($collection, 'deleteMany', [$filter]);
+            return (int) $this->getCollection($collection)->deleteMany($filter, $this->buildOptions())->getDeletedCount();
+        });
+    }
+
+    #[\Override]
+    protected function createIndexToDelegateAdapter(string $collection, Index $index): string
+    {
+        foreach (array_keys($index->fields) as $field) {
+            $this->assertSafeField($field);
+        }
+        $keys = [];
+        foreach ($index->fields as $field => $direction) {
+            $keys[$field] = $index->text ? 'text' : $direction->value;
+        }
+        $options = ['name' => $index->name];
+        if ($index->unique) {
+            $options['unique'] = true;
+        }
+        if ($index->sparse) {
+            $options['sparse'] = true;
+        }
+        if ($index->expireAfterSeconds !== null) {
+            $options['expireAfterSeconds'] = $index->expireAfterSeconds;
+        }
+        return $this->runOperation('createIndex', function () use ($collection, $keys, $options): string {
+            $this->debugger->addQueryExecuted('db.' . $collection . '.createIndex(' . $this->encodeForLog($keys) . ', ' . $this->encodeForLog($options) . ')');
+            return $this->getCollection($collection)->createIndex($keys, $options);
+        });
+    }
+
+    #[\Override]
+    protected function dropIndexToDelegateAdapter(string $collection, string $indexName): void
+    {
+        $this->runOperation('dropIndex', function () use ($collection, $indexName): void {
+            $this->debugger->addQueryExecuted('db.' . $collection . '.dropIndex(' . $this->encodeForLog([$indexName]) . ')');
+            $this->getCollection($collection)->dropIndex($indexName);
+        });
+    }
+
+    #[\Override]
+    protected function listIndexesToDelegateAdapter(string $collection): array
+    {
+        return $this->runOperation('listIndexes', function () use ($collection): array {
+            $this->debugger->addQueryExecuted('db.' . $collection . '.getIndexes()');
+            $indexNames = [];
+            foreach ($this->getCollection($collection)->listIndexes() as $indexInfo) {
+                if ($indexInfo->getName() !== self::PRIMARY_INDEX_NAME) {
+                    $indexNames[] = $indexInfo->getName();
+                }
+            }
+            return $indexNames;
+        });
+    }
+
+    #[\Override]
+    protected function beginTransactionToDelegateAdapter(): bool
+    {
         try {
-            $this->client
-                ->selectDatabase($this->databaseName)
-                ->selectCollection($collection)
-                ->deleteOne(['_id' => new ObjectId($id)]);
+            $this->session = $this->client->startSession();
+            $this->session->startTransaction();
+            $this->debugger->addQueryExecuted('session.startTransaction()');
+            return true;
         } catch (\Exception $e) {
-            throw new AdapterException('Errore delete MongoDB: ' . $e->getMessage(), $e->getCode(), $e);
+            $this->recordError($e);
+            $this->session = null;
+            return false;
         }
     }
 
     #[\Override]
-    public function deleteMany(string $collection, DocumentQuery $query): int
+    protected function commitTransactionToDelegateAdapter(): bool
     {
-        try {
-            $filter = $this->compileQuery($query);
-            $result = $this->client
-                ->selectDatabase($this->databaseName)
-                ->selectCollection($collection)
-                ->deleteMany($filter);
-            return $result->getDeletedCount();
-        } catch (AdapterException $e) {
-            throw $e;
-        } catch (\Exception $e) {
-            throw new AdapterException('Errore deleteMany MongoDB: ' . $e->getMessage(), $e->getCode(), $e);
-        }
+        return $this->endTransaction('commitTransaction');
     }
 
     #[\Override]
-    public function count(string $collection, DocumentQuery $query): int
+    protected function rollbackTransactionToDelegateAdapter(): bool
     {
+        return $this->endTransaction('abortTransaction');
+    }
+
+    private function endTransaction(string $sessionMethod): bool
+    {
+        if ($this->session === null) {
+            return false;
+        }
         try {
-            $filter = $this->compileQuery($query);
-            return (int) $this->client
-                ->selectDatabase($this->databaseName)
-                ->selectCollection($collection)
-                ->countDocuments($filter);
-        } catch (AdapterException $e) {
-            throw $e;
+            $this->session->$sessionMethod();
+            $this->debugger->addQueryExecuted('session.' . $sessionMethod . '()');
+            return true;
         } catch (\Exception $e) {
-            throw new AdapterException('Errore count MongoDB: ' . $e->getMessage(), $e->getCode(), $e);
+            $this->recordError($e);
+            return false;
+        } finally {
+            $this->session->endSession();
+            $this->session = null;
         }
     }
 
@@ -353,17 +579,17 @@ class AdapterMongodb extends BaseAdapter
     }
 
     #[\Override]
-    public function getLastErrorCode(): int|string
+    public function getLastErrorCode(): string
     {
         return $this->lastErrorCode;
     }
 
-    private function bsonToArray(array $bsonDoc): array
+    private function bsonToArray(array $bsonDocument): array
     {
-        foreach ($bsonDoc as $key => $value) {
-            $bsonDoc[$key] = $this->convertBsonValue($value);
+        foreach ($bsonDocument as $key => $value) {
+            $bsonDocument[$key] = $this->convertBsonValue($value);
         }
-        return $bsonDoc;
+        return $bsonDocument;
     }
 
     private function convertBsonValue(mixed $value): mixed

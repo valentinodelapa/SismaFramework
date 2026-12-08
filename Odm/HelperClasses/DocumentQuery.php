@@ -39,6 +39,7 @@ class DocumentQuery
     private array $sort = [];
     private ?int $limitValue = null;
     private ?int $offsetValue = null;
+    private ?string $searchText = null;
 
     public function where(string $field, FilterOperator $operator, mixed $value = null): static
     {
@@ -58,6 +59,12 @@ class DocumentQuery
     {
         $this->conditions[] = ['type' => 'logical_separator', 'operator' => LogicalOperator::or];
         $this->conditions[] = $this->buildConditionNode($field, $operator, $value);
+        return $this;
+    }
+
+    public function search(string $text): static
+    {
+        $this->searchText = $text;
         return $this;
     }
 
@@ -82,6 +89,11 @@ class DocumentQuery
     public function getConditions(): array
     {
         return $this->conditions;
+    }
+
+    public function getSearch(): ?string
+    {
+        return $this->searchText;
     }
 
     public function getSort(): array

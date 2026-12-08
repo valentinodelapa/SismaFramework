@@ -27,9 +27,13 @@
 namespace SismaFramework\Odm\BaseClasses;
 
 use SismaFramework\Core\HelperClasses\Config;
+use SismaFramework\Odm\Enumerations\AdapterCapability;
 use SismaFramework\Odm\Enumerations\AdapterType;
-use SismaFramework\Odm\Exceptions\AdapterException;
+use SismaFramework\Odm\Enumerations\ArrayOperation;
+use SismaFramework\Odm\Enumerations\FilterOperator;
+use SismaFramework\Odm\Exceptions\UnsupportedOperationException;
 use SismaFramework\Odm\HelperClasses\DocumentQuery;
+use SismaFramework\Odm\HelperClasses\Index;
 
 /**
  * @author Valentino de Lapa
@@ -39,6 +43,7 @@ abstract class BaseAdapter
     protected static ?BaseAdapter $adapter = null;
     protected static mixed $connection = null;
     protected bool $isConnected = false;
+    private bool $inTransaction = false;
 
     public static function setDefault(BaseAdapter $adapter): void
     {
@@ -69,21 +74,171 @@ abstract class BaseAdapter
 
     abstract public function getAdapterType(): AdapterType;
 
-    abstract public function compileQuery(DocumentQuery $query): mixed;
+    abstract public function supports(AdapterCapability $capability): bool;
 
-    abstract public function find(string $collection, DocumentQuery $query): BaseResultSet;
+    final protected function assertSupports(AdapterCapability $capability): void
+    {
+        if (!$this->supports($capability)) {
+            throw new UnsupportedOperationException('The ' . $this->getAdapterType()->value . ' adapter does not support the capability: ' . $capability->name);
+        }
+    }
+
+    final protected function assertQuerySupported(DocumentQuery $query): void
+    {
+        if ($query->getSearch() !== null) {
+            $this->assertSupports(AdapterCapability::textSearch);
+        }
+        if ($query->getOffset() !== null) {
+            $this->assertSupports(AdapterCapability::offset);
+        }
+        foreach ($query->getConditions() as $node) {
+            if (($node['type'] === 'condition') && in_array($node['operator'], [FilterOperator::like, FilterOperator::notLike], true)) {
+                $this->assertSupports(AdapterCapability::patternMatching);
+            }
+        }
+    }
+
+    public function compileQuery(DocumentQuery $query): mixed
+    {
+        $this->assertQuerySupported($query);
+        return $this->compileQueryToDelegateAdapter($query);
+    }
+
+    abstract protected function compileQueryToDelegateAdapter(DocumentQuery $query): mixed;
+
+    public function find(string $collection, DocumentQuery $query): BaseResultSet
+    {
+        $this->assertQuerySupported($query);
+        return $this->findToDelegateAdapter($collection, $query);
+    }
+
+    abstract protected function findToDelegateAdapter(string $collection, DocumentQuery $query): BaseResultSet;
+
+    public function distinct(string $collection, string $field, DocumentQuery $query): array
+    {
+        $this->assertSupports(AdapterCapability::distinct);
+        $this->assertQuerySupported($query);
+        return $this->distinctToDelegateAdapter($collection, $field, $query);
+    }
+
+    abstract protected function distinctToDelegateAdapter(string $collection, string $field, DocumentQuery $query): array;
+
+    public function aggregate(string $collection, array $pipeline): array
+    {
+        $this->assertSupports(AdapterCapability::aggregation);
+        return $this->aggregateToDelegateAdapter($collection, $pipeline);
+    }
+
+    abstract protected function aggregateToDelegateAdapter(string $collection, array $pipeline): array;
+
+    public function count(string $collection, DocumentQuery $query): int
+    {
+        $this->assertQuerySupported($query);
+        return $this->countToDelegateAdapter($collection, $query);
+    }
+
+    abstract protected function countToDelegateAdapter(string $collection, DocumentQuery $query): int;
 
     abstract public function insert(string $collection, array $data): string;
 
+    abstract public function insertMany(string $collection, array $documentsData): array;
+
     abstract public function update(string $collection, string $id, array $data, array $removedFields = []): void;
+
+    public function updateMany(string $collection, DocumentQuery $query, array $data, array $removedFields = []): int
+    {
+        $this->assertQuerySupported($query);
+        return $this->updateManyToDelegateAdapter($collection, $query, $data, $removedFields);
+    }
+
+    abstract protected function updateManyToDelegateAdapter(string $collection, DocumentQuery $query, array $data, array $removedFields): int;
+
+    public function updateArray(string $collection, string $id, ArrayOperation $operation, string $field, mixed $value): void
+    {
+        $this->assertSupports(AdapterCapability::arrayOperations);
+        $this->updateArrayToDelegateAdapter($collection, $id, $operation, $field, $value);
+    }
+
+    abstract protected function updateArrayToDelegateAdapter(string $collection, string $id, ArrayOperation $operation, string $field, mixed $value): void;
 
     abstract public function delete(string $collection, string $id): void;
 
-    abstract public function deleteMany(string $collection, DocumentQuery $query): int;
+    public function deleteMany(string $collection, DocumentQuery $query): int
+    {
+        $this->assertQuerySupported($query);
+        return $this->deleteManyToDelegateAdapter($collection, $query);
+    }
 
-    abstract public function count(string $collection, DocumentQuery $query): int;
+    abstract protected function deleteManyToDelegateAdapter(string $collection, DocumentQuery $query): int;
+
+    public function createIndex(string $collection, Index $index): string
+    {
+        $this->assertSupports(AdapterCapability::indexes);
+        if ($index->text) {
+            $this->assertSupports(AdapterCapability::textSearch);
+        }
+        return $this->createIndexToDelegateAdapter($collection, $index);
+    }
+
+    abstract protected function createIndexToDelegateAdapter(string $collection, Index $index): string;
+
+    public function dropIndex(string $collection, string $indexName): void
+    {
+        $this->assertSupports(AdapterCapability::indexes);
+        $this->dropIndexToDelegateAdapter($collection, $indexName);
+    }
+
+    abstract protected function dropIndexToDelegateAdapter(string $collection, string $indexName): void;
+
+    public function listIndexes(string $collection): array
+    {
+        $this->assertSupports(AdapterCapability::indexes);
+        return $this->listIndexesToDelegateAdapter($collection);
+    }
+
+    abstract protected function listIndexesToDelegateAdapter(string $collection): array;
+
+    public function isInTransaction(): bool
+    {
+        return $this->inTransaction;
+    }
+
+    public function beginTransaction(): bool
+    {
+        $this->assertSupports(AdapterCapability::transactions);
+        $this->ensureConnected();
+        if ($this->inTransaction === false && $this->beginTransactionToDelegateAdapter()) {
+            $this->inTransaction = true;
+            return true;
+        }
+        return false;
+    }
+
+    abstract protected function beginTransactionToDelegateAdapter(): bool;
+
+    public function commitTransaction(): bool
+    {
+        if ($this->inTransaction === false) {
+            return false;
+        }
+        $this->inTransaction = false;
+        return $this->commitTransactionToDelegateAdapter();
+    }
+
+    abstract protected function commitTransactionToDelegateAdapter(): bool;
+
+    public function rollbackTransaction(): bool
+    {
+        if ($this->inTransaction === false) {
+            return false;
+        }
+        $this->inTransaction = false;
+        return $this->rollbackTransactionToDelegateAdapter();
+    }
+
+    abstract protected function rollbackTransactionToDelegateAdapter(): bool;
 
     abstract public function getLastErrorMsg(): string;
 
-    abstract public function getLastErrorCode(): int|string;
+    abstract public function getLastErrorCode(): string;
 }

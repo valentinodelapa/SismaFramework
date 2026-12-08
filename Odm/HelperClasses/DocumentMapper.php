@@ -29,6 +29,8 @@ namespace SismaFramework\Odm\HelperClasses;
 use SismaFramework\Core\HelperClasses\Config;
 use SismaFramework\Odm\BaseClasses\BaseAdapter;
 use SismaFramework\Odm\BaseClasses\BaseDocument;
+use SismaFramework\Odm\Enumerations\AdapterCapability;
+use SismaFramework\Odm\Enumerations\ArrayOperation;
 use SismaFramework\Odm\Exceptions\DocumentMapperException;
 use SismaFramework\Orm\CustomTypes\SismaCollection;
 
@@ -51,26 +53,61 @@ class DocumentMapper
         return $this->adapter ??= BaseAdapter::getDefault();
     }
 
+    public function supports(AdapterCapability $capability): bool
+    {
+        return $this->getAdapter()->supports($capability);
+    }
+
     public function save(BaseDocument $document): void
     {
         if (!$document->modified) {
             return;
         }
-
         $this->getAdapter()->ensureConnected();
-        $collection = $document->getCollectionName();
-        $data = ValueNormalizer::normalize($document->toArray());
-
-        if (isset($data['_id']) && $data['_id'] !== null && $data['_id'] !== '') {
-            $id = (string) $data['_id'];
-            unset($data['_id']);
-            $this->getAdapter()->update($collection, $id, $data, $document->getRemovedFields());
+        $data = $this->extractData($document);
+        if ($this->hasId($document)) {
+            $this->getAdapter()->update($document->getCollectionName(), (string) $document->_id, $data, $document->getRemovedFields());
         } else {
-            unset($data['_id']);
-            $newId = $this->getAdapter()->insert($collection, $data);
-            $document->_id = $newId;
+            $document->_id = $this->getAdapter()->insert($document->getCollectionName(), $data);
         }
+        $this->markAsPersisted($document);
+    }
 
+    public function saveCollection(iterable $documents): void
+    {
+        $newDocumentsByCollection = [];
+        foreach ($documents as $document) {
+            if ($this->hasId($document)) {
+                $this->save($document);
+            } elseif ($document->modified) {
+                $newDocumentsByCollection[$document->getCollectionName()][] = $document;
+            }
+        }
+        foreach ($newDocumentsByCollection as $collection => $newDocuments) {
+            $this->getAdapter()->ensureConnected();
+            $documentsData = array_map(fn(BaseDocument $document): array => $this->extractData($document), $newDocuments);
+            $insertedIds = $this->getAdapter()->insertMany($collection, $documentsData);
+            foreach ($newDocuments as $index => $document) {
+                $document->_id = $insertedIds[$index];
+                $this->markAsPersisted($document);
+            }
+        }
+    }
+
+    private function hasId(BaseDocument $document): bool
+    {
+        return $document->_id !== null && $document->_id !== '';
+    }
+
+    private function extractData(BaseDocument $document): array
+    {
+        $data = ValueNormalizer::normalize($document->toArray());
+        unset($data['_id']);
+        return $data;
+    }
+
+    private function markAsPersisted(BaseDocument $document): void
+    {
         $document->clearRemovedFields();
         $document->modified = false;
         if ($this->config->odmCache) {
@@ -78,19 +115,56 @@ class DocumentMapper
         }
     }
 
-    public function delete(BaseDocument $document): void
+    public function updateArray(BaseDocument $document, ArrayOperation $operation, string $field, mixed $value): void
+    {
+        if (!$this->hasId($document)) {
+            throw new DocumentMapperException('Cannot update an array field of a document without an ID.');
+        }
+        $this->getAdapter()->ensureConnected();
+        $this->getAdapter()->updateArray($document->getCollectionName(), (string) $document->_id, $operation, $field, ValueNormalizer::normalize($value));
+        $wasModified = $document->modified;
+        $document->$field = $this->applyArrayOperation(is_array($document->$field) ? $document->$field : [], $operation, $value);
+        $document->modified = $wasModified;
+    }
+
+    private function applyArrayOperation(array $items, ArrayOperation $operation, mixed $value): array
+    {
+        $normalizedValue = ValueNormalizer::normalize($value);
+        $matchesValue = fn(mixed $item): bool => $this->areEquivalent(ValueNormalizer::normalize($item), $normalizedValue);
+        return match ($operation) {
+            ArrayOperation::push => [...$items, $value],
+            ArrayOperation::addToSet => empty(array_filter($items, $matchesValue)) ? [...$items, $value] : $items,
+            ArrayOperation::pull => array_values(array_filter($items, fn(mixed $item): bool => !$matchesValue($item))),
+        };
+    }
+
+    private function areEquivalent(mixed $first, mixed $second): bool
+    {
+        if (is_object($first) && is_object($second)) {
+            return $first == $second;
+        }
+        return $first === $second;
+    }
+
+    public function updateBatch(string $documentClass, DocumentQuery $query, array $values, array $removedFields = []): int
     {
         $this->getAdapter()->ensureConnected();
-        $id = $document->_id;
-        if ($id === null || $id === '') {
+        $prototype = new $documentClass();
+        $modifiedCount = $this->getAdapter()->updateMany($prototype->getCollectionName(), $query, ValueNormalizer::normalize($values), $removedFields);
+        $this->clearCache();
+        return $modifiedCount;
+    }
+
+    public function delete(BaseDocument $document): void
+    {
+        if (!$this->hasId($document)) {
             throw new DocumentMapperException('Cannot delete a document without an ID.');
         }
-        $this->getAdapter()->delete($document->getCollectionName(), (string) $id);
+        $this->getAdapter()->ensureConnected();
+        $this->getAdapter()->delete($document->getCollectionName(), (string) $document->_id);
         $document->_id = null;
         $document->modified = false;
-        if ($this->config->odmCache) {
-            Cache::clearDocumentCache();
-        }
+        $this->clearCache();
     }
 
     public function deleteBatch(string $documentClass, DocumentQuery $query): int
@@ -98,9 +172,7 @@ class DocumentMapper
         $this->getAdapter()->ensureConnected();
         $prototype = new $documentClass();
         $deletedCount = $this->getAdapter()->deleteMany($prototype->getCollectionName(), $query);
-        if ($this->config->odmCache) {
-            Cache::clearDocumentCache();
-        }
+        $this->clearCache();
         return $deletedCount;
     }
 
@@ -131,5 +203,83 @@ class DocumentMapper
         $this->getAdapter()->ensureConnected();
         $prototype = new $documentClass();
         return $this->getAdapter()->count($prototype->getCollectionName(), $query);
+    }
+
+    public function distinct(string $documentClass, string $field, DocumentQuery $query = new DocumentQuery()): array
+    {
+        $this->getAdapter()->ensureConnected();
+        $prototype = new $documentClass();
+        $values = $this->getAdapter()->distinct($prototype->getCollectionName(), $field, $query);
+        $fieldType = $prototype->getFieldType($field);
+        if ($fieldType === null) {
+            return $values;
+        }
+        $elementType = FieldTypeConverter::getElementType($fieldType);
+        return array_map(fn(mixed $value): mixed => FieldTypeConverter::convert($elementType, $value, false), $values);
+    }
+
+    public function aggregate(string $documentClass, array $pipeline): array
+    {
+        $this->getAdapter()->ensureConnected();
+        $prototype = new $documentClass();
+        return $this->getAdapter()->aggregate($prototype->getCollectionName(), ValueNormalizer::normalize($pipeline));
+    }
+
+    public function synchronizeIndexes(string $documentClass, bool $dropUndeclared = false): array
+    {
+        $this->getAdapter()->ensureConnected();
+        $prototype = new $documentClass();
+        $collection = $prototype->getCollectionName();
+        $existingIndexNames = $this->getAdapter()->listIndexes($collection);
+        $declaredIndexNames = [];
+        $result = ['created' => [], 'dropped' => [], 'undeclared' => []];
+        foreach ($prototype->getIndexes() as $index) {
+            if (!($index instanceof Index)) {
+                throw new DocumentMapperException('The indexes of ' . $documentClass . ' must be instances of ' . Index::class);
+            }
+            $declaredIndexNames[] = $index->name;
+            if (!in_array($index->name, $existingIndexNames, true)) {
+                $result['created'][] = $this->getAdapter()->createIndex($collection, $index);
+            }
+        }
+        foreach (array_diff($existingIndexNames, $declaredIndexNames) as $undeclaredIndexName) {
+            if ($dropUndeclared) {
+                $this->getAdapter()->dropIndex($collection, $undeclaredIndexName);
+                $result['dropped'][] = $undeclaredIndexName;
+            } else {
+                $result['undeclared'][] = $undeclaredIndexName;
+            }
+        }
+        return $result;
+    }
+
+    public function startTransaction(): bool
+    {
+        return $this->getAdapter()->beginTransaction();
+    }
+
+    public function commitTransaction(bool $checkAnnidation = true): void
+    {
+        if ($checkAnnidation && $this->getAdapter()->isInTransaction()) {
+            if ($this->getAdapter()->commitTransaction() === false) {
+                $this->clearCache();
+                throw new DocumentMapperException('Unable to commit the transaction: ' . $this->getAdapter()->getLastErrorMsg());
+            }
+        }
+    }
+
+    public function rollbackTransaction(): void
+    {
+        if ($this->getAdapter()->isInTransaction()) {
+            $this->getAdapter()->rollbackTransaction();
+            $this->clearCache();
+        }
+    }
+
+    private function clearCache(): void
+    {
+        if ($this->config->odmCache) {
+            Cache::clearDocumentCache();
+        }
     }
 }

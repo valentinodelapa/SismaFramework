@@ -27,6 +27,8 @@
 namespace SismaFramework\Odm\BaseClasses;
 
 use SismaFramework\Core\HelperClasses\Config;
+use SismaFramework\Odm\Enumerations\AdapterCapability;
+use SismaFramework\Odm\Enumerations\ArrayOperation;
 use SismaFramework\Odm\Enumerations\FilterOperator;
 use SismaFramework\Odm\Enumerations\Indexing;
 use SismaFramework\Odm\Exceptions\DocumentMapperException;
@@ -50,6 +52,11 @@ abstract class BaseModel
     }
 
     abstract public function getDocumentName(): string;
+
+    public function supports(AdapterCapability $capability): bool
+    {
+        return $this->documentMapper->supports($capability);
+    }
 
     public function getDocumentCollection(
         ?DocumentQuery $query = null,
@@ -89,6 +96,31 @@ abstract class BaseModel
     public function save(BaseDocument $document): void
     {
         $this->documentMapper->save($document);
+    }
+
+    public function saveCollection(iterable $documents): void
+    {
+        $this->documentMapper->saveCollection($documents);
+    }
+
+    public function updateDocumentCollection(DocumentQuery $query, array $values, array $removedFields = []): int
+    {
+        return $this->documentMapper->updateBatch($this->getDocumentName(), $query, $values, $removedFields);
+    }
+
+    public function updateArray(BaseDocument $document, ArrayOperation $operation, string $field, mixed $value): void
+    {
+        $this->documentMapper->updateArray($document, $operation, $field, $value);
+    }
+
+    public function getDistinctValues(string $field, ?DocumentQuery $query = null): array
+    {
+        return $this->documentMapper->distinct($this->getDocumentName(), $field, $query ?? new DocumentQuery());
+    }
+
+    public function aggregate(array $pipeline): array
+    {
+        return $this->documentMapper->aggregate($this->getDocumentName(), $pipeline);
     }
 
     public function deleteDocumentById(string $id): void

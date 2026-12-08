@@ -26,6 +26,8 @@
 
 namespace SismaFramework\Odm\BaseClasses;
 
+use SismaFramework\Odm\HelperClasses\FieldTypeConverter;
+
 /**
  * @author Valentino de Lapa
  */
@@ -34,6 +36,7 @@ abstract class BaseDocument
     public bool $modified = false;
     private array $data = [];
     private array $removedFields = [];
+    private static array $fieldTypes = [];
 
     public function __construct()
     {
@@ -43,6 +46,9 @@ abstract class BaseDocument
 
     public function hydrate(array $data): void
     {
+        foreach ($data as $name => $value) {
+            $data[$name] = $this->convertToFieldType($name, $value, false);
+        }
         $this->data = $data;
         $this->removedFields = [];
         $this->modified = false;
@@ -50,11 +56,15 @@ abstract class BaseDocument
 
     public function __get(string $name): mixed
     {
+        if (isset($this->data[$name])) {
+            $this->data[$name] = $this->convertToFieldType($name, $this->data[$name], true);
+        }
         return $this->data[$name] ?? null;
     }
 
     public function __set(string $name, mixed $value): void
     {
+        $value = $this->convertToFieldType($name, $value, false);
         if (!array_key_exists($name, $this->data) || $this->data[$name] !== $value) {
             $this->modified = true;
         }
@@ -89,6 +99,28 @@ abstract class BaseDocument
     public function clearRemovedFields(): void
     {
         $this->removedFields = [];
+    }
+
+    public function getFieldType(string $name): string|array|null
+    {
+        self::$fieldTypes[static::class] ??= $this->getFieldTypes();
+        return self::$fieldTypes[static::class][$name] ?? null;
+    }
+
+    private function convertToFieldType(string $name, mixed $value, bool $resolveReferences): mixed
+    {
+        $fieldType = $this->getFieldType($name);
+        return $fieldType === null ? $value : FieldTypeConverter::convert($fieldType, $value, $resolveReferences);
+    }
+
+    protected function getFieldTypes(): array
+    {
+        return [];
+    }
+
+    public function getIndexes(): array
+    {
+        return [];
     }
 
     abstract public function getCollectionName(): string;

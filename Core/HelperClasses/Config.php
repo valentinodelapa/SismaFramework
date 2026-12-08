@@ -197,8 +197,10 @@ class Config
     protected readonly string $odmDatabasePassword;
     protected readonly string $odmDatabasePort;
     protected readonly string $odmDatabaseUsername;
+    protected readonly string $odmDatabaseUri;
 
     /* Documents Constant */
+    protected readonly string $documentPath;
     protected readonly string $documentNamespace;
 
     /* Document Models Constant */

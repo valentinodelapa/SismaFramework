@@ -44,6 +44,8 @@ class ValueNormalizer
     {
         if (is_array($value)) {
             return array_map(fn(mixed $item): mixed => self::normalize($item), $value);
+        } elseif ($value instanceof SismaJson) {
+            return self::normalize($value->toArray());
         } elseif (self::requiresUnparsing($value)) {
             return Parser::unparseValue($value);
         } else {
@@ -56,7 +58,6 @@ class ValueNormalizer
         return $value instanceof BaseEntity ||
                 $value instanceof BaseDocument ||
                 $value instanceof \UnitEnum ||
-                $value instanceof SismaTime ||
-                $value instanceof SismaJson;
+                $value instanceof SismaTime;
     }
 }

@@ -29,6 +29,8 @@ namespace SismaFramework\Tests\Odm\BaseClasses;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use SismaFramework\Core\HelperClasses\Config;
+use SismaFramework\Odm\Enumerations\AdapterCapability;
+use SismaFramework\Odm\Enumerations\ArrayOperation;
 use SismaFramework\Odm\Enumerations\FilterOperator;
 use SismaFramework\Odm\Enumerations\Indexing;
 use SismaFramework\Odm\Exceptions\DocumentMapperException;
@@ -297,5 +299,71 @@ class BaseModelTest extends TestCase
         $this->expectException(DocumentMapperException::class);
 
         $this->model->findByStatusAndCount('draft');
+    }
+
+    public function testSupportsDelegatesToMapper(): void
+    {
+        $this->mapperMock->expects($this->once())
+            ->method('supports')
+            ->with(AdapterCapability::textSearch)
+            ->willReturn(false);
+
+        $this->assertFalse($this->model->supports(AdapterCapability::textSearch));
+    }
+
+    public function testSaveCollectionDelegatesToMapper(): void
+    {
+        $documents = [new SampleDocument(), new SampleDocument()];
+
+        $this->mapperMock->expects($this->once())
+            ->method('saveCollection')
+            ->with($documents);
+
+        $this->model->saveCollection($documents);
+    }
+
+    public function testUpdateDocumentCollectionDelegatesToMapper(): void
+    {
+        $query = (new DocumentQuery())->where('status', FilterOperator::equal, 'draft');
+
+        $this->mapperMock->expects($this->once())
+            ->method('updateBatch')
+            ->with(SampleDocument::class, $query, ['status' => 'archived'], ['obsolete'])
+            ->willReturn(2);
+
+        $this->assertSame(2, $this->model->updateDocumentCollection($query, ['status' => 'archived'], ['obsolete']));
+    }
+
+    public function testUpdateArrayDelegatesToMapper(): void
+    {
+        $document = new SampleDocument();
+
+        $this->mapperMock->expects($this->once())
+            ->method('updateArray')
+            ->with($document, ArrayOperation::push, 'tags', 'php');
+
+        $this->model->updateArray($document, ArrayOperation::push, 'tags', 'php');
+    }
+
+    public function testGetDistinctValuesDelegatesToMapper(): void
+    {
+        $this->mapperMock->expects($this->once())
+            ->method('distinct')
+            ->with(SampleDocument::class, 'status', $this->isInstanceOf(DocumentQuery::class))
+            ->willReturn(['draft']);
+
+        $this->assertSame(['draft'], $this->model->getDistinctValues('status'));
+    }
+
+    public function testAggregateDelegatesToMapper(): void
+    {
+        $pipeline = [['$group' => ['_id' => '$status']]];
+
+        $this->mapperMock->expects($this->once())
+            ->method('aggregate')
+            ->with(SampleDocument::class, $pipeline)
+            ->willReturn([['_id' => 'draft']]);
+
+        $this->assertSame([['_id' => 'draft']], $this->model->aggregate($pipeline));
     }
 }

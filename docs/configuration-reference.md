@@ -187,6 +187,7 @@ define(__NAMESPACE__ . '\ODM_DATABASE_NAME', getenv('ODM_DATABASE_NAME') ?: '');
 define(__NAMESPACE__ . '\ODM_DATABASE_USERNAME', getenv('ODM_DATABASE_USERNAME') ?: '');
 define(__NAMESPACE__ . '\ODM_DATABASE_PASSWORD', getenv('ODM_DATABASE_PASSWORD') ?: '');
 define(__NAMESPACE__ . '\ODM_DATABASE_PORT', getenv('ODM_DATABASE_PORT') ?: '');
+define(__NAMESPACE__ . '\ODM_DATABASE_URI', getenv('ODM_DATABASE_URI') ?: '');
 ```
 
 | Costante | Descrizione | Esempio |
@@ -196,7 +197,24 @@ define(__NAMESPACE__ . '\ODM_DATABASE_PORT', getenv('ODM_DATABASE_PORT') ?: '');
 | `ODM_DATABASE_NAME` | Nome del database documentale | `'my_app_documents'` |
 | `ODM_DATABASE_USERNAME` | Username per connessione | `'db_user'` |
 | `ODM_DATABASE_PASSWORD` | Password per connessione | `'secure_password'` |
-| `ODM_DATABASE_PORT` | Porta del database documentale | `'27017'` (MongoDB) |
+| `ODM_DATABASE_PORT` | Porta del database documentale; vuota per usare quella predefinita | `'27017'` (MongoDB) |
+| `ODM_DATABASE_URI` | URI di connessione completo; se valorizzato sostituisce host, porta, username e password | `'mongodb+srv://user:pass@cluster.example.net/?retryWrites=true'` |
+
+Con `ODM_DATABASE_URI` vuota, l'URI viene costruito da host e porta, con le credenziali solo se `ODM_DATABASE_USERNAME` è valorizzata: un MongoDB senza autenticazione si configura indicando solo host e nome del database. `ODM_DATABASE_URI` serve per gli URI `mongodb+srv://` dei servizi gestiti e per le opzioni di connessione (`replicaSet`, `authSource`, `tls`, ...). `ODM_DATABASE_NAME` è obbligatoria in entrambi i casi.
+
+Il percorso dei documenti all'interno di ogni modulo e i namespace di documenti e modelli seguono le convenzioni dell'ORM:
+
+```php
+const DOCUMENT_PATH = APPLICATION_PATH . "Documents" . DIRECTORY_SEPARATOR;
+const DOCUMENT_NAMESPACE = APPLICATION_NAMESPACE . "Documents\\";
+const DOCUMENT_MODEL_NAMESPACE = APPLICATION_NAMESPACE . "DocumentModels\\";
+```
+
+| Costante | Descrizione |
+|----------|-------------|
+| `DOCUMENT_PATH` | Cartella dei documenti in ogni modulo, usata da `sisma odm-indexes` per trovare gli indici da creare |
+| `DOCUMENT_NAMESPACE` | Namespace dei documenti, relativo al modulo |
+| `DOCUMENT_MODEL_NAMESPACE` | Namespace dei modelli dei documenti, usato per caricare i riferimenti tra documenti |
 
 ORM e ODM sono **completamente indipendenti**: un progetto può usare solo l'uno, solo l'altro, o entrambi insieme. Per i dettagli su documenti, modelli e query builder dell'ODM vedi la guida [ODM](odm.md).
 

@@ -72,6 +72,10 @@
                 
             </li>
                     <li>
+                <a href="namespaces/sismaframework-odm.html" class="">Odm</a>
+                
+            </li>
+                    <li>
                 <a href="namespaces/sismaframework-orm.html" class="">Orm</a>
                 
             </li>
@@ -138,7 +142,7 @@
         <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">75</span>
+    <span class="phpdocumentor-element-found-in__line">87</span>
 
     </aside>
 
@@ -263,7 +267,13 @@
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -property -protected">
-    <a class="" href="classes/SismaFramework-Orm-HelperClasses-Query.html#property_tableName">$tableName</a>
+    <a class="" href="classes/SismaFramework-Orm-HelperClasses-Query.html#property_tableReference">$tableReference</a>
+    <span>
+                        &nbsp;: string            </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -property -protected">
+    <a class="" href="classes/SismaFramework-Orm-HelperClasses-Query.html#property_tableReferenceName">$tableReferenceName</a>
     <span>
                         &nbsp;: string            </span>
 </dt>
@@ -349,6 +359,12 @@
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendExistsCondition">appendExistsCondition()</a>
+    <span>
+                                &nbsp;: self    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendFulltextCondition">appendFulltextCondition()</a>
     <span>
                                 &nbsp;: self    </span>
@@ -362,6 +378,12 @@
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendJoinOnForeignKey">appendJoinOnForeignKey()</a>
+    <span>
+                                &nbsp;: self    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendJoinOnSubquery">appendJoinOnSubquery()</a>
     <span>
                                 &nbsp;: self    </span>
 </dt>
@@ -607,9 +629,27 @@
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_escapeConditionValue">escapeConditionValue()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_initializeColumn">initializeColumn()</a>
     <span>
                                 &nbsp;: void    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_qualifyColumn">qualifyColumn()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_qualifyColumnForCurrentCondition">qualifyColumnForCurrentCondition()</a>
+    <span>
+                                &nbsp;: string    </span>
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
@@ -648,7 +688,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">95</span>
+    <span class="phpdocumentor-element-found-in__line">108</span>
 
     </aside>
 
@@ -685,7 +725,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">92</span>
+    <span class="phpdocumentor-element-found-in__line">105</span>
 
     </aside>
 
@@ -722,7 +762,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">81</span>
+    <span class="phpdocumentor-element-found-in__line">94</span>
 
     </aside>
 
@@ -759,7 +799,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">93</span>
+    <span class="phpdocumentor-element-found-in__line">106</span>
 
     </aside>
 
@@ -796,7 +836,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">80</span>
+    <span class="phpdocumentor-element-found-in__line">93</span>
 
     </aside>
 
@@ -833,7 +873,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">86</span>
+    <span class="phpdocumentor-element-found-in__line">99</span>
 
     </aside>
 
@@ -870,7 +910,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">87</span>
+    <span class="phpdocumentor-element-found-in__line">100</span>
 
     </aside>
 
@@ -907,7 +947,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">94</span>
+    <span class="phpdocumentor-element-found-in__line">107</span>
 
     </aside>
 
@@ -944,7 +984,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">89</span>
+    <span class="phpdocumentor-element-found-in__line">102</span>
 
     </aside>
 
@@ -981,7 +1021,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">85</span>
+    <span class="phpdocumentor-element-found-in__line">98</span>
 
     </aside>
 
@@ -1018,7 +1058,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">84</span>
+    <span class="phpdocumentor-element-found-in__line">97</span>
 
     </aside>
 
@@ -1055,7 +1095,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">88</span>
+    <span class="phpdocumentor-element-found-in__line">101</span>
 
     </aside>
 
@@ -1092,7 +1132,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">79</span>
+    <span class="phpdocumentor-element-found-in__line">92</span>
 
     </aside>
 
@@ -1119,9 +1159,9 @@
             -protected
                                                                     "
 >
-    <h4 class="phpdocumentor-element__name" id="property_tableName">
-        $tableName
-        <a href="classes/SismaFramework-Orm-HelperClasses-Query.html#property_tableName" class="headerlink"><i class="fas fa-link"></i></a>
+    <h4 class="phpdocumentor-element__name" id="property_tableReference">
+        $tableReference
+        <a href="classes/SismaFramework-Orm-HelperClasses-Query.html#property_tableReference" class="headerlink"><i class="fas fa-link"></i></a>
 
         <span class="phpdocumentor-element__modifiers">
                                             </span>
@@ -1129,7 +1169,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">78</span>
+    <span class="phpdocumentor-element-found-in__line">90</span>
 
     </aside>
 
@@ -1138,7 +1178,44 @@
     <code class="phpdocumentor-code phpdocumentor-signature ">
         <span class="phpdocumentor-signature__visibility">protected</span>
             <span class="phpdocumentor-signature__type">string</span>
-    <span class="phpdocumentor-signature__name">$tableName</span>
+    <span class="phpdocumentor-signature__name">$tableReference</span>
+     = <span class="phpdocumentor-signature__default-value">&#039;&#039;</span></code>
+
+    
+    
+    
+
+        
+        
+
+</article>
+                    <article
+        class="
+            phpdocumentor-element
+            -property
+            -protected
+                                                                    "
+>
+    <h4 class="phpdocumentor-element__name" id="property_tableReferenceName">
+        $tableReferenceName
+        <a href="classes/SismaFramework-Orm-HelperClasses-Query.html#property_tableReferenceName" class="headerlink"><i class="fas fa-link"></i></a>
+
+        <span class="phpdocumentor-element__modifiers">
+                                            </span>
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">91</span>
+
+    </aside>
+
+    
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+        <span class="phpdocumentor-signature__visibility">protected</span>
+            <span class="phpdocumentor-signature__type">string</span>
+    <span class="phpdocumentor-signature__name">$tableReferenceName</span>
      = <span class="phpdocumentor-signature__default-value">&#039;&#039;</span></code>
 
     
@@ -1166,7 +1243,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">91</span>
+    <span class="phpdocumentor-element-found-in__line">104</span>
 
     </aside>
 
@@ -1203,7 +1280,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">82</span>
+    <span class="phpdocumentor-element-found-in__line">95</span>
 
     </aside>
 
@@ -1240,7 +1317,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">90</span>
+    <span class="phpdocumentor-element-found-in__line">103</span>
 
     </aside>
 
@@ -1277,7 +1354,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">83</span>
+    <span class="phpdocumentor-element-found-in__line">96</span>
 
     </aside>
 
@@ -1314,7 +1391,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">96</span>
+    <span class="phpdocumentor-element-found-in__line">109</span>
 
     </aside>
 
@@ -1356,7 +1433,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">98</span>
+    <span class="phpdocumentor-element-found-in__line">111</span>
 
     </aside>
 
@@ -1400,7 +1477,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">457</span>
+    <span class="phpdocumentor-element-found-in__line">506</span>
 
     </aside>
 
@@ -1438,7 +1515,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">446</span>
+    <span class="phpdocumentor-element-found-in__line">495</span>
 
     </aside>
 
@@ -1476,7 +1553,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">173</span>
+    <span class="phpdocumentor-element-found-in__line">186</span>
 
     </aside>
 
@@ -1524,7 +1601,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">220</span>
+    <span class="phpdocumentor-element-found-in__line">233</span>
 
     </aside>
 
@@ -1586,14 +1663,14 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">358</span>
+    <span class="phpdocumentor-element-found-in__line">387</span>
 
     </aside>
 
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">public</span>
-                <span class="phpdocumentor-signature__reference-operator">&amp;</span>    <span class="phpdocumentor-signature__name">appendCondition</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$column</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type"><a href="classes/SismaFramework-Orm-Enumerations-ComparisonOperator.html"><abbr title="\SismaFramework\Orm\Enumerations\ComparisonOperator">ComparisonOperator</abbr></a>&nbsp;</span><span class="phpdocumentor-signature__argument__name">$operator</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type"><a href="classes/SismaFramework-Orm-Enumerations-Placeholder.html"><abbr title="\SismaFramework\Orm\Enumerations\Placeholder">Placeholder</abbr></a>|string|array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$value</span><span> = </span><span class="phpdocumentor-signature__argument__default-value"><a href="classes/SismaFramework-Orm-Enumerations-Placeholder.html#enumcase_placeholder"><abbr title="\SismaFramework\Orm\Enumerations\Placeholder::placeholder">Placeholder::placeholder</abbr></a></span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">bool&nbsp;</span><span class="phpdocumentor-signature__argument__name">$foreignKey</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">false</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">self</span></code>
+                <span class="phpdocumentor-signature__reference-operator">&amp;</span>    <span class="phpdocumentor-signature__name">appendCondition</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$column</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type"><a href="classes/SismaFramework-Orm-Enumerations-ComparisonOperator.html"><abbr title="\SismaFramework\Orm\Enumerations\ComparisonOperator">ComparisonOperator</abbr></a>&nbsp;</span><span class="phpdocumentor-signature__argument__name">$operator</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type"><a href="classes/SismaFramework-Orm-Enumerations-Placeholder.html"><abbr title="\SismaFramework\Orm\Enumerations\Placeholder">Placeholder</abbr></a>|<a href="classes/SismaFramework-Orm-HelperClasses-Query.html"><abbr title="\SismaFramework\Orm\HelperClasses\Query">Query</abbr></a>|string|array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$value</span><span> = </span><span class="phpdocumentor-signature__argument__default-value"><a href="classes/SismaFramework-Orm-Enumerations-Placeholder.html#enumcase_placeholder"><abbr title="\SismaFramework\Orm\Enumerations\Placeholder::placeholder">Placeholder::placeholder</abbr></a></span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">bool&nbsp;</span><span class="phpdocumentor-signature__argument__name">$foreignKey</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">false</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">self</span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
@@ -1617,7 +1694,7 @@
             </dd>
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-argument-list__argument__name">$value</span>
-                : <span class="phpdocumentor-argument-list__argument__type"><a href="classes/SismaFramework-Orm-Enumerations-Placeholder.html"><abbr title="\SismaFramework\Orm\Enumerations\Placeholder">Placeholder</abbr></a>|string|array&lt;string|int, mixed&gt;</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><a href="classes/SismaFramework-Orm-Enumerations-Placeholder.html"><abbr title="\SismaFramework\Orm\Enumerations\Placeholder">Placeholder</abbr></a>|<a href="classes/SismaFramework-Orm-HelperClasses-Query.html"><abbr title="\SismaFramework\Orm\HelperClasses\Query">Query</abbr></a>|string|array&lt;string|int, mixed&gt;</span>
                  = <span class="phpdocumentor-argument-list__argument__default-value"><a href="classes/SismaFramework-Orm-Enumerations-Placeholder.html#enumcase_placeholder"><abbr title="\SismaFramework\Orm\Enumerations\Placeholder::placeholder">Placeholder::placeholder</abbr></a></span>            </dt>
             <dd class="phpdocumentor-argument-list__definition">
                 
@@ -1655,7 +1732,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">371</span>
+    <span class="phpdocumentor-element-found-in__line">424</span>
 
     </aside>
 
@@ -1716,6 +1793,54 @@
             -public
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_appendExistsCondition">
+        appendExistsCondition()
+        <a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendExistsCondition" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">404</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+                <span class="phpdocumentor-signature__reference-operator">&amp;</span>    <span class="phpdocumentor-signature__name">appendExistsCondition</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type"><a href="classes/SismaFramework-Orm-HelperClasses-Query.html"><abbr title="\SismaFramework\Orm\HelperClasses\Query">Query</abbr></a>&nbsp;</span><span class="phpdocumentor-signature__argument__name">$subquery</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">self</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$subquery</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><a href="classes/SismaFramework-Orm-HelperClasses-Query.html"><abbr title="\SismaFramework\Orm\HelperClasses\Query">Query</abbr></a></span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">self</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_appendFulltextCondition">
         appendFulltextCondition()
         <a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendFulltextCondition" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1724,7 +1849,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">383</span>
+    <span class="phpdocumentor-element-found-in__line">432</span>
 
     </aside>
 
@@ -1786,7 +1911,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">242</span>
+    <span class="phpdocumentor-element-found-in__line">257</span>
 
     </aside>
 
@@ -1862,7 +1987,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">257</span>
+    <span class="phpdocumentor-element-found-in__line">286</span>
 
     </aside>
 
@@ -1916,6 +2041,75 @@
             -public
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_appendJoinOnSubquery">
+        appendJoinOnSubquery()
+        <a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendJoinOnSubquery" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">273</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+                <span class="phpdocumentor-signature__reference-operator">&amp;</span>    <span class="phpdocumentor-signature__name">appendJoinOnSubquery</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type"><a href="classes/SismaFramework-Orm-Enumerations-JoinType.html"><abbr title="\SismaFramework\Orm\Enumerations\JoinType">JoinType</abbr></a>&nbsp;</span><span class="phpdocumentor-signature__argument__name">$joinType</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type"><a href="classes/SismaFramework-Orm-HelperClasses-Query.html"><abbr title="\SismaFramework\Orm\HelperClasses\Query">Query</abbr></a>&nbsp;</span><span class="phpdocumentor-signature__argument__name">$subquery</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$tableAlias</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$onCondition</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">self</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$joinType</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><a href="classes/SismaFramework-Orm-Enumerations-JoinType.html"><abbr title="\SismaFramework\Orm\Enumerations\JoinType">JoinType</abbr></a></span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$subquery</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><a href="classes/SismaFramework-Orm-HelperClasses-Query.html"><abbr title="\SismaFramework\Orm\HelperClasses\Query">Query</abbr></a></span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$tableAlias</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$onCondition</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">self</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_appendJsonCondition">
         appendJsonCondition()
         <a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendJsonCondition" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1924,7 +2118,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">389</span>
+    <span class="phpdocumentor-element-found-in__line">438</span>
 
     </aside>
 
@@ -2000,7 +2194,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">395</span>
+    <span class="phpdocumentor-element-found-in__line">444</span>
 
     </aside>
 
@@ -2069,7 +2263,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">407</span>
+    <span class="phpdocumentor-element-found-in__line">456</span>
 
     </aside>
 
@@ -2124,7 +2318,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">401</span>
+    <span class="phpdocumentor-element-found-in__line">450</span>
 
     </aside>
 
@@ -2179,7 +2373,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">479</span>
+    <span class="phpdocumentor-element-found-in__line">528</span>
 
     </aside>
 
@@ -2217,7 +2411,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">435</span>
+    <span class="phpdocumentor-element-found-in__line">484</span>
 
     </aside>
 
@@ -2255,7 +2449,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">468</span>
+    <span class="phpdocumentor-element-found-in__line">517</span>
 
     </aside>
 
@@ -2293,7 +2487,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">308</span>
+    <span class="phpdocumentor-element-found-in__line">337</span>
 
     </aside>
 
@@ -2369,7 +2563,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">318</span>
+    <span class="phpdocumentor-element-found-in__line">347</span>
 
     </aside>
 
@@ -2438,7 +2632,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">300</span>
+    <span class="phpdocumentor-element-found-in__line">329</span>
 
     </aside>
 
@@ -2493,7 +2687,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">325</span>
+    <span class="phpdocumentor-element-found-in__line">354</span>
 
     </aside>
 
@@ -2548,7 +2742,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">423</span>
+    <span class="phpdocumentor-element-found-in__line">472</span>
 
     </aside>
 
@@ -2610,7 +2804,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">490</span>
+    <span class="phpdocumentor-element-found-in__line">539</span>
 
     </aside>
 
@@ -2644,7 +2838,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">107</span>
+    <span class="phpdocumentor-element-found-in__line">120</span>
 
     </aside>
 
@@ -2682,7 +2876,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">273</span>
+    <span class="phpdocumentor-element-found-in__line">302</span>
 
     </aside>
 
@@ -2720,7 +2914,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">509</span>
+    <span class="phpdocumentor-element-found-in__line">558</span>
 
     </aside>
 
@@ -2768,7 +2962,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">263</span>
+    <span class="phpdocumentor-element-found-in__line">292</span>
 
     </aside>
 
@@ -2806,7 +3000,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">227</span>
+    <span class="phpdocumentor-element-found-in__line">240</span>
 
     </aside>
 
@@ -2861,7 +3055,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">268</span>
+    <span class="phpdocumentor-element-found-in__line">297</span>
 
     </aside>
 
@@ -2899,7 +3093,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">118</span>
+    <span class="phpdocumentor-element-found-in__line">131</span>
 
     </aside>
 
@@ -2968,7 +3162,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">165</span>
+    <span class="phpdocumentor-element-found-in__line">178</span>
 
     </aside>
 
@@ -3016,7 +3210,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">155</span>
+    <span class="phpdocumentor-element-found-in__line">168</span>
 
     </aside>
 
@@ -3064,7 +3258,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">502</span>
+    <span class="phpdocumentor-element-found-in__line">551</span>
 
     </aside>
 
@@ -3112,7 +3306,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">112</span>
+    <span class="phpdocumentor-element-found-in__line">125</span>
 
     </aside>
 
@@ -3167,7 +3361,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">149</span>
+    <span class="phpdocumentor-element-found-in__line">162</span>
 
     </aside>
 
@@ -3215,7 +3409,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">180</span>
+    <span class="phpdocumentor-element-found-in__line">193</span>
 
     </aside>
 
@@ -3291,7 +3485,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">333</span>
+    <span class="phpdocumentor-element-found-in__line">362</span>
 
     </aside>
 
@@ -3339,7 +3533,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">341</span>
+    <span class="phpdocumentor-element-found-in__line">370</span>
 
     </aside>
 
@@ -3377,7 +3571,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">191</span>
+    <span class="phpdocumentor-element-found-in__line">204</span>
 
     </aside>
 
@@ -3453,7 +3647,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">284</span>
+    <span class="phpdocumentor-element-found-in__line">313</span>
 
     </aside>
 
@@ -3501,7 +3695,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">134</span>
+    <span class="phpdocumentor-element-found-in__line">147</span>
 
     </aside>
 
@@ -3570,7 +3764,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">139</span>
+    <span class="phpdocumentor-element-found-in__line">152</span>
 
     </aside>
 
@@ -3639,7 +3833,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">278</span>
+    <span class="phpdocumentor-element-found-in__line">307</span>
 
     </aside>
 
@@ -3687,7 +3881,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">290</span>
+    <span class="phpdocumentor-element-found-in__line">319</span>
 
     </aside>
 
@@ -3735,7 +3929,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">209</span>
+    <span class="phpdocumentor-element-found-in__line">222</span>
 
     </aside>
 
@@ -3797,7 +3991,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">144</span>
+    <span class="phpdocumentor-element-found-in__line">157</span>
 
     </aside>
 
@@ -3866,7 +4060,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">233</span>
+    <span class="phpdocumentor-element-found-in__line">246</span>
 
     </aside>
 
@@ -3921,7 +4115,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">495</span>
+    <span class="phpdocumentor-element-found-in__line">544</span>
 
     </aside>
 
@@ -3976,7 +4170,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">348</span>
+    <span class="phpdocumentor-element-found-in__line">377</span>
 
     </aside>
 
@@ -4024,7 +4218,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">413</span>
+    <span class="phpdocumentor-element-found-in__line">462</span>
 
     </aside>
 
@@ -4060,6 +4254,61 @@
             -private
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_escapeConditionValue">
+        escapeConditionValue()
+        <a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_escapeConditionValue" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">395</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">escapeConditionValue</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type"><a href="classes/SismaFramework-Orm-Enumerations-Placeholder.html"><abbr title="\SismaFramework\Orm\Enumerations\Placeholder">Placeholder</abbr></a>|<a href="classes/SismaFramework-Orm-HelperClasses-Query.html"><abbr title="\SismaFramework\Orm\HelperClasses\Query">Query</abbr></a>|string|array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$value</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type"><a href="classes/SismaFramework-Orm-Enumerations-ComparisonOperator.html"><abbr title="\SismaFramework\Orm\Enumerations\ComparisonOperator">ComparisonOperator</abbr></a>&nbsp;</span><span class="phpdocumentor-signature__argument__name">$operator</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$value</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><a href="classes/SismaFramework-Orm-Enumerations-Placeholder.html"><abbr title="\SismaFramework\Orm\Enumerations\Placeholder">Placeholder</abbr></a>|<a href="classes/SismaFramework-Orm-HelperClasses-Query.html"><abbr title="\SismaFramework\Orm\HelperClasses\Query">Query</abbr></a>|string|array&lt;string|int, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$operator</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><a href="classes/SismaFramework-Orm-Enumerations-ComparisonOperator.html"><abbr title="\SismaFramework\Orm\Enumerations\ComparisonOperator">ComparisonOperator</abbr></a></span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_initializeColumn">
         initializeColumn()
         <a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_initializeColumn" class="headerlink"><i class="fas fa-link"></i></a>
@@ -4068,7 +4317,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">202</span>
+    <span class="phpdocumentor-element-found-in__line">215</span>
 
     </aside>
 
@@ -4094,6 +4343,102 @@
             -private
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_qualifyColumn">
+        qualifyColumn()
+        <a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_qualifyColumn" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">416</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">qualifyColumn</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$column</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$column</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_qualifyColumnForCurrentCondition">
+        qualifyColumnForCurrentCondition()
+        <a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_qualifyColumnForCurrentCondition" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">411</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">qualifyColumnForCurrentCondition</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$column</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$column</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_setAggregationFunction">
         setAggregationFunction()
         <a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_setAggregationFunction" class="headerlink"><i class="fas fa-link"></i></a>
@@ -4102,7 +4447,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/Query.php"><a href="files/orm-helperclasses-query.html"><abbr title="Orm/HelperClasses/Query.php">Query.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">123</span>
+    <span class="phpdocumentor-element-found-in__line">136</span>
 
     </aside>
 
@@ -4199,7 +4544,8 @@
                                                     <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#property_offset">$offset</a></li>
                                                     <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#property_order">$order</a></li>
                                                     <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#property_table">$table</a></li>
-                                                    <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#property_tableName">$tableName</a></li>
+                                                    <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#property_tableReference">$tableReference</a></li>
+                                                    <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#property_tableReferenceName">$tableReferenceName</a></li>
                                                     <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#property_value">$value</a></li>
                                                     <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#property_values">$values</a></li>
                                                     <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#property_variable">$variable</a></li>
@@ -4218,9 +4564,11 @@
                                             <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendColumnValue">appendColumnValue()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendCondition">appendCondition()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendConditionOnEncryptedColumn">appendConditionOnEncryptedColumn()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendExistsCondition">appendExistsCondition()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendFulltextCondition">appendFulltextCondition()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendJoin">appendJoin()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendJoinOnForeignKey">appendJoinOnForeignKey()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendJoinOnSubquery">appendJoinOnSubquery()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendJsonCondition">appendJsonCondition()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendJsonContainsCondition">appendJsonContainsCondition()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendJsonNullCondition">appendJsonNullCondition()</a></li>
@@ -4261,7 +4609,10 @@
                                             <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_setVariable">setVariable()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_setWhere">setWhere()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendToCurrentCondition">appendToCurrentCondition()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_escapeConditionValue">escapeConditionValue()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_initializeColumn">initializeColumn()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_qualifyColumn">qualifyColumn()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_qualifyColumnForCurrentCondition">qualifyColumnForCurrentCondition()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-Query.html#method_setAggregationFunction">setAggregationFunction()</a></li>
                                     </ul>
             </li>

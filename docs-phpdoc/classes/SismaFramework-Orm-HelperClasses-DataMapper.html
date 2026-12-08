@@ -72,6 +72,10 @@
                 
             </li>
                     <li>
+                <a href="namespaces/sismaframework-odm.html" class="">Odm</a>
+                
+            </li>
+                    <li>
                 <a href="namespaces/sismaframework-orm.html" class="">Orm</a>
                 
             </li>
@@ -138,7 +142,7 @@
         <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">70</span>
+    <span class="phpdocumentor-element-found-in__line">71</span>
 
     </aside>
 
@@ -187,7 +191,7 @@
             <dt class="phpdocumentor-table-of-contents__entry -property -private">
     <a class="" href="classes/SismaFramework-Orm-HelperClasses-DataMapper.html#property_adapter">$adapter</a>
     <span>
-                        &nbsp;: <abbr title="\SismaFramework\Orm\BaseClasses\BaseAdapter">BaseAdapter</abbr>            </span>
+                        &nbsp;: <abbr title="\SismaFramework\Orm\BaseClasses\BaseAdapter">BaseAdapter</abbr>|null            </span>
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -property -private">
@@ -277,6 +281,12 @@
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_rollbackTransaction">rollbackTransaction()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_save">save()</a>
     <span>
                                 &nbsp;: bool    </span>
@@ -304,6 +314,12 @@
     <a class="" href="classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_checkIsReferencedEntity">checkIsReferencedEntity()</a>
     <span>
                                 &nbsp;: bool    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_getAdapter">getAdapter()</a>
+    <span>
+                                &nbsp;: <abbr title="\SismaFramework\Orm\BaseClasses\BaseAdapter">BaseAdapter</abbr>    </span>
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
@@ -384,7 +400,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">74</span>
+    <span class="phpdocumentor-element-found-in__line">75</span>
 
     </aside>
 
@@ -392,7 +408,7 @@
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
         <span class="phpdocumentor-signature__visibility">private</span>
-            <span class="phpdocumentor-signature__type"><abbr title="\SismaFramework\Orm\BaseClasses\BaseAdapter">BaseAdapter</abbr></span>
+            <span class="phpdocumentor-signature__type"><abbr title="\SismaFramework\Orm\BaseClasses\BaseAdapter">BaseAdapter</abbr>|null</span>
     <span class="phpdocumentor-signature__name">$adapter</span>
     </code>
 
@@ -421,7 +437,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">73</span>
+    <span class="phpdocumentor-element-found-in__line">74</span>
 
     </aside>
 
@@ -458,7 +474,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">76</span>
+    <span class="phpdocumentor-element-found-in__line">77</span>
 
     </aside>
 
@@ -495,7 +511,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">75</span>
+    <span class="phpdocumentor-element-found-in__line">76</span>
 
     </aside>
 
@@ -532,7 +548,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">83</span>
+    <span class="phpdocumentor-element-found-in__line">84</span>
 
     </aside>
 
@@ -569,7 +585,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">82</span>
+    <span class="phpdocumentor-element-found-in__line">83</span>
 
     </aside>
 
@@ -611,7 +627,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">78</span>
+    <span class="phpdocumentor-element-found-in__line">79</span>
 
     </aside>
 
@@ -683,7 +699,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">269</span>
+    <span class="phpdocumentor-element-found-in__line">275</span>
 
     </aside>
 
@@ -727,7 +743,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">274</span>
+    <span class="phpdocumentor-element-found-in__line">285</span>
 
     </aside>
 
@@ -782,7 +798,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">298</span>
+    <span class="phpdocumentor-element-found-in__line">309</span>
 
     </aside>
 
@@ -844,7 +860,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">310</span>
+    <span class="phpdocumentor-element-found-in__line">321</span>
 
     </aside>
 
@@ -913,7 +929,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">320</span>
+    <span class="phpdocumentor-element-found-in__line">331</span>
 
     </aside>
 
@@ -982,7 +998,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">315</span>
+    <span class="phpdocumentor-element-found-in__line">326</span>
 
     </aside>
 
@@ -1044,7 +1060,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">96</span>
+    <span class="phpdocumentor-element-found-in__line">102</span>
 
     </aside>
 
@@ -1091,6 +1107,40 @@
             -public
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_rollbackTransaction">
+        rollbackTransaction()
+        <a href="classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_rollbackTransaction" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">280</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+                    <span class="phpdocumentor-signature__name">rollbackTransaction</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+    
+    
+
+        
+    
+    
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_save">
         save()
         <a href="classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_save" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1099,7 +1149,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">111</span>
+    <span class="phpdocumentor-element-found-in__line">117</span>
 
     </aside>
 
@@ -1154,7 +1204,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">91</span>
+    <span class="phpdocumentor-element-found-in__line">97</span>
 
     </aside>
 
@@ -1198,7 +1248,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">106</span>
+    <span class="phpdocumentor-element-found-in__line">112</span>
 
     </aside>
 
@@ -1267,7 +1317,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">264</span>
+    <span class="phpdocumentor-element-found-in__line">270</span>
 
     </aside>
 
@@ -1305,7 +1355,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">241</span>
+    <span class="phpdocumentor-element-found-in__line">247</span>
 
     </aside>
 
@@ -1345,6 +1395,44 @@
             -private
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_getAdapter">
+        getAdapter()
+        <a href="classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_getAdapter" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">92</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">getAdapter</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type"><abbr title="\SismaFramework\Orm\BaseClasses\BaseAdapter">BaseAdapter</abbr></span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+    
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type"><abbr title="\SismaFramework\Orm\BaseClasses\BaseAdapter">BaseAdapter</abbr></span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_insert">
         insert()
         <a href="classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_insert" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1353,7 +1441,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">135</span>
+    <span class="phpdocumentor-element-found-in__line">141</span>
 
     </aside>
 
@@ -1408,7 +1496,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">220</span>
+    <span class="phpdocumentor-element-found-in__line">226</span>
 
     </aside>
 
@@ -1473,7 +1561,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">200</span>
+    <span class="phpdocumentor-element-found-in__line">206</span>
 
     </aside>
 
@@ -1545,7 +1633,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">178</span>
+    <span class="phpdocumentor-element-found-in__line">184</span>
 
     </aside>
 
@@ -1610,7 +1698,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">187</span>
+    <span class="phpdocumentor-element-found-in__line">193</span>
 
     </aside>
 
@@ -1665,7 +1753,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">250</span>
+    <span class="phpdocumentor-element-found-in__line">256</span>
 
     </aside>
 
@@ -1713,7 +1801,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">229</span>
+    <span class="phpdocumentor-element-found-in__line">235</span>
 
     </aside>
 
@@ -1761,7 +1849,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Orm/HelperClasses/DataMapper.php"><a href="files/orm-helperclasses-datamapper.html"><abbr title="Orm/HelperClasses/DataMapper.php">DataMapper.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">155</span>
+    <span class="phpdocumentor-element-found-in__line">161</span>
 
     </aside>
 
@@ -1844,11 +1932,13 @@
                                             <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_findFirst">findFirst()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_getCount">getCount()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_initQuery">initQuery()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_rollbackTransaction">rollbackTransaction()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_save">save()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_setOrmCacheStatus">setOrmCacheStatus()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_setVariable">setVariable()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_startTransaction">startTransaction()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_checkIsReferencedEntity">checkIsReferencedEntity()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_getAdapter">getAdapter()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_insert">insert()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_parseForeignKeyIndexes">parseForeignKeyIndexes()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_parseSingleProperty">parseSingleProperty()</a></li>

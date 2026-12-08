@@ -307,6 +307,41 @@ class InstallationCommandTest extends TestCase
         }
     }
 
+    public function testInstallationSkipsOdmPromptWhenConnectionUriDetected(): void
+    {
+        putenv('ORM_DATABASE_HOST=localhost');
+        putenv('ODM_DATABASE_URI=mongodb://localhost:27017');
+
+        try {
+            $this->command->setArguments([
+                '0' => 'MyProject'
+            ]);
+            $this->command->setOptions([]);
+
+            $this->installationManagerMock
+                ->expects($this->once())
+                ->method('setForce')
+                ->with(false)
+                ->willReturnSelf();
+
+            $this->installationManagerMock
+                ->expects($this->once())
+                ->method('install')
+                ->with('MyProject', [])
+                ->willReturn(true);
+
+            ob_start();
+            $result = $this->command->run();
+            $output = ob_get_clean();
+
+            $this->assertTrue($result);
+            $this->assertStringContainsString('Non-relational database environment variables detected', $output);
+        } finally {
+            putenv('ORM_DATABASE_HOST');
+            putenv('ODM_DATABASE_URI');
+        }
+    }
+
     private function setSimulatedInput(string $content): void
     {
         $stream = fopen('php://memory', 'r+');

@@ -72,6 +72,10 @@
                 
             </li>
                     <li>
+                <a href="namespaces/sismaframework-odm.html" class="">Odm</a>
+                
+            </li>
+                    <li>
                 <a href="namespaces/sismaframework-orm.html" class="">Orm</a>
                 
             </li>
@@ -307,13 +311,31 @@
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_askDatabaseCredentials">askDatabaseCredentials()</a>
+    <span>
+                                &nbsp;: array&lt;string|int, mixed&gt;    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_collectDatabaseConfiguration">collectDatabaseConfiguration()</a>
     <span>
                                 &nbsp;: array&lt;string|int, mixed&gt;    </span>
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
-    <a class="" href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_getDbConfigFromOptions">getDbConfigFromOptions()</a>
+    <a class="" href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_collectOdmConfiguration">collectOdmConfiguration()</a>
+    <span>
+                                &nbsp;: array&lt;string|int, mixed&gt;    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_collectOrmConfiguration">collectOrmConfiguration()</a>
+    <span>
+                                &nbsp;: array&lt;string|int, mixed&gt;    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_getConfigFromOptions">getConfigFromOptions()</a>
     <span>
                                 &nbsp;: array&lt;string|int, mixed&gt;    </span>
 </dt>
@@ -325,13 +347,13 @@
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
-    <a class="" href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_hasDatabaseConfigFromEnvironment">hasDatabaseConfigFromEnvironment()</a>
+    <a class="" href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_hasConfigFromEnvironment">hasConfigFromEnvironment()</a>
     <span>
                                 &nbsp;: bool    </span>
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
-    <a class="" href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_hasDbOptionsFromCommandLine">hasDbOptionsFromCommandLine()</a>
+    <a class="" href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_hasOptionsFromCommandLine">hasOptionsFromCommandLine()</a>
     <span>
                                 &nbsp;: bool    </span>
 </dt>
@@ -950,7 +972,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/Commands/InstallationCommand.php"><a href="files/console-commands-installationcommand.html"><abbr title="Console/Commands/InstallationCommand.php">InstallationCommand.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">83</span>
+    <span class="phpdocumentor-element-found-in__line">90</span>
 
     </aside>
 
@@ -1180,6 +1202,68 @@
             -private
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_askDatabaseCredentials">
+        askDatabaseCredentials()
+        <a href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_askDatabaseCredentials" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Console/Commands/InstallationCommand.php"><a href="files/console-commands-installationcommand.html"><abbr title="Console/Commands/InstallationCommand.php">InstallationCommand.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">199</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">askDatabaseCredentials</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$prefix</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$defaultHost</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$defaultPort</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$prefix</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$defaultHost</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$defaultPort</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_collectDatabaseConfiguration">
         collectDatabaseConfiguration()
         <a href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_collectDatabaseConfiguration" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1188,7 +1272,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/Commands/InstallationCommand.php"><a href="files/console-commands-installationcommand.html"><abbr title="Console/Commands/InstallationCommand.php">InstallationCommand.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">135</span>
+    <span class="phpdocumentor-element-found-in__line">142</span>
 
     </aside>
 
@@ -1218,28 +1302,121 @@
             -private
                                                         "
 >
-    <h4 class="phpdocumentor-element__name" id="method_getDbConfigFromOptions">
-        getDbConfigFromOptions()
-        <a href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_getDbConfigFromOptions" class="headerlink"><i class="fas fa-link"></i></a>
+    <h4 class="phpdocumentor-element__name" id="method_collectOdmConfiguration">
+        collectOdmConfiguration()
+        <a href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_collectOdmConfiguration" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/Commands/InstallationCommand.php"><a href="files/console-commands-installationcommand.html"><abbr title="Console/Commands/InstallationCommand.php">InstallationCommand.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">218</span>
+    <span class="phpdocumentor-element-found-in__line">174</span>
 
     </aside>
 
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">private</span>
-                    <span class="phpdocumentor-signature__name">getDbConfigFromOptions</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span></code>
+                    <span class="phpdocumentor-signature__name">collectOdmConfiguration</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
     
     
     
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_collectOrmConfiguration">
+        collectOrmConfiguration()
+        <a href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_collectOrmConfiguration" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Console/Commands/InstallationCommand.php"><a href="files/console-commands-installationcommand.html"><abbr title="Console/Commands/InstallationCommand.php">InstallationCommand.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">149</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">collectOrmConfiguration</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+    
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_getConfigFromOptions">
+        getConfigFromOptions()
+        <a href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_getConfigFromOptions" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Console/Commands/InstallationCommand.php"><a href="files/console-commands-installationcommand.html"><abbr title="Console/Commands/InstallationCommand.php">InstallationCommand.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">256</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">getConfigFromOptions</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$prefix</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$optionToSuffix</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$prefix</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$optionToSuffix</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
     
 
         
@@ -1290,28 +1467,45 @@
             -private
                                                         "
 >
-    <h4 class="phpdocumentor-element__name" id="method_hasDatabaseConfigFromEnvironment">
-        hasDatabaseConfigFromEnvironment()
-        <a href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_hasDatabaseConfigFromEnvironment" class="headerlink"><i class="fas fa-link"></i></a>
+    <h4 class="phpdocumentor-element__name" id="method_hasConfigFromEnvironment">
+        hasConfigFromEnvironment()
+        <a href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_hasConfigFromEnvironment" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/Commands/InstallationCommand.php"><a href="files/console-commands-installationcommand.html"><abbr title="Console/Commands/InstallationCommand.php">InstallationCommand.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">200</span>
+    <span class="phpdocumentor-element-found-in__line">242</span>
 
     </aside>
 
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">private</span>
-                    <span class="phpdocumentor-signature__name">hasDatabaseConfigFromEnvironment</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
+                    <span class="phpdocumentor-signature__name">hasConfigFromEnvironment</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$prefix</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$additionalEnvVars</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">[]</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
     
     
-    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$prefix</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$additionalEnvVars</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, mixed&gt;</span>
+                 = <span class="phpdocumentor-argument-list__argument__default-value">[]</span>            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
     
 
         
@@ -1328,28 +1522,38 @@
             -private
                                                         "
 >
-    <h4 class="phpdocumentor-element__name" id="method_hasDbOptionsFromCommandLine">
-        hasDbOptionsFromCommandLine()
-        <a href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_hasDbOptionsFromCommandLine" class="headerlink"><i class="fas fa-link"></i></a>
+    <h4 class="phpdocumentor-element__name" id="method_hasOptionsFromCommandLine">
+        hasOptionsFromCommandLine()
+        <a href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_hasOptionsFromCommandLine" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/Commands/InstallationCommand.php"><a href="files/console-commands-installationcommand.html"><abbr title="Console/Commands/InstallationCommand.php">InstallationCommand.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">187</span>
+    <span class="phpdocumentor-element-found-in__line">231</span>
 
     </aside>
 
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">private</span>
-                    <span class="phpdocumentor-signature__name">hasDbOptionsFromCommandLine</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
+                    <span class="phpdocumentor-signature__name">hasOptionsFromCommandLine</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$options</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
     
     
-    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$options</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
     
 
         
@@ -1406,11 +1610,14 @@
                                             <li class=""><a href="classes/SismaFramework-Console-BaseClasses-BaseCommand.html#method_getOption">getOption()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_help">help()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Console-BaseClasses-BaseCommand.html#method_output">output()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_askDatabaseCredentials">askDatabaseCredentials()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_collectDatabaseConfiguration">collectDatabaseConfiguration()</a></li>
-                                            <li class=""><a href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_getDbConfigFromOptions">getDbConfigFromOptions()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_collectOdmConfiguration">collectOdmConfiguration()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_collectOrmConfiguration">collectOrmConfiguration()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_getConfigFromOptions">getConfigFromOptions()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Console-Traits-InteractiveInputTrait.html#method_getInputStream">getInputStream()</a></li>
-                                            <li class=""><a href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_hasDatabaseConfigFromEnvironment">hasDatabaseConfigFromEnvironment()</a></li>
-                                            <li class=""><a href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_hasDbOptionsFromCommandLine">hasDbOptionsFromCommandLine()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_hasConfigFromEnvironment">hasConfigFromEnvironment()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Console-Commands-InstallationCommand.html#method_hasOptionsFromCommandLine">hasOptionsFromCommandLine()</a></li>
                                     </ul>
             </li>
                     </ul>

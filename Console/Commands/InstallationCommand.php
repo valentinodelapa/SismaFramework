@@ -177,7 +177,7 @@ class InstallationCommand extends BaseCommand
             return $this->getConfigFromOptions("ODM", ["odm-host" => "HOST", "odm-name" => "NAME", "odm-user" => "USERNAME", "odm-pass" => "PASSWORD", "odm-port" => "PORT"]);
         }
 
-        if ($this->hasConfigFromEnvironment("ODM")) {
+        if ($this->hasConfigFromEnvironment("ODM", ["ODM_DATABASE_URI"])) {
             $this->output("Non-relational database environment variables detected (e.g. ODM_DATABASE_HOST).");
             $this->output("Skipping interactive prompt: Config/configFramework.php already reads these values via getenv() at runtime.");
             return [];
@@ -239,9 +239,9 @@ class InstallationCommand extends BaseCommand
         return false;
     }
 
-    private function hasConfigFromEnvironment(string $prefix): bool
+    private function hasConfigFromEnvironment(string $prefix, array $additionalEnvVars = []): bool
     {
-        $envVars = ["{$prefix}_DATABASE_HOST", "{$prefix}_DATABASE_NAME", "{$prefix}_DATABASE_USERNAME", "{$prefix}_DATABASE_PASSWORD", "{$prefix}_DATABASE_PORT"];
+        $envVars = ["{$prefix}_DATABASE_HOST", "{$prefix}_DATABASE_NAME", "{$prefix}_DATABASE_USERNAME", "{$prefix}_DATABASE_PASSWORD", "{$prefix}_DATABASE_PORT", ...$additionalEnvVars];
 
         foreach ($envVars as $envVar) {
             $value = getenv($envVar);

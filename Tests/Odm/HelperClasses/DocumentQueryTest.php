@@ -186,4 +186,19 @@ class DocumentQueryTest extends TestCase
         $this->assertInstanceOf(DocumentQuery::class, $result);
         $this->assertSame($query, $result);
     }
+
+    public function testSearchIsNullByDefault(): void
+    {
+        $this->assertNull((new DocumentQuery())->getSearch());
+    }
+
+    public function testSearchIsKeptIndependentlyFromConditions(): void
+    {
+        $query = (new DocumentQuery())->search('mongo php');
+        $result = $query->where('status', FilterOperator::equal, 'active');
+
+        $this->assertSame($query, $result);
+        $this->assertSame('mongo php', $query->getSearch());
+        $this->assertCount(1, $query->getConditions());
+    }
 }

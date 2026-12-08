@@ -80,7 +80,7 @@ Le chiavi sono i nomi delle costanti di `Config/config.php` in camelCase (`DEFAU
 
 ### PHPUnit Configuration
 
-La configurazione di PHPUnit del framework (`phpunit.xml`) usa il bootstrap e raccoglie in un'unica suite i test delle cartelle `Tests/Console`, `Tests/Core`, `Tests/Orm` e `Tests/Security`. Per un'applicazione la struttura è analoga:
+La configurazione di PHPUnit del framework (`phpunit.xml`) usa il bootstrap e raccoglie in un'unica suite i test delle cartelle `Tests/Console`, `Tests/Core`, `Tests/Odm`, `Tests/Orm` e `Tests/Security`. Per un'applicazione la struttura è analoga:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -412,6 +412,26 @@ class PostIntegrationTest extends TestCase
 ```
 
 Ogni test deve lasciare il database come l'ha trovato, cancellando le righe che ha creato. Con `ORM_CACHE` attivo, `getEntityById()` restituisce l'istanza già in memoria: per verificare quanto scritto nel database si svuota la cache con `Cache::clearEntityCache()`.
+
+### Test dell'ODM su MongoDB
+
+I test dell'ODM del framework richiedono l'estensione `ext-mongodb`: senza, quelli dell'adapter vengono saltati. I test di integrazione in `Tests/Odm/Integration` lavorano su un MongoDB reale e vengono saltati se la variabile d'ambiente `ODM_TEST_DATABASE_URI` non è impostata. Usano il database `sisma_framework_test`, o quello indicato da `ODM_TEST_DATABASE_NAME`, e lo eliminano prima e dopo ogni test: non indicare mai un database con dati da conservare.
+
+I test sulle transazioni richiedono un replica set e vengono saltati su un server singolo. Per eseguirli tutti con Docker, senza installare nulla sulla macchina, avvia MongoDB come replica set di un solo nodo:
+
+```bash
+docker network create sisma-odm-test
+docker run -d --rm --name sisma-odm-mongo --network sisma-odm-test mongo:8 --replSet rs0 --bind_ip_all
+docker exec sisma-odm-mongo mongosh --quiet --eval "rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'sisma-odm-mongo:27017'}]})"
+docker run --rm --network sisma-odm-test \
+  -e "ODM_TEST_DATABASE_URI=mongodb://sisma-odm-mongo:27017/?replicaSet=rs0" \
+  -v "$(pwd)/..:/app" -w /app/SismaFramework php:8.5-cli \
+  bash -c "pecl install mongodb && docker-php-ext-enable mongodb && php vendor/bin/phpunit"
+docker stop sisma-odm-mongo
+docker network rm sisma-odm-test
+```
+
+Se `rs.initiate` fallisce perché il server non è ancora pronto, ripetilo dopo qualche secondo. La cartella superiore a `SismaFramework` va montata per intero, perché il bootstrap dei test risolve il namespace del framework a partire da lì.
 
 ---
 

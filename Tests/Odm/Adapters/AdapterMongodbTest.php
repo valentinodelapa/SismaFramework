@@ -30,8 +30,12 @@ use MongoDB\BSON\ObjectId;
 use MongoDB\BSON\UTCDateTime;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
+use SismaFramework\Core\HelperClasses\Config;
+use SismaFramework\Core\HelperClasses\Debugger;
 use SismaFramework\Odm\Adapters\AdapterMongodb;
+use SismaFramework\Odm\Enumerations\AdapterCapability;
 use SismaFramework\Odm\Enumerations\FilterOperator;
+use SismaFramework\Odm\Enumerations\Indexing;
 use SismaFramework\Odm\Exceptions\AdapterException;
 use SismaFramework\Odm\HelperClasses\DocumentQuery;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
@@ -47,7 +51,107 @@ class AdapterMongodbTest extends TestCase
     #[\Override]
     public function setUp(): void
     {
-        $this->adapter = new AdapterMongodb();
+        $this->adapter = new AdapterMongodb($this->createStub(Config::class), $this->createStub(Debugger::class));
+    }
+
+    private function createAdapterWithConnectionSettings(array $settings, ?Debugger $debugger = null): AdapterMongodb
+    {
+        $settings += [
+            'odmDatabaseUri' => '',
+            'odmDatabaseHost' => '',
+            'odmDatabasePort' => '',
+            'odmDatabaseUsername' => '',
+            'odmDatabasePassword' => '',
+            'odmDatabaseName' => 'sisma',
+        ];
+        $configStub = $this->createStub(Config::class);
+        $configStub->method('__get')->willReturnCallback(fn(string $name): mixed => $settings[$name]);
+        return new AdapterMongodb($configStub, $debugger ?? $this->createStub(Debugger::class));
+    }
+
+    public function testConnectionUriIsUsedAsIs(): void
+    {
+        $uri = 'mongodb+srv://user:secret@cluster.example.net/?retryWrites=true';
+        $adapter = $this->createAdapterWithConnectionSettings(['odmDatabaseUri' => $uri, 'odmDatabaseHost' => 'ignored']);
+
+        $this->assertSame($uri, $this->invokePrivateOn($adapter, 'buildConnectionUri'));
+    }
+
+    public function testConnectionUriWithCredentialsAndPort(): void
+    {
+        $adapter = $this->createAdapterWithConnectionSettings([
+            'odmDatabaseHost' => 'localhost',
+            'odmDatabasePort' => '27017',
+            'odmDatabaseUsername' => 'user name',
+            'odmDatabasePassword' => 'p@ss:word',
+        ]);
+
+        $this->assertSame('mongodb://user%20name:p%40ss%3Aword@localhost:27017', $this->invokePrivateOn($adapter, 'buildConnectionUri'));
+    }
+
+    public function testConnectionUriWithoutCredentials(): void
+    {
+        $adapter = $this->createAdapterWithConnectionSettings(['odmDatabaseHost' => 'localhost', 'odmDatabasePort' => '27017']);
+
+        $this->assertSame('mongodb://localhost:27017', $this->invokePrivateOn($adapter, 'buildConnectionUri'));
+    }
+
+    public function testConnectionUriWithoutPort(): void
+    {
+        $adapter = $this->createAdapterWithConnectionSettings(['odmDatabaseHost' => 'mongo']);
+
+        $this->assertSame('mongodb://mongo', $this->invokePrivateOn($adapter, 'buildConnectionUri'));
+    }
+
+    public function testConnectionUriWithoutHostThrows(): void
+    {
+        $adapter = $this->createAdapterWithConnectionSettings([]);
+
+        $this->expectException(AdapterException::class);
+        $this->invokePrivateOn($adapter, 'buildConnectionUri');
+    }
+
+    public function testConnectWithoutDatabaseNameThrows(): void
+    {
+        $adapter = $this->createAdapterWithConnectionSettings(['odmDatabaseHost' => 'localhost', 'odmDatabaseName' => '']);
+
+        $this->expectException(AdapterException::class);
+        $adapter->ensureConnected();
+    }
+
+    public function testLogOperationMasksValues(): void
+    {
+        $debuggerMock = $this->createMock(Debugger::class);
+        $debuggerMock->expects($this->once())
+            ->method('addQueryExecuted')
+            ->with('db.articles.updateOne({"_id":"?"}, {"$set":{"title":"?","tags":["?","?"]},"$unset":{"subtitle":"?"}})');
+        $adapter = $this->createAdapterWithConnectionSettings([], $debuggerMock);
+
+        $this->invokePrivateOn($adapter, 'logOperation', 'articles', 'updateOne', [
+            ['_id' => '507f1f77bcf86cd799439011'],
+            ['$set' => ['title' => 'Secret', 'tags' => ['a', 'b']], '$unset' => ['subtitle' => '']],
+        ]);
+    }
+
+    public function testLogOperationWithEmptyFilter(): void
+    {
+        $debuggerMock = $this->createMock(Debugger::class);
+        $debuggerMock->expects($this->once())->method('addQueryExecuted')->with('db.articles.countDocuments({})');
+        $adapter = $this->createAdapterWithConnectionSettings([], $debuggerMock);
+
+        $this->invokePrivateOn($adapter, 'logOperation', 'articles', 'countDocuments', [[]]);
+    }
+
+    public function testFindModifiersForLogShowSortSkipAndLimit(): void
+    {
+        $query = (new DocumentQuery())->orderBy('publishedAt', Indexing::desc)->offset(20)->limit(10);
+
+        $this->assertSame('.sort({"publishedAt":-1}).skip(20).limit(10)', $this->invokePrivate('buildFindModifiersForLog', $query));
+    }
+
+    public function testFindModifiersForLogAreEmptyWithoutOptions(): void
+    {
+        $this->assertSame('', $this->invokePrivate('buildFindModifiersForLog', new DocumentQuery()));
     }
 
     public function testCompileQueryConvertsIdEqualToObjectId(): void
@@ -327,6 +431,58 @@ class AdapterMongodbTest extends TestCase
         $this->assertSame(['title' => 'Hello', 'count' => 5], $result);
     }
 
+    public function testBuildUpdateOperationsRejectsFieldStartingWithDollar(): void
+    {
+        $this->expectException(AdapterException::class);
+        $this->invokePrivate('buildUpdateOperations', ['$where' => 'x'], []);
+    }
+
+    public function testCompileQueryWithSearchOnly(): void
+    {
+        $query = (new DocumentQuery())->search('mongo php');
+
+        $this->assertSame(['$text' => ['$search' => 'mongo php']], $this->adapter->compileQuery($query));
+    }
+
+    public function testCompileQueryCombinesSearchWithConditions(): void
+    {
+        $query = (new DocumentQuery())
+                ->where('status', FilterOperator::equal, 'published')
+                ->search('mongo');
+
+        $this->assertSame(['$text' => ['$search' => 'mongo'], 'status' => ['$eq' => 'published']], $this->adapter->compileQuery($query));
+    }
+
+    public function testMongodbSupportsEveryCapability(): void
+    {
+        foreach (AdapterCapability::cases() as $capability) {
+            $this->assertTrue($this->adapter->supports($capability), $capability->name);
+        }
+    }
+
+    public function testLastErrorIsEmptyStringsByDefault(): void
+    {
+        $this->assertSame('', $this->adapter->getLastErrorMsg());
+        $this->assertSame('', $this->adapter->getLastErrorCode());
+    }
+
+    public function testCommitAndRollbackWithoutTransactionReturnFalse(): void
+    {
+        $this->assertFalse($this->adapter->isInTransaction());
+        $this->assertFalse($this->adapter->commitTransaction());
+        $this->assertFalse($this->adapter->rollbackTransaction());
+    }
+
+    public function testInsertManyWithoutDocumentsDoesNothing(): void
+    {
+        $this->assertSame([], $this->adapter->insertMany('sample_document', []));
+    }
+
+    public function testUpdateManyWithoutOperationsDoesNothing(): void
+    {
+        $this->assertSame(0, $this->adapter->updateMany('sample_document', new DocumentQuery(), []));
+    }
+
     private function invokeBsonToArray(array $raw): array
     {
         return $this->invokePrivate('bsonToArray', $raw);
@@ -334,7 +490,12 @@ class AdapterMongodbTest extends TestCase
 
     private function invokePrivate(string $methodName, mixed ...$arguments): mixed
     {
+        return $this->invokePrivateOn($this->adapter, $methodName, ...$arguments);
+    }
+
+    private function invokePrivateOn(AdapterMongodb $adapter, string $methodName, mixed ...$arguments): mixed
+    {
         $method = new \ReflectionMethod(AdapterMongodb::class, $methodName);
-        return $method->invoke($this->adapter, ...$arguments);
+        return $method->invoke($adapter, ...$arguments);
     }
 }
