@@ -45,7 +45,7 @@ class FilterOperatorTest extends TestCase
         $expectedCases = [
             'equal', 'notEqual', 'greater', 'greaterOrEqual',
             'less', 'lessOrEqual', 'in', 'notIn',
-            'like', 'notLike', 'isNull', 'isNotNull',
+            'like', 'notLike', 'regex', 'notRegex', 'isNull', 'isNotNull',
         ];
         $caseNames = array_map(fn($c) => $c->name, FilterOperator::cases());
         foreach ($expectedCases as $expected) {
@@ -82,6 +82,8 @@ class FilterOperatorTest extends TestCase
     {
         $this->assertEquals('$regex', FilterOperator::like->getAdapterVersion(AdapterType::mongodb));
         $this->assertEquals('$not', FilterOperator::notLike->getAdapterVersion(AdapterType::mongodb));
+        $this->assertEquals('$regex', FilterOperator::regex->getAdapterVersion(AdapterType::mongodb));
+        $this->assertEquals('$not', FilterOperator::notRegex->getAdapterVersion(AdapterType::mongodb));
     }
 
     public function testGetAdapterVersionMongodbNullOperators(): void

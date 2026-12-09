@@ -253,7 +253,19 @@
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_getDocumentByIdWithReferences">getDocumentByIdWithReferences()</a>
+    <span>
+                                &nbsp;: <a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html"><abbr title="\SismaFramework\Odm\BaseClasses\BaseDocument">BaseDocument</abbr></a>|null    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_getDocumentCollection">getDocumentCollection()</a>
+    <span>
+                                &nbsp;: <a href="classes/SismaFramework-Orm-CustomTypes-SismaCollection.html"><abbr title="\SismaFramework\Orm\CustomTypes\SismaCollection">SismaCollection</abbr></a>    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_getDocumentCollectionWithReferences">getDocumentCollectionWithReferences()</a>
     <span>
                                 &nbsp;: <a href="classes/SismaFramework-Orm-CustomTypes-SismaCollection.html"><abbr title="\SismaFramework\Orm\CustomTypes\SismaCollection">SismaCollection</abbr></a>    </span>
 </dt>
@@ -292,6 +304,12 @@
     <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_updateDocumentCollection">updateDocumentCollection()</a>
     <span>
                                 &nbsp;: int    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_buildCollectionQuery">buildCollectionQuery()</a>
+    <span>
+                                &nbsp;: <a href="classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html"><abbr title="\SismaFramework\Odm\HelperClasses\DocumentQuery">DocumentQuery</abbr></a>    </span>
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
@@ -409,7 +427,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseModel.php"><a href="files/odm-baseclasses-basemodel.html"><abbr title="Odm/BaseClasses/BaseModel.php">BaseModel.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">134</span>
+    <span class="phpdocumentor-element-found-in__line">156</span>
 
     </aside>
 
@@ -515,7 +533,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseModel.php"><a href="files/odm-baseclasses-basemodel.html"><abbr title="Odm/BaseClasses/BaseModel.php">BaseModel.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">121</span>
+    <span class="phpdocumentor-element-found-in__line">143</span>
 
     </aside>
 
@@ -563,7 +581,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseModel.php"><a href="files/odm-baseclasses-basemodel.html"><abbr title="Odm/BaseClasses/BaseModel.php">BaseModel.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">90</span>
+    <span class="phpdocumentor-element-found-in__line">112</span>
 
     </aside>
 
@@ -611,7 +629,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseModel.php"><a href="files/odm-baseclasses-basemodel.html"><abbr title="Odm/BaseClasses/BaseModel.php">BaseModel.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">126</span>
+    <span class="phpdocumentor-element-found-in__line">148</span>
 
     </aside>
 
@@ -655,7 +673,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseModel.php"><a href="files/odm-baseclasses-basemodel.html"><abbr title="Odm/BaseClasses/BaseModel.php">BaseModel.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">116</span>
+    <span class="phpdocumentor-element-found-in__line">138</span>
 
     </aside>
 
@@ -710,7 +728,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseModel.php"><a href="files/odm-baseclasses-basemodel.html"><abbr title="Odm/BaseClasses/BaseModel.php">BaseModel.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">81</span>
+    <span class="phpdocumentor-element-found-in__line">97</span>
 
     </aside>
 
@@ -728,6 +746,61 @@
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-argument-list__argument__name">$id</span>
                 : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type"><a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html"><abbr title="\SismaFramework\Odm\BaseClasses\BaseDocument">BaseDocument</abbr></a>|null</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_getDocumentByIdWithReferences">
+        getDocumentByIdWithReferences()
+        <a href="classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_getDocumentByIdWithReferences" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseModel.php"><a href="files/odm-baseclasses-basemodel.html"><abbr title="Odm/BaseClasses/BaseModel.php">BaseModel.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">106</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+                    <span class="phpdocumentor-signature__name">getDocumentByIdWithReferences</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$id</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$references</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type"><a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html"><abbr title="\SismaFramework\Odm\BaseClasses\BaseDocument">BaseDocument</abbr></a>|null</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$references</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, mixed&gt;</span>
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
                 
@@ -773,6 +846,89 @@
     
         <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
     <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$query</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><a href="classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html"><abbr title="\SismaFramework\Odm\HelperClasses\DocumentQuery">DocumentQuery</abbr></a>|null</span>
+                 = <span class="phpdocumentor-argument-list__argument__default-value">null</span>            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$orderField</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string|null</span>
+                 = <span class="phpdocumentor-argument-list__argument__default-value">null</span>            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$orderDirection</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><a href="classes/SismaFramework-Odm-Enumerations-Indexing.html"><abbr title="\SismaFramework\Odm\Enumerations\Indexing">Indexing</abbr></a></span>
+                 = <span class="phpdocumentor-argument-list__argument__default-value"><a href="classes/SismaFramework-Odm-Enumerations-Indexing.html#enumcase_asc"><abbr title="\SismaFramework\Odm\Enumerations\Indexing::asc">Indexing::asc</abbr></a></span>            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$offset</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int|null</span>
+                 = <span class="phpdocumentor-argument-list__argument__default-value">null</span>            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$limit</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int|null</span>
+                 = <span class="phpdocumentor-argument-list__argument__default-value">null</span>            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type"><a href="classes/SismaFramework-Orm-CustomTypes-SismaCollection.html"><abbr title="\SismaFramework\Orm\CustomTypes\SismaCollection">SismaCollection</abbr></a></span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_getDocumentCollectionWithReferences">
+        getDocumentCollectionWithReferences()
+        <a href="classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_getDocumentCollectionWithReferences" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseModel.php"><a href="files/odm-baseclasses-basemodel.html"><abbr title="Odm/BaseClasses/BaseModel.php">BaseModel.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">71</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+                    <span class="phpdocumentor-signature__name">getDocumentCollectionWithReferences</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$references</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type"><a href="classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html"><abbr title="\SismaFramework\Odm\HelperClasses\DocumentQuery">DocumentQuery</abbr></a>|null&nbsp;</span><span class="phpdocumentor-signature__argument__name">$query</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">string|null&nbsp;</span><span class="phpdocumentor-signature__argument__name">$orderField</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type"><a href="classes/SismaFramework-Odm-Enumerations-Indexing.html"><abbr title="\SismaFramework\Odm\Enumerations\Indexing">Indexing</abbr></a>&nbsp;</span><span class="phpdocumentor-signature__argument__name">$orderDirection</span><span> = </span><span class="phpdocumentor-signature__argument__default-value"><a href="classes/SismaFramework-Odm-Enumerations-Indexing.html#enumcase_asc"><abbr title="\SismaFramework\Odm\Enumerations\Indexing::asc">Indexing::asc</abbr></a></span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">int|null&nbsp;</span><span class="phpdocumentor-signature__argument__name">$offset</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">int|null&nbsp;</span><span class="phpdocumentor-signature__argument__name">$limit</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type"><a href="classes/SismaFramework-Orm-CustomTypes-SismaCollection.html"><abbr title="\SismaFramework\Orm\CustomTypes\SismaCollection">SismaCollection</abbr></a></span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$references</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-argument-list__argument__name">$query</span>
                 : <span class="phpdocumentor-argument-list__argument__type"><a href="classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html"><abbr title="\SismaFramework\Odm\HelperClasses\DocumentQuery">DocumentQuery</abbr></a>|null</span>
@@ -872,7 +1028,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseModel.php"><a href="files/odm-baseclasses-basemodel.html"><abbr title="Odm/BaseClasses/BaseModel.php">BaseModel.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">96</span>
+    <span class="phpdocumentor-element-found-in__line">118</span>
 
     </aside>
 
@@ -916,7 +1072,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseModel.php"><a href="files/odm-baseclasses-basemodel.html"><abbr title="Odm/BaseClasses/BaseModel.php">BaseModel.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">101</span>
+    <span class="phpdocumentor-element-found-in__line">123</span>
 
     </aside>
 
@@ -1008,7 +1164,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseModel.php"><a href="files/odm-baseclasses-basemodel.html"><abbr title="Odm/BaseClasses/BaseModel.php">BaseModel.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">111</span>
+    <span class="phpdocumentor-element-found-in__line">133</span>
 
     </aside>
 
@@ -1073,7 +1229,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseModel.php"><a href="files/odm-baseclasses-basemodel.html"><abbr title="Odm/BaseClasses/BaseModel.php">BaseModel.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">106</span>
+    <span class="phpdocumentor-element-found-in__line">128</span>
 
     </aside>
 
@@ -1127,6 +1283,82 @@
             -private
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_buildCollectionQuery">
+        buildCollectionQuery()
+        <a href="classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_buildCollectionQuery" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseModel.php"><a href="files/odm-baseclasses-basemodel.html"><abbr title="Odm/BaseClasses/BaseModel.php">BaseModel.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">82</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">buildCollectionQuery</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type"><a href="classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html"><abbr title="\SismaFramework\Odm\HelperClasses\DocumentQuery">DocumentQuery</abbr></a>|null&nbsp;</span><span class="phpdocumentor-signature__argument__name">$query</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">string|null&nbsp;</span><span class="phpdocumentor-signature__argument__name">$orderField</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type"><a href="classes/SismaFramework-Odm-Enumerations-Indexing.html"><abbr title="\SismaFramework\Odm\Enumerations\Indexing">Indexing</abbr></a>&nbsp;</span><span class="phpdocumentor-signature__argument__name">$orderDirection</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">int|null&nbsp;</span><span class="phpdocumentor-signature__argument__name">$offset</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">int|null&nbsp;</span><span class="phpdocumentor-signature__argument__name">$limit</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type"><a href="classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html"><abbr title="\SismaFramework\Odm\HelperClasses\DocumentQuery">DocumentQuery</abbr></a></span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$query</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><a href="classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html"><abbr title="\SismaFramework\Odm\HelperClasses\DocumentQuery">DocumentQuery</abbr></a>|null</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$orderField</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string|null</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$orderDirection</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><a href="classes/SismaFramework-Odm-Enumerations-Indexing.html"><abbr title="\SismaFramework\Odm\Enumerations\Indexing">Indexing</abbr></a></span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$offset</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int|null</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$limit</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int|null</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type"><a href="classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html"><abbr title="\SismaFramework\Odm\HelperClasses\DocumentQuery">DocumentQuery</abbr></a></span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_buildQueryFromProperties">
         buildQueryFromProperties()
         <a href="classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_buildQueryFromProperties" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1135,7 +1367,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseModel.php"><a href="files/odm-baseclasses-basemodel.html"><abbr title="Odm/BaseClasses/BaseModel.php">BaseModel.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">154</span>
+    <span class="phpdocumentor-element-found-in__line">176</span>
 
     </aside>
 
@@ -1213,13 +1445,16 @@
                                             <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_deleteDocumentById">deleteDocumentById()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_getDistinctValues">getDistinctValues()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_getDocumentById">getDocumentById()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_getDocumentByIdWithReferences">getDocumentByIdWithReferences()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_getDocumentCollection">getDocumentCollection()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_getDocumentCollectionWithReferences">getDocumentCollectionWithReferences()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_getDocumentName">getDocumentName()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_save">save()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_saveCollection">saveCollection()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_supports">supports()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_updateArray">updateArray()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_updateDocumentCollection">updateDocumentCollection()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_buildCollectionQuery">buildCollectionQuery()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_buildQueryFromProperties">buildQueryFromProperties()</a></li>
                                     </ul>
             </li>

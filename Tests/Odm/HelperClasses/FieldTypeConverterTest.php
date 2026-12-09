@@ -26,6 +26,7 @@
 
 namespace SismaFramework\Tests\Odm\HelperClasses;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use SismaFramework\Odm\Exceptions\FieldTypeException;
 use SismaFramework\Odm\HelperClasses\FieldTypeConverter;
@@ -33,6 +34,8 @@ use SismaFramework\Orm\CustomTypes\SismaDate;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
 use SismaFramework\Orm\CustomTypes\SismaJson;
 use SismaFramework\Orm\CustomTypes\SismaTime;
+use SismaFramework\TestsApplication\Documents\SampleAddress;
+use SismaFramework\TestsApplication\Documents\SampleComment;
 use SismaFramework\TestsApplication\Documents\SampleDocument;
 use SismaFramework\TestsApplication\Documents\TypedDocument;
 use SismaFramework\TestsApplication\Entities\BaseSample;
@@ -150,6 +153,67 @@ class FieldTypeConverterTest extends TestCase
     {
         $this->assertSame(SampleType::class, FieldTypeConverter::getElementType(SampleType::class));
         $this->assertSame(SampleType::class, FieldTypeConverter::getElementType([SampleType::class]));
+    }
+
+    public function testScalarTypesAreConvertedFromStrings(): void
+    {
+        $this->assertSame(42, FieldTypeConverter::convert('int', '42', false));
+        $this->assertSame(3.5, FieldTypeConverter::convert('float', '3.5', false));
+        $this->assertSame(2.0, FieldTypeConverter::convert('float', 2, false));
+        $this->assertTrue(FieldTypeConverter::convert('bool', '1', false));
+        $this->assertFalse(FieldTypeConverter::convert('bool', 'off', false));
+        $this->assertFalse(FieldTypeConverter::convert('bool', false, false));
+        $this->assertSame('15', FieldTypeConverter::convert('string', 15, false));
+    }
+
+    public static function invalidScalarProvider(): array
+    {
+        return [
+            'int from text' => ['int', 'abc'],
+            'int from decimal' => ['int', '1.5'],
+            'float from text' => ['float', 'abc'],
+            'bool from text' => ['bool', 'maybe'],
+            'int from array' => ['int', [1]],
+            'string from object' => ['string', new \stdClass()],
+        ];
+    }
+
+    #[DataProvider('invalidScalarProvider')]
+    public function testInvalidScalarValueThrows(string $type, mixed $value): void
+    {
+        $this->expectException(FieldTypeException::class);
+        FieldTypeConverter::convert($type, $value, false);
+    }
+
+    public function testEmbeddedDocumentIsBuiltFromArray(): void
+    {
+        $address = FieldTypeConverter::convert(SampleAddress::class, ['city' => 'Roma', 'floor' => '3'], false);
+
+        $this->assertInstanceOf(SampleAddress::class, $address);
+        $this->assertSame('Roma', $address->city);
+        $this->assertSame(3, $address->floor);
+        $this->assertFalse($address->isModified());
+    }
+
+    public function testEmbeddedDocumentInstanceIsKept(): void
+    {
+        $address = new SampleAddress();
+
+        $this->assertSame($address, FieldTypeConverter::convert(SampleAddress::class, $address, false));
+    }
+
+    public function testEmbeddedDocumentRequiresAnArray(): void
+    {
+        $this->expectException(FieldTypeException::class);
+        FieldTypeConverter::convert(SampleAddress::class, 'Roma', false);
+    }
+
+    public function testListOfEmbeddedDocumentsIsBuilt(): void
+    {
+        $comments = FieldTypeConverter::convert([SampleComment::class], [['text' => 'First'], ['text' => 'Second']], false);
+
+        $this->assertContainsOnlyInstancesOf(SampleComment::class, $comments);
+        $this->assertSame('Second', $comments[1]->text);
     }
 
     public function testUnsupportedTypeThrows(): void

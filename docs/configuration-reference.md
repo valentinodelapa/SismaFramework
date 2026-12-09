@@ -208,6 +208,7 @@ Il percorso dei documenti all'interno di ogni modulo e i namespace di documenti 
 const DOCUMENT_PATH = APPLICATION_PATH . "Documents" . DIRECTORY_SEPARATOR;
 const DOCUMENT_NAMESPACE = APPLICATION_NAMESPACE . "Documents\\";
 const DOCUMENT_MODEL_NAMESPACE = APPLICATION_NAMESPACE . "DocumentModels\\";
+const DOCUMENT_FORMS = "DocumentForms";
 ```
 
 | Costante | Descrizione |
@@ -215,6 +216,7 @@ const DOCUMENT_MODEL_NAMESPACE = APPLICATION_NAMESPACE . "DocumentModels\\";
 | `DOCUMENT_PATH` | Cartella dei documenti in ogni modulo, usata da `sisma odm-indexes` per trovare gli indici da creare |
 | `DOCUMENT_NAMESPACE` | Namespace dei documenti, relativo al modulo |
 | `DOCUMENT_MODEL_NAMESPACE` | Namespace dei modelli dei documenti, usato per caricare i riferimenti tra documenti |
+| `DOCUMENT_FORMS` | Cartella dei form dei documenti in ogni modulo, usata da `sisma scaffold --document` |
 
 ORM e ODM sono **completamente indipendenti**: un progetto può usare solo l'uno, solo l'altro, o entrambi insieme. Per i dettagli su documenti, modelli e query builder dell'ODM vedi la guida [ODM](odm.md).
 

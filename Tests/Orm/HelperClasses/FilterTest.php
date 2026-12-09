@@ -36,6 +36,8 @@ use SismaFramework\Orm\CustomTypes\SismaDate;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
 use SismaFramework\Orm\CustomTypes\SismaTime;
 use SismaFramework\Orm\CustomTypes\SismaJson;
+use SismaFramework\TestsApplication\Documents\SampleAddress;
+use SismaFramework\TestsApplication\Documents\SampleDocument;
 use SismaFramework\TestsApplication\Entities\BaseSample;
 use SismaFramework\TestsApplication\Enumerations\SampleType;
 
@@ -372,6 +374,17 @@ class FilterTest extends TestCase
         $this->assertFalse($this->filter->isJson(false));
         $this->assertFalse($this->filter->isJson(null));
         $this->assertFalse($this->filter->isJson(''));
+    }
+
+    public function testIsDocument()
+    {
+        $this->assertTrue($this->filter->isDocument(new SampleDocument()));
+        $this->assertFalse($this->filter->isDocument(new SampleAddress()));
+        $this->assertFalse($this->filter->isDocument('507f1f77bcf86cd799439011'));
+        $this->assertFalse($this->filter->isDocument(['array']));
+        $this->assertFalse($this->filter->isDocument(1));
+        $this->assertFalse($this->filter->isDocument(null));
+        $this->assertFalse($this->filter->isDocument(''));
     }
 
     public function testIsEntity()

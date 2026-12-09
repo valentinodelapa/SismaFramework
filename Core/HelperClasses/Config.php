@@ -206,6 +206,9 @@ class Config
     /* Document Models Constant */
     protected readonly string $documentModelNamespace;
 
+    /* Document Forms Constant */
+    protected readonly string $documentForms;
+
     /* internal properties */
     private static Config $instance;
 

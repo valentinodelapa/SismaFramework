@@ -62,6 +62,35 @@ class DocumentQuery
         return $this;
     }
 
+    public function whereGroup(callable $groupBuilder): static
+    {
+        $this->conditions = [];
+        return $this->appendGroup(null, $groupBuilder);
+    }
+
+    public function andWhereGroup(callable $groupBuilder): static
+    {
+        return $this->appendGroup(LogicalOperator::and, $groupBuilder);
+    }
+
+    public function orWhereGroup(callable $groupBuilder): static
+    {
+        return $this->appendGroup(LogicalOperator::or, $groupBuilder);
+    }
+
+    private function appendGroup(?LogicalOperator $logicalOperator, callable $groupBuilder): static
+    {
+        $group = new DocumentQuery();
+        $groupBuilder($group);
+        if (!empty($group->getConditions())) {
+            if ($logicalOperator !== null) {
+                $this->conditions[] = ['type' => 'logical_separator', 'operator' => $logicalOperator];
+            }
+            $this->conditions[] = ['type' => 'group', 'conditions' => $group->getConditions()];
+        }
+        return $this;
+    }
+
     public function search(string $text): static
     {
         $this->searchText = $text;

@@ -35,6 +35,8 @@ use SismaFramework\Orm\CustomTypes\SismaDate;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
 use SismaFramework\Orm\CustomTypes\SismaJson;
 use SismaFramework\Orm\CustomTypes\SismaTime;
+use SismaFramework\TestsApplication\Documents\SampleAddress;
+use SismaFramework\TestsApplication\Documents\SampleComment;
 use SismaFramework\TestsApplication\Documents\SampleDocument;
 use SismaFramework\TestsApplication\Documents\TypedDocument;
 use SismaFramework\TestsApplication\Enumerations\SampleType;
@@ -169,6 +171,88 @@ class BaseDocumentFieldTypesTest extends TestCase
         $this->assertSame([SampleType::class], $document->getFieldType('types'));
         $this->assertNull($document->getFieldType('free'));
         $this->assertNull((new SampleDocument())->getFieldType('type'));
+    }
+
+    public function testScalarFieldsAreConverted(): void
+    {
+        $document = new TypedDocument();
+        $document->hydrate(['views' => '10', 'rating' => '4.5', 'published' => 'true', 'code' => 7]);
+
+        $this->assertSame(10, $document->views);
+        $this->assertSame(4.5, $document->rating);
+        $this->assertTrue($document->published);
+        $this->assertSame('7', $document->code);
+    }
+
+    public function testEmbeddedDocumentsAreHydrated(): void
+    {
+        $document = new TypedDocument();
+        $document->hydrate([
+            'address' => ['city' => 'Roma', 'floor' => '2'],
+            'comments' => [['text' => 'First', 'approved' => '1'], ['text' => 'Second', 'approved' => '0']],
+        ]);
+
+        $this->assertInstanceOf(SampleAddress::class, $document->address);
+        $this->assertSame(2, $document->address->floor);
+        $this->assertContainsOnlyInstancesOf(SampleComment::class, $document->comments);
+        $this->assertFalse($document->comments[1]->approved);
+        $this->assertFalse($document->isModified());
+    }
+
+    public function testEmbeddedDocumentKeepsItsDefaultValues(): void
+    {
+        $address = new SampleAddress();
+
+        $this->assertSame('IT', $address->country);
+        $this->assertFalse($address->isModified());
+    }
+
+    public function testChangeInsideEmbeddedDocumentMarksTheDocumentAsModified(): void
+    {
+        $document = new TypedDocument();
+        $document->hydrate(['address' => ['city' => 'Roma']]);
+
+        $document->address->city = 'Milano';
+
+        $this->assertFalse($document->modified);
+        $this->assertTrue($document->isModified());
+    }
+
+    public function testChangeInsideListOfEmbeddedDocumentsMarksTheDocumentAsModified(): void
+    {
+        $document = new TypedDocument();
+        $document->hydrate(['comments' => [['text' => 'First'], ['text' => 'Second']]]);
+
+        $comments = $document->comments;
+        $comments[1]->text = 'Changed';
+
+        $this->assertTrue($document->isModified());
+    }
+
+    public function testClearModificationsResetsEmbeddedDocuments(): void
+    {
+        $document = new TypedDocument();
+        $document->hydrate(['address' => ['city' => 'Roma'], 'comments' => [['text' => 'First']]]);
+        $document->address->city = 'Milano';
+        $comments = $document->comments;
+        $comments[0]->text = 'Changed';
+        unset($document->code);
+        $document->title = 'New';
+
+        $document->clearModifications();
+
+        $this->assertFalse($document->isModified());
+        $this->assertFalse($document->address->isModified());
+        $this->assertFalse($document->comments[0]->isModified());
+        $this->assertSame([], $document->getRemovedFields());
+    }
+
+    public function testEmbeddedDocumentOfWrongClassThrows(): void
+    {
+        $document = new TypedDocument();
+
+        $this->expectException(FieldTypeException::class);
+        $document->address = new SampleComment();
     }
 
     public function testIndexesAreEmptyByDefault(): void

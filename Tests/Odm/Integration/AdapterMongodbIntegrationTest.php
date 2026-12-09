@@ -198,8 +198,14 @@ class AdapterMongodbIntegrationTest extends TestCase
         $this->createDocument(['title' => 'Beta', 'status' => 'published']);
         $this->createDocument(['title' => 'Gamma', 'status' => 'archived']);
 
-        $like = (new DocumentQuery())->where('title', FilterOperator::like, '^al');
+        $like = (new DocumentQuery())->where('title', FilterOperator::like, 'al%');
         $this->assertCount(1, $this->model->getDocumentCollection($like));
+        $notLike = (new DocumentQuery())->where('title', FilterOperator::notLike, '%a');
+        $this->assertCount(0, $this->model->getDocumentCollection($notLike));
+        $regex = (new DocumentQuery())->where('title', FilterOperator::regex, '^(al|be)');
+        $this->assertCount(2, $this->model->getDocumentCollection($regex));
+        $notRegex = (new DocumentQuery())->where('title', FilterOperator::notRegex, 'mm');
+        $this->assertCount(2, $this->model->getDocumentCollection($notRegex));
         $in = (new DocumentQuery())->where('status', FilterOperator::in, ['draft', 'archived']);
         $this->assertCount(2, $this->model->getDocumentCollection($in));
         $or = (new DocumentQuery())->where('title', FilterOperator::equal, 'Beta')->orWhere('status', FilterOperator::equal, 'archived');

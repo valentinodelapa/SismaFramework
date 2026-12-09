@@ -43,6 +43,8 @@ enum FilterOperator
     case notIn;
     case like;
     case notLike;
+    case regex;
+    case notRegex;
     case isNull;
     case isNotNull;
 
@@ -78,6 +80,12 @@ enum FilterOperator
                 AdapterType::mongodb => '$regex',
             },
             self::notLike => match ($adapterType) {
+                AdapterType::mongodb => '$not',
+            },
+            self::regex => match ($adapterType) {
+                AdapterType::mongodb => '$regex',
+            },
+            self::notRegex => match ($adapterType) {
                 AdapterType::mongodb => '$not',
             },
             self::isNull => match ($adapterType) {

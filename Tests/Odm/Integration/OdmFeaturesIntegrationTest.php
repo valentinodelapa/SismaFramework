@@ -46,6 +46,8 @@ use SismaFramework\Orm\CustomTypes\SismaJson;
 use SismaFramework\Orm\CustomTypes\SismaTime;
 use SismaFramework\TestsApplication\DocumentModels\SampleDocumentModel;
 use SismaFramework\TestsApplication\DocumentModels\TypedDocumentModel;
+use SismaFramework\TestsApplication\Documents\SampleAddress;
+use SismaFramework\TestsApplication\Documents\SampleComment;
 use SismaFramework\TestsApplication\Documents\SampleDocument;
 use SismaFramework\TestsApplication\Documents\TypedDocument;
 use SismaFramework\TestsApplication\Enumerations\SampleType;
@@ -175,6 +177,77 @@ class OdmFeaturesIntegrationTest extends TestCase
         $this->assertSame('First', $readDocument->sample->title);
         $this->assertSame(['First', 'Second'], array_map(fn(SampleDocument $sample): string => $sample->title, $readDocument->samples));
         $this->assertCount(1, $this->typedModel->findBySample($first));
+    }
+
+    public function testReferencesAreLoadedInAdvance(): void
+    {
+        $first = $this->createSample('First');
+        $second = $this->createSample('Second');
+        foreach ([[$first, [$first, $second]], [$second, [$second]]] as [$sample, $samples]) {
+            $document = new TypedDocument();
+            $document->sample = $sample;
+            $document->samples = $samples;
+            $this->typedModel->save($document);
+        }
+
+        $documents = $this->typedModel->getDocumentCollectionWithReferences(['sample', 'samples'], null, 'sample');
+
+        $this->assertInstanceOf(SampleDocument::class, $documents[0]->toArray()['sample']);
+        $this->assertSame('First', $documents[0]->sample->title);
+        $this->assertSame(['First', 'Second'], array_map(fn(SampleDocument $sample): string => $sample->title, $documents[0]->toArray()['samples']));
+        $this->assertSame('Second', $documents[1]->sample->title);
+        $this->assertFalse($documents[0]->isModified());
+    }
+
+    public function testEmbeddedDocumentsAreStoredAsNestedDocuments(): void
+    {
+        $author = $this->createSample('Author');
+        $document = new TypedDocument();
+        $document->address = ['city' => 'Roma', 'floor' => '2'];
+        $comment = new SampleComment();
+        $comment->text = 'First';
+        $comment->approved = 'yes';
+        $comment->postedAt = new SismaDateTime('2024-03-15 10:30:00');
+        $comment->author = $author;
+        $document->comments = [$comment];
+        $this->typedModel->save($document);
+
+        $raw = $this->getRawDocument('typed_document', $document->_id);
+        $this->assertSame(['city' => 'Roma', 'floor' => 2], $raw['address']);
+        $this->assertTrue($raw['comments'][0]['approved']);
+        $this->assertInstanceOf(UTCDateTime::class, $raw['comments'][0]['postedAt']);
+        $this->assertSame($author->_id, $raw['comments'][0]['author']);
+
+        $readDocument = $this->typedModel->getDocumentById($document->_id);
+        $this->assertInstanceOf(SampleAddress::class, $readDocument->address);
+        $this->assertSame(2, $readDocument->address->floor);
+        $readComment = $readDocument->comments[0];
+        $this->assertInstanceOf(SismaDateTime::class, $readComment->postedAt);
+        $this->assertSame('Author', $readComment->author->title);
+
+        $readDocument->address->city = 'Milano';
+        $this->typedModel->save($readDocument);
+        $this->assertSame('Milano', $this->getRawDocument('typed_document', $document->_id)['address']['city']);
+    }
+
+    public function testGroupedConditions(): void
+    {
+        foreach ([['Alpha', 'published', 10], ['Beta', 'published', 500], ['Gamma', 'draft', 1000], ['Delta', 'draft', 5]] as [$title, $status, $count]) {
+            $sample = new SampleDocument();
+            $sample->title = $title;
+            $sample->status = $status;
+            $sample->count = $count;
+            $this->sampleModel->save($sample);
+        }
+        $query = (new DocumentQuery())
+                ->where('status', FilterOperator::equal, 'published')
+                ->andWhereGroup(fn(DocumentQuery $group) => $group
+                        ->where('count', FilterOperator::greater, 100)
+                        ->orWhere('title', FilterOperator::like, 'a%'));
+
+        $titles = array_map(fn(SampleDocument $sample): string => $sample->title, iterator_to_array($this->sampleModel->getDocumentCollection($query, 'title')));
+
+        $this->assertSame(['Alpha', 'Beta'], $titles);
     }
 
     public function testSaveCollectionInsertsAllDocumentsAtOnce(): void

@@ -70,6 +70,7 @@ enum FilterType
     case isJson;
     case isUploadedFile;
     case isEntity;
+    case isDocument;
     case isEnumeration;
     case customFilter;
 

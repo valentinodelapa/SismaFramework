@@ -121,6 +121,40 @@ class BaseModelTest extends TestCase
         $this->assertEquals(20, $capturedQuery->getOffset());
     }
 
+    public function testGetDocumentCollectionWithReferencesPassesTheReferences(): void
+    {
+        $expectedCollection = new SismaCollection(SampleDocument::class);
+        $this->mapperMock->expects($this->once())
+            ->method('find')
+            ->with(SampleDocument::class, $this->callback(fn(DocumentQuery $query): bool => $query->getLimit() === 5), ['author'])
+            ->willReturn($expectedCollection);
+
+        $this->assertSame($expectedCollection, $this->model->getDocumentCollectionWithReferences(['author'], null, null, Indexing::asc, null, 5));
+    }
+
+    public function testGetDocumentByIdWithReferencesPassesTheReferences(): void
+    {
+        $document = new SampleDocument();
+        $this->mapperMock->expects($this->once())
+            ->method('findFirst')
+            ->with(SampleDocument::class, $this->callback(fn(DocumentQuery $query): bool => $query->getConditions()[0]['value'] === 'doc-1'), ['author'])
+            ->willReturn($document);
+
+        $this->assertSame($document, $this->model->getDocumentByIdWithReferences('doc-1', ['author']));
+    }
+
+    public function testGetDocumentCollectionDoesNotChangeTheGivenQuery(): void
+    {
+        $query = new DocumentQuery();
+        $this->mapperMock->method('find')->willReturnCallback(fn(string $class): SismaCollection => new SismaCollection($class));
+
+        $this->model->getDocumentCollection($query, 'title', Indexing::asc, 5, 10);
+
+        $this->assertSame([], $query->getSort());
+        $this->assertNull($query->getOffset());
+        $this->assertNull($query->getLimit());
+    }
+
     public function testGetDocumentByIdDelegatesToFindFirst(): void
     {
         $document = new SampleDocument();

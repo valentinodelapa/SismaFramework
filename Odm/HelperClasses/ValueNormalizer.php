@@ -29,6 +29,7 @@ namespace SismaFramework\Odm\HelperClasses;
 
 use SismaFramework\Core\HelperClasses\Parser;
 use SismaFramework\Odm\BaseClasses\BaseDocument;
+use SismaFramework\Odm\BaseClasses\BaseEmbeddedDocument;
 use SismaFramework\Orm\BaseClasses\BaseEntity;
 use SismaFramework\Orm\CustomTypes\SismaJson;
 use SismaFramework\Orm\CustomTypes\SismaTime;
@@ -45,6 +46,8 @@ class ValueNormalizer
         if (is_array($value)) {
             return array_map(fn(mixed $item): mixed => self::normalize($item), $value);
         } elseif ($value instanceof SismaJson) {
+            return self::normalize($value->toArray());
+        } elseif ($value instanceof BaseEmbeddedDocument) {
             return self::normalize($value->toArray());
         } elseif (self::requiresUnparsing($value)) {
             return Parser::unparseValue($value);

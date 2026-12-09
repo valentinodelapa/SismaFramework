@@ -178,6 +178,7 @@ class ScaffoldCommandTest extends TestCase
         $this->assertStringContainsString('Document scaffolding generated successfully', $output);
         $this->assertStringContainsString('TestModule/Application/Documents/ArticleDocument.php', $output);
         $this->assertStringContainsString('TestModule/Application/DocumentModels/ArticleDocumentModel.php', $output);
+        $this->assertStringContainsString('TestModule/Application/DocumentForms/ArticleDocumentForm.php', $output);
     }
 
     public function testHelpOutput(): void

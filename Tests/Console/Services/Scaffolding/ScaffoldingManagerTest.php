@@ -28,6 +28,7 @@ class ScaffoldingManagerTest extends TestCase
                     ['defaultPrimaryKeyPropertyName', 'id'],
                     ['entities', 'Entities'],
                     ['forms', 'Forms'],
+                    ['documentForms', 'DocumentForms'],
                     ['models', 'Models'],
                     ['structuralTemplatesPath', dirname(__DIR__, 4) . DIRECTORY_SEPARATOR . 'Structural' . DIRECTORY_SEPARATOR . 'Templates' . DIRECTORY_SEPARATOR],
                     ['rootPath', $this->tempDir],
@@ -415,16 +416,20 @@ PHP);
         $this->assertTrue($result);
         $documentPath = $this->tempDir . 'TestModule/Application/Documents/ArticleDocument.php';
         $documentModelPath = $this->tempDir . 'TestModule/Application/DocumentModels/ArticleDocumentModel.php';
+        $documentFormPath = $this->tempDir . 'TestModule/Application/DocumentForms/ArticleDocumentForm.php';
         $this->assertFileExists($documentPath);
         $this->assertFileExists($documentModelPath);
+        $this->assertFileExists($documentFormPath);
         $vars = [
             'documentShortName' => 'ArticleDocument',
             'documentNamespace' => 'TestModule\Application\Documents',
             'documentModelNamespace' => 'TestModule\Application\DocumentModels',
+            'documentFormNamespace' => 'TestModule\Application\DocumentForms',
             'collectionName' => 'article_document',
         ];
         $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Document.tpl', $vars), file_get_contents($documentPath));
         $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'DocumentModel.tpl', $vars), file_get_contents($documentModelPath));
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'DocumentForm.tpl', $vars), file_get_contents($documentFormPath));
     }
 
     public function testGenerateDocumentScaffoldingCreatesMissingDirectories(): void
@@ -433,6 +438,7 @@ PHP);
         $this->scaffoldingManager->generateDocumentScaffolding('ProductDocument', 'TestModule');
         $this->assertDirectoryExists($this->tempDir . 'TestModule/Application/Documents');
         $this->assertDirectoryExists($this->tempDir . 'TestModule/Application/DocumentModels');
+        $this->assertDirectoryExists($this->tempDir . 'TestModule/Application/DocumentForms');
     }
 
     public function testGenerateDocumentScaffoldingWithoutForceThrowsOnSecondRun(): void

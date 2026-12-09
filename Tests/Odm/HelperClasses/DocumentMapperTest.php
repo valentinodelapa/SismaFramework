@@ -255,15 +255,58 @@ class DocumentMapperTest extends TestCase
         $this->assertNull($this->mapper->findFirst(SampleDocument::class, new DocumentQuery()));
     }
 
-    public function testFindFirstSetsLimitToOne(): void
+    public function testFindFirstSetsLimitToOneWithoutChangingTheQuery(): void
     {
         $query = new DocumentQuery();
         $this->adapterMock->method('connect');
-        $this->adapterMock->method('find')->willReturn(new ResultSetMongodb([]));
+        $this->adapterMock->expects($this->once())
+            ->method('find')
+            ->with('sample_document', $this->callback(fn(DocumentQuery $executedQuery): bool => $executedQuery->getLimit() === 1))
+            ->willReturn(new ResultSetMongodb([]));
 
         $this->mapper->findFirst(SampleDocument::class, $query);
 
-        $this->assertEquals(1, $query->getLimit());
+        $this->assertNull($query->getLimit());
+    }
+
+    public function testFindRegistersReadDocumentsInCache(): void
+    {
+        $mapper = new DocumentMapper($this->adapterMock, $this->createCacheEnabledConfig());
+        $this->adapterMock->method('find')->willReturn(new ResultSetMongodb([['_id' => 'read-1', 'title' => 'Read']]));
+
+        $collection = $mapper->find(SampleDocument::class, new DocumentQuery());
+
+        $this->assertSame($collection[0], Cache::getDocumentById(SampleDocument::class, 'read-1'));
+    }
+
+    public function testFindReturnsTheCachedInstance(): void
+    {
+        $mapper = new DocumentMapper($this->adapterMock, $this->createCacheEnabledConfig());
+        $cachedDocument = new SampleDocument();
+        $cachedDocument->hydrate(['_id' => 'read-1', 'title' => 'Modified in memory']);
+        Cache::setDocument($cachedDocument);
+        $this->adapterMock->method('find')->willReturn(new ResultSetMongodb([['_id' => 'read-1', 'title' => 'Stored']]));
+
+        $collection = $mapper->find(SampleDocument::class, new DocumentQuery());
+
+        $this->assertSame($cachedDocument, $collection[0]);
+        $this->assertSame('Modified in memory', $collection[0]->title);
+    }
+
+    public function testFindDoesNotUseCacheWhenDisabled(): void
+    {
+        $this->adapterMock->method('find')->willReturn(new ResultSetMongodb([['_id' => 'read-1', 'title' => 'Read']]));
+
+        $this->mapper->find(SampleDocument::class, new DocumentQuery());
+
+        $this->assertFalse(Cache::checkDocumentPresenceInCache(SampleDocument::class, 'read-1'));
+    }
+
+    private function createCacheEnabledConfig(): Config
+    {
+        $configStub = $this->createStub(Config::class);
+        $configStub->method('__get')->willReturnMap([['odmCache', true]]);
+        return $configStub;
     }
 
     public function testGetCountDelegatesToAdapter(): void

@@ -37,6 +37,7 @@ enum AdapterCapability
     case indexes;
     case offset;
     case patternMatching;
+    case regex;
     case textSearch;
     case transactions;
 }

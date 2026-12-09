@@ -27,6 +27,7 @@
 namespace SismaFramework\Tests\Odm\HelperClasses;
 
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use SismaFramework\Core\HelperClasses\Config;
 use SismaFramework\Odm\BaseClasses\BaseAdapter;
@@ -39,7 +40,9 @@ use SismaFramework\Odm\HelperClasses\Cache;
 use SismaFramework\Odm\HelperClasses\DocumentMapper;
 use SismaFramework\Odm\HelperClasses\DocumentQuery;
 use SismaFramework\Odm\HelperClasses\Index;
+use SismaFramework\Odm\ResultSets\ResultSetMongodb;
 use SismaFramework\Orm\CustomTypes\SismaJson;
+use SismaFramework\TestsApplication\Documents\SampleComment;
 use SismaFramework\TestsApplication\Documents\SampleDocument;
 use SismaFramework\TestsApplication\Documents\TypedDocument;
 use SismaFramework\TestsApplication\Enumerations\SampleType;
@@ -146,6 +149,128 @@ class DocumentMapperOperationsTest extends TestCase
                 ->willReturn('new-id');
 
         $this->mapper->save($document);
+    }
+
+    public function testSaveNormalizesEmbeddedDocuments(): void
+    {
+        $author = $this->createPersistedDocument('664f3a2c9b1e8a0012345678');
+        $document = new TypedDocument();
+        $document->address = ['city' => 'Roma', 'floor' => '2'];
+        $comment = new SampleComment();
+        $comment->text = 'First';
+        $comment->author = $author;
+        $document->comments = [$comment];
+
+        $this->adapterMock->expects($this->once())
+                ->method('insert')
+                ->with('typed_document', [
+                    'address' => ['city' => 'Roma', 'floor' => 2],
+                    'comments' => [['text' => 'First', 'author' => '664f3a2c9b1e8a0012345678']],
+                ])
+                ->willReturn('new-id');
+
+        $this->mapper->save($document);
+    }
+
+    public function testSaveWritesChangesMadeOnlyInsideEmbeddedDocuments(): void
+    {
+        $document = new TypedDocument();
+        $document->hydrate(['_id' => 'typed-1', 'address' => ['city' => 'Roma']]);
+        $document->address->city = 'Milano';
+
+        $this->adapterMock->expects($this->once())
+                ->method('update')
+                ->with('typed_document', 'typed-1', ['address' => ['city' => 'Milano']], []);
+
+        $this->mapper->save($document);
+
+        $this->assertFalse($document->isModified());
+    }
+
+    public function testSaveCollectionInsertsDocumentsModifiedOnlyInsideEmbeddedDocuments(): void
+    {
+        $document = new TypedDocument();
+        $document->hydrate(['address' => ['city' => 'Roma']]);
+        $document->address->city = 'Milano';
+
+        $this->adapterMock->expects($this->once())
+                ->method('insertMany')
+                ->with('typed_document', [['address' => ['city' => 'Milano']]])
+                ->willReturn(['typed-1']);
+
+        $this->mapper->saveCollection([$document]);
+
+        $this->assertSame('typed-1', $document->_id);
+    }
+
+    public function testFindLoadsReferencesWithOneQueryPerField(): void
+    {
+        $executedQueries = [];
+        $this->adapterMock->method('find')->willReturnCallback(function (string $collection, DocumentQuery $query) use (&$executedQueries): ResultSetMongodb {
+            $executedQueries[] = [$collection, $query->getConditions()];
+            return match ($collection) {
+                'typed_document' => new ResultSetMongodb([
+                    ['_id' => 't1', 'sample' => 's1', 'samples' => ['s1', 's2']],
+                    ['_id' => 't2', 'sample' => 's1', 'samples' => ['s3']],
+                    ['_id' => 't3'],
+                ]),
+                'sample_document' => new ResultSetMongodb([
+                    ['_id' => 's1', 'title' => 'First'],
+                    ['_id' => 's2', 'title' => 'Second'],
+                    ['_id' => 's3', 'title' => 'Third'],
+                ]),
+            };
+        });
+
+        $documents = $this->mapper->find(TypedDocument::class, new DocumentQuery(), ['sample', 'samples']);
+
+        $this->assertCount(3, $executedQueries);
+        $this->assertSame(FilterOperator::in, $executedQueries[1][1][0]['operator']);
+        $this->assertSame(['s1'], $executedQueries[1][1][0]['value']);
+        $this->assertSame(['s1', 's2', 's3'], $executedQueries[2][1][0]['value']);
+        $this->assertSame('First', $documents[0]->toArray()['sample']->title);
+        $this->assertSame($documents[0]->toArray()['sample'], $documents[1]->toArray()['sample']);
+        $this->assertSame('Third', $documents[1]->toArray()['samples'][0]->title);
+        $this->assertNull($documents[2]->toArray()['sample'] ?? null);
+        $this->assertFalse($documents[0]->isModified());
+    }
+
+    public function testFindKeepsTheIdentifierOfMissingReferences(): void
+    {
+        $this->adapterMock->method('find')->willReturnCallback(fn(string $collection): ResultSetMongodb => match ($collection) {
+            'typed_document' => new ResultSetMongodb([['_id' => 't1', 'samples' => ['s1', 'missing']]]),
+            'sample_document' => new ResultSetMongodb([['_id' => 's1', 'title' => 'First']]),
+        });
+
+        $documents = $this->mapper->find(TypedDocument::class, new DocumentQuery(), ['samples']);
+
+        $this->assertInstanceOf(SampleDocument::class, $documents[0]->toArray()['samples'][0]);
+        $this->assertSame('missing', $documents[0]->toArray()['samples'][1]);
+    }
+
+    public function testFindWithoutReferenceIdsDoesNotQueryTheReferencedCollection(): void
+    {
+        $this->adapterMock->expects($this->once())->method('find')->willReturn(new ResultSetMongodb([['_id' => 't1']]));
+
+        $this->mapper->find(TypedDocument::class, new DocumentQuery(), ['sample']);
+    }
+
+    public static function invalidReferenceProvider(): array
+    {
+        return [
+            'undeclared field' => ['free'],
+            'enumeration field' => ['type'],
+            'embedded document field' => ['address'],
+        ];
+    }
+
+    #[DataProvider('invalidReferenceProvider')]
+    public function testFindRejectsFieldsThatAreNotDocumentReferences(string $field): void
+    {
+        $this->adapterMock->method('find')->willReturn(new ResultSetMongodb([]));
+
+        $this->expectException(DocumentMapperException::class);
+        $this->mapper->find(TypedDocument::class, new DocumentQuery(), [$field]);
     }
 
     public function testUpdateBatchNormalizesValues(): void

@@ -103,7 +103,7 @@ $article->tags    = ['php', 'mongodb', 'odm'];
 
 ### Campi Embedded
 
-I documenti possono contenere documenti annidati (embedded) semplicemente assegnando array o altri oggetti ai campi:
+I documenti possono contenere documenti annidati (embedded) semplicemente assegnando array ai campi:
 
 ```php
 $article->author = [
@@ -111,6 +111,8 @@ $article->author = [
     'email' => 'valentino@example.com',
 ];
 ```
+
+Un array resta un array, senza tipi né tracciamento delle modifiche dei singoli valori. Quando il documento annidato ha una struttura propria conviene dichiararlo come sotto-documento tipizzato (vedi [Sotto-documenti incorporati](#sotto-documenti-incorporati)).
 
 ### Tipi dei valori
 
@@ -162,11 +164,65 @@ class ArticleDocument extends BaseDocument
 }
 ```
 
-Tipi supportati: enum con valore (`BackedEnum`), `SismaDate`, `SismaDateTime`, `SismaTime`, `SismaJson`, documenti (`BaseDocument`) ed entità (`BaseEntity`); una lista si dichiara racchiudendo la classe tra parentesi quadre. Per un campo dichiarato:
+Tipi supportati: i tipi scalari `'int'`, `'float'`, `'bool'` e `'string'`, enum con valore (`BackedEnum`), `SismaDate`, `SismaDateTime`, `SismaTime`, `SismaJson`, sotto-documenti incorporati (`BaseEmbeddedDocument`), documenti (`BaseDocument`) ed entità (`BaseEntity`); una lista si dichiara racchiudendo il tipo tra parentesi quadre. Per un campo dichiarato:
 
 - **in lettura** il valore viene ricostruito nel tipo dichiarato;
 - **in scrittura** il valore assegnato viene convertito subito: `$article->status = 'published'` diventa `ArticleStatus::published`, e un valore non valido lancia `FieldTypeException`;
-- **i riferimenti** a documenti ed entità vengono caricati in modo lazy, al primo accesso alla proprietà, come le chiavi esterne dell'ORM. Finché non vi accedi il documento contiene solo l'identificativo, senza query aggiuntive.
+- **i riferimenti** a documenti ed entità vengono caricati in modo lazy, al primo accesso alla proprietà, come le chiavi esterne dell'ORM. Finché non vi accedi il documento contiene solo l'identificativo, senza query aggiuntive. Per evitare una query per ogni documento di una collezione, i riferimenti a documenti si possono caricare in anticipo (vedi [Caricare i riferimenti in anticipo](#caricare-i-riferimenti-in-anticipo)).
+
+I tipi scalari servono soprattutto ai valori che arrivano come stringhe, ad esempio da un form: `'int'` accetta `'42'` ma non `'abc'` né `'1.5'`, `'bool'` accetta `'1'`, `'true'`, `'on'`, `'yes'` e i rispettivi contrari, e un valore non convertibile lancia `FieldTypeException`.
+
+### Sotto-documenti incorporati
+
+Un sotto-documento incorporato è una classe che estende `BaseEmbeddedDocument`: ha campi, valori predefiniti e tipi dichiarati come un documento, ma non ha collezione né `_id`, perché viene salvato all'interno del documento che lo contiene. Si dichiara in `getFieldTypes()`, singolo o in lista:
+
+```php
+use SismaFramework\Odm\BaseClasses\BaseEmbeddedDocument;
+
+class Address extends BaseEmbeddedDocument
+{
+    #[\Override]
+    protected function setPropertyDefaultValue(): void
+    {
+        $this->country = 'IT';
+    }
+
+    #[\Override]
+    protected function getFieldTypes(): array
+    {
+        return ['floor' => 'int'];
+    }
+}
+
+class CustomerDocument extends BaseDocument
+{
+    #[\Override]
+    protected function getFieldTypes(): array
+    {
+        return [
+            'address' => Address::class,
+            'comments' => [Comment::class],
+        ];
+    }
+}
+```
+
+In lettura il documento annidato diventa un'istanza della classe dichiarata, e a un campo dichiarato si può assegnare sia un'istanza sia un array, che viene convertito. In entrambi i casi i valori dell'array sostituiscono quelli predefiniti, come quando il documento viene letto dal database:
+
+```php
+$customer->address = ['city' => 'Roma', 'floor' => '2'];
+$customer->address->floor; // 2
+```
+
+Le modifiche fatte all'interno di un sotto-documento rendono modificato anche il documento che lo contiene: `isModified()` controlla il documento e tutti i suoi sotto-documenti, anche in lista, e `save()` riscrive il sotto-documento modificato. La proprietà `$modified` indica invece solo le modifiche dirette del documento.
+
+```php
+$customer->address->city = 'Milano';
+$customer->isModified(); // true
+$model->save($customer);
+```
+
+> **Elementi di una lista:** per modificare un elemento di una lista passa per una variabile, perché le proprietà del documento sono restituite per valore e PHP non permette di modificarle indirettamente: `$comments = $customer->comments; $comments[0]->text = 'Testo';`. Per aggiungere o togliere elementi riassegna la lista: `$customer->comments = [...$customer->comments, $newComment];`.
 
 ### Rimuovere un campo
 
@@ -245,9 +301,21 @@ $articles = $model->getDocumentCollection($query);
 // Per ID
 $article = $model->getDocumentById('664f3a2c1b2e4f0012ab3d45');
 
+// Con i riferimenti caricati in anticipo
+$articles = $model->getDocumentCollectionWithReferences(['author', 'relatedArticles'], $query);
+$article = $model->getDocumentByIdWithReferences('664f3a2c1b2e4f0012ab3d45', ['author']);
+
 // Conteggio
 $total = $model->countDocumentCollection($query);
 ```
+
+`getDocumentCollection()` e gli altri metodi di lettura non modificano la `DocumentQuery` ricevuta: la stessa query si può riusare, ad esempio per il conteggio dopo la lettura di una pagina.
+
+### Caricare i riferimenti in anticipo
+
+Un riferimento letto in modo lazy costa una query la prima volta che vi accedi: su una collezione di cento articoli, leggere l'autore di ognuno significa cento query. `getDocumentCollectionWithReferences()` e `getDocumentByIdWithReferences()` ricevono l'elenco dei campi da caricare subito e, per ogni campo, leggono tutti i documenti riferiti con **una sola** query `_id in [...]`. Funziona sia con i riferimenti singoli sia con le liste; ogni campo deve essere dichiarato in `getFieldTypes()` come riferimento a un documento, altrimenti viene lanciata `DocumentMapperException`. Un riferimento a un documento che non esiste più resta un identificativo.
+
+Lo stesso caricamento è disponibile da codice con il terzo parametro di `DocumentMapper::find()` e `DocumentMapper::findFirst()`. I riferimenti a entità dell'ORM e i percorsi annidati (`author.company`) restano lazy.
 
 ### Aggiornare un documento
 
@@ -259,7 +327,9 @@ $model->save($article); // esegue un UPDATE perché _id è già presente
 
 > **Debug bar:** in ambiente di sviluppo ogni operazione viene registrata tra le query della debug bar, nella sintassi della shell di MongoDB e con i valori sostituiti da `?`, come i parametri delle query SQL: ad esempio `db.articles.find({"status":{"$eq":"?"}}).sort({"publishedAt":-1}).limit(10)`.
 
-> **Change tracking automatico:** il documento tiene traccia delle modifiche tramite la proprietà `$modified`. Se non hai modificato nulla dopo un `getDocumentById()`, il metodo `save()` non esegue alcuna query.
+> **Change tracking automatico:** il documento tiene traccia delle modifiche tramite la proprietà `$modified` e il metodo `isModified()`, che considera anche i sotto-documenti incorporati. Se non hai modificato nulla dopo un `getDocumentById()`, il metodo `save()` non esegue alcuna query.
+
+> **Cache dei documenti:** con `ODM_CACHE` attiva, ogni documento letto o salvato viene conservato per la durata della richiesta, come le entità con `ORM_CACHE`. Leggendo due volte lo stesso documento si ottiene la stessa istanza, comprese le modifiche non ancora salvate, e `getDocumentById()` non interroga il database per un documento già letto. Le operazioni su più documenti (`updateDocumentCollection()`, `deleteBy…`) e le transazioni annullate svuotano la cache.
 
 ### Eliminare un documento
 
@@ -326,6 +396,80 @@ try {
 `startTransaction()` restituisce `false` se una transazione è già attiva: le operazioni annidate entrano nella transazione esterna. Se il commit fallisce (ad esempio per un conflitto di scrittura) viene lanciata una `DocumentMapperException`.
 
 > **Requisito di MongoDB:** le transazioni funzionano solo su un replica set o su un cluster sharded; su un server singolo la prima operazione nella transazione fallisce. Le singole operazioni su un documento, comprese `updateArray()` e gli aggiornamenti con `save()`, sono comunque atomiche anche senza transazione.
+
+---
+
+## Form dei documenti
+
+`Odm\BaseClasses\BaseForm` valida una richiesta e ne ricava un documento, come `Orm\BaseClasses\BaseForm` fa con le entità. Il form indica in `getDocumentName()` il documento, o il sotto-documento, che gestisce:
+
+```php
+namespace MyModule\App\DocumentForms;
+
+use SismaFramework\Odm\BaseClasses\BaseForm;
+use SismaFramework\Orm\Enumerations\FilterType;
+use MyModule\App\Documents\CustomerDocument;
+
+class CustomerDocumentForm extends BaseForm
+{
+    #[\Override]
+    protected static function getDocumentName(): string
+    {
+        return CustomerDocument::class;
+    }
+
+    #[\Override]
+    protected function injectRequest(): void
+    {
+    }
+
+    #[\Override]
+    protected function setFilterFieldsMode(): void
+    {
+        $this->addFilterFieldMode('name', FilterType::isString)
+            ->addFilterFieldMode('age', FilterType::isInteger, [], true)
+            ->addFilterFieldMode('status', FilterType::isEnumeration)
+            ->addFilterFieldMode('referrer', FilterType::isDocument, [], true);
+    }
+
+    #[\Override]
+    protected function setDocumentFromForm(): void
+    {
+        $this->addDocumentFromForm('address', AddressForm::class)
+            ->addDocumentFromForm('comments', CommentForm::class);
+    }
+
+    #[\Override]
+    protected function customFilter(): bool
+    {
+        return true;
+    }
+}
+```
+
+```php
+public function create(Request $request): Response
+{
+    $form = new CustomerDocumentForm();
+    $form->handleRequest($request);
+    if ($form->isSubmitted() && $form->isValid()) {
+        $customer = $form->resolveDocument();
+        (new CustomerDocumentModel())->save($customer);
+        return $this->router->redirect('customer/index');
+    }
+    $this->vars['customer'] = $form->getDocumentDataToStandardEntity();
+    $this->vars['formErrors'] = $form->getFilterErrors();
+    return Render::generateView('customer/create', $this->vars, $form->getResponseType());
+}
+```
+
+Per modificare un documento esistente lo si passa al costruttore: `new CustomerDocumentForm($customer)`.
+
+Poiché il documento non ha uno schema, il form gestisce **solo i campi per cui è dichiarato un filtro**: gli altri valori della richiesta vengono ignorati. Ogni valore viene convertito nel tipo dichiarato in `getFieldTypes()` prima di applicare il filtro, per cui `isInteger`, `isBoolean`, `isEnumeration`, `isDate` o `isDocument` ricevono già un intero, un booleano, un case, una data o il documento riferito; i campi senza tipo dichiarato restano stringhe. Un valore che non si può convertire (un intero non numerico, un case inesistente, un riferimento a un documento che non esiste) è un errore del campo, e il form conserva il valore inviato per mostrarlo di nuovo. Un campo `'bool'` assente vale `false`, come una checkbox non selezionata; gli altri campi assenti o vuoti valgono `null`, accettato solo se il filtro lo permette.
+
+`addDocumentFromForm()` collega a un campo il form di un sotto-documento incorporato, singolo o in lista: i valori arrivano annidati nella richiesta (`address[city]`, `comments[0][text]`) e gli errori si leggono con `$formErrors->address->cityError` o `$formErrors->comments[0]->textError`. Nella modifica i sotto-documenti esistenti vengono aggiornati, non sostituiti; per una lista contano le chiavi inviate, per cui un elemento non inviato viene tolto. Il form di un riferimento a un altro documento non è previsto: un riferimento si sceglie tra i documenti esistenti con `FilterType::isDocument`.
+
+`sisma scaffold <Documento> <Modulo> --document` genera anche il form, nella cartella indicata da `DOCUMENT_FORMS` (`DocumentForms` per default).
 
 ---
 
@@ -402,10 +546,16 @@ $articles = $model->getDocumentCollection($query);
 | `lessOrEqual` | `$lte` | minore o uguale |
 | `in` | `$in` | contenuto nell'array |
 | `notIn` | `$nin` | non contenuto nell'array |
-| `like` | `$regex` | espressione regolare (case-insensitive) |
-| `notLike` | `$not` | negazione di regex |
+| `like` | `$regex` | corrisponde al pattern con i caratteri jolly SQL (`%` e `_`) |
+| `notLike` | `$not` | non corrisponde al pattern |
+| `regex` | `$regex` | corrisponde all'espressione regolare |
+| `notRegex` | `$not` | non corrisponde all'espressione regolare |
 | `isNull` | `$eq null` | campo assente o null |
 | `isNotNull` | `$ne null` | campo presente e non null |
+
+`like` usa la stessa sintassi dell'ORM: `%` sta per qualsiasi sequenza di caratteri, anche vuota, `_` per un solo carattere, e il pattern deve corrispondere all'intero valore (`'mongo%'` trova i valori che iniziano per "mongo", `'%db%'` quelli che contengono "db"). Per cercare un `%`, un `_` o una `\` letterali li si fa precedere da `\`. Tutti gli altri caratteri valgono per sé stessi, per cui il testo inserito dall'utente si può usare senza precauzioni. Il confronto non distingue maiuscole e minuscole.
+
+`regex` e `notRegex` usano invece il valore come espressione regolare, senza escape e senza ancore implicite: `'^[A-Z]{3}-\d+$'`. Anche qui il confronto non distingue maiuscole e minuscole, come `REGEXP` dell'ORM sulle collation `_ci`. Il valore non va composto con il testo inserito dall'utente senza applicargli `preg_quote()`, perché un'espressione costruita ad arte può rallentare il database o restituire l'intera collezione.
 
 ### Condizioni multiple
 
@@ -419,6 +569,17 @@ $query = (new DocumentQuery())
 $query = (new DocumentQuery())
     ->where('status', FilterOperator::equal, 'published')
     ->orWhere('status', FilterOperator::equal, 'featured');
+```
+
+In una sequenza di condizioni AND ha la precedenza su OR: `a AND b OR c` vale `(a AND b) OR c`. Per un ordine diverso si raggruppano le condizioni con `whereGroup()`, `andWhereGroup()` e `orWhereGroup()`, che ricevono una funzione a cui viene passata una nuova `DocumentQuery`. I gruppi si possono annidare; un gruppo vuoto viene ignorato.
+
+```php
+// status = 'published' AND (viewCount > 100 OR featured = true)
+$query = (new DocumentQuery())
+    ->where('status', FilterOperator::equal, 'published')
+    ->andWhereGroup(fn(DocumentQuery $group) => $group
+        ->where('viewCount', FilterOperator::greater, 100)
+        ->orWhere('featured', FilterOperator::equal, true));
 ```
 
 ### Ordinamento e paginazione
@@ -460,6 +621,7 @@ Non tutti i database documentali offrono le stesse funzionalità: molti non hann
 | `indexes` | `getIndexes()`, `sisma odm-indexes` |
 | `offset` | `DocumentQuery::offset()` |
 | `patternMatching` | operatori `like` e `notLike` |
+| `regex` | operatori `regex` e `notRegex` |
 | `textSearch` | `DocumentQuery::search()` e indici testuali |
 | `transactions` | `startTransaction()` |
 
@@ -486,7 +648,10 @@ Odm/
 │   ├── LogicalOperator.php            — and, or
 │   └── Indexing.php                   — asc=1, desc=-1
 ├── BaseClasses/
-│   ├── BaseDocument.php               — documento base con change tracking e tipi dichiarati
+│   ├── BaseFieldContainer.php         — campi, change tracking e tipi dichiarati
+│   ├── BaseDocument.php               — documento con collezione e indici
+│   ├── BaseEmbeddedDocument.php       — sotto-documento incorporato
+│   ├── BaseForm.php                   — form per documenti e sotto-documenti
 │   ├── BaseResultSet.php              — iteratore risultati, agnostico dal driver
 │   ├── BaseAdapter.php                — contratto astratto per tutti gli adapter
 │   └── BaseModel.php                  — repository base
@@ -509,9 +674,12 @@ Odm/
 |---|---|---|
 | Schema | Fisso, definito da `protected` properties | Flessibile, array interno `$data` |
 | Primary key | `int $id` (auto-increment SQL) | `string $_id` (ObjectId MongoDB) |
-| Relazioni | FK tipizzate, lazy loading | Embedded documents o riferimenti dichiarati in `getFieldTypes()`, con lazy loading |
+| Relazioni | FK tipizzate, lazy loading, collezioni inverse ed eager loading con join | Sotto-documenti incorporati o riferimenti dichiarati in `getFieldTypes()`, con lazy loading o caricamento anticipato; nessuna collezione inversa |
 | Query builder | `Query` (frammenti SQL) | `DocumentQuery` (AST neutro) |
 | Tipi custom | Ricostruiti dal tipo delle proprietà | Ricostruiti per i campi dichiarati in `getFieldTypes()` (vedi [Dichiarare i tipi dei campi](#dichiarare-i-tipi-dei-campi)) |
 | Indici | Nello schema SQL | Dichiarati in `getIndexes()` e creati con `sisma odm-indexes` |
 | Transazioni | ACID via PDO | Su replica set o cluster sharded |
-| Change tracking | Via `__set` su proprietà dichiarate | Via `__set` su array interno |
+| Change tracking | Via `__set` su proprietà dichiarate | Via `__set` su array interno, esteso ai sotto-documenti con `isModified()` |
+| Form | `Orm\BaseClasses\BaseForm` | `Odm\BaseClasses\BaseForm` (vedi [Form dei documenti](#form-dei-documenti)) |
+| Proprietà cifrate | `addEncryptedProperty()` | Non disponibili |
+| Cancellazione dei riferiti | Protetta da `ReferencedEntityDeletionVoter` | Libera: un riferimento a un documento eliminato resta un identificativo, e la lettura lazy lancia `InvalidArgumentException` |

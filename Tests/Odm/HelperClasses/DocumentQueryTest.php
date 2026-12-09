@@ -39,6 +39,50 @@ use SismaFramework\TestsApplication\Documents\SampleDocument;
  */
 class DocumentQueryTest extends TestCase
 {
+    public function testAndWhereGroupAddsGroupNode(): void
+    {
+        $query = (new DocumentQuery())
+                ->where('status', FilterOperator::equal, 'published')
+                ->andWhereGroup(fn(DocumentQuery $group) => $group
+                        ->where('views', FilterOperator::greater, 100)
+                        ->orWhere('featured', FilterOperator::equal, true));
+        $conditions = $query->getConditions();
+
+        $this->assertCount(3, $conditions);
+        $this->assertSame(LogicalOperator::and, $conditions[1]['operator']);
+        $this->assertSame('group', $conditions[2]['type']);
+        $this->assertCount(3, $conditions[2]['conditions']);
+        $this->assertSame('featured', $conditions[2]['conditions'][2]['field']);
+    }
+
+    public function testOrWhereGroupUsesOrSeparator(): void
+    {
+        $query = (new DocumentQuery())
+                ->where('status', FilterOperator::equal, 'draft')
+                ->orWhereGroup(fn(DocumentQuery $group) => $group->where('views', FilterOperator::greater, 100));
+
+        $this->assertSame(LogicalOperator::or, $query->getConditions()[1]['operator']);
+    }
+
+    public function testWhereGroupReplacesPreviousConditions(): void
+    {
+        $query = (new DocumentQuery())
+                ->where('status', FilterOperator::equal, 'draft')
+                ->whereGroup(fn(DocumentQuery $group) => $group->where('views', FilterOperator::greater, 100));
+
+        $this->assertCount(1, $query->getConditions());
+        $this->assertSame('group', $query->getConditions()[0]['type']);
+    }
+
+    public function testEmptyGroupIsIgnored(): void
+    {
+        $query = (new DocumentQuery())
+                ->where('status', FilterOperator::equal, 'draft')
+                ->andWhereGroup(fn(DocumentQuery $group) => $group);
+
+        $this->assertCount(1, $query->getConditions());
+    }
+
     public function testNewQueryHasNoConditions(): void
     {
         $this->assertEmpty((new DocumentQuery())->getConditions());

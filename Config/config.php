@@ -200,3 +200,6 @@ const DOCUMENT_NAMESPACE = APPLICATION_NAMESPACE . "Documents\\";
 
 /* Document Models Constant */
 const DOCUMENT_MODEL_NAMESPACE = APPLICATION_NAMESPACE . "DocumentModels\\";
+
+/* Document Forms Constant */
+const DOCUMENT_FORMS = "DocumentForms";

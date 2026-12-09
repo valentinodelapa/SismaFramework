@@ -91,11 +91,27 @@ abstract class BaseAdapter
         if ($query->getOffset() !== null) {
             $this->assertSupports(AdapterCapability::offset);
         }
-        foreach ($query->getConditions() as $node) {
-            if (($node['type'] === 'condition') && in_array($node['operator'], [FilterOperator::like, FilterOperator::notLike], true)) {
-                $this->assertSupports(AdapterCapability::patternMatching);
+        $this->assertConditionsSupported($query->getConditions());
+    }
+
+    private function assertConditionsSupported(array $conditions): void
+    {
+        foreach ($conditions as $node) {
+            if ($node['type'] === 'group') {
+                $this->assertConditionsSupported($node['conditions']);
+            } elseif ($node['type'] === 'condition') {
+                $this->assertOperatorSupported($node['operator']);
             }
         }
+    }
+
+    private function assertOperatorSupported(FilterOperator $operator): void
+    {
+        match ($operator) {
+            FilterOperator::like, FilterOperator::notLike => $this->assertSupports(AdapterCapability::patternMatching),
+            FilterOperator::regex, FilterOperator::notRegex => $this->assertSupports(AdapterCapability::regex),
+            default => null,
+        };
     }
 
     public function compileQuery(DocumentQuery $query): mixed

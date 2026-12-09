@@ -123,6 +123,9 @@
         <h2 class="phpdocumentor-content__title">
     BaseDocument
 
+        <span class="phpdocumentor-element__extends">
+        extends <a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html"><abbr title="\SismaFramework\Odm\BaseClasses\BaseFieldContainer">BaseFieldContainer</abbr></a>
+    </span>
     
             <div class="phpdocumentor-element__package">
             in package
@@ -144,7 +147,7 @@
         <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseDocument.php"><a href="files/odm-baseclasses-basedocument.html"><abbr title="Odm/BaseClasses/BaseDocument.php">BaseDocument.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">34</span>
+    <span class="phpdocumentor-element-found-in__line">32</span>
 
     </aside>
 
@@ -191,27 +194,9 @@
 </h4>
 <dl class="phpdocumentor-table-of-contents">
             <dt class="phpdocumentor-table-of-contents__entry -property -public">
-    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#property_modified">$modified</a>
+    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#property_modified">$modified</a>
     <span>
                         &nbsp;: bool            </span>
-</dt>
-
-            <dt class="phpdocumentor-table-of-contents__entry -property -private">
-    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#property_data">$data</a>
-    <span>
-                        &nbsp;: array&lt;string|int, mixed&gt;            </span>
-</dt>
-
-            <dt class="phpdocumentor-table-of-contents__entry -property -private">
-    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#property_fieldTypes">$fieldTypes</a>
-    <span>
-                        &nbsp;: array&lt;string|int, mixed&gt;            </span>
-</dt>
-
-            <dt class="phpdocumentor-table-of-contents__entry -property -private">
-    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#property_removedFields">$removedFields</a>
-    <span>
-                        &nbsp;: array&lt;string|int, mixed&gt;            </span>
 </dt>
 
     </dl>
@@ -223,37 +208,43 @@
 </h4>
 <dl class="phpdocumentor-table-of-contents">
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
-    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method___construct">__construct()</a>
+    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method___construct">__construct()</a>
     <span>
                                 &nbsp;: mixed    </span>
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
-    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method___get">__get()</a>
+    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method___get">__get()</a>
     <span>
                                 &nbsp;: mixed    </span>
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
-    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method___isset">__isset()</a>
+    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method___isset">__isset()</a>
     <span>
                                 &nbsp;: bool    </span>
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
-    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method___set">__set()</a>
+    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method___set">__set()</a>
     <span>
                                 &nbsp;: void    </span>
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
-    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method___unset">__unset()</a>
+    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method___unset">__unset()</a>
     <span>
                                 &nbsp;: void    </span>
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
-    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_clearRemovedFields">clearRemovedFields()</a>
+    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_clearModifications">clearModifications()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_clearRemovedFields">clearRemovedFields()</a>
     <span>
                                 &nbsp;: void    </span>
 </dt>
@@ -265,7 +256,7 @@
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
-    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_getFieldType">getFieldType()</a>
+    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_getFieldType">getFieldType()</a>
     <span>
                                 &nbsp;: string|array&lt;string|int, mixed&gt;|null    </span>
 </dt>
@@ -277,39 +268,45 @@
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
-    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_getRemovedFields">getRemovedFields()</a>
+    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_getRemovedFields">getRemovedFields()</a>
     <span>
                                 &nbsp;: array&lt;string|int, mixed&gt;    </span>
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
-    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_hydrate">hydrate()</a>
+    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_hydrate">hydrate()</a>
     <span>
                                 &nbsp;: void    </span>
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
-    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_toArray">toArray()</a>
+    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_isModified">isModified()</a>
     <span>
-                                &nbsp;: array&lt;string|int, mixed&gt;    </span>
+                                &nbsp;: bool    </span>
 </dt>
 
-            <dt class="phpdocumentor-table-of-contents__entry -method -protected">
-    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_getFieldTypes">getFieldTypes()</a>
-    <span>
-                                &nbsp;: array&lt;string|int, mixed&gt;    </span>
-</dt>
-
-            <dt class="phpdocumentor-table-of-contents__entry -method -protected">
-    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_setPropertyDefaultValue">setPropertyDefaultValue()</a>
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_setResolvedReference">setResolvedReference()</a>
     <span>
                                 &nbsp;: void    </span>
 </dt>
 
-            <dt class="phpdocumentor-table-of-contents__entry -method -private">
-    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_convertToFieldType">convertToFieldType()</a>
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_toArray">toArray()</a>
     <span>
-                                &nbsp;: mixed    </span>
+                                &nbsp;: array&lt;string|int, mixed&gt;    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -protected">
+    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_getFieldTypes">getFieldTypes()</a>
+    <span>
+                                &nbsp;: array&lt;string|int, mixed&gt;    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -protected">
+    <a class="" href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_setPropertyDefaultValue">setPropertyDefaultValue()</a>
+    <span>
+                                &nbsp;: void    </span>
 </dt>
 
     </dl>
@@ -334,13 +331,13 @@
 >
     <h4 class="phpdocumentor-element__name" id="property_modified">
         $modified
-        <a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#property_modified" class="headerlink"><i class="fas fa-link"></i></a>
+        <a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#property_modified" class="headerlink"><i class="fas fa-link"></i></a>
 
         <span class="phpdocumentor-element__modifiers">
                                             </span>
     </h4>
     <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseDocument.php"><a href="files/odm-baseclasses-basedocument.html"><abbr title="Odm/BaseClasses/BaseDocument.php">BaseDocument.php</abbr></a></abbr>
+    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseFieldContainer.php"><a href="files/odm-baseclasses-basefieldcontainer.html"><abbr title="Odm/BaseClasses/BaseFieldContainer.php">BaseFieldContainer.php</abbr></a></abbr>
     :
     <span class="phpdocumentor-element-found-in__line">36</span>
 
@@ -353,117 +350,6 @@
             <span class="phpdocumentor-signature__type">bool</span>
     <span class="phpdocumentor-signature__name">$modified</span>
      = <span class="phpdocumentor-signature__default-value">false</span></code>
-
-    
-    
-    
-
-        
-        
-
-</article>
-                    <article
-        class="
-            phpdocumentor-element
-            -property
-            -private
-                                                                    "
->
-    <h4 class="phpdocumentor-element__name" id="property_data">
-        $data
-        <a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#property_data" class="headerlink"><i class="fas fa-link"></i></a>
-
-        <span class="phpdocumentor-element__modifiers">
-                                            </span>
-    </h4>
-    <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseDocument.php"><a href="files/odm-baseclasses-basedocument.html"><abbr title="Odm/BaseClasses/BaseDocument.php">BaseDocument.php</abbr></a></abbr>
-    :
-    <span class="phpdocumentor-element-found-in__line">37</span>
-
-    </aside>
-
-    
-    
-    <code class="phpdocumentor-code phpdocumentor-signature ">
-        <span class="phpdocumentor-signature__visibility">private</span>
-            <span class="phpdocumentor-signature__type">array&lt;string|int, mixed&gt;</span>
-    <span class="phpdocumentor-signature__name">$data</span>
-     = <span class="phpdocumentor-signature__default-value">[]</span></code>
-
-    
-    
-    
-
-        
-        
-
-</article>
-                    <article
-        class="
-            phpdocumentor-element
-            -property
-            -private
-            -static                                                        "
->
-    <h4 class="phpdocumentor-element__name" id="property_fieldTypes">
-        $fieldTypes
-        <a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#property_fieldTypes" class="headerlink"><i class="fas fa-link"></i></a>
-
-        <span class="phpdocumentor-element__modifiers">
-                                            </span>
-    </h4>
-    <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseDocument.php"><a href="files/odm-baseclasses-basedocument.html"><abbr title="Odm/BaseClasses/BaseDocument.php">BaseDocument.php</abbr></a></abbr>
-    :
-    <span class="phpdocumentor-element-found-in__line">39</span>
-
-    </aside>
-
-    
-    
-    <code class="phpdocumentor-code phpdocumentor-signature ">
-        <span class="phpdocumentor-signature__visibility">private</span>
-        <span class="phpdocumentor-signature__static">static</span>    <span class="phpdocumentor-signature__type">array&lt;string|int, mixed&gt;</span>
-    <span class="phpdocumentor-signature__name">$fieldTypes</span>
-     = <span class="phpdocumentor-signature__default-value">[]</span></code>
-
-    
-    
-    
-
-        
-        
-
-</article>
-                    <article
-        class="
-            phpdocumentor-element
-            -property
-            -private
-                                                                    "
->
-    <h4 class="phpdocumentor-element__name" id="property_removedFields">
-        $removedFields
-        <a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#property_removedFields" class="headerlink"><i class="fas fa-link"></i></a>
-
-        <span class="phpdocumentor-element__modifiers">
-                                            </span>
-    </h4>
-    <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseDocument.php"><a href="files/odm-baseclasses-basedocument.html"><abbr title="Odm/BaseClasses/BaseDocument.php">BaseDocument.php</abbr></a></abbr>
-    :
-    <span class="phpdocumentor-element-found-in__line">38</span>
-
-    </aside>
-
-    
-    
-    <code class="phpdocumentor-code phpdocumentor-signature ">
-        <span class="phpdocumentor-signature__visibility">private</span>
-            <span class="phpdocumentor-signature__type">array&lt;string|int, mixed&gt;</span>
-    <span class="phpdocumentor-signature__name">$removedFields</span>
-     = <span class="phpdocumentor-signature__default-value">[]</span></code>
 
     
     
@@ -489,11 +375,11 @@
 >
     <h4 class="phpdocumentor-element__name" id="method___construct">
         __construct()
-        <a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method___construct" class="headerlink"><i class="fas fa-link"></i></a>
+        <a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method___construct" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
     <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseDocument.php"><a href="files/odm-baseclasses-basedocument.html"><abbr title="Odm/BaseClasses/BaseDocument.php">BaseDocument.php</abbr></a></abbr>
+    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseFieldContainer.php"><a href="files/odm-baseclasses-basefieldcontainer.html"><abbr title="Odm/BaseClasses/BaseFieldContainer.php">BaseFieldContainer.php</abbr></a></abbr>
     :
     <span class="phpdocumentor-element-found-in__line">41</span>
 
@@ -523,11 +409,11 @@
 >
     <h4 class="phpdocumentor-element__name" id="method___get">
         __get()
-        <a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method___get" class="headerlink"><i class="fas fa-link"></i></a>
+        <a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method___get" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
     <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseDocument.php"><a href="files/odm-baseclasses-basedocument.html"><abbr title="Odm/BaseClasses/BaseDocument.php">BaseDocument.php</abbr></a></abbr>
+    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseFieldContainer.php"><a href="files/odm-baseclasses-basefieldcontainer.html"><abbr title="Odm/BaseClasses/BaseFieldContainer.php">BaseFieldContainer.php</abbr></a></abbr>
     :
     <span class="phpdocumentor-element-found-in__line">57</span>
 
@@ -567,13 +453,13 @@
 >
     <h4 class="phpdocumentor-element__name" id="method___isset">
         __isset()
-        <a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method___isset" class="headerlink"><i class="fas fa-link"></i></a>
+        <a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method___isset" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
     <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseDocument.php"><a href="files/odm-baseclasses-basedocument.html"><abbr title="Odm/BaseClasses/BaseDocument.php">BaseDocument.php</abbr></a></abbr>
+    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseFieldContainer.php"><a href="files/odm-baseclasses-basefieldcontainer.html"><abbr title="Odm/BaseClasses/BaseFieldContainer.php">BaseFieldContainer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">75</span>
+    <span class="phpdocumentor-element-found-in__line">80</span>
 
     </aside>
 
@@ -615,11 +501,11 @@
 >
     <h4 class="phpdocumentor-element__name" id="method___set">
         __set()
-        <a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method___set" class="headerlink"><i class="fas fa-link"></i></a>
+        <a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method___set" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
     <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseDocument.php"><a href="files/odm-baseclasses-basedocument.html"><abbr title="Odm/BaseClasses/BaseDocument.php">BaseDocument.php</abbr></a></abbr>
+    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseFieldContainer.php"><a href="files/odm-baseclasses-basefieldcontainer.html"><abbr title="Odm/BaseClasses/BaseFieldContainer.php">BaseFieldContainer.php</abbr></a></abbr>
     :
     <span class="phpdocumentor-element-found-in__line">65</span>
 
@@ -666,13 +552,13 @@
 >
     <h4 class="phpdocumentor-element__name" id="method___unset">
         __unset()
-        <a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method___unset" class="headerlink"><i class="fas fa-link"></i></a>
+        <a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method___unset" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
     <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseDocument.php"><a href="files/odm-baseclasses-basedocument.html"><abbr title="Odm/BaseClasses/BaseDocument.php">BaseDocument.php</abbr></a></abbr>
+    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseFieldContainer.php"><a href="files/odm-baseclasses-basefieldcontainer.html"><abbr title="Odm/BaseClasses/BaseFieldContainer.php">BaseFieldContainer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">80</span>
+    <span class="phpdocumentor-element-found-in__line">85</span>
 
     </aside>
 
@@ -708,15 +594,49 @@
             -public
                                                         "
 >
-    <h4 class="phpdocumentor-element__name" id="method_clearRemovedFields">
-        clearRemovedFields()
-        <a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_clearRemovedFields" class="headerlink"><i class="fas fa-link"></i></a>
+    <h4 class="phpdocumentor-element__name" id="method_clearModifications">
+        clearModifications()
+        <a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_clearModifications" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
     <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseDocument.php"><a href="files/odm-baseclasses-basedocument.html"><abbr title="Odm/BaseClasses/BaseDocument.php">BaseDocument.php</abbr></a></abbr>
+    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseFieldContainer.php"><a href="files/odm-baseclasses-basefieldcontainer.html"><abbr title="Odm/BaseClasses/BaseFieldContainer.php">BaseFieldContainer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">99</span>
+    <span class="phpdocumentor-element-found-in__line">128</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+                    <span class="phpdocumentor-signature__name">clearModifications</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+    
+    
+
+        
+    
+    
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_clearRemovedFields">
+        clearRemovedFields()
+        <a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_clearRemovedFields" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseFieldContainer.php"><a href="files/odm-baseclasses-basefieldcontainer.html"><abbr title="Odm/BaseClasses/BaseFieldContainer.php">BaseFieldContainer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">104</span>
 
     </aside>
 
@@ -750,7 +670,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseDocument.php"><a href="files/odm-baseclasses-basedocument.html"><abbr title="Odm/BaseClasses/BaseDocument.php">BaseDocument.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">126</span>
+    <span class="phpdocumentor-element-found-in__line">39</span>
 
     </aside>
 
@@ -782,13 +702,13 @@
 >
     <h4 class="phpdocumentor-element__name" id="method_getFieldType">
         getFieldType()
-        <a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_getFieldType" class="headerlink"><i class="fas fa-link"></i></a>
+        <a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_getFieldType" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
     <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseDocument.php"><a href="files/odm-baseclasses-basedocument.html"><abbr title="Odm/BaseClasses/BaseDocument.php">BaseDocument.php</abbr></a></abbr>
+    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseFieldContainer.php"><a href="files/odm-baseclasses-basefieldcontainer.html"><abbr title="Odm/BaseClasses/BaseFieldContainer.php">BaseFieldContainer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">104</span>
+    <span class="phpdocumentor-element-found-in__line">139</span>
 
     </aside>
 
@@ -836,7 +756,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseDocument.php"><a href="files/odm-baseclasses-basedocument.html"><abbr title="Odm/BaseClasses/BaseDocument.php">BaseDocument.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">121</span>
+    <span class="phpdocumentor-element-found-in__line">34</span>
 
     </aside>
 
@@ -868,13 +788,13 @@
 >
     <h4 class="phpdocumentor-element__name" id="method_getRemovedFields">
         getRemovedFields()
-        <a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_getRemovedFields" class="headerlink"><i class="fas fa-link"></i></a>
+        <a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_getRemovedFields" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
     <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseDocument.php"><a href="files/odm-baseclasses-basedocument.html"><abbr title="Odm/BaseClasses/BaseDocument.php">BaseDocument.php</abbr></a></abbr>
+    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseFieldContainer.php"><a href="files/odm-baseclasses-basefieldcontainer.html"><abbr title="Odm/BaseClasses/BaseFieldContainer.php">BaseFieldContainer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">94</span>
+    <span class="phpdocumentor-element-found-in__line">99</span>
 
     </aside>
 
@@ -906,11 +826,11 @@
 >
     <h4 class="phpdocumentor-element__name" id="method_hydrate">
         hydrate()
-        <a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_hydrate" class="headerlink"><i class="fas fa-link"></i></a>
+        <a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_hydrate" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
     <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseDocument.php"><a href="files/odm-baseclasses-basedocument.html"><abbr title="Odm/BaseClasses/BaseDocument.php">BaseDocument.php</abbr></a></abbr>
+    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseFieldContainer.php"><a href="files/odm-baseclasses-basefieldcontainer.html"><abbr title="Odm/BaseClasses/BaseFieldContainer.php">BaseFieldContainer.php</abbr></a></abbr>
     :
     <span class="phpdocumentor-element-found-in__line">47</span>
 
@@ -948,15 +868,104 @@
             -public
                                                         "
 >
-    <h4 class="phpdocumentor-element__name" id="method_toArray">
-        toArray()
-        <a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_toArray" class="headerlink"><i class="fas fa-link"></i></a>
+    <h4 class="phpdocumentor-element__name" id="method_isModified">
+        isModified()
+        <a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_isModified" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
     <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseDocument.php"><a href="files/odm-baseclasses-basedocument.html"><abbr title="Odm/BaseClasses/BaseDocument.php">BaseDocument.php</abbr></a></abbr>
+    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseFieldContainer.php"><a href="files/odm-baseclasses-basefieldcontainer.html"><abbr title="Odm/BaseClasses/BaseFieldContainer.php">BaseFieldContainer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">89</span>
+    <span class="phpdocumentor-element-found-in__line">109</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+                    <span class="phpdocumentor-signature__name">isModified</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+    
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">bool</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_setResolvedReference">
+        setResolvedReference()
+        <a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_setResolvedReference" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseFieldContainer.php"><a href="files/odm-baseclasses-basefieldcontainer.html"><abbr title="Odm/BaseClasses/BaseFieldContainer.php">BaseFieldContainer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">75</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+                    <span class="phpdocumentor-signature__name">setResolvedReference</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$name</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$value</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$name</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$value</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
+    
+
+        
+    
+    
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_toArray">
+        toArray()
+        <a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_toArray" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseFieldContainer.php"><a href="files/odm-baseclasses-basefieldcontainer.html"><abbr title="Odm/BaseClasses/BaseFieldContainer.php">BaseFieldContainer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">94</span>
 
     </aside>
 
@@ -988,13 +997,13 @@
 >
     <h4 class="phpdocumentor-element__name" id="method_getFieldTypes">
         getFieldTypes()
-        <a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_getFieldTypes" class="headerlink"><i class="fas fa-link"></i></a>
+        <a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_getFieldTypes" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
     <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseDocument.php"><a href="files/odm-baseclasses-basedocument.html"><abbr title="Odm/BaseClasses/BaseDocument.php">BaseDocument.php</abbr></a></abbr>
+    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseFieldContainer.php"><a href="files/odm-baseclasses-basefieldcontainer.html"><abbr title="Odm/BaseClasses/BaseFieldContainer.php">BaseFieldContainer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">116</span>
+    <span class="phpdocumentor-element-found-in__line">151</span>
 
     </aside>
 
@@ -1026,13 +1035,13 @@
 >
     <h4 class="phpdocumentor-element__name" id="method_setPropertyDefaultValue">
         setPropertyDefaultValue()
-        <a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_setPropertyDefaultValue" class="headerlink"><i class="fas fa-link"></i></a>
+        <a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_setPropertyDefaultValue" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
     <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseDocument.php"><a href="files/odm-baseclasses-basedocument.html"><abbr title="Odm/BaseClasses/BaseDocument.php">BaseDocument.php</abbr></a></abbr>
+    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseFieldContainer.php"><a href="files/odm-baseclasses-basefieldcontainer.html"><abbr title="Odm/BaseClasses/BaseFieldContainer.php">BaseFieldContainer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">128</span>
+    <span class="phpdocumentor-element-found-in__line">156</span>
 
     </aside>
 
@@ -1046,64 +1055,6 @@
     
     
     
-    
-
-        
-    
-    
-</article>
-                    <article
-        class="phpdocumentor-element
-            -method
-            -private
-                                                        "
->
-    <h4 class="phpdocumentor-element__name" id="method_convertToFieldType">
-        convertToFieldType()
-        <a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_convertToFieldType" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h4>
-    <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="Odm/BaseClasses/BaseDocument.php"><a href="files/odm-baseclasses-basedocument.html"><abbr title="Odm/BaseClasses/BaseDocument.php">BaseDocument.php</abbr></a></abbr>
-    :
-    <span class="phpdocumentor-element-found-in__line">110</span>
-
-    </aside>
-
-    
-    <code class="phpdocumentor-code phpdocumentor-signature ">
-    <span class="phpdocumentor-signature__visibility">private</span>
-                    <span class="phpdocumentor-signature__name">convertToFieldType</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$name</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$value</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">bool&nbsp;</span><span class="phpdocumentor-signature__argument__name">$resolveReferences</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
-
-    <div class="phpdocumentor-label-line">
-        </div>
-    
-    
-        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
-    <dl class="phpdocumentor-argument-list">
-                    <dt class="phpdocumentor-argument-list__entry">
-                <span class="phpdocumentor-argument-list__argument__name">$name</span>
-                : <span class="phpdocumentor-argument-list__argument__type">string</span>
-                            </dt>
-            <dd class="phpdocumentor-argument-list__definition">
-                
-            </dd>
-                    <dt class="phpdocumentor-argument-list__entry">
-                <span class="phpdocumentor-argument-list__argument__name">$value</span>
-                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
-                            </dt>
-            <dd class="phpdocumentor-argument-list__definition">
-                
-            </dd>
-                    <dt class="phpdocumentor-argument-list__entry">
-                <span class="phpdocumentor-argument-list__argument__name">$resolveReferences</span>
-                : <span class="phpdocumentor-argument-list__argument__type">bool</span>
-                            </dt>
-            <dd class="phpdocumentor-argument-list__definition">
-                
-            </dd>
-            </dl>
-
     
 
         
@@ -1132,31 +1083,30 @@
                             <li class="phpdocumentor-on-this-page-section__title">Properties</li>
                 <li>
                     <ul class="phpdocumentor-list -clean">
-                                                    <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#property_modified">$modified</a></li>
-                                                    <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#property_data">$data</a></li>
-                                                    <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#property_fieldTypes">$fieldTypes</a></li>
-                                                    <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#property_removedFields">$removedFields</a></li>
+                                                    <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#property_modified">$modified</a></li>
                                             </ul>
                 </li>
             
                         <li class="phpdocumentor-on-this-page-section__title">Methods</li>
             <li>
                 <ul class="phpdocumentor-list -clean">
-                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method___construct">__construct()</a></li>
-                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method___get">__get()</a></li>
-                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method___isset">__isset()</a></li>
-                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method___set">__set()</a></li>
-                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method___unset">__unset()</a></li>
-                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_clearRemovedFields">clearRemovedFields()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method___construct">__construct()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method___get">__get()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method___isset">__isset()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method___set">__set()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method___unset">__unset()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_clearModifications">clearModifications()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_clearRemovedFields">clearRemovedFields()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_getCollectionName">getCollectionName()</a></li>
-                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_getFieldType">getFieldType()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_getFieldType">getFieldType()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_getIndexes">getIndexes()</a></li>
-                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_getRemovedFields">getRemovedFields()</a></li>
-                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_hydrate">hydrate()</a></li>
-                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_toArray">toArray()</a></li>
-                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_getFieldTypes">getFieldTypes()</a></li>
-                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_setPropertyDefaultValue">setPropertyDefaultValue()</a></li>
-                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_convertToFieldType">convertToFieldType()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_getRemovedFields">getRemovedFields()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_hydrate">hydrate()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_isModified">isModified()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_setResolvedReference">setResolvedReference()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_toArray">toArray()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_getFieldTypes">getFieldTypes()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_setPropertyDefaultValue">setPropertyDefaultValue()</a></li>
                                     </ul>
             </li>
                     </ul>

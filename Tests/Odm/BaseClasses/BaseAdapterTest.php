@@ -219,8 +219,12 @@ class BaseAdapterTest extends TestCase
             'beginTransaction' => [fn(BaseAdapter $adapter) => $adapter->beginTransaction(), AdapterCapability::transactions],
             'textSearch' => [fn(BaseAdapter $adapter) => $adapter->find('items', (new DocumentQuery())->search('php')), AdapterCapability::textSearch],
             'offset' => [fn(BaseAdapter $adapter) => $adapter->count('items', (new DocumentQuery())->offset(10)), AdapterCapability::offset],
-            'like' => [fn(BaseAdapter $adapter) => $adapter->deleteMany('items', (new DocumentQuery())->where('title', FilterOperator::like, '^a')), AdapterCapability::patternMatching],
-            'notLike' => [fn(BaseAdapter $adapter) => $adapter->updateMany('items', (new DocumentQuery())->where('title', FilterOperator::notLike, '^a'), ['status' => 'x']), AdapterCapability::patternMatching],
+            'like' => [fn(BaseAdapter $adapter) => $adapter->deleteMany('items', (new DocumentQuery())->where('title', FilterOperator::like, 'a%')), AdapterCapability::patternMatching],
+            'notLike' => [fn(BaseAdapter $adapter) => $adapter->updateMany('items', (new DocumentQuery())->where('title', FilterOperator::notLike, 'a%'), ['status' => 'x']), AdapterCapability::patternMatching],
+            'regex' => [fn(BaseAdapter $adapter) => $adapter->find('items', (new DocumentQuery())->where('title', FilterOperator::regex, '^a')), AdapterCapability::regex],
+            'notRegex' => [fn(BaseAdapter $adapter) => $adapter->count('items', (new DocumentQuery())->where('title', FilterOperator::notRegex, '^a')), AdapterCapability::regex],
+            'regex in group' => [fn(BaseAdapter $adapter) => $adapter->find('items', (new DocumentQuery())->where('status', FilterOperator::equal, 'x')->andWhereGroup(fn(DocumentQuery $group) => $group->where('title', FilterOperator::regex, '^a'))), AdapterCapability::regex],
+            'like in nested group' => [fn(BaseAdapter $adapter) => $adapter->find('items', (new DocumentQuery())->whereGroup(fn(DocumentQuery $group) => $group->where('a', FilterOperator::equal, 1)->orWhereGroup(fn(DocumentQuery $inner) => $inner->where('title', FilterOperator::like, 'a%')))), AdapterCapability::patternMatching],
             'compileQuery' => [fn(BaseAdapter $adapter) => $adapter->compileQuery((new DocumentQuery())->search('php')), AdapterCapability::textSearch],
         ];
     }
@@ -268,7 +272,7 @@ class BaseAdapterTest extends TestCase
     public function testSupportedOperationsAreDelegated(): void
     {
         $adapter = $this->createAdapter(AdapterCapability::cases());
-        $query = (new DocumentQuery())->where('title', FilterOperator::like, '^a')->search('php')->offset(5);
+        $query = (new DocumentQuery())->where('title', FilterOperator::like, 'a%')->andWhere('code', FilterOperator::regex, '^[A-Z]')->search('php')->offset(5);
 
         $adapter->find('items', $query);
         $adapter->distinct('items', 'status', $query);

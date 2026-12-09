@@ -4141,10 +4141,25 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Odm-Adapters-AdapterMongodb.html#method_compileAndGroup"
         },                {
+            "fqsen": "\\SismaFramework\\Odm\\Adapters\\AdapterMongodb\u003A\u003AcompileNode\u0028\u0029",
+            "name": "compileNode",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Adapters-AdapterMongodb.html#method_compileNode"
+        },                {
             "fqsen": "\\SismaFramework\\Odm\\Adapters\\AdapterMongodb\u003A\u003AcompileSingleCondition\u0028\u0029",
             "name": "compileSingleCondition",
             "summary": "",
             "url": "classes/SismaFramework-Odm-Adapters-AdapterMongodb.html#method_compileSingleCondition"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Adapters\\AdapterMongodb\u003A\u003AconvertLikePattern\u0028\u0029",
+            "name": "convertLikePattern",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Adapters-AdapterMongodb.html#method_convertLikePattern"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Adapters\\AdapterMongodb\u003A\u003AconvertLikeCharacter\u0028\u0029",
+            "name": "convertLikeCharacter",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Adapters-AdapterMongodb.html#method_convertLikeCharacter"
         },                {
             "fqsen": "\\SismaFramework\\Odm\\Adapters\\AdapterMongodb\u003A\u003AassertSafeField\u0028\u0029",
             "name": "assertSafeField",
@@ -4391,6 +4406,16 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Odm-BaseClasses-BaseAdapter.html#method_assertQuerySupported"
         },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseAdapter\u003A\u003AassertConditionsSupported\u0028\u0029",
+            "name": "assertConditionsSupported",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseAdapter.html#method_assertConditionsSupported"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseAdapter\u003A\u003AassertOperatorSupported\u0028\u0029",
+            "name": "assertOperatorSupported",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseAdapter.html#method_assertOperatorSupported"
+        },                {
             "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseAdapter\u003A\u003AcompileQuery\u0028\u0029",
             "name": "compileQuery",
             "summary": "",
@@ -4591,66 +4616,6 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Odm-BaseClasses-BaseDocument.html"
         },                {
-            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseDocument\u003A\u003A__construct\u0028\u0029",
-            "name": "__construct",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method___construct"
-        },                {
-            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseDocument\u003A\u003Ahydrate\u0028\u0029",
-            "name": "hydrate",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_hydrate"
-        },                {
-            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseDocument\u003A\u003A__get\u0028\u0029",
-            "name": "__get",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method___get"
-        },                {
-            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseDocument\u003A\u003A__set\u0028\u0029",
-            "name": "__set",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method___set"
-        },                {
-            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseDocument\u003A\u003A__isset\u0028\u0029",
-            "name": "__isset",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method___isset"
-        },                {
-            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseDocument\u003A\u003A__unset\u0028\u0029",
-            "name": "__unset",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method___unset"
-        },                {
-            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseDocument\u003A\u003AtoArray\u0028\u0029",
-            "name": "toArray",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_toArray"
-        },                {
-            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseDocument\u003A\u003AgetRemovedFields\u0028\u0029",
-            "name": "getRemovedFields",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_getRemovedFields"
-        },                {
-            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseDocument\u003A\u003AclearRemovedFields\u0028\u0029",
-            "name": "clearRemovedFields",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_clearRemovedFields"
-        },                {
-            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseDocument\u003A\u003AgetFieldType\u0028\u0029",
-            "name": "getFieldType",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_getFieldType"
-        },                {
-            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseDocument\u003A\u003AconvertToFieldType\u0028\u0029",
-            "name": "convertToFieldType",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_convertToFieldType"
-        },                {
-            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseDocument\u003A\u003AgetFieldTypes\u0028\u0029",
-            "name": "getFieldTypes",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_getFieldTypes"
-        },                {
             "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseDocument\u003A\u003AgetIndexes\u0028\u0029",
             "name": "getIndexes",
             "summary": "",
@@ -4661,30 +4626,285 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_getCollectionName"
         },                {
-            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseDocument\u003A\u003AsetPropertyDefaultValue\u0028\u0029",
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseEmbeddedDocument",
+            "name": "BaseEmbeddedDocument",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseEmbeddedDocument.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer",
+            "name": "BaseFieldContainer",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003Ahydrate\u0028\u0029",
+            "name": "hydrate",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_hydrate"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003A__get\u0028\u0029",
+            "name": "__get",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method___get"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003A__set\u0028\u0029",
+            "name": "__set",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method___set"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003AsetResolvedReference\u0028\u0029",
+            "name": "setResolvedReference",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_setResolvedReference"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003A__isset\u0028\u0029",
+            "name": "__isset",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method___isset"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003A__unset\u0028\u0029",
+            "name": "__unset",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method___unset"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003AtoArray\u0028\u0029",
+            "name": "toArray",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_toArray"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003AgetRemovedFields\u0028\u0029",
+            "name": "getRemovedFields",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_getRemovedFields"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003AclearRemovedFields\u0028\u0029",
+            "name": "clearRemovedFields",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_clearRemovedFields"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003AisModified\u0028\u0029",
+            "name": "isModified",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_isModified"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003AcontainsModifiedEmbeddedDocument\u0028\u0029",
+            "name": "containsModifiedEmbeddedDocument",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_containsModifiedEmbeddedDocument"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003AclearModifications\u0028\u0029",
+            "name": "clearModifications",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_clearModifications"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003AgetFieldType\u0028\u0029",
+            "name": "getFieldType",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_getFieldType"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003AconvertToFieldType\u0028\u0029",
+            "name": "convertToFieldType",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_convertToFieldType"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003AgetFieldTypes\u0028\u0029",
+            "name": "getFieldTypes",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_getFieldTypes"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003AsetPropertyDefaultValue\u0028\u0029",
             "name": "setPropertyDefaultValue",
             "summary": "",
-            "url": "classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_setPropertyDefaultValue"
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_setPropertyDefaultValue"
         },                {
-            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseDocument\u003A\u003A\u0024modified",
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003A\u0024modified",
             "name": "modified",
             "summary": "",
-            "url": "classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#property_modified"
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#property_modified"
         },                {
-            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseDocument\u003A\u003A\u0024data",
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003A\u0024data",
             "name": "data",
             "summary": "",
-            "url": "classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#property_data"
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#property_data"
         },                {
-            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseDocument\u003A\u003A\u0024removedFields",
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003A\u0024removedFields",
             "name": "removedFields",
             "summary": "",
-            "url": "classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#property_removedFields"
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#property_removedFields"
         },                {
-            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseDocument\u003A\u003A\u0024fieldTypes",
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003A\u0024fieldTypes",
             "name": "fieldTypes",
             "summary": "",
-            "url": "classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#property_fieldTypes"
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#property_fieldTypes"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm",
+            "name": "BaseForm",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003AcheckDocumentName\u0028\u0029",
+            "name": "checkDocumentName",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#method_checkDocumentName"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003AgetDocumentName\u0028\u0029",
+            "name": "getDocumentName",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#method_getDocumentName"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003AembedDocument\u0028\u0029",
+            "name": "embedDocument",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#method_embedDocument"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003AhandleRequest\u0028\u0029",
+            "name": "handleRequest",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#method_handleRequest"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003AinjectRequest\u0028\u0029",
+            "name": "injectRequest",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#method_injectRequest"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003AaddRequest\u0028\u0029",
+            "name": "addRequest",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#method_addRequest"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003AsetFilterFieldsMode\u0028\u0029",
+            "name": "setFilterFieldsMode",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#method_setFilterFieldsMode"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003AaddFilterFieldMode\u0028\u0029",
+            "name": "addFilterFieldMode",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#method_addFilterFieldMode"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003AsetDocumentFromForm\u0028\u0029",
+            "name": "setDocumentFromForm",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#method_setDocumentFromForm"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003AaddDocumentFromForm\u0028\u0029",
+            "name": "addDocumentFromForm",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#method_addDocumentFromForm"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003AisEmbeddedDocumentForm\u0028\u0029",
+            "name": "isEmbeddedDocumentForm",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#method_isEmbeddedDocumentForm"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003AgenerateFormList\u0028\u0029",
+            "name": "generateFormList",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#method_generateFormList"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003AgetInputPart\u0028\u0029",
+            "name": "getInputPart",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#method_getInputPart"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003AgenerateFormField\u0028\u0029",
+            "name": "generateFormField",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#method_generateFormField"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003AisValid\u0028\u0029",
+            "name": "isValid",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#method_isValid"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003AvalidateFormField\u0028\u0029",
+            "name": "validateFormField",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#method_validateFormField"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003AvalidateField\u0028\u0029",
+            "name": "validateField",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#method_validateField"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003AparseField\u0028\u0029",
+            "name": "parseField",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#method_parseField"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003AcustomFilter\u0028\u0029",
+            "name": "customFilter",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#method_customFilter"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003AresolveDocument\u0028\u0029",
+            "name": "resolveDocument",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#method_resolveDocument"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003AresolveFormField\u0028\u0029",
+            "name": "resolveFormField",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#method_resolveFormField"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003AgetDocumentDataToStandardEntity\u0028\u0029",
+            "name": "getDocumentDataToStandardEntity",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#method_getDocumentDataToStandardEntity"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003AgetResponseType\u0028\u0029",
+            "name": "getResponseType",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#method_getResponseType"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003A\u0024request",
+            "name": "request",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#property_request"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003A\u0024document",
+            "name": "document",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#property_document"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003A\u0024documentData",
+            "name": "documentData",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#property_documentData"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003A\u0024documentFromForm",
+            "name": "documentFromForm",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#property_documentFromForm"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003A\u0024filterManager",
+            "name": "filterManager",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#property_filterManager"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003A\u0024debugger",
+            "name": "debugger",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#property_debugger"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003A\u0024filterResult",
+            "name": "filterResult",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#property_filterResult"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm\u003A\u003A\u0024responseType",
+            "name": "responseType",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseForm.html#property_responseType"
         },                {
             "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseModel",
             "name": "BaseModel",
@@ -4711,10 +4931,25 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_getDocumentCollection"
         },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseModel\u003A\u003AgetDocumentCollectionWithReferences\u0028\u0029",
+            "name": "getDocumentCollectionWithReferences",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_getDocumentCollectionWithReferences"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseModel\u003A\u003AbuildCollectionQuery\u0028\u0029",
+            "name": "buildCollectionQuery",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_buildCollectionQuery"
+        },                {
             "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseModel\u003A\u003AgetDocumentById\u0028\u0029",
             "name": "getDocumentById",
             "summary": "",
             "url": "classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_getDocumentById"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseModel\u003A\u003AgetDocumentByIdWithReferences\u0028\u0029",
+            "name": "getDocumentByIdWithReferences",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_getDocumentByIdWithReferences"
         },                {
             "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseModel\u003A\u003AcountDocumentCollection\u0028\u0029",
             "name": "countDocumentCollection",
@@ -4881,6 +5116,11 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Odm-Enumerations-AdapterCapability.html#enumcase_patternMatching"
         },                {
+            "fqsen": "\\SismaFramework\\Odm\\Enumerations\\AdapterCapability\u003A\u003Aregex",
+            "name": "regex",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Enumerations-AdapterCapability.html#enumcase_regex"
+        },                {
             "fqsen": "\\SismaFramework\\Odm\\Enumerations\\AdapterCapability\u003A\u003AtextSearch",
             "name": "textSearch",
             "summary": "",
@@ -4990,6 +5230,16 @@ Search.appendIndex(
             "name": "notLike",
             "summary": "",
             "url": "classes/SismaFramework-Odm-Enumerations-FilterOperator.html#enumcase_notLike"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Enumerations\\FilterOperator\u003A\u003Aregex",
+            "name": "regex",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Enumerations-FilterOperator.html#enumcase_regex"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Enumerations\\FilterOperator\u003A\u003AnotRegex",
+            "name": "notRegex",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Enumerations-FilterOperator.html#enumcase_notRegex"
         },                {
             "fqsen": "\\SismaFramework\\Odm\\Enumerations\\FilterOperator\u003A\u003AisNull",
             "name": "isNull",
@@ -5191,6 +5441,36 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Odm-HelperClasses-DocumentMapper.html#method_find"
         },                {
+            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentMapper\u003A\u003AloadReference\u0028\u0029",
+            "name": "loadReference",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-HelperClasses-DocumentMapper.html#method_loadReference"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentMapper\u003A\u003AgetReferencedDocumentClass\u0028\u0029",
+            "name": "getReferencedDocumentClass",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-HelperClasses-DocumentMapper.html#method_getReferencedDocumentClass"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentMapper\u003A\u003AcollectReferenceIds\u0028\u0029",
+            "name": "collectReferenceIds",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-HelperClasses-DocumentMapper.html#method_collectReferenceIds"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentMapper\u003A\u003AfindReferencedDocuments\u0028\u0029",
+            "name": "findReferencedDocuments",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-HelperClasses-DocumentMapper.html#method_findReferencedDocuments"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentMapper\u003A\u003AresolveReference\u0028\u0029",
+            "name": "resolveReference",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-HelperClasses-DocumentMapper.html#method_resolveReference"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentMapper\u003A\u003AselectCachedDocument\u0028\u0029",
+            "name": "selectCachedDocument",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-HelperClasses-DocumentMapper.html#method_selectCachedDocument"
+        },                {
             "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentMapper\u003A\u003AfindFirst\u0028\u0029",
             "name": "findFirst",
             "summary": "",
@@ -5265,6 +5545,26 @@ Search.appendIndex(
             "name": "orWhere",
             "summary": "",
             "url": "classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html#method_orWhere"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentQuery\u003A\u003AwhereGroup\u0028\u0029",
+            "name": "whereGroup",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html#method_whereGroup"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentQuery\u003A\u003AandWhereGroup\u0028\u0029",
+            "name": "andWhereGroup",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html#method_andWhereGroup"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentQuery\u003A\u003AorWhereGroup\u0028\u0029",
+            "name": "orWhereGroup",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html#method_orWhereGroup"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentQuery\u003A\u003AappendGroup\u0028\u0029",
+            "name": "appendGroup",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html#method_appendGroup"
         },                {
             "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentQuery\u003A\u003Asearch\u0028\u0029",
             "name": "search",
@@ -6511,6 +6811,16 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-Enumerations-ComparisonOperator.html#enumcase_notLike"
         },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ComparisonOperator\u003A\u003Aregex",
+            "name": "regex",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-ComparisonOperator.html#enumcase_regex"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ComparisonOperator\u003A\u003AnotRegex",
+            "name": "notRegex",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-ComparisonOperator.html#enumcase_notRegex"
+        },                {
             "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ComparisonOperator\u003A\u003AisNull",
             "name": "isNull",
             "summary": "",
@@ -6780,6 +7090,11 @@ Search.appendIndex(
             "name": "isEntity",
             "summary": "",
             "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isEntity"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisDocument",
+            "name": "isDocument",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_isDocument"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AisEnumeration",
             "name": "isEnumeration",
@@ -7750,6 +8065,11 @@ Search.appendIndex(
             "name": "isEntity",
             "summary": "",
             "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isEntity"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisDocument\u0028\u0029",
+            "name": "isDocument",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Filter.html#method_isDocument"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Filter\u003A\u003AisEnumeration\u0028\u0029",
             "name": "isEnumeration",

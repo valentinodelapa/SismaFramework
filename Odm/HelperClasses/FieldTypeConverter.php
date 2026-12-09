@@ -28,6 +28,7 @@ namespace SismaFramework\Odm\HelperClasses;
 
 use SismaFramework\Core\HelperClasses\Parser;
 use SismaFramework\Odm\BaseClasses\BaseDocument;
+use SismaFramework\Odm\BaseClasses\BaseEmbeddedDocument;
 use SismaFramework\Odm\Exceptions\FieldTypeException;
 use SismaFramework\Orm\BaseClasses\BaseEntity;
 use SismaFramework\Orm\CustomTypes\SismaDate;
@@ -42,6 +43,8 @@ use SismaFramework\Orm\CustomTypes\SismaTime;
  */
 class FieldTypeConverter
 {
+    private const array SCALAR_TYPES = ['int', 'float', 'bool', 'string'];
+
     public static function convert(string|array $type, mixed $value, bool $resolveReferences): mixed
     {
         if ($value === null) {
@@ -74,8 +77,12 @@ class FieldTypeConverter
 
     private static function convertSingleValue(string $type, mixed $value, bool $resolveReferences): mixed
     {
-        if ($value instanceof $type) {
+        if (in_array($type, self::SCALAR_TYPES, true)) {
+            return self::convertScalar($type, $value);
+        } elseif ($value instanceof $type) {
             return $value;
+        } elseif (is_subclass_of($type, BaseEmbeddedDocument::class)) {
+            return self::convertEmbeddedDocument($type, $value);
         } elseif (is_subclass_of($type, BaseDocument::class)) {
             return $resolveReferences ? Parser::parseDocument($type, self::convertReferenceId($type, $value)) : self::convertReferenceId($type, $value);
         } elseif (is_subclass_of($type, BaseEntity::class)) {
@@ -93,6 +100,30 @@ class FieldTypeConverter
         } else {
             throw new FieldTypeException('Unsupported field type: ' . $type);
         }
+    }
+
+    private static function convertScalar(string $type, mixed $value): int|float|bool|string
+    {
+        $convertedValue = is_array($value) || is_object($value) ? null : match ($type) {
+            'int' => filter_var($value, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE),
+            'float' => filter_var($value, FILTER_VALIDATE_FLOAT, FILTER_NULL_ON_FAILURE),
+            'bool' => filter_var($value, FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE),
+            'string' => (string) $value,
+        };
+        if ($convertedValue === null) {
+            throw new FieldTypeException('Invalid value for ' . $type);
+        }
+        return $convertedValue;
+    }
+
+    private static function convertEmbeddedDocument(string $type, mixed $value): BaseEmbeddedDocument
+    {
+        if (!is_array($value)) {
+            throw new FieldTypeException('Invalid value for ' . $type);
+        }
+        $embeddedDocument = new $type();
+        $embeddedDocument->hydrate($value);
+        return $embeddedDocument;
     }
 
     private static function convertReferenceId(string $type, mixed $value): string

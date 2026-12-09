@@ -26,6 +26,7 @@
 
 namespace SismaFramework\Orm\HelperClasses;
 
+use SismaFramework\Odm\BaseClasses\BaseDocument;
 use SismaFramework\Orm\BaseClasses\BaseEntity;
 use SismaFramework\Orm\CustomTypes\SismaDate;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
@@ -275,6 +276,14 @@ class Filter
         $result = true;
         $result = ($this->isNotEmpty($value)) ? $result : false;
         $result = ($value instanceof BaseEntity) ? $result : false;
+        return $result;
+    }
+
+    public function isDocument(mixed $value): bool
+    {
+        $result = true;
+        $result = ($this->isNotEmpty($value)) ? $result : false;
+        $result = ($value instanceof BaseDocument) ? $result : false;
         return $result;
     }
 

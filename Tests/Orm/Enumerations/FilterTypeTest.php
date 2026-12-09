@@ -291,6 +291,14 @@ class FilterTypeTest extends TestCase
         FilterType::isEntity->applyFilter('value', [], $this->filterMock);
     }
 
+    public function testIsDocument()
+    {
+        $this->filterMock->expects($this->once())
+                ->method(FilterType::isDocument->name)
+                ->with('value');
+        FilterType::isDocument->applyFilter('value', [], $this->filterMock);
+    }
+
     public function testIsEnumeration()
     {
         $this->filterMock->expects($this->once())

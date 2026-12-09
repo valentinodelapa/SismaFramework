@@ -287,6 +287,7 @@ Definisce i filtri disponibili per la validazione dei form. Ogni case corrispond
 | `isDate`, `isDatetime`, `isTime` | — | è un `SismaDate`, `SismaDateTime` o `SismaTime` |
 | `isUploadedFile` | — | è un file caricato senza errori |
 | `isEntity` | — | è un'entità |
+| `isDocument` | — | è un documento dell'ODM (`BaseDocument`) |
 | `isEnumeration` | — | è un case di un'enumerazione |
 | `isJson` | — | è un `SismaJson` |
 | `customFilter` | `string $regularExpression` | è una stringa che corrisponde all'espressione regolare |

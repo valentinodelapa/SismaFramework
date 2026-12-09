@@ -136,6 +136,8 @@ Il comando richiede due argomenti obbligatori:
   - `SelfDependentModel`
     Se questa opzione non viene fornita, il sistema analizzerà l'entità per determinare automaticamente il tipo di modello più appropriato. Ad esempio, se l'entità estende `SelfReferencedEntity`, verrà generato un `SelfDependentModel`. Se ha proprietà che sono altre entità, verrà generato un `DependentModel`. Altrimenti, verrà generato un `BaseModel`.
 
+- `--document`: genera, al posto di entità, modello e form dell'ORM, un documento dell'[ODM](odm.md) con il relativo modello e il relativo form: `Documents/<Nome>.php`, `DocumentModels/<Nome>Model.php` e `<DOCUMENT_FORMS>/<Nome>Form.php` (`DocumentForms` per default). Le cartelle mancanti vengono create. Il documento non ha uno schema da cui ricavare i filtri, per cui il form viene generato vuoto: i campi da validare si dichiarano in `setFilterFieldsMode()` (vedi [Form dei documenti](odm.md#form-dei-documenti)).
+
 - `--template=<PERCORSO>`: Permette di specificare un percorso a una cartella contenente template personalizzati per la generazione dei file. Se questa opzione non viene specificata, verranno utilizzati i template predefiniti del framework. La cartella deve avere la seguente struttura:
   
   - `Controller.tpl`

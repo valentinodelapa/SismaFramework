@@ -31,6 +31,7 @@ use SismaFramework\Odm\BaseClasses\BaseAdapter;
 use SismaFramework\Odm\BaseClasses\BaseDocument;
 use SismaFramework\Odm\Enumerations\AdapterCapability;
 use SismaFramework\Odm\Enumerations\ArrayOperation;
+use SismaFramework\Odm\Enumerations\FilterOperator;
 use SismaFramework\Odm\Exceptions\DocumentMapperException;
 use SismaFramework\Orm\CustomTypes\SismaCollection;
 
@@ -60,7 +61,7 @@ class DocumentMapper
 
     public function save(BaseDocument $document): void
     {
-        if (!$document->modified) {
+        if (!$document->isModified()) {
             return;
         }
         $this->getAdapter()->ensureConnected();
@@ -79,7 +80,7 @@ class DocumentMapper
         foreach ($documents as $document) {
             if ($this->hasId($document)) {
                 $this->save($document);
-            } elseif ($document->modified) {
+            } elseif ($document->isModified()) {
                 $newDocumentsByCollection[$document->getCollectionName()][] = $document;
             }
         }
@@ -108,8 +109,7 @@ class DocumentMapper
 
     private function markAsPersisted(BaseDocument $document): void
     {
-        $document->clearRemovedFields();
-        $document->modified = false;
+        $document->clearModifications();
         if ($this->config->odmCache) {
             Cache::setDocument($document);
         }
@@ -176,7 +176,7 @@ class DocumentMapper
         return $deletedCount;
     }
 
-    public function find(string $documentClass, DocumentQuery $query): SismaCollection
+    public function find(string $documentClass, DocumentQuery $query, array $references = []): SismaCollection
     {
         $this->getAdapter()->ensureConnected();
         $prototype = new $documentClass();
@@ -185,16 +185,82 @@ class DocumentMapper
 
         $collection = new SismaCollection($documentClass);
         foreach ($resultSet as $document) {
-            $collection->append($document);
+            $collection->append($this->selectCachedDocument($document));
         }
         $resultSet->release();
+        foreach ($references as $field) {
+            $this->loadReference($documentClass, $collection, $field);
+        }
         return $collection;
     }
 
-    public function findFirst(string $documentClass, DocumentQuery $query): ?BaseDocument
+    private function loadReference(string $documentClass, SismaCollection $documents, string $field): void
     {
-        $query->limit(1);
-        $collection = $this->find($documentClass, $query);
+        $referencedDocuments = $this->findReferencedDocuments($this->getReferencedDocumentClass($documentClass, $field), $this->collectReferenceIds($documents, $field));
+        foreach ($documents as $document) {
+            $value = $document->toArray()[$field] ?? null;
+            if (is_array($value)) {
+                $document->setResolvedReference($field, array_map(fn(mixed $item): mixed => $this->resolveReference($item, $referencedDocuments), $value));
+            } elseif ($value !== null) {
+                $document->setResolvedReference($field, $this->resolveReference($value, $referencedDocuments));
+            }
+        }
+    }
+
+    private function getReferencedDocumentClass(string $documentClass, string $field): string
+    {
+        $fieldType = (new $documentClass())->getFieldType($field);
+        $referencedClass = $fieldType === null ? null : FieldTypeConverter::getElementType($fieldType);
+        if (($referencedClass === null) || !is_subclass_of($referencedClass, BaseDocument::class)) {
+            throw new DocumentMapperException('The field ' . $field . ' of ' . $documentClass . ' is not declared as a reference to a document');
+        }
+        return $referencedClass;
+    }
+
+    private function collectReferenceIds(SismaCollection $documents, string $field): array
+    {
+        $referenceIds = [];
+        foreach ($documents as $document) {
+            $value = $document->toArray()[$field] ?? null;
+            foreach (is_array($value) ? $value : [$value] as $item) {
+                if (is_string($item)) {
+                    $referenceIds[$item] = $item;
+                }
+            }
+        }
+        return array_values($referenceIds);
+    }
+
+    private function findReferencedDocuments(string $referencedClass, array $referenceIds): array
+    {
+        if (empty($referenceIds)) {
+            return [];
+        }
+        $referencedDocuments = [];
+        foreach ($this->find($referencedClass, (new DocumentQuery())->where('_id', FilterOperator::in, $referenceIds)) as $referencedDocument) {
+            $referencedDocuments[(string) $referencedDocument->_id] = $referencedDocument;
+        }
+        return $referencedDocuments;
+    }
+
+    private function resolveReference(mixed $value, array $referencedDocuments): mixed
+    {
+        return is_string($value) && isset($referencedDocuments[$value]) ? $referencedDocuments[$value] : $value;
+    }
+
+    private function selectCachedDocument(BaseDocument $document): BaseDocument
+    {
+        if ($this->config->odmCache && Cache::checkDocumentPresenceInCache($document::class, (string) $document->_id)) {
+            return Cache::getDocumentById($document::class, (string) $document->_id);
+        } elseif ($this->config->odmCache) {
+            Cache::setDocument($document);
+        }
+        return $document;
+    }
+
+    public function findFirst(string $documentClass, DocumentQuery $query, array $references = []): ?BaseDocument
+    {
+        $collection = $this->find($documentClass, (clone $query)->limit(1), $references);
         return count($collection) > 0 ? $collection[0] : null;
     }
 

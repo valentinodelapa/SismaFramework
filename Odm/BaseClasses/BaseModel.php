@@ -65,7 +65,23 @@ abstract class BaseModel
         ?int $offset = null,
         ?int $limit = null
     ): SismaCollection {
-        $query ??= new DocumentQuery();
+        return $this->documentMapper->find($this->getDocumentName(), $this->buildCollectionQuery($query, $orderField, $orderDirection, $offset, $limit));
+    }
+
+    public function getDocumentCollectionWithReferences(
+        array $references,
+        ?DocumentQuery $query = null,
+        ?string $orderField = null,
+        Indexing $orderDirection = Indexing::asc,
+        ?int $offset = null,
+        ?int $limit = null
+    ): SismaCollection {
+        return $this->documentMapper->find($this->getDocumentName(), $this->buildCollectionQuery($query, $orderField, $orderDirection, $offset, $limit), $references);
+    }
+
+    private function buildCollectionQuery(?DocumentQuery $query, ?string $orderField, Indexing $orderDirection, ?int $offset, ?int $limit): DocumentQuery
+    {
+        $query = $query === null ? new DocumentQuery() : clone $query;
         if ($orderField !== null) {
             $query->orderBy($orderField, $orderDirection);
         }
@@ -75,7 +91,7 @@ abstract class BaseModel
         if ($limit !== null) {
             $query->limit($limit);
         }
-        return $this->documentMapper->find($this->getDocumentName(), $query);
+        return $query;
     }
 
     public function getDocumentById(string $id): ?BaseDocument
@@ -85,6 +101,12 @@ abstract class BaseModel
         }
         $query = (new DocumentQuery())->where('_id', FilterOperator::equal, $id);
         return $this->documentMapper->findFirst($this->getDocumentName(), $query);
+    }
+
+    public function getDocumentByIdWithReferences(string $id, array $references): ?BaseDocument
+    {
+        $query = (new DocumentQuery())->where('_id', FilterOperator::equal, $id);
+        return $this->documentMapper->findFirst($this->getDocumentName(), $query, $references);
     }
 
     public function countDocumentCollection(?DocumentQuery $query = null): int

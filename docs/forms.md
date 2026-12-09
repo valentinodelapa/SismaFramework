@@ -6,6 +6,8 @@ Il componente Form di SismaFramework è uno strumento potente che semplifica la 
 2. **Validazione:** Controlla che i dati inviati rispettino le regole definite usando i [FilterType](enumerations.md#filtertype).
 3. **Gestione degli Errori:** Utilizza [`FormFilterError`](custom-types.md#formfiltererror) per gestire errori e ripopolamento automatico.
 
+Questa guida descrive il form delle entità dell'ORM (`Orm\BaseClasses\BaseForm`). Per i documenti dell'ODM esiste un form con la stessa struttura, `Odm\BaseClasses\BaseForm`, descritto in [Form dei documenti](odm.md#form-dei-documenti).
+
 ## Il Flusso di Lavoro Completo
 
 Gestire un form in SismaFramework segue tre passi principali. Vediamoli con un esempio pratico: la creazione di un articolo di un blog (`Post`).

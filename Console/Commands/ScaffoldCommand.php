@@ -62,7 +62,7 @@ Options:
   --force         Force overwrite of existing files
   --type=TYPE     Force a specific model type (BaseModel, DependentModel, SelfDependentModel)
   --template=PATH  Use custom templates from the specified path
-  --document       Generate a Document/DocumentModel pair (ODM) instead of an Entity/Model (ORM)
+  --document       Generate a Document with its DocumentModel and DocumentForm (ODM) instead of an Entity/Model (ORM)
 
 Example:
   php SismaFramework/Console/sisma scaffold User Blog
@@ -121,6 +121,7 @@ OUTPUT;
         $this->output('Generated files:');
         $this->output("  - {$module}/Application/Documents/{$documentName}.php");
         $this->output("  - {$module}/Application/DocumentModels/{$documentName}Model.php");
+        $this->output("  - {$module}/Application/DocumentForms/{$documentName}Form.php");
         return true;
     }
 }

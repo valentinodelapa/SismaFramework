@@ -233,13 +233,21 @@ class AdapterMongodb extends BaseAdapter
 
     private function compileAndGroup(array $group): array
     {
-        $compiledConditions = array_map(fn(array $node): array => $this->compileSingleCondition($node), $group);
+        $compiledConditions = array_map(fn(array $node): array => $this->compileNode($node), $group);
 
         if (count($compiledConditions) === 1) {
             return $compiledConditions[0];
         }
 
         return [LogicalOperator::and->getAdapterVersion(AdapterType::mongodb) => $compiledConditions];
+    }
+
+    private function compileNode(array $node): array
+    {
+        if ($node['type'] === 'group') {
+            return $this->compileConditions($node['conditions']);
+        }
+        return $this->compileSingleCondition($node);
     }
 
     private function compileSingleCondition(array $node): array
@@ -254,9 +262,34 @@ class AdapterMongodb extends BaseAdapter
         return match ($operator) {
             FilterOperator::isNull    => [$field => null],
             FilterOperator::isNotNull => [$field => [$mongoOp => null]],
-            FilterOperator::like      => [$field => [$mongoOp => $value, '$options' => 'i']],
-            FilterOperator::notLike   => [$field => [$mongoOp => ['$regex' => $value, '$options' => 'i']]],
+            FilterOperator::like      => [$field => [$mongoOp => $this->convertLikePattern((string) $value), '$options' => 'is']],
+            FilterOperator::notLike   => [$field => [$mongoOp => ['$regex' => $this->convertLikePattern((string) $value), '$options' => 'is']]],
+            FilterOperator::regex     => [$field => [$mongoOp => (string) $value, '$options' => 'i']],
+            FilterOperator::notRegex  => [$field => [$mongoOp => ['$regex' => (string) $value, '$options' => 'i']]],
             default                   => [$field => [$mongoOp => $value]],
+        };
+    }
+
+    private function convertLikePattern(string $pattern): string
+    {
+        $characters = preg_split('//u', $pattern, -1, PREG_SPLIT_NO_EMPTY);
+        $regex = '';
+        for ($position = 0; $position < count($characters); $position++) {
+            if (($characters[$position] === '\\') && isset($characters[$position + 1])) {
+                $regex .= preg_quote($characters[++$position]);
+            } else {
+                $regex .= $this->convertLikeCharacter($characters[$position]);
+            }
+        }
+        return '^' . $regex . '$';
+    }
+
+    private function convertLikeCharacter(string $character): string
+    {
+        return match ($character) {
+            '%' => '.*',
+            '_' => '.',
+            default => preg_quote($character),
         };
     }
 

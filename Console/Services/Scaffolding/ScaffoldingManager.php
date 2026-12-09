@@ -104,12 +104,13 @@ class ScaffoldingManager
         $this->setDocumentPlaceholders($documentShortName);
         $success = $this->generate('Document', $applicationPath . DIRECTORY_SEPARATOR . 'Documents' . DIRECTORY_SEPARATOR . $documentShortName . '.php');
         $success &= $this->generate('DocumentModel', $applicationPath . DIRECTORY_SEPARATOR . 'DocumentModels' . DIRECTORY_SEPARATOR . $documentShortName . 'Model.php');
+        $success &= $this->generate('DocumentForm', $applicationPath . DIRECTORY_SEPARATOR . $this->config->documentForms . DIRECTORY_SEPARATOR . $documentShortName . 'Form.php');
         return $success;
     }
 
     private function checkRequiredDocumentDirectoriesExists(string $applicationPath): void
     {
-        foreach (['Documents', 'DocumentModels'] as $dir) {
+        foreach (['Documents', 'DocumentModels', $this->config->documentForms] as $dir) {
             $dirPath = $applicationPath . '/' . $dir;
             if (!is_dir($dirPath)) {
                 if (!mkdir($dirPath, 0777, true)) {
@@ -125,6 +126,7 @@ class ScaffoldingManager
         $this->setPlaceholder('documentShortName', $documentShortName);
         $this->setPlaceholder('documentNamespace', $applicationNamespace . '\\Documents');
         $this->setPlaceholder('documentModelNamespace', $applicationNamespace . '\\DocumentModels');
+        $this->setPlaceholder('documentFormNamespace', $applicationNamespace . '\\' . $this->config->documentForms);
         $this->setPlaceholder('collectionName', NotationManager::convertToSnakeCase($documentShortName));
     }
 

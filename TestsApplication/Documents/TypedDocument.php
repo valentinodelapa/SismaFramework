@@ -65,6 +65,12 @@ class TypedDocument extends BaseDocument
             'sample' => SampleDocument::class,
             'samples' => [SampleDocument::class],
             'entity' => BaseSample::class,
+            'views' => 'int',
+            'rating' => 'float',
+            'published' => 'bool',
+            'code' => 'string',
+            'address' => SampleAddress::class,
+            'comments' => [SampleComment::class],
         ];
     }
 
