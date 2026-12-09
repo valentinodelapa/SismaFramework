@@ -97,6 +97,25 @@ class PostModel extends DependentModel
 
 Con `ComparisonOperator::in` serve un placeholder per ogni valore, e ogni valore va legato singolarmente. Le entità passate come valori di una chiave esterna si legano con `DataType::typeEntity`, le date (`SismaDate`, `SismaDateTime`, `SismaTime`) con `DataType::typeDate` e le enumerazioni con `DataType::typeEnumeration`.
 
+### Espressioni regolari
+
+Dalla versione 12.21.0 `ComparisonOperator::regex` e `ComparisonOperator::notRegex` confrontano una colonna con un'espressione regolare, tramite `REGEXP` e `NOT REGEXP`:
+
+```php
+public function findPostsByCode(): SismaCollection
+{
+    $query = $this->initQuery();
+    $query->setWhere()
+        ->appendCondition('code', ComparisonOperator::regex, Placeholder::placeholder);
+    $query->close();
+    return $this->dataMapper->find($this->entityName, $query, ['^[A-Z]{3}-[0-9]{4}$'], [DataType::typeString]);
+}
+```
+
+- **Maiuscole e minuscole**: come per `like`, il confronto segue la collation della colonna, per cui con le collation `_ci` non distingue maiuscole e minuscole.
+- **Dialetto**: MySQL 8 usa la libreria ICU, MariaDB la PCRE. Ancore, classi di caratteri, alternative e quantificatori si comportano allo stesso modo; i costrutti più avanzati possono differire.
+- **Input dell'utente**: il valore è usato come espressione regolare così com'è. Per le ricerche a partire da un testo inserito dall'utente si usa `like`, oppure si applica `preg_quote()` al testo prima di comporre l'espressione.
+
 ### Fulltext Search
 
 La ricerca fulltext utilizza l'enumerazione `TextSearchMode` (introdotta nella 11.3.0) per scegliere la modalità di ricerca MySQL:

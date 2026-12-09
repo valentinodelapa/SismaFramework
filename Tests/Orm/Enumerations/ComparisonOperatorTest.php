@@ -55,6 +55,8 @@ class ComparisonOperatorTest extends TestCase
             'notIn',
             'like',
             'notLike',
+            'regex',
+            'notRegex',
             'isNull',
             'isNotNull'
         ];
@@ -71,7 +73,7 @@ class ComparisonOperatorTest extends TestCase
     {
         $cases = ComparisonOperator::cases();
         $this->assertIsArray($cases);
-        $this->assertEquals(13, count($cases));
+        $this->assertEquals(15, count($cases));
     }
 
     public function testOrmKeywordTraitIsUsed()
@@ -101,6 +103,12 @@ class ComparisonOperatorTest extends TestCase
     {
         $this->assertEquals('LIKE', ComparisonOperator::like->getAdapterVersion(AdapterType::mysql));
         $this->assertEquals('NOT LIKE', ComparisonOperator::notLike->getAdapterVersion(AdapterType::mysql));
+    }
+
+    public function testGetAdapterVersionForMysqlRegexOperators()
+    {
+        $this->assertEquals('REGEXP', ComparisonOperator::regex->getAdapterVersion(AdapterType::mysql));
+        $this->assertEquals('NOT REGEXP', ComparisonOperator::notRegex->getAdapterVersion(AdapterType::mysql));
     }
 
     public function testGetAdapterVersionForMysqlNullOperators()
@@ -162,7 +170,9 @@ class ComparisonOperatorTest extends TestCase
         // Pattern operators
         $patternOperators = [
             ComparisonOperator::like,
-            ComparisonOperator::notLike
+            ComparisonOperator::notLike,
+            ComparisonOperator::regex,
+            ComparisonOperator::notRegex
         ];
 
         foreach ($patternOperators as $operator) {
@@ -192,6 +202,8 @@ class ComparisonOperatorTest extends TestCase
         $this->assertEquals('notIn', ComparisonOperator::notIn->name);
         $this->assertEquals('like', ComparisonOperator::like->name);
         $this->assertEquals('notLike', ComparisonOperator::notLike->name);
+        $this->assertEquals('regex', ComparisonOperator::regex->name);
+        $this->assertEquals('notRegex', ComparisonOperator::notRegex->name);
         $this->assertEquals('isNull', ComparisonOperator::isNull->name);
         $this->assertEquals('isNotNull', ComparisonOperator::isNotNull->name);
         $this->assertEquals('against', ComparisonOperator::against->name);
@@ -212,6 +224,8 @@ class ComparisonOperatorTest extends TestCase
                 ComparisonOperator::notIn => 'not in list',
                 ComparisonOperator::like => 'pattern match',
                 ComparisonOperator::notLike => 'not pattern match',
+                ComparisonOperator::regex => 'regular expression match',
+                ComparisonOperator::notRegex => 'not regular expression match',
                 ComparisonOperator::isNull => 'is null',
                 ComparisonOperator::isNotNull => 'is not null',
             };
