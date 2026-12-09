@@ -46,6 +46,8 @@ enum ComparisonOperator
     case notIn;
     case like;
     case notLike;
+    case regex;
+    case notRegex;
     case isNull;
     case isNotNull;
 
@@ -85,6 +87,12 @@ enum ComparisonOperator
             },
             self::notLike => match ($adapterType) {
                 AdapterType::mysql => 'NOT LIKE',
+            },
+            self::regex => match ($adapterType) {
+                AdapterType::mysql => 'REGEXP',
+            },
+            self::notRegex => match ($adapterType) {
+                AdapterType::mysql => 'NOT REGEXP',
             },
             self::isNull => match ($adapterType) {
                 AdapterType::mysql => 'IS NULL',

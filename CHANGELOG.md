@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-Modifiche presenti nel ramo della versione 13 e non ancora incluse in una release. Oltre a tutte le modifiche già rilasciate fino alla 12.20.0, comprende la rimozione del supporto alla chiave piatta per la localizzazione dei template in sottocartelle, deprecata in [12.4.0](#1240---2026-09-27---localizzazione-gerarchica-dei-template-e-label-common-facoltative-in-localizator), la rimozione del metodo `configure()` dei comandi console, deprecato in 12.5.0 a favore di `help()`, l'unificazione delle interfacce dei tipi custom introdotte con la 12.6.0, la rimozione del vettore d'inizializzazione condiviso delle proprietà cifrate, deprecato in 12.11.0 a favore del vettore per proprietà, la lettura di `DEVELOPMENT_ENVIRONMENT` da variabile d'ambiente con l'ambiente di produzione come default, la lettura di `HTTPS_IS_FORCED` da variabile d'ambiente, la rimozione dell'estensione `.jsm` dalle risorse statiche, deprecata in 12.15.0, la rimozione del caricamento diretto di `Config/configFramework.php` da parte del comando `sisma`, deprecato in 12.16.0 a favore di `Config/bootstrap.php`, la rimozione degli argomenti `Language` dei trait delle enumerazioni, deprecati in [12.17.0](#12170---2026-11-22---localizator-come-api-pubblica-trait-localizableenumeration-e-label-dei-template) a favore di `Localizator`, e l'Object Document Mapper per MongoDB, con la ridenominazione delle costanti del database relazionale.
+Modifiche presenti nel ramo della versione 13 e non ancora incluse in una release. Oltre a tutte le modifiche già rilasciate fino alla 12.21.0, comprende la rimozione del supporto alla chiave piatta per la localizzazione dei template in sottocartelle, deprecata in [12.4.0](#1240---2026-09-27---localizzazione-gerarchica-dei-template-e-label-common-facoltative-in-localizator), la rimozione del metodo `configure()` dei comandi console, deprecato in 12.5.0 a favore di `help()`, l'unificazione delle interfacce dei tipi custom introdotte con la 12.6.0, la rimozione del vettore d'inizializzazione condiviso delle proprietà cifrate, deprecato in 12.11.0 a favore del vettore per proprietà, la lettura di `DEVELOPMENT_ENVIRONMENT` da variabile d'ambiente con l'ambiente di produzione come default, la lettura di `HTTPS_IS_FORCED` da variabile d'ambiente, la rimozione dell'estensione `.jsm` dalle risorse statiche, deprecata in 12.15.0, la rimozione del caricamento diretto di `Config/configFramework.php` da parte del comando `sisma`, deprecato in 12.16.0 a favore di `Config/bootstrap.php`, e la rimozione degli argomenti `Language` dei trait delle enumerazioni, deprecati in [12.17.0](#12170---2026-11-22---localizator-come-api-pubblica-trait-localizableenumeration-e-label-dei-template) a favore di `Localizator`.
 
 ### 💥 Breaking Changes
 
@@ -374,6 +374,40 @@ Lo spostamento di `Filter` dal modulo `Core` al modulo `Orm` non aveva aggiornat
 - **Breaking change per le applicazioni che passano un `Language` ai trait delle enumerazioni**: la chiamata provoca un `TypeError`; le chiamate senza argomenti o con un `Localizator` non sono interessate.
 - **Breaking change per la configurazione del database relazionale**: le costanti `DATABASE_*` e `DEFAULT_ADAPTER_TYPE` e le variabili d'ambiente `DATABASE_*` vengono ignorate senza errori, e l'ORM si connette con le credenziali vuote del default; vanno rinominate con il prefisso `ORM_`.
 - **ODM**: i progetti che non lo usano non devono dichiarare le nuove costanti `ODM_*`, e non richiedono `ext-mongodb` né `mongodb/mongodb`.
+
+---
+
+## [12.21.0] - 2026-12-09 - Espressioni Regolari nelle Condizioni dell'ORM
+
+Minor release che aggiunge all'ORM gli operatori di confronto per le espressioni regolari.
+
+### ✨ Nuove Funzionalità
+
+#### `Orm/Enumerations/ComparisonOperator` — `regex` e `notRegex`
+
+Nuovi case `regex` e `notRegex`, che l'adapter MySQL traduce in `REGEXP` e `NOT REGEXP`. Si usano con `appendCondition()` come gli altri operatori a valore singolo, con il valore legato tramite placeholder:
+
+```php
+$query->setWhere()
+    ->appendCondition('code', ComparisonOperator::regex, Placeholder::placeholder);
+$this->dataMapper->find($this->entityName, $query, ['^[A-Z]{3}-[0-9]{4}$'], [DataType::typeString]);
+```
+
+Il confronto segue la collation della colonna, come `like`. Il valore è usato come espressione regolare senza escape: per le ricerche su testo inserito dall'utente resta indicato `like`.
+
+### 📖 Documentazione
+
+- **`docs/advanced-orm.md`**: nuova sezione "Espressioni regolari", con collation, differenze tra MySQL e MariaDB e uso con l'input dell'utente.
+- **`docs/enumerations.md`**: nuovi case di `ComparisonOperator`.
+
+### 🧪 Test
+
+- **`Tests/Orm/Enumerations/ComparisonOperatorTest`**: nuovi case, conteggio e traduzione per MySQL.
+- **`Tests/Orm/Adapters/AdapterMysqlTest`**: `testSelectWithRegexConditions()` verifica l'SQL generato per `regex` e `notRegex`.
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change**: si aggiungono due case all'enumerazione; le condizioni esistenti producono lo stesso SQL.
 
 ---
 

@@ -551,6 +551,19 @@ class AdapterMysqlTest extends TestCase
         $this->assertSame('SELECT `self_referenced_sample`.* FROM `self_referenced_sample` WHERE `self_referenced_sample`.`id` IN (SELECT `parent_self_referenced_sample_id` FROM `self_referenced_sample` WHERE `self_referenced_sample`.`text` LIKE ? ) ', $query->getCommandToExecute());
     }
 
+    public function testSelectWithRegexConditions()
+    {
+        $adapterMysql = new AdapterMysql();
+        $query = new Query($adapterMysql);
+        $query->setTable(SelfReferencedSample::class)
+                ->setWhere()
+                ->appendCondition('text', ComparisonOperator::regex)
+                ->appendAnd()
+                ->appendCondition('text', ComparisonOperator::notRegex)
+                ->close();
+        $this->assertSame('SELECT `self_referenced_sample`.* FROM `self_referenced_sample` WHERE `self_referenced_sample`.`text` REGEXP ? AND `self_referenced_sample`.`text` NOT REGEXP ? ', $query->getCommandToExecute());
+    }
+
     public function testSelectWithScalarSubqueryCondition()
     {
         $adapterMysql = new AdapterMysql();
