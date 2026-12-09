@@ -2,6 +2,40 @@
 
 All notable changes to this project will be documented in this file.
 
+## [12.21.0] - 2026-12-09 - Espressioni Regolari nelle Condizioni dell'ORM
+
+Minor release che aggiunge all'ORM gli operatori di confronto per le espressioni regolari.
+
+### ✨ Nuove Funzionalità
+
+#### `Orm/Enumerations/ComparisonOperator` — `regex` e `notRegex`
+
+Nuovi case `regex` e `notRegex`, che l'adapter MySQL traduce in `REGEXP` e `NOT REGEXP`. Si usano con `appendCondition()` come gli altri operatori a valore singolo, con il valore legato tramite placeholder:
+
+```php
+$query->setWhere()
+    ->appendCondition('code', ComparisonOperator::regex, Placeholder::placeholder);
+$this->dataMapper->find($this->entityName, $query, ['^[A-Z]{3}-[0-9]{4}$'], [DataType::typeString]);
+```
+
+Il confronto segue la collation della colonna, come `like`. Il valore è usato come espressione regolare senza escape: per le ricerche su testo inserito dall'utente resta indicato `like`.
+
+### 📖 Documentazione
+
+- **`docs/advanced-orm.md`**: nuova sezione "Espressioni regolari", con collation, differenze tra MySQL e MariaDB e uso con l'input dell'utente.
+- **`docs/enumerations.md`**: nuovi case di `ComparisonOperator`.
+
+### 🧪 Test
+
+- **`Tests/Orm/Enumerations/ComparisonOperatorTest`**: nuovi case, conteggio e traduzione per MySQL.
+- **`Tests/Orm/Adapters/AdapterMysqlTest`**: `testSelectWithRegexConditions()` verifica l'SQL generato per `regex` e `notRegex`.
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change**: si aggiungono due case all'enumerazione; le condizioni esistenti producono lo stesso SQL.
+
+---
+
 ## [12.20.0] - 2026-12-02 - Blocco della Sessione
 
 Minor release che aggiunge il blocco della sessione per inattività o a richiesta dell'utente: la sessione resta aperta, ma per riprenderla serve di nuovo la password.

@@ -416,6 +416,8 @@ enum ComparisonOperator
     case notIn;          // NOT IN
     case like;           // LIKE
     case notLike;        // NOT LIKE
+    case regex;          // REGEXP (dalla versione 12.21.0)
+    case notRegex;       // NOT REGEXP (dalla versione 12.21.0)
     case isNull;         // IS NULL
     case isNotNull;      // IS NOT NULL
 }
