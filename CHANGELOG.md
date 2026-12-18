@@ -2,6 +2,51 @@
 
 All notable changes to this project will be documented in this file.
 
+## [12.22.0] - 2026-12-18 - Predisposizione dell'ORM a Nuovi Adapter
+
+Minor release che separa la parte comune agli adapter basati su PDO da quella specifica di MySQL e prepara la lettura dei risultati ai driver che restituiscono tipi nativi. Non aggiunge adapter: con MySQL l'SQL generato e il comportamento restano invariati.
+
+### ♻️ Refactoring
+
+#### `Orm/BaseClasses/BasePdoAdapter` — parte comune agli adapter PDO
+
+Nuova classe astratta interna tra `BaseAdapter` e `AdapterMysql`. Raccoglie quanto non dipende da MySQL: apertura e chiusura della connessione, binding dei parametri (`translateDataType()`, `parseBind()` e il rilevamento del tipo generico), esecuzione di `select()` ed `execute()`, `lastInsertId()`, transazioni, codici e messaggi d'errore, riconoscimento dei placeholder in `escapeValue()`. Un adapter PDO implementa soltanto:
+- `createConnection()`, che apre la connessione `\PDO` con il DSN del proprio DBMS;
+- `createResultSet()`, che restituisce il result set del proprio DBMS;
+- `setAdapterType()`, l'escape degli identificatori e i metodi astratti di `BaseAdapter` specifici del DBMS (fulltext, decifratura, JSON).
+
+Il ciclo di binding, prima ripetuto in `selectToDelegateAdapter()` ed `executeToDelegateAdapter()`, è ora un unico metodo. `BaseAdapter` resta lo strato comune anche agli eventuali adapter non basati su PDO.
+
+#### `Orm/Adapters/AdapterMysql` — solo la parte MySQL
+
+`AdapterMysql` estende `BasePdoAdapter` e contiene solo DSN, `SET names`, apice inverso negli identificatori, `ResultSetMysql` e le funzioni MySQL (`MATCH ... AGAINST`, `AES_DECRYPT`, `JSON_*`). `connect()` non tenta più di registrare l'adapter come adapter di default: la condizione `BaseAdapter::getDefault() === null` non era mai vera, perché `getDefault()` crea l'adapter di default se manca, e la chiamata ne provocava la creazione come effetto collaterale quando un adapter creato a mano si connetteva per primo.
+
+#### `Orm/BaseClasses/BaseAdapter` — connessione separata per tipo di adapter
+
+`ensureConnected()` e `setConnection()` accedono alla connessione tramite `static::` invece di `self::`. `AdapterMysql` ridichiara la proprietà statica `$connection`: tutte le istanze di `AdapterMysql` e delle sue sottoclassi continuano a condividere una sola connessione, separata da quella di un futuro adapter per un altro DBMS che ridichiari a sua volta la proprietà.
+
+#### `Core/HelperClasses/Parser` — valori nativi dai driver
+
+`parseValue()` accetta anche `bool`, `int` e `float`, e `parseEnumeration()` anche `int`. Alcuni driver PDO, come `pdo_pgsql`, restituiscono tipi nativi: un `false` letto da una colonna booleana veniva convertito implicitamente in `''` e, per una proprietà `?bool`, idratato come `null`. Con MySQL, che restituisce stringhe o interi, il caso non si presenta.
+
+### 📖 Documentazione
+
+- **`docs-phpdoc/`**: rigenerata tramite `composer phpdoc`. `BasePdoAdapter`, come `BaseAdapter`, `AdapterMysql` e `Parser`, è `@internal` e non ha una pagina di classe; compare solo nell'indice dei file. La rigenerazione ha aggiunto le pagine rimaste indietro rispetto alle release dalla 12.18.0 alla 12.21.0 (`Cookie`, `RememberMeAuthentication`, `RememberMeInterface`, `RememberMeModelInterface`, `SessionLock`, `SessionUnlockResult`) e aggiornato quelle di `BaseModel`, `BaseResultSet`, `ComparisonOperator`, `Keyword`, `DataMapper`, `Query`, `ResultSetMysql`, delle classi derivate dei model e delle entità, degli indici e della ricerca.
+
+### 🧪 Test
+
+- **`Tests/Core/HelperClasses/ParserTest`**: `testParseValueWithNativeBooleanAndNullableBool()`, che fallisce senza la modifica, e `testParseValueWithNativeIntegerAndNullableInt()`.
+- **`Tests/Orm/Adapters/AdapterMysqlTest`**: `testConnectionIsSeparatedFromOtherAdapters()` verifica che la connessione impostata su `BaseAdapter` non sostituisca quella di `AdapterMysql`.
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change**: le classi modificate sono interne (`@internal`) e le API pubbliche (`$bindValues`, `$bindTypes`, `DataType`, `BaseAdapter::getDefault()`/`setDefault()`) non cambiano; l'SQL generato è lo stesso.
+- **Cambiamento di comportamento osservabile**: `BaseAdapter::setConnection()` chiamato direttamente su `BaseAdapter` non imposta più la connessione di `AdapterMysql`; va chiamato su `AdapterMysql`, come già fanno framework e test.
+- **Cambiamento di comportamento osservabile**: il messaggio dell'`AdapterException` per un ID non valido in `lastInsertId()` non cita più `AUTO_INCREMENT`.
+- **Classi che estendono `AdapterMysql`**: chi accede a `self::$connection` in una sottoclasse continua a usare la connessione condivisa di `AdapterMysql`; i metodi privati spostati in `BasePdoAdapter` (`checkJsonBindValue()`, `parseGenericBindType()`, `incrementIndexedArrayKey()`) non erano accessibili alle sottoclassi.
+
+---
+
 ## [12.21.0] - 2026-12-09 - Espressioni Regolari nelle Condizioni dell'ORM
 
 Minor release che aggiunge all'ORM gli operatori di confronto per le espressioni regolari.

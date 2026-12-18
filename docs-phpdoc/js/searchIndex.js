@@ -2961,6 +2961,36 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Core-HelperClasses-BufferManager.html#property_baseLevel"
         },                {
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Cookie",
+            "name": "Cookie",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-HelperClasses-Cookie.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Cookie\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-HelperClasses-Cookie.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Cookie\u003A\u003Aset\u0028\u0029",
+            "name": "set",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-HelperClasses-Cookie.html#method_set"
+        },                {
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Cookie\u003A\u003Adelete\u0028\u0029",
+            "name": "delete",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-HelperClasses-Cookie.html#method_delete"
+        },                {
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Cookie\u003A\u003AgetOptions\u0028\u0029",
+            "name": "getOptions",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-HelperClasses-Cookie.html#method_getOptions"
+        },                {
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Cookie\u003A\u003A\u0024config",
+            "name": "config",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-HelperClasses-Cookie.html#property_config"
+        },                {
             "fqsen": "\\SismaFramework\\Core\\HelperClasses\\Encryptor",
             "name": "Encryptor",
             "summary": "",
@@ -4666,6 +4696,11 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-BaseClasses-BaseModel.html#method_getEntityCollectionWithRelations"
         },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseModel\u003A\u003AappendRelationJoins\u0028\u0029",
+            "name": "appendRelationJoins",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseModel.html#method_appendRelationJoins"
+        },                {
             "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseModel\u003A\u003AflattenRelations\u0028\u0029",
             "name": "flattenRelations",
             "summary": "",
@@ -4675,6 +4710,16 @@ Search.appendIndex(
             "name": "appendNestedRelationJoin",
             "summary": "",
             "url": "classes/SismaFramework-Orm-BaseClasses-BaseModel.html#method_appendNestedRelationJoin"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseModel\u003A\u003AisRelationJoined\u0028\u0029",
+            "name": "isRelationJoined",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseModel.html#method_isRelationJoined"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseModel\u003A\u003AappendRelationSegmentJoin\u0028\u0029",
+            "name": "appendRelationSegmentJoin",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseModel.html#method_appendRelationSegmentJoin"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseModel\u003A\u003AisCollectionRelation\u0028\u0029",
             "name": "isCollectionRelation",
@@ -4695,6 +4740,11 @@ Search.appendIndex(
             "name": "getEntityByIdWithRelations",
             "summary": "",
             "url": "classes/SismaFramework-Orm-BaseClasses-BaseModel.html#method_getEntityByIdWithRelations"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseModel\u003A\u003AareRelationsLoaded\u0028\u0029",
+            "name": "areRelationsLoaded",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseModel.html#method_areRelationsLoaded"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseModel\u003A\u003AfetchEntityByIdWithRelations\u0028\u0029",
             "name": "fetchEntityByIdWithRelations",
@@ -5266,6 +5316,16 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-Enumerations-ComparisonOperator.html#enumcase_notLike"
         },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ComparisonOperator\u003A\u003Aregex",
+            "name": "regex",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-ComparisonOperator.html#enumcase_regex"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ComparisonOperator\u003A\u003AnotRegex",
+            "name": "notRegex",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-ComparisonOperator.html#enumcase_notRegex"
+        },                {
             "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ComparisonOperator\u003A\u003AisNull",
             "name": "isNull",
             "summary": "",
@@ -5530,6 +5590,11 @@ Search.appendIndex(
             "name": "closeBlock",
             "summary": "",
             "url": "classes/SismaFramework-Orm-Enumerations-Keyword.html#enumcase_closeBlock"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\Keyword\u003A\u003Aexists",
+            "name": "exists",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-Keyword.html#enumcase_exists"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\Enumerations\\LogicalOperator",
             "name": "LogicalOperator",
@@ -6091,6 +6156,11 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_commitTransaction"
         },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\DataMapper\u003A\u003ArollbackTransaction\u0028\u0029",
+            "name": "rollbackTransaction",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_rollbackTransaction"
+        },                {
             "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\DataMapper\u003A\u003Adelete\u0028\u0029",
             "name": "delete",
             "summary": "",
@@ -6281,6 +6351,11 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendJoin"
         },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003AappendJoinOnSubquery\u0028\u0029",
+            "name": "appendJoinOnSubquery",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendJoinOnSubquery"
+        },                {
             "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003AappendJoinOnForeignKey\u0028\u0029",
             "name": "appendJoinOnForeignKey",
             "summary": "",
@@ -6355,6 +6430,26 @@ Search.appendIndex(
             "name": "appendCondition",
             "summary": "",
             "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendCondition"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003AescapeConditionValue\u0028\u0029",
+            "name": "escapeConditionValue",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#method_escapeConditionValue"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003AappendExistsCondition\u0028\u0029",
+            "name": "appendExistsCondition",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendExistsCondition"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003AqualifyColumnForCurrentCondition\u0028\u0029",
+            "name": "qualifyColumnForCurrentCondition",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#method_qualifyColumnForCurrentCondition"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003AqualifyColumn\u0028\u0029",
+            "name": "qualifyColumn",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#method_qualifyColumn"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003AappendConditionOnEncryptedColumn\u0028\u0029",
             "name": "appendConditionOnEncryptedColumn",
@@ -6441,10 +6536,15 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#method_getCommandToExecute"
         },                {
-            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003A\u0024tableName",
-            "name": "tableName",
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003A\u0024tableReference",
+            "name": "tableReference",
             "summary": "",
-            "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#property_tableName"
+            "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#property_tableReference"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003A\u0024tableReferenceName",
+            "name": "tableReferenceName",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#property_tableReferenceName"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003A\u0024table",
             "name": "table",
@@ -6791,6 +6891,31 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Security-Enumerations-AccessControlEntry.html#enumcase_deny"
         },                {
+            "fqsen": "\\SismaFramework\\Security\\Enumerations\\SessionUnlockResult",
+            "name": "SessionUnlockResult",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-Enumerations-SessionUnlockResult.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\Enumerations\\SessionUnlockResult\u003A\u003Aunlocked",
+            "name": "unlocked",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-Enumerations-SessionUnlockResult.html#enumcase_unlocked"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\Enumerations\\SessionUnlockResult\u003A\u003AinvalidCsrfToken",
+            "name": "invalidCsrfToken",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-Enumerations-SessionUnlockResult.html#enumcase_invalidCsrfToken"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\Enumerations\\SessionUnlockResult\u003A\u003AwrongPassword",
+            "name": "wrongPassword",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-Enumerations-SessionUnlockResult.html#enumcase_wrongPassword"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\Enumerations\\SessionUnlockResult\u003A\u003AattemptsExhausted",
+            "name": "attemptsExhausted",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-Enumerations-SessionUnlockResult.html#enumcase_attemptsExhausted"
+        },                {
             "fqsen": "\\SismaFramework\\Security\\Exceptions\\AuthenticationException",
             "name": "AuthenticationException",
             "summary": "Description\u0020of\u0020AuthenticationException",
@@ -6966,6 +7091,211 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Security-HttpClasses-OAuthAuthentication.html#property_config"
         },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\RememberMeAuthentication",
+            "name": "RememberMeAuthentication",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-RememberMeAuthentication.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\RememberMeAuthentication\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-RememberMeAuthentication.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\RememberMeAuthentication\u003A\u003AsetRememberMeModelInterface\u0028\u0029",
+            "name": "setRememberMeModelInterface",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-RememberMeAuthentication.html#method_setRememberMeModelInterface"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\RememberMeAuthentication\u003A\u003AisRememberMeRequested\u0028\u0029",
+            "name": "isRememberMeRequested",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-RememberMeAuthentication.html#method_isRememberMeRequested"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\RememberMeAuthentication\u003A\u003Aremember\u0028\u0029",
+            "name": "remember",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-RememberMeAuthentication.html#method_remember"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\RememberMeAuthentication\u003A\u003AcheckRememberMe\u0028\u0029",
+            "name": "checkRememberMe",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-RememberMeAuthentication.html#method_checkRememberMe"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\RememberMeAuthentication\u003A\u003Aforget\u0028\u0029",
+            "name": "forget",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-RememberMeAuthentication.html#method_forget"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\RememberMeAuthentication\u003A\u003AforgetAll\u0028\u0029",
+            "name": "forgetAll",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-RememberMeAuthentication.html#method_forgetAll"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\RememberMeAuthentication\u003A\u003Aissue\u0028\u0029",
+            "name": "issue",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-RememberMeAuthentication.html#method_issue"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\RememberMeAuthentication\u003A\u003AgetPresentedRememberMeInterfaceWithCorrectValidator\u0028\u0029",
+            "name": "getPresentedRememberMeInterfaceWithCorrectValidator",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-RememberMeAuthentication.html#method_getPresentedRememberMeInterfaceWithCorrectValidator"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\RememberMeAuthentication\u003A\u003AisValidatorCorrect\u0028\u0029",
+            "name": "isValidatorCorrect",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-RememberMeAuthentication.html#method_isValidatorCorrect"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\RememberMeAuthentication\u003A\u003AgetCookieParts\u0028\u0029",
+            "name": "getCookieParts",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-RememberMeAuthentication.html#method_getCookieParts"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\RememberMeAuthentication\u003A\u003AisHexadecimalOfBytes\u0028\u0029",
+            "name": "isHexadecimalOfBytes",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-RememberMeAuthentication.html#method_isHexadecimalOfBytes"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\RememberMeAuthentication\u003A\u003AforgetCookie\u0028\u0029",
+            "name": "forgetCookie",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-RememberMeAuthentication.html#method_forgetCookie"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\RememberMeAuthentication\u003A\u003AgetTokenHash\u0028\u0029",
+            "name": "getTokenHash",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-RememberMeAuthentication.html#method_getTokenHash"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\RememberMeAuthentication\u003A\u003AisSecure\u0028\u0029",
+            "name": "isSecure",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-RememberMeAuthentication.html#method_isSecure"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\RememberMeAuthentication\u003A\u003ATOKEN_SEPARATOR",
+            "name": "TOKEN_SEPARATOR",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-RememberMeAuthentication.html#constant_TOKEN_SEPARATOR"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\RememberMeAuthentication\u003A\u003A\u0024rememberMeModelInterface",
+            "name": "rememberMeModelInterface",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-RememberMeAuthentication.html#property_rememberMeModelInterface"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\RememberMeAuthentication\u003A\u003A\u0024cookie",
+            "name": "cookie",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-RememberMeAuthentication.html#property_cookie"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\RememberMeAuthentication\u003A\u003A\u0024config",
+            "name": "config",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-RememberMeAuthentication.html#property_config"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\SessionLock",
+            "name": "SessionLock",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-SessionLock.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\SessionLock\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-SessionLock.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\SessionLock\u003A\u003AsetPasswordModelInterface\u0028\u0029",
+            "name": "setPasswordModelInterface",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-SessionLock.html#method_setPasswordModelInterface"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\SessionLock\u003A\u003AregisterActivity\u0028\u0029",
+            "name": "registerActivity",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-SessionLock.html#method_registerActivity"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\SessionLock\u003A\u003Alock\u0028\u0029",
+            "name": "lock",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-SessionLock.html#method_lock"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\SessionLock\u003A\u003AlockIfIdleFor\u0028\u0029",
+            "name": "lockIfIdleFor",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-SessionLock.html#method_lockIfIdleFor"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\SessionLock\u003A\u003AisLocked\u0028\u0029",
+            "name": "isLocked",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-SessionLock.html#method_isLocked"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\SessionLock\u003A\u003AgetSecondsSinceLock\u0028\u0029",
+            "name": "getSecondsSinceLock",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-SessionLock.html#method_getSecondsSinceLock"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\SessionLock\u003A\u003Aunlock\u0028\u0029",
+            "name": "unlock",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-SessionLock.html#method_unlock"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\SessionLock\u003A\u003AgetRemainingAttempts\u0028\u0029",
+            "name": "getRemainingAttempts",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-SessionLock.html#method_getRemainingAttempts"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\SessionLock\u003A\u003AhasBeenIdleLongerThan\u0028\u0029",
+            "name": "hasBeenIdleLongerThan",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-SessionLock.html#method_hasBeenIdleLongerThan"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\SessionLock\u003A\u003AgetFailedAttempts\u0028\u0029",
+            "name": "getFailedAttempts",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-SessionLock.html#method_getFailedAttempts"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\SessionLock\u003A\u003AisCsrfTokenValid\u0028\u0029",
+            "name": "isCsrfTokenValid",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-SessionLock.html#method_isCsrfTokenValid"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\SessionLock\u003A\u003AisPasswordCorrect\u0028\u0029",
+            "name": "isPasswordCorrect",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-SessionLock.html#method_isPasswordCorrect"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\SessionLock\u003A\u003AgetSessionValue\u0028\u0029",
+            "name": "getSessionValue",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-SessionLock.html#method_getSessionValue"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\SessionLock\u003A\u003AsetSessionValue\u0028\u0029",
+            "name": "setSessionValue",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-SessionLock.html#method_setSessionValue"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\SessionLock\u003A\u003AunsetSessionValue\u0028\u0029",
+            "name": "unsetSessionValue",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-SessionLock.html#method_unsetSessionValue"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\SessionLock\u003A\u003A\u0024request",
+            "name": "request",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-SessionLock.html#property_request"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\SessionLock\u003A\u003A\u0024filter",
+            "name": "filter",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-SessionLock.html#property_filter"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\SessionLock\u003A\u003A\u0024config",
+            "name": "config",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-SessionLock.html#property_config"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\HttpClasses\\SessionLock\u003A\u003A\u0024passwordModelInterface",
+            "name": "passwordModelInterface",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-HttpClasses-SessionLock.html#property_passwordModelInterface"
+        },                {
             "fqsen": "\\SismaFramework\\Security\\Interfaces\\Entities\\AuthenticableInterface",
             "name": "AuthenticableInterface",
             "summary": "",
@@ -6985,6 +7315,26 @@ Search.appendIndex(
             "name": "PasswordInterface",
             "summary": "",
             "url": "classes/SismaFramework-Security-Interfaces-Entities-PasswordInterface.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\Interfaces\\Entities\\RememberMeInterface",
+            "name": "RememberMeInterface",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-Interfaces-Entities-RememberMeInterface.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\Interfaces\\Entities\\RememberMeInterface\u003A\u003AgetAuthenticableInterface\u0028\u0029",
+            "name": "getAuthenticableInterface",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-Interfaces-Entities-RememberMeInterface.html#method_getAuthenticableInterface"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\Interfaces\\Entities\\RememberMeInterface\u003A\u003AgetTokenHash\u0028\u0029",
+            "name": "getTokenHash",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-Interfaces-Entities-RememberMeInterface.html#method_getTokenHash"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\Interfaces\\Entities\\RememberMeInterface\u003A\u003AgetExpirationDate\u0028\u0029",
+            "name": "getExpirationDate",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-Interfaces-Entities-RememberMeInterface.html#method_getExpirationDate"
         },                {
             "fqsen": "\\SismaFramework\\Security\\Interfaces\\Exceptions\\ShouldBeLoggedException",
             "name": "ShouldBeLoggedException",
@@ -7030,6 +7380,26 @@ Search.appendIndex(
             "name": "getPasswordByAuthenticableInterface",
             "summary": "",
             "url": "classes/SismaFramework-Security-Interfaces-Models-PasswordModelInterface.html#method_getPasswordByAuthenticableInterface"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\Interfaces\\Models\\RememberMeModelInterface",
+            "name": "RememberMeModelInterface",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-Interfaces-Models-RememberMeModelInterface.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\Interfaces\\Models\\RememberMeModelInterface\u003A\u003AgetRememberMeInterfaceBySelector\u0028\u0029",
+            "name": "getRememberMeInterfaceBySelector",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-Interfaces-Models-RememberMeModelInterface.html#method_getRememberMeInterfaceBySelector"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\Interfaces\\Models\\RememberMeModelInterface\u003A\u003AcreateRememberMeInterface\u0028\u0029",
+            "name": "createRememberMeInterface",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-Interfaces-Models-RememberMeModelInterface.html#method_createRememberMeInterface"
+        },                {
+            "fqsen": "\\SismaFramework\\Security\\Interfaces\\Models\\RememberMeModelInterface\u003A\u003AgetRememberMeInterfaceCollectionByAuthenticableInterface\u0028\u0029",
+            "name": "getRememberMeInterfaceCollectionByAuthenticableInterface",
+            "summary": "",
+            "url": "classes/SismaFramework-Security-Interfaces-Models-RememberMeModelInterface.html#method_getRememberMeInterfaceCollectionByAuthenticableInterface"
         },                {
             "fqsen": "\\SismaFramework\\Security\\Interfaces\\Wrappers\\MultiFactorWrapperInterface",
             "name": "MultiFactorWrapperInterface",

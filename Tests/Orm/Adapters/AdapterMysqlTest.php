@@ -1092,6 +1092,18 @@ class AdapterMysqlTest extends TestCase
         $this->assertSame(2, $otherAdapter->openedConnections);
     }
 
+    public function testConnectionIsSeparatedFromOtherAdapters()
+    {
+        $connectionMock = $this->createMock(\PDO::class);
+        $connectionMock->expects($this->once())
+                ->method('beginTransaction')
+                ->willReturn(true);
+        AdapterMysql::setConnection($connectionMock);
+        BaseAdapter::setConnection(null);
+        $adapterMysql = new AdapterMysql();
+        $this->assertTrue($adapterMysql->beginTransaction());
+    }
+
     private function createAdapterWithUnavailableConnection(): AdapterMysql
     {
         AdapterMysql::setConnection(null);
