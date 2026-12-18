@@ -111,37 +111,26 @@
                                 <section>
                                         <ul class="phpdocumentor-breadcrumbs">
             <li class="phpdocumentor-breadcrumb"><a href="namespaces/sismaframework.html">SismaFramework</a></li>
-            <li class="phpdocumentor-breadcrumb"><a href="namespaces/sismaframework-core.html">Core</a></li>
-            <li class="phpdocumentor-breadcrumb"><a href="namespaces/sismaframework-core-exceptions.html">Exceptions</a></li>
+            <li class="phpdocumentor-breadcrumb"><a href="namespaces/sismaframework-security.html">Security</a></li>
+            <li class="phpdocumentor-breadcrumb"><a href="namespaces/sismaframework-security-interfaces.html">Interfaces</a></li>
+            <li class="phpdocumentor-breadcrumb"><a href="namespaces/sismaframework-security-interfaces-entities.html">Entities</a></li>
     </ul>
 
-    <article class="phpdocumentor-element -class">
+    <article class="phpdocumentor-element -interface">
         <h2 class="phpdocumentor-content__title">
-    PhpVersionException
-
-        <span class="phpdocumentor-element__extends">
-        extends <abbr title="\Exception">Exception</abbr>
-    </span>
-    
-            <div class="phpdocumentor-element__package">
-            in package
+    RememberMeInterface
+                <div class="phpdocumentor-element__package">
+            in
             <ul class="phpdocumentor-breadcrumbs">
-                                    <li class="phpdocumentor-breadcrumb"><a href="packages/Application.html">Application</a></li>
+                                    <li><a href="packages/Application.html">Application</a></li>
                             </ul>
         </div>
-    
-    
     </h2>
 
-<div class="phpdocumentor-label-line">
-
-
-</div>
-
         <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="Core/Exceptions/PhpVersionException.php"><a href="files/core-exceptions-phpversionexception.html"><abbr title="Core/Exceptions/PhpVersionException.php">PhpVersionException.php</abbr></a></abbr>
+    <abbr class="phpdocumentor-element-found-in__file" title="Security/Interfaces/Entities/RememberMeInterface.php"><a href="files/security-interfaces-entities-remembermeinterface.html"><abbr title="Security/Interfaces/Entities/RememberMeInterface.php">RememberMeInterface.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">34</span>
+    <span class="phpdocumentor-element-found-in__line">33</span>
 
     </aside>
 
@@ -151,7 +140,7 @@
 
     <h5 class="phpdocumentor-tag-list__heading" id="tags">
         Tags
-        <a href="classes/SismaFramework-Core-Exceptions-PhpVersionException.html#tags" class="headerlink"><i class="fas fa-link"></i></a>
+        <a href="classes/SismaFramework-Security-Interfaces-Entities-RememberMeInterface.html#tags" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h5>
     <dl class="phpdocumentor-tag-list">
@@ -169,7 +158,7 @@
     
 <h3 id="toc">
     Table of Contents
-    <a href="classes/SismaFramework-Core-Exceptions-PhpVersionException.html#toc" class="headerlink"><i class="fas fa-link"></i></a>
+    <a href="classes/SismaFramework-Security-Interfaces-Entities-RememberMeInterface.html#toc" class="headerlink"><i class="fas fa-link"></i></a>
 
 </h3>
 
@@ -184,17 +173,30 @@
 
 <h4 id="toc-methods">
     Methods
-    <a href="classes/SismaFramework-Core-Exceptions-PhpVersionException.html#toc-methods" class="headerlink"><i class="fas fa-link"></i></a>
+    <a href="classes/SismaFramework-Security-Interfaces-Entities-RememberMeInterface.html#toc-methods" class="headerlink"><i class="fas fa-link"></i></a>
 
 </h4>
 <dl class="phpdocumentor-table-of-contents">
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
-    <a class="" href="classes/SismaFramework-Core-Exceptions-PhpVersionException.html#method___construct">__construct()</a>
+    <a class="" href="classes/SismaFramework-Security-Interfaces-Entities-RememberMeInterface.html#method_getAuthenticableInterface">getAuthenticableInterface()</a>
     <span>
-                                &nbsp;: mixed    </span>
+                                &nbsp;: <a href="classes/SismaFramework-Security-Interfaces-Entities-AuthenticableInterface.html"><abbr title="\SismaFramework\Security\Interfaces\Entities\AuthenticableInterface">AuthenticableInterface</abbr></a>    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/SismaFramework-Security-Interfaces-Entities-RememberMeInterface.html#method_getExpirationDate">getExpirationDate()</a>
+    <span>
+                                &nbsp;: <abbr title="\DateTimeInterface">DateTimeInterface</abbr>    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/SismaFramework-Security-Interfaces-Entities-RememberMeInterface.html#method_getTokenHash">getTokenHash()</a>
+    <span>
+                                &nbsp;: string    </span>
 </dt>
 
     </dl>
+
 
 
 
@@ -205,7 +207,7 @@
             <section class="phpdocumentor-methods">
         <h3 class="phpdocumentor-elements__header" id="methods">
             Methods
-            <a href="classes/SismaFramework-Core-Exceptions-PhpVersionException.html#methods" class="headerlink"><i class="fas fa-link"></i></a>
+            <a href="classes/SismaFramework-Security-Interfaces-Entities-RememberMeInterface.html#methods" class="headerlink"><i class="fas fa-link"></i></a>
 
         </h3>
                     <article
@@ -214,57 +216,113 @@
             -public
                                                         "
 >
-    <h4 class="phpdocumentor-element__name" id="method___construct">
-        __construct()
-        <a href="classes/SismaFramework-Core-Exceptions-PhpVersionException.html#method___construct" class="headerlink"><i class="fas fa-link"></i></a>
+    <h4 class="phpdocumentor-element__name" id="method_getAuthenticableInterface">
+        getAuthenticableInterface()
+        <a href="classes/SismaFramework-Security-Interfaces-Entities-RememberMeInterface.html#method_getAuthenticableInterface" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
     <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="Core/Exceptions/PhpVersionException.php"><a href="files/core-exceptions-phpversionexception.html"><abbr title="Core/Exceptions/PhpVersionException.php">PhpVersionException.php</abbr></a></abbr>
+    <abbr class="phpdocumentor-element-found-in__file" title="Security/Interfaces/Entities/RememberMeInterface.php"><a href="files/security-interfaces-entities-remembermeinterface.html"><abbr title="Security/Interfaces/Entities/RememberMeInterface.php">RememberMeInterface.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">37</span>
+    <span class="phpdocumentor-element-found-in__line">36</span>
 
     </aside>
 
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">public</span>
-                    <span class="phpdocumentor-signature__name">__construct</span><span>(</span><span class="phpdocumentor-signature__argument"><span>[</span><span class="phpdocumentor-signature__argument__type"><abbr title="\SismaFramework\Core\HelperClasses\Config">Config</abbr>|null&nbsp;</span><span class="phpdocumentor-signature__argument__name">$customConfig</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$code</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">0</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type"><abbr title="\Throwable">Throwable</abbr>|null&nbsp;</span><span class="phpdocumentor-signature__argument__name">$previous</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+                    <span class="phpdocumentor-signature__name">getAuthenticableInterface</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type"><a href="classes/SismaFramework-Security-Interfaces-Entities-AuthenticableInterface.html"><abbr title="\SismaFramework\Security\Interfaces\Entities\AuthenticableInterface">AuthenticableInterface</abbr></a></span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
     
     
-        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
-    <dl class="phpdocumentor-argument-list">
-                    <dt class="phpdocumentor-argument-list__entry">
-                <span class="phpdocumentor-argument-list__argument__name">$customConfig</span>
-                : <span class="phpdocumentor-argument-list__argument__type"><abbr title="\SismaFramework\Core\HelperClasses\Config">Config</abbr>|null</span>
-                 = <span class="phpdocumentor-argument-list__argument__default-value">null</span>            </dt>
-            <dd class="phpdocumentor-argument-list__definition">
-                
-            </dd>
-                    <dt class="phpdocumentor-argument-list__entry">
-                <span class="phpdocumentor-argument-list__argument__name">$code</span>
-                : <span class="phpdocumentor-argument-list__argument__type">int</span>
-                 = <span class="phpdocumentor-argument-list__argument__default-value">0</span>            </dt>
-            <dd class="phpdocumentor-argument-list__definition">
-                
-            </dd>
-                    <dt class="phpdocumentor-argument-list__entry">
-                <span class="phpdocumentor-argument-list__argument__name">$previous</span>
-                : <span class="phpdocumentor-argument-list__argument__type"><abbr title="\Throwable">Throwable</abbr>|null</span>
-                 = <span class="phpdocumentor-argument-list__argument__default-value">null</span>            </dt>
-            <dd class="phpdocumentor-argument-list__definition">
-                
-            </dd>
-            </dl>
-
+    
     
 
         
     
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type"><a href="classes/SismaFramework-Security-Interfaces-Entities-AuthenticableInterface.html"><abbr title="\SismaFramework\Security\Interfaces\Entities\AuthenticableInterface">AuthenticableInterface</abbr></a></span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_getExpirationDate">
+        getExpirationDate()
+        <a href="classes/SismaFramework-Security-Interfaces-Entities-RememberMeInterface.html#method_getExpirationDate" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Security/Interfaces/Entities/RememberMeInterface.php"><a href="files/security-interfaces-entities-remembermeinterface.html"><abbr title="Security/Interfaces/Entities/RememberMeInterface.php">RememberMeInterface.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">40</span>
+
+    </aside>
+
     
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+                    <span class="phpdocumentor-signature__name">getExpirationDate</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type"><abbr title="\DateTimeInterface">DateTimeInterface</abbr></span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+    
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type"><abbr title="\DateTimeInterface">DateTimeInterface</abbr></span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_getTokenHash">
+        getTokenHash()
+        <a href="classes/SismaFramework-Security-Interfaces-Entities-RememberMeInterface.html#method_getTokenHash" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Security/Interfaces/Entities/RememberMeInterface.php"><a href="files/security-interfaces-entities-remembermeinterface.html"><abbr title="Security/Interfaces/Entities/RememberMeInterface.php">RememberMeInterface.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">38</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+                    <span class="phpdocumentor-signature__name">getTokenHash</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+    
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+            </section>
+
 </article>
             </section>
 
@@ -280,17 +338,19 @@
             <li class="phpdocumentor-on-this-page-section__title">Table Of Contents</li>
             <li>
                 <ul class="phpdocumentor-list -clean">
-                                                                                <li><a href="classes/SismaFramework-Core-Exceptions-PhpVersionException.html#toc-methods">Methods</a></li>
+                                                                                <li><a href="classes/SismaFramework-Security-Interfaces-Entities-RememberMeInterface.html#toc-methods">Methods</a></li>
                                     </ul>
             </li>
             
+                            <li class="phpdocumentor-on-this-page-section__title">Methods</li>
+                <li>
+                    <ul class="phpdocumentor-list -clean">
+                                                    <li class=""><a href="classes/SismaFramework-Security-Interfaces-Entities-RememberMeInterface.html#method_getAuthenticableInterface">getAuthenticableInterface()</a></li>
+                                                    <li class=""><a href="classes/SismaFramework-Security-Interfaces-Entities-RememberMeInterface.html#method_getExpirationDate">getExpirationDate()</a></li>
+                                                    <li class=""><a href="classes/SismaFramework-Security-Interfaces-Entities-RememberMeInterface.html#method_getTokenHash">getTokenHash()</a></li>
+                                            </ul>
+                </li>
             
-                        <li class="phpdocumentor-on-this-page-section__title">Methods</li>
-            <li>
-                <ul class="phpdocumentor-list -clean">
-                                            <li class=""><a href="classes/SismaFramework-Core-Exceptions-PhpVersionException.html#method___construct">__construct()</a></li>
-                                    </ul>
-            </li>
                     </ul>
     </section>
 
@@ -308,7 +368,7 @@
     </section>
 </section>
         </div>
-        <a href="classes/SismaFramework-Core-Exceptions-PhpVersionException.html#top" class="phpdocumentor-back-to-top"><i class="fas fa-chevron-circle-up"></i></a>
+        <a href="classes/SismaFramework-Security-Interfaces-Entities-RememberMeInterface.html#top" class="phpdocumentor-back-to-top"><i class="fas fa-chevron-circle-up"></i></a>
 
     </main>
 

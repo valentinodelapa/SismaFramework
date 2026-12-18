@@ -44,7 +44,7 @@ class Parser
 {
 
     public static function parseValue(\ReflectionNamedType $reflectionNamedType,
-            null|string|array $value,
+            null|bool|int|float|string|array $value,
             bool $parseEntity = true,
             DataMapper $dataMapper = new DataMapper(),
             ?Config $customConfig = null): mixed
@@ -90,7 +90,7 @@ class Parser
         }
     }
 
-    public static function parseEnumeration(string $enumerationName, string $value): ?\UnitEnum
+    public static function parseEnumeration(string $enumerationName, int|string $value): ?\UnitEnum
     {
         $enumerationInstance = $enumerationName::tryFrom($value);
         if (($enumerationInstance instanceof \BackedEnum)) {

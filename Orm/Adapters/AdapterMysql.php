@@ -40,18 +40,15 @@
  * - Aggiunta del supporto per decrittazione AES con opDecryptFunction(), opBase64DecodeFunction(), opConvertBlobToHex().
  * - Aggiunta del supporto alle query su colonne JSON con opJsonExtract(), opJsonContains(), opJsonContainsPath(), opJsonIsNull().
  * - Utilizzo dell'attributo #[\Override] per esplicitare i metodi sovrascritti (PHP 8.3+).
+ * - Spostamento della parte comune agli adapter basati su PDO in BasePdoAdapter, connessione separata da quella degli
+ *   altri adapter e rimozione della registrazione come adapter di default in connect() (v12.22.0).
  */
 
 namespace SismaFramework\Orm\Adapters;
 
-use SismaFramework\Orm\BaseClasses\BaseEntity;
-use SismaFramework\Orm\CustomTypes\SismaDateTime;
-use SismaFramework\Orm\CustomTypes\SismaJson;
-use SismaFramework\Orm\Exceptions\AdapterException;
-use SismaFramework\Orm\BaseClasses\BaseAdapter;
+use SismaFramework\Orm\BaseClasses\BasePdoAdapter;
 use SismaFramework\Orm\Enumerations\AdapterType;
 use SismaFramework\Orm\Enumerations\ComparisonOperator;
-use SismaFramework\Orm\Enumerations\DataType;
 use SismaFramework\Orm\Enumerations\JsonValueType;
 use SismaFramework\Orm\Enumerations\Keyword;
 use SismaFramework\Orm\Enumerations\Placeholder;
@@ -62,33 +59,26 @@ use SismaFramework\Orm\ResultSets\ResultSetMysql;
  * @internal
  * @author Valentino de Lapa
  */
-class AdapterMysql extends BaseAdapter
+class AdapterMysql extends BasePdoAdapter
 {
 
+    protected static mixed $connection = null;
     protected string $backtick = "`";
 
     #[\Override]
-    public function connect(array $options = []): void
+    protected function createConnection(array $options): \PDO
     {
-        if (self::$connection === null) {
-            $hostname = $options['hostname'] ?? 'localhost';
-            $port = $options['port'] ?? null;
-            $username = $options['username'] ?? 'root';
-            $password = $options['password'] ?? '';
-            $database = $options['database'] ?? '';
-            $charset = $options['charset'] ?? 'utf8';
+        $hostname = $options['hostname'] ?? 'localhost';
+        $port = $options['port'] ?? null;
+        $username = $options['username'] ?? 'root';
+        $password = $options['password'] ?? '';
+        $database = $options['database'] ?? '';
+        $charset = $options['charset'] ?? 'utf8';
 
-            $dsn = 'mysql:' . 'host=' . $hostname . ';' . ($port !== null ? 'port=' . $port . ';' : '') . 'dbname=' . $database . ';' . 'charset=' . $charset;
-            self::$connection = new \PDO($dsn, $username, $password, $options);
-            if (!self::$connection) {
-                self::$connection = null;
-                throw new AdapterException('DB: unable to connect');
-            }
-            self::$connection->exec('SET names ' . $charset);
-            if (BaseAdapter::getDefault() === null) {
-                BaseAdapter::setDefault($this);
-            }
-        }
+        $dsn = 'mysql:' . 'host=' . $hostname . ';' . ($port !== null ? 'port=' . $port . ';' : '') . 'dbname=' . $database . ';' . 'charset=' . $charset;
+        $connection = new \PDO($dsn, $username, $password, $options);
+        $connection->exec('SET names ' . $charset);
+        return $connection;
     }
 
     #[\Override]
@@ -98,130 +88,9 @@ class AdapterMysql extends BaseAdapter
     }
 
     #[\Override]
-    public function close(): void
+    protected function createResultSet(\PDOStatement $statement): ResultSetMysql
     {
-        self::$connection = null;
-        $this->isConnected = false;
-    }
-
-    protected function translateDataType(DataType $ormType): int|false
-    {
-        return match ($ormType) {
-            DataType::typeBoolean => \PDO::PARAM_BOOL,
-            DataType::typeNull => \PDO::PARAM_NULL,
-            DataType::typeInteger, DataType::typeEntity => \PDO::PARAM_INT,
-            DataType::typeEnumeration, DataType::typeString, DataType::typeDecimal, DataType::typeDate, DataType::typeJson => \PDO::PARAM_STR,
-            DataType::typeBinary => \PDO::PARAM_LOB,
-            DataType::typeStatement => \PDO::PARAM_STMT,
-            DataType::typeGeneric => false,
-        };
-    }
-
-    protected function parseBind(array &$bindValues = [], array &$bindTypes = []): void
-    {
-        foreach ($bindValues as $key => $value) {
-            if (!isset($bindTypes[$key])) {
-                $bindTypes[$key] = DataType::typeGeneric;
-            }
-            if ($bindTypes[$key] === DataType::typeGeneric) {
-                $bindTypes[$key] = $this->parseGenericBindType($value);
-            }
-            $this->checkJsonBindValue($bindTypes[$key], $value);
-            $bindTypes[$key] = $this->translateDataType($bindTypes[$key]);
-        }
-        if (array_key_exists(0, $bindValues)) {
-            $this->incrementIndexedArrayKey($bindValues, $bindTypes);
-        }
-    }
-
-    private function checkJsonBindValue(DataType $bindType, mixed $value): void
-    {
-        if (($bindType === DataType::typeJson) && (is_bool($value) || is_array($value))) {
-            throw new AdapterException('A value bound as JSON must be a JSON string or a SismaJson, ' . get_debug_type($value) . ' given');
-        }
-    }
-
-    private function parseGenericBindType(mixed $value): DataType
-    {
-        if (is_int($value)) {
-            return DataType::typeInteger;
-        } elseif (is_float($value)) {
-            return DataType::typeDecimal;
-        } elseif (is_string($value)) {
-            return DataType::typeString;
-        } elseif (is_bool($value)) {
-            return DataType::typeBoolean;
-        } elseif ($value instanceof BaseEntity) {
-            return DataType::typeEntity;
-        } elseif (is_subclass_of($value, \UnitEnum::class)) {
-            return DataType::typeEnumeration;
-        } elseif ($value instanceof SismaDateTime) {
-            return DataType::typeDate;
-        } elseif ($value instanceof SismaJson) {
-            return DataType::typeJson;
-        } elseif ($value === null) {
-            return DataType::typeNull;
-        } else {
-            return DataType::typeGeneric;
-        }
-    }
-
-    private function incrementIndexedArrayKey(array &$bindValues = [], array &$bindTypes = []): void
-    {
-        $temporanyValues = $temporanyTypes = [];
-        foreach ($bindValues as $key => $value) {
-            if (is_int($key)) {
-                $temporanyValues[$key + 1] = $value;
-                $temporanyTypes[$key + 1] = $bindTypes[$key];
-            } else {
-                $temporanyValues[$key] = $value;
-                $temporanyTypes[$key] = $bindTypes[$key];
-            }
-        }
-        $bindValues = $temporanyValues;
-        $bindTypes = $temporanyTypes;
-    }
-
-    #[\Override]
-    protected function selectToDelegateAdapter(string $cmd, array $bindValues = [], array $bindTypes = []): ?ResultSetMysql
-    {
-        if (!self::$connection) {
-            return null;
-        }
-        $statement = self::$connection->prepare($cmd, array(\PDO::ATTR_CURSOR => \PDO::CURSOR_SCROLL));
-        $this->parseBind($bindValues, $bindTypes);
-        foreach ($bindValues as $key => &$value) {
-            if ($bindTypes[$key] !== false) {
-                $statement->bindParam($key, $value, $bindTypes[$key]);
-            } else {
-                $statement->bindParam($key, $value);
-            }
-        }
-        $statement->execute();
         return new ResultSetMysql($statement);
-    }
-
-    #[\Override]
-    protected function executeToDelegateAdapter(string $cmd, array $bindValues = [], array $bindTypes = []): bool
-    {
-        if (!self::$connection) {
-            return false;
-        }
-        $statement = self::$connection->prepare($cmd);
-        $this->parseBind($bindValues, $bindTypes);
-        foreach ($bindValues as $key => &$value) {
-            if ($bindTypes[$key] !== false) {
-                $statement->bindParam($key, $value, $bindTypes[$key]);
-            } else {
-                $statement->bindParam($key, $value);
-            }
-        }
-        if ($statement->execute()) {
-            return true;
-        } else {
-            $errorInfo = $statement->errorInfo();
-            throw new AdapterException($errorInfo[0] . ' - ' . $errorInfo[2] . ' - ' . $cmd, (int) $errorInfo[1]);
-        }
     }
 
     #[\Override]
@@ -236,79 +105,6 @@ class AdapterMysql extends BaseAdapter
         }
         $parsedName = implode('.', $parts);
         return $parsedName;
-    }
-
-    #[\Override]
-    public function escapeValue(mixed $value, ?ComparisonOperator $operator = null): string
-    {
-        $value = parent::escapeValue($value, $operator);
-        if (!in_array($operator, [ComparisonOperator::in, ComparisonOperator::notIn, ComparisonOperator::isNull, ComparisonOperator::isNotNull])) {
-            $placeholder = ($value === Placeholder::placeholder->getAdapterVersion($this->adapterType) || preg_match('#^([\?\:])([0-9a-zA-Z]+)$#', $value) || preg_match('#^([\:])([0-9a-zA-Z]+)([\:])$#', $value));
-            if ($placeholder) {
-                return $value;
-            }
-            $value = str_replace(array(chr(0)), "", $value);
-        }
-        return $value;
-    }
-
-    #[\Override]
-    protected function lastInsertIdToDelegateAdapter(): int
-    {
-        if (!self::$connection) {
-            throw new AdapterException('DB: unable to read the last insert id without a connection');
-        }
-        $lastInsertId = self::$connection->lastInsertId();
-        $validatedLastInsertId = filter_var($lastInsertId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        if ($validatedLastInsertId === false) {
-            throw new AdapterException('DB: invalid last insert id ' . var_export($lastInsertId, true) . ', the primary key must be generated by the database with AUTO_INCREMENT');
-        }
-        return $validatedLastInsertId;
-    }
-
-    #[\Override]
-    protected function beginTransactionToDelegateAdapter(): bool
-    {
-        if (!self::$connection) {
-            return false;
-        }
-        return self::$connection->beginTransaction();
-    }
-
-    #[\Override]
-    protected function commitTransactionToDelegateAdapter(): bool
-    {
-        if (!self::$connection) {
-            return false;
-        }
-        return self::$connection->commit();
-    }
-
-    #[\Override]
-    protected function rollbackTransactionToDelegateAdapter(): bool
-    {
-        if (!self::$connection) {
-            return false;
-        }
-        return self::$connection->rollBack();
-    }
-
-    #[\Override]
-    public function getLastErrorMsg(): string
-    {
-        if (!self::$connection) {
-            return '';
-        }
-        return implode('; ', self::$connection->errorInfo());
-    }
-
-    #[\Override]
-    public function getLastErrorCode(): string
-    {
-        if (!self::$connection) {
-            return '-1';
-        }
-        return self::$connection->errorCode() ?? '';
     }
 
     #[\Override]
