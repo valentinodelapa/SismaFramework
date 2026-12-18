@@ -143,6 +143,34 @@ class ParserTest extends TestCase
         $this->assertEquals(0.0, Parser::parseValue($reflectionNamedTypeMock, '', true, $this->dataMapperMock));
     }
 
+    public function testParseValueWithNativeBooleanAndNullableBool()
+    {
+        $reflectionNamedTypeMock = $this->createStub(\ReflectionNamedType::class);
+        $reflectionNamedTypeMock->method('allowsNull')
+                ->willReturn(true);
+        $reflectionNamedTypeMock->method('isBuiltin')
+                ->willReturn(true);
+        $reflectionNamedTypeMock->method('getName')
+                ->willReturn('bool');
+        $this->assertFalse(Parser::parseValue($reflectionNamedTypeMock, false, true, $this->dataMapperMock));
+        $this->assertTrue(Parser::parseValue($reflectionNamedTypeMock, true, true, $this->dataMapperMock));
+        $this->assertFalse(Parser::parseValue($reflectionNamedTypeMock, '0', true, $this->dataMapperMock));
+        $this->assertNull(Parser::parseValue($reflectionNamedTypeMock, null, true, $this->dataMapperMock));
+    }
+
+    public function testParseValueWithNativeIntegerAndNullableInt()
+    {
+        $reflectionNamedTypeMock = $this->createStub(\ReflectionNamedType::class);
+        $reflectionNamedTypeMock->method('allowsNull')
+                ->willReturn(true);
+        $reflectionNamedTypeMock->method('isBuiltin')
+                ->willReturn(true);
+        $reflectionNamedTypeMock->method('getName')
+                ->willReturn('int');
+        $this->assertSame(0, Parser::parseValue($reflectionNamedTypeMock, 0, true, $this->dataMapperMock));
+        $this->assertSame(1, Parser::parseValue($reflectionNamedTypeMock, 1, true, $this->dataMapperMock));
+    }
+
     public function testParseValueWithEntity()
     {
         $baseSample = new BaseSample($this->dataMapperMock);

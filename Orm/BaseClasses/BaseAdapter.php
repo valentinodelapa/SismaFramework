@@ -55,6 +55,8 @@
  *   della chiave aliasPath nei metadati di buildJoinOnForeignKey(); clausola ON omessa in buildJoinClause() per le JOIN
  *   senza condizione, come la CROSS JOIN (v12.17.2).
  * - Aggiunta di opExists() per le condizioni EXISTS su subquery (v12.18.0).
+ * - Accesso alla connessione tramite static:: in ensureConnected() e setConnection(), così che un adapter che
+ *   ridichiara la proprietà $connection abbia una connessione separata da quella degli altri adapter (v12.22.0).
  */
 
 namespace SismaFramework\Orm\BaseClasses;
@@ -106,7 +108,7 @@ abstract class BaseAdapter
      */
     protected function ensureConnected(): void
     {
-        if ((!$this->isConnected) || (self::$connection === null)) {
+        if ((!$this->isConnected) || (static::$connection === null)) {
             $this->connect($this->connectionOptions);
             $this->isConnected = true;
         }
@@ -118,7 +120,7 @@ abstract class BaseAdapter
 
     public static function setConnection(mixed $connection): void
     {
-        self::$connection = $connection;
+        static::$connection = $connection;
     }
 
     public static function &getDefault(?Config $customConfig = null): ?BaseAdapter
