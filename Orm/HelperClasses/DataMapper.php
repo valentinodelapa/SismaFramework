@@ -328,6 +328,11 @@ class DataMapper
         return $this->queryExecutor->getCount($query, $bindValues, $bindTypes);
     }
 
+    public function findColumnValues(Query $query, string $column, array $bindValues = [], array $bindTypes = []): array
+    {
+        return $this->queryExecutor->findColumnValues($query, $column, $bindValues, $bindTypes);
+    }
+
     public function findFirst(string $entityName, Query $query, array $bindValues = [], array $bindTypes = []): ?BaseEntity
     {
         return $this->queryExecutor->findFirst($entityName, $query, $bindValues, $bindTypes, $this->ormCacheStatus);

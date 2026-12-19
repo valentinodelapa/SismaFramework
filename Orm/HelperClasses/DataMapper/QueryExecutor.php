@@ -128,6 +128,23 @@ class QueryExecutor
         return $data->_numrows;
     }
 
+    public function findColumnValues(Query $query, string $column, array $bindValues = [], array $bindTypes = []): array
+    {
+        $query->close();
+        $cmd = $query->getCommandToExecute(Statement::select);
+        Parser::unparseValues($bindValues);
+        $result = $this->getAdapter()->select($cmd, $bindValues, $bindTypes);
+        if ($result === null) {
+            return [];
+        }
+        $values = [];
+        while (($data = $result->fetch()) !== null) {
+            $values[] = $data->$column;
+        }
+        $result->release();
+        return $values;
+    }
+
     private function getResultSet(string $entityName, Query $query, array $bindValues = [], array $bindTypes = []): ?BaseResultSet
     {
         $query->close();

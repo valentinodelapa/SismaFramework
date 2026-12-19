@@ -46,6 +46,8 @@ use SismaFramework\Orm\CustomTypes\SismaDate;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
 use SismaFramework\Orm\CustomTypes\SismaJson;
 use SismaFramework\Orm\CustomTypes\SismaTime;
+use SismaFramework\TestsApplication\Documents\ReferencedSampleNote;
+use SismaFramework\TestsApplication\DocumentModels\ReferencedSampleNoteModel;
 use SismaFramework\TestsApplication\DocumentModels\SampleDocumentModel;
 use SismaFramework\TestsApplication\DocumentModels\TypedDocumentModel;
 use SismaFramework\TestsApplication\Documents\SampleAddress;
@@ -95,6 +97,7 @@ class OdmFeaturesIntegrationTest extends TestCase
             'entityPath' => 'TestsApplication' . DIRECTORY_SEPARATOR . 'Entities' . DIRECTORY_SEPARATOR,
             'moduleFolders' => ['SismaFramework'],
             'referenceCacheDirectory' => $referenceCacheDirectory,
+            'referenceCheckChunkSize' => 1000,
             'rootPath' => dirname(__DIR__, 4) . DIRECTORY_SEPARATOR,
         ];
         $configStub = $this->createStub(Config::class);
@@ -421,6 +424,57 @@ class OdmFeaturesIntegrationTest extends TestCase
         $this->typedModel->save($document);
         $this->sampleModel->deleteDocumentById($sample->_id);
         $this->assertSame(0, $this->sampleModel->countDocumentCollection());
+    }
+
+    public function testBulkDeletionOfReferencedDocumentsIsRefused(): void
+    {
+        $this->createSample('First');
+        $referencedSample = $this->createSample('Second');
+        $this->sampleModel->updateDocumentCollection((new DocumentQuery())->where('status', FilterOperator::equal, 'draft'), ['status' => 'archived']);
+        $document = new TypedDocument();
+        $document->samples = [$referencedSample];
+        $this->typedModel->save($document);
+
+        try {
+            $this->sampleModel->deleteByStatus('archived');
+            $this->fail('The bulk deletion of referenced documents must be refused');
+        } catch (ReferencedDocumentDeletionException) {
+            $this->assertSame(2, $this->sampleModel->countDocumentCollection());
+        }
+
+        $document->samples = [];
+        $this->typedModel->save($document);
+        $this->assertSame(2, $this->sampleModel->deleteByStatus('archived'));
+        $this->assertSame(0, $this->sampleModel->countDocumentCollection());
+    }
+
+    public function testBulkDeletionIgnoresReferencesInsideTheDeletedSet(): void
+    {
+        $noteModel = new ReferencedSampleNoteModel($this->documentMapper, Config::getInstance());
+        $firstNote = $this->createNote('removed', null);
+        $secondNote = $this->createNote('removed', $firstNote);
+        $thirdNote = $this->createNote('kept', $secondNote);
+
+        try {
+            $noteModel->deleteByGroup('removed');
+            $this->fail('The bulk deletion of a note referenced from outside the deleted set must be refused');
+        } catch (ReferencedDocumentDeletionException) {
+            $this->assertSame(3, $noteModel->countDocumentCollection());
+        }
+
+        $thirdNote->group = 'removed';
+        $noteModel->save($thirdNote);
+        $this->assertSame(3, $noteModel->deleteByGroup('removed'));
+        $this->assertSame(0, $noteModel->countDocumentCollection());
+    }
+
+    private function createNote(string $group, ?ReferencedSampleNote $previousNote): ReferencedSampleNote
+    {
+        $note = new ReferencedSampleNote();
+        $note->group = $group;
+        $note->previousNote = $previousNote;
+        (new ReferencedSampleNoteModel($this->documentMapper, Config::getInstance()))->save($note);
+        return $note;
     }
 
     public function testCommittedTransactionPersistsChanges(): void

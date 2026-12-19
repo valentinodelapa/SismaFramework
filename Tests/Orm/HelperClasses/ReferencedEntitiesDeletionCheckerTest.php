@@ -27,6 +27,7 @@
 namespace SismaFramework\Tests\Orm\HelperClasses;
 
 use PHPUnit\Framework\TestCase;
+use SismaFramework\Odm\HelperClasses\ReferenceMap;
 use SismaFramework\Core\HelperClasses\Config;
 use SismaFramework\Orm\Adapters\AdapterMysql;
 use SismaFramework\Orm\Enumerations\AdapterType;
@@ -36,6 +37,7 @@ use SismaFramework\Orm\Enumerations\Placeholder;
 use SismaFramework\Orm\Enumerations\Statement;
 use SismaFramework\Orm\Exceptions\ReferencedEntityDeletionException;
 use SismaFramework\Orm\HelperClasses\Cache;
+use SismaFramework\Odm\HelperClasses\ReferenceChecker;
 use SismaFramework\Orm\HelperClasses\DataMapper;
 use SismaFramework\Orm\HelperClasses\Query;
 use SismaFramework\Orm\HelperClasses\ReferencedEntitiesDeletionChecker;
@@ -70,6 +72,9 @@ class ReferencedEntitiesDeletionCheckerTest extends TestCase
                     ['defaultOrmAdapterType', AdapterType::mysql],
                     ['defaultPrimaryKeyPropertyName', 'id'],
                     ['developmentEnvironment', false],
+                    ['documentNamespace', 'TestsApplication\\Documents\\'],
+                    ['documentPath', 'TestsApplication' . DIRECTORY_SEPARATOR . 'Documents' . DIRECTORY_SEPARATOR],
+                    ['documentReferenceCachePath', $referenceCacheDirectory . 'documentReferenceCache.json'],
                     ['entityNamespace', 'TestsApplication\\Entities\\'],
                     ['entityPath', 'TestsApplication' . DIRECTORY_SEPARATOR . 'Entities' . DIRECTORY_SEPARATOR],
                     ['foreignKeySuffix', 'Collection'],
@@ -87,6 +92,7 @@ class ReferencedEntitiesDeletionCheckerTest extends TestCase
                     ['sonCollectionPropertyName', 'sonCollection'],
         ]);
         Config::setInstance($this->configStub);
+        ReferenceMap::clearReferenceMap();
         Cache::clearForeighKeyDataCache();
         $this->adapter = new AdapterMysql();
         $this->countedQueries = [];
@@ -169,6 +175,39 @@ class ReferencedEntitiesDeletionCheckerTest extends TestCase
         $checker->check(ReferencedSample::class, $deletionQuery, ['value'], [DataType::typeString]);
 
         $this->assertSame($deleteCommand, $deletionQuery->getCommandToExecute(Statement::delete));
+    }
+
+    public function testEntitiesReferencedByDocumentsAreDetectedOnTheDeletedIds()
+    {
+        $dataMapperMock = $this->buildDataMapperMock(0);
+        $dataMapperMock->method('findColumnValues')
+                ->willReturnCallback(function (Query $query, string $column, array $bindValues, array $bindTypes): array {
+                    $this->assertSame('id', $column);
+                    $this->assertSame('SELECT `id` FROM `referenced_sample` WHERE `referenced_sample`.`text` = ?', trim(preg_replace(['/\s+/', '/ \)/'], [' ', ')'], $query->getCommandToExecute())));
+                    $this->assertSame(['value'], $bindValues);
+                    return ['3', '4'];
+                });
+        $referenceCheckerMock = $this->createMock(ReferenceChecker::class);
+        $referenceCheckerMock->method('hasDocumentReferences')->willReturn(true);
+        $referenceCheckerMock->expects($this->once())
+                ->method('areEntitiesReferencedByDocuments')
+                ->with(ReferencedSample::class, [3, 4])
+                ->willReturn(true);
+        $checker = new ReferencedEntitiesDeletionChecker($dataMapperMock, $this->configStub, $referenceCheckerMock);
+
+        $this->expectException(ReferencedEntityDeletionException::class);
+        $checker->check(ReferencedSample::class, $this->buildDeletionQuery(ReferencedSample::class, 'text'), ['value'], [DataType::typeString]);
+    }
+
+    public function testEntitiesWithoutDocumentReferencesDoNotReadTheDeletedIds()
+    {
+        $dataMapperMock = $this->buildDataMapperMock(0);
+        $referenceCheckerMock = $this->createMock(ReferenceChecker::class);
+        $referenceCheckerMock->method('hasDocumentReferences')->willReturn(false);
+        $referenceCheckerMock->expects($this->never())->method('areEntitiesReferencedByDocuments');
+        $checker = new ReferencedEntitiesDeletionChecker($dataMapperMock, $this->configStub, $referenceCheckerMock);
+
+        $checker->check(ReferencedSample::class, $this->buildDeletionQuery(ReferencedSample::class, 'text'), ['value'], [DataType::typeString]);
     }
 
     private function buildDeletionQuery(string $entityName, string $column): Query

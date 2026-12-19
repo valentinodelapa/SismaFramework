@@ -5006,6 +5006,11 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_deleteDocumentById"
         },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseModel\u003A\u003AdeleteDocumentCollectionByQuery\u0028\u0029",
+            "name": "deleteDocumentCollectionByQuery",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseModel.html#method_deleteDocumentCollectionByQuery"
+        },                {
             "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseModel\u003A\u003A__call\u0028\u0029",
             "name": "__call",
             "summary": "",
@@ -7980,6 +7985,11 @@ Search.appendIndex(
             "name": "getCount",
             "summary": "",
             "url": "classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_getCount"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\DataMapper\u003A\u003AfindColumnValues\u0028\u0029",
+            "name": "findColumnValues",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_findColumnValues"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\DataMapper\u003A\u003AfindFirst\u0028\u0029",
             "name": "findFirst",

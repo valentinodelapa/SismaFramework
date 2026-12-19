@@ -348,7 +348,7 @@ $model->deleteDocumentById('664f3a2c1b2e4f0012ab3d45');
 
 #### Integrità referenziale
 
-Un documento a cui puntano altri documenti o entità non può essere eliminato: `DocumentMapper::delete()` lancia `ReferencedDocumentDeletionException`, come `DataMapper::delete()` dell'ORM lancia `ReferencedEntityDeletionException` per un'entità ancora referenziata. Il controllo è svolto da `ReferencedDocumentDeletionPermission` e considera:
+Un documento a cui puntano altri documenti o entità non può essere eliminato: `DocumentMapper::delete()` e `deleteDocumentById()` lanciano `ReferencedDocumentDeletionException`, come `DataMapper::delete()` dell'ORM lancia `ReferencedEntityDeletionException` per un'entità ancora referenziata. Il controllo considera:
 
 - i documenti che dichiarano in `getFieldTypes()` un riferimento al documento, anche in una lista o in un sotto-documento incorporato (`comments.author`);
 - le entità dell'ORM con una proprietà tipizzata con la classe del documento.
@@ -357,7 +357,11 @@ Allo stesso modo un'entità dell'ORM che estende `ReferencedEntity` non può ess
 
 La mappa dei riferimenti viene costruita leggendo i documenti (cartella `DOCUMENT_PATH`) e le entità (cartella `ENTITY_PATH`) di ogni modulo, e viene salvata nel file indicato da `DOCUMENT_REFERENCE_CACHE_PATH`. Il file viene rigenerato in automatico quando il controllo riguarda una classe che non contiene; se modifichi i riferimenti di una classe già presente, eliminalo, come il file `ENTITY_REFERENCE_CACHE_PATH` dell'ORM.
 
-Il controllo riguarda solo i riferimenti dichiarati e le cancellazioni di un singolo documento: le cancellazioni multiple (`deleteBy…`, `DocumentMapper::deleteBatch()`) non vengono controllate, come nell'ORM. Tra due database diversi non esiste un vincolo nel database né una transazione comune: è un controllo eseguito prima della cancellazione, che non vede le scritture fatte nel frattempo da altre richieste o fuori dal framework.
+Anche le cancellazioni multiple del modello, i metodi magici `deleteBy…()` e il metodo protetto `deleteDocumentCollectionByQuery()`, da usare nei metodi personalizzati dei modelli, controllano l'intero insieme dei documenti eliminati, come i metodi di cancellazione dei modelli dell'ORM: leggono gli `_id` dei documenti selezionati e, per ogni campo che può referenziarli, eseguono un solo conteggio con `$in`. I riferimenti tra documenti eliminati nella stessa operazione, come quelli di un campo che punta alla stessa collezione, non bloccano la cancellazione. Le entità che referenziano i documenti vengono contate con `IN`, a blocchi di `REFERENCE_CHECK_CHUNK_SIZE` identificativi. Se un documento dell'insieme è ancora referenziato viene lanciata `ReferencedDocumentDeletionException` e non viene eliminato nulla. `DocumentMapper::deleteBatch()` esegue invece la cancellazione così com'è, senza controlli, come `DataMapper::deleteBatch()` dell'ORM.
+
+Allo stesso modo le cancellazioni multiple dei modelli dell'ORM verificano, per le entità che estendono `ReferencedEntity`, anche i documenti che le referenziano: gli identificativi delle entità selezionate vengono letti con una sola query, solo se qualche documento dichiara un riferimento alla classe.
+
+Il controllo riguarda solo i riferimenti dichiarati. Tra due database diversi non esiste un vincolo nel database né una transazione comune: è un controllo eseguito prima della cancellazione, che non vede le scritture fatte nel frattempo da altre richieste o fuori dal framework.
 
 ### Operazioni su più documenti
 
@@ -704,4 +708,4 @@ Odm/
 | Change tracking | Via `__set` su proprietà dichiarate | Via `__set` su array interno, esteso ai sotto-documenti con `isModified()` |
 | Form | `Orm\BaseClasses\BaseForm` | `Odm\BaseClasses\BaseForm` (vedi [Form dei documenti](#form-dei-documenti)) |
 | Proprietà cifrate | `addEncryptedProperty()` | Non disponibili |
-| Cancellazione dei riferiti | Protetta da `ReferencedEntityDeletionPermission` per le entità che estendono `ReferencedEntity`, anche verso i documenti che le referenziano | Protetta da `ReferencedDocumentDeletionPermission` per tutti i documenti, verso documenti ed entità (vedi [Integrità referenziale](#integrità-referenziale)) |
+| Cancellazione dei riferiti | Protetta da `ReferencedEntityDeletionPermission` per le entità che estendono `ReferencedEntity`, anche verso i documenti che le referenziano | Protetta per tutti i documenti, verso documenti ed entità, nelle cancellazioni singole e in quelle multiple del modello (vedi [Integrità referenziale](#integrità-referenziale)) |

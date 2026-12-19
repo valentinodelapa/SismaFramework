@@ -40,10 +40,13 @@ use SismaFramework\Orm\Enumerations\DataType;
 use SismaFramework\Orm\Enumerations\Placeholder;
 use SismaFramework\Orm\HelperClasses\DataMapper;
 use SismaFramework\Orm\HelperClasses\Query;
+use SismaFramework\Orm\HelperClasses\Query as OrmQuery;
+use SismaFramework\TestsApplication\Documents\ReferencedSampleNote;
 use SismaFramework\TestsApplication\Documents\SampleDocument;
 use SismaFramework\TestsApplication\Documents\TypedDocument;
 use SismaFramework\TestsApplication\Entities\BaseSample;
 use SismaFramework\TestsApplication\Entities\EntityWithDocumentReference;
+use SismaFramework\TestsApplication\Entities\ReferencedSample;
 use SismaFramework\TestsApplication\Entities\SimpleEntity;
 
 /**
@@ -79,6 +82,7 @@ class ReferenceCheckerTest extends TestCase
             'ormDatabasePort' => '',
             'ormDatabaseUsername' => '',
             'referenceCacheDirectory' => $referenceCacheDirectory,
+            'referenceCheckChunkSize' => 2,
             'rootPath' => dirname(__DIR__, 4) . DIRECTORY_SEPARATOR,
         ];
         $configStub = $this->createStub(Config::class);
@@ -166,5 +170,105 @@ class ReferenceCheckerTest extends TestCase
         $this->documentMapperMock->expects($this->never())->method('getCount');
 
         $this->assertFalse($this->referenceChecker->isEntityReferencedByDocuments($entity));
+    }
+
+    public function testDeletedSetIsCountedOncePerReferencingField(): void
+    {
+        $deletedIds = ['664f3a2c9b1e8a0012345678', '664f3a2c9b1e8a0012345679'];
+        $countedConditions = [];
+        $this->documentMapperMock->expects($this->once())
+                ->method('distinct')
+                ->with(SampleDocument::class, '_id', $this->isInstanceOf(DocumentQuery::class))
+                ->willReturn($deletedIds);
+        $this->documentMapperMock->method('getCount')
+                ->willReturnCallback(function (string $documentClass, DocumentQuery $query) use (&$countedConditions): int {
+                    $countedConditions[$query->getConditions()[0]['field']] = $query->getConditions();
+                    return 0;
+                });
+        $this->dataMapperMock->expects($this->never())->method('getCount');
+
+        $this->assertFalse($this->referenceChecker->areDocumentsReferenced(SampleDocument::class, new DocumentQuery()));
+        $this->assertEqualsCanonicalizing(['sample', 'samples', 'comments.author'], array_keys($countedConditions));
+        foreach ($countedConditions as $conditions) {
+            $this->assertCount(1, $conditions);
+            $this->assertSame(FilterOperator::in, $conditions[0]['operator']);
+            $this->assertSame($deletedIds, $conditions[0]['value']);
+        }
+    }
+
+    public function testReferencesFromTheSameCollectionInsideTheDeletedSetAreExcluded(): void
+    {
+        $deletedIds = ['664f3a2c9b1e8a0012345678', '664f3a2c9b1e8a0012345679'];
+        $this->documentMapperMock->method('distinct')->willReturn($deletedIds);
+        $this->documentMapperMock->expects($this->once())
+                ->method('getCount')
+                ->with(ReferencedSampleNote::class, $this->callback(function (DocumentQuery $query) use ($deletedIds): bool {
+                    $conditions = $query->getConditions();
+                    return $conditions[0]['field'] === 'previousNote' && $conditions[0]['operator'] === FilterOperator::in && $conditions[0]['value'] === $deletedIds &&
+                            $conditions[2]['field'] === '_id' && $conditions[2]['operator'] === FilterOperator::notIn && $conditions[2]['value'] === $deletedIds;
+                }))
+                ->willReturn(0);
+
+        $this->assertFalse($this->referenceChecker->areDocumentsReferenced(ReferencedSampleNote::class, new DocumentQuery()));
+    }
+
+    public function testDeletedSetReferencedByAnotherDocumentIsReferenced(): void
+    {
+        $this->documentMapperMock->method('distinct')->willReturn(['664f3a2c9b1e8a0012345678']);
+        $this->documentMapperMock->expects($this->once())->method('getCount')->willReturn(1);
+
+        $this->assertTrue($this->referenceChecker->areDocumentsReferenced(SampleDocument::class, new DocumentQuery()));
+    }
+
+    public function testEmptyDeletedSetIsNotReferenced(): void
+    {
+        $this->documentMapperMock->method('distinct')->willReturn([]);
+        $this->documentMapperMock->expects($this->never())->method('getCount');
+
+        $this->assertFalse($this->referenceChecker->areDocumentsReferenced(SampleDocument::class, new DocumentQuery()));
+    }
+
+    public function testHasDocumentReferencesOnlyForClassesReferencedByDocuments(): void
+    {
+        $this->assertTrue($this->referenceChecker->hasDocumentReferences(SampleDocument::class));
+        $this->assertFalse($this->referenceChecker->hasDocumentReferences(TypedDocument::class));
+    }
+
+    public function testEntityReferencesToTheDeletedSetAreCountedInChunks(): void
+    {
+        $deletedIds = ['664f3a2c9b1e8a0012345671', '664f3a2c9b1e8a0012345672', '664f3a2c9b1e8a0012345673'];
+        $countedIds = [];
+        $this->documentMapperMock->method('distinct')->willReturn($deletedIds);
+        $this->documentMapperMock->method('getCount')->willReturn(0);
+        $this->dataMapperMock->method('initQuery')->willReturn($this->createStub(OrmQuery::class));
+        $this->dataMapperMock->expects($this->exactly(2))
+                ->method('getCount')
+                ->willReturnCallback(function (OrmQuery $query, array $bindValues, array $bindTypes) use (&$countedIds): int {
+                    $countedIds[] = $bindValues;
+                    $this->assertSame(array_fill(0, count($bindValues), DataType::typeString), $bindTypes);
+                    return 0;
+                });
+
+        $this->assertFalse($this->referenceChecker->areDocumentsReferenced(TypedDocument::class, new DocumentQuery()));
+        $this->assertSame([array_slice($deletedIds, 0, 2), array_slice($deletedIds, 2)], $countedIds);
+    }
+
+    public function testEntitySetReferencedByDocuments(): void
+    {
+        $this->documentMapperMock->expects($this->once())
+                ->method('getCount')
+                ->with(ReferencedSampleNote::class, $this->callback(fn(DocumentQuery $query): bool => count($query->getConditions()) === 1 &&
+                                $query->getConditions()[0]['field'] === 'referencedSample' && $query->getConditions()[0]['operator'] === FilterOperator::in && $query->getConditions()[0]['value'] === [3, 4]))
+                ->willReturn(1);
+
+        $this->assertTrue($this->referenceChecker->hasDocumentReferences(ReferencedSample::class));
+        $this->assertTrue($this->referenceChecker->areEntitiesReferencedByDocuments(ReferencedSample::class, [3, 4]));
+    }
+
+    public function testEmptyEntitySetIsNotReferenced(): void
+    {
+        $this->documentMapperMock->expects($this->never())->method('getCount');
+
+        $this->assertFalse($this->referenceChecker->areEntitiesReferencedByDocuments(ReferencedSample::class, []));
     }
 }

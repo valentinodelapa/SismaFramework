@@ -187,6 +187,7 @@ define(__NAMESPACE__ . '\ORM_DATABASE_USERNAME', getenv('ORM_DATABASE_USERNAME')
 /* Object Document Mapper Constant */
 const ODM_CACHE = true;
 const DOCUMENT_REFERENCE_CACHE_PATH = REFERENCE_CACHE_DIRECTORY . "documentReferenceCache.json";
+const REFERENCE_CHECK_CHUNK_SIZE = 1000;
 const DEFAULT_ODM_ADAPTER_TYPE = "mongodb";
 define(__NAMESPACE__ . '\ODM_DATABASE_HOST', getenv('ODM_DATABASE_HOST') ?: "");
 define(__NAMESPACE__ . '\ODM_DATABASE_NAME', getenv('ODM_DATABASE_NAME') ?: "");

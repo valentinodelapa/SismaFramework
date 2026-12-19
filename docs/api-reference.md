@@ -487,6 +487,9 @@ public function findFirst(string $entityName, Query $query, array $bindValues = 
 // Conta le righe di una query
 public function getCount(Query $query = new Query(), array $bindValues = [], array $bindTypes = []): int
 
+// Restituisce i valori di una colonna delle righe di una query
+public function findColumnValues(Query $query, string $column, array $bindValues = [], array $bindTypes = []): array
+
 // Inserisce o aggiorna un'entità, insieme alle entità collegate modificate
 public function save(BaseEntity $entity, Query $query = new Query()): bool
 

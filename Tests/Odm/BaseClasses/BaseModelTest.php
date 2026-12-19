@@ -34,12 +34,15 @@ use SismaFramework\Odm\Enumerations\ArrayOperation;
 use SismaFramework\Odm\Enumerations\FilterOperator;
 use SismaFramework\Odm\Enumerations\Indexing;
 use SismaFramework\Odm\Exceptions\DocumentMapperException;
+use SismaFramework\Odm\Exceptions\ReferencedDocumentDeletionException;
 use SismaFramework\Odm\HelperClasses\Cache;
 use SismaFramework\Odm\HelperClasses\DocumentMapper;
 use SismaFramework\Odm\HelperClasses\DocumentQuery;
+use SismaFramework\Odm\HelperClasses\ReferenceMap;
 use SismaFramework\Orm\CustomTypes\SismaCollection;
 use SismaFramework\TestsApplication\DocumentModels\SampleDocumentModel;
 use SismaFramework\TestsApplication\Documents\SampleDocument;
+use SismaFramework\TestsApplication\Documents\TypedDocument;
 
 /**
  * @author Valentino de Lapa
@@ -55,10 +58,37 @@ class BaseModelTest extends TestCase
     public function setUp(): void
     {
         Cache::clearDocumentCache();
+        ReferenceMap::clearReferenceMap();
         $this->mapperMock = $this->createMock(DocumentMapper::class);
-        $this->configStub = $this->createStub(Config::class);
-        $this->configStub->method('__get')->willReturnMap([['odmCache', false]]);
+        $this->configStub = $this->createReferenceMapConfigStub([]);
+        Config::setInstance($this->configStub);
         $this->model = new SampleDocumentModel($this->mapperMock, $this->configStub);
+    }
+
+    #[\Override]
+    public function tearDown(): void
+    {
+        ReferenceMap::clearReferenceMap();
+    }
+
+    private function createReferenceMapConfigStub(array $moduleFolders): Config
+    {
+        $referenceCacheDirectory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . uniqid('cache_', true) . DIRECTORY_SEPARATOR;
+        $settings = [
+            'documentNamespace' => 'TestsApplication\\Documents\\',
+            'documentPath' => 'TestsApplication' . DIRECTORY_SEPARATOR . 'Documents' . DIRECTORY_SEPARATOR,
+            'documentReferenceCachePath' => $referenceCacheDirectory . 'documentReferenceCache.json',
+            'entityNamespace' => 'TestsApplication\\Entities\\',
+            'entityPath' => 'TestsApplication' . DIRECTORY_SEPARATOR . 'Entities' . DIRECTORY_SEPARATOR,
+            'moduleFolders' => $moduleFolders,
+            'odmCache' => false,
+            'referenceCacheDirectory' => $referenceCacheDirectory,
+            'referenceCheckChunkSize' => 1000,
+            'rootPath' => dirname(__DIR__, 4) . DIRECTORY_SEPARATOR,
+        ];
+        $configStub = $this->createStub(Config::class);
+        $configStub->method('__get')->willReturnCallback(fn(string $name): mixed => $settings[$name] ?? null);
+        return $configStub;
     }
 
     public function testGetDocumentNameReturnsSampleDocument(): void
@@ -295,6 +325,73 @@ class BaseModelTest extends TestCase
             ->willReturn(2);
 
         $this->assertEquals(2, $this->model->deleteByStatus('archived'));
+    }
+
+    public function testCallDeleteByPropertyOfStillReferencedDocumentsThrowsException(): void
+    {
+        $this->useModulesWithReferences();
+        $this->mapperMock->expects($this->once())
+            ->method('distinct')
+            ->with(SampleDocument::class, '_id', $this->isInstanceOf(DocumentQuery::class))
+            ->willReturn(['665f1c000000000000000001', '665f1c000000000000000002']);
+        $this->mapperMock->method('getCount')
+            ->willReturn(1);
+        $this->mapperMock->expects($this->never())
+            ->method('deleteBatch');
+
+        $this->expectException(ReferencedDocumentDeletionException::class);
+        $this->model->deleteByStatus('archived');
+    }
+
+    public function testCallDeleteByPropertyCountsEveryReferencingFieldOnTheDeletedSet(): void
+    {
+        $this->useModulesWithReferences();
+        $deletedIds = ['665f1c000000000000000001', '665f1c000000000000000002'];
+        $countedConditions = [];
+        $this->mapperMock->method('distinct')
+            ->willReturn($deletedIds);
+        $this->mapperMock->method('getCount')
+            ->willReturnCallback(function (string $documentClass, DocumentQuery $query) use (&$countedConditions): int {
+                $countedConditions[] = [$documentClass, $query->getConditions()];
+                return 0;
+            });
+        $this->mapperMock->expects($this->once())
+            ->method('deleteBatch')
+            ->willReturn(2);
+
+        $this->assertEquals(2, $this->model->deleteByStatus('archived'));
+        $countedFields = array_map(fn(array $counted): string => $counted[0] . '.' . $counted[1][0]['field'], $countedConditions);
+        $this->assertEqualsCanonicalizing([
+            TypedDocument::class . '.sample',
+            TypedDocument::class . '.samples',
+            TypedDocument::class . '.comments.author',
+        ], $countedFields);
+        foreach ($countedConditions as [, $conditions]) {
+            $this->assertSame(FilterOperator::in, $conditions[0]['operator']);
+            $this->assertSame($deletedIds, $conditions[0]['value']);
+            $this->assertCount(1, $conditions);
+        }
+    }
+
+    public function testCallDeleteByPropertyWithoutDeletedDocumentsDoesNotCountReferences(): void
+    {
+        $this->useModulesWithReferences();
+        $this->mapperMock->method('distinct')
+            ->willReturn([]);
+        $this->mapperMock->expects($this->never())
+            ->method('getCount');
+        $this->mapperMock->expects($this->once())
+            ->method('deleteBatch')
+            ->willReturn(0);
+
+        $this->assertEquals(0, $this->model->deleteByStatus('archived'));
+    }
+
+    private function useModulesWithReferences(): void
+    {
+        $this->configStub = $this->createReferenceMapConfigStub(['SismaFramework']);
+        Config::setInstance($this->configStub);
+        $this->model = new SampleDocumentModel($this->mapperMock, $this->configStub);
     }
 
     public function testCallByMultiplePropertiesJoinedWithAnd(): void

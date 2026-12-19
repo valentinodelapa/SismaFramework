@@ -32,9 +32,11 @@ use SismaFramework\Odm\Enumerations\ArrayOperation;
 use SismaFramework\Odm\Enumerations\FilterOperator;
 use SismaFramework\Odm\Enumerations\Indexing;
 use SismaFramework\Odm\Exceptions\DocumentMapperException;
+use SismaFramework\Odm\Exceptions\ReferencedDocumentDeletionException;
 use SismaFramework\Odm\HelperClasses\Cache;
 use SismaFramework\Odm\HelperClasses\DocumentMapper;
 use SismaFramework\Odm\HelperClasses\DocumentQuery;
+use SismaFramework\Odm\HelperClasses\ReferenceChecker;
 use SismaFramework\Orm\CustomTypes\SismaCollection;
 
 /**
@@ -153,6 +155,14 @@ abstract class BaseModel
         }
     }
 
+    protected function deleteDocumentCollectionByQuery(DocumentQuery $query): int
+    {
+        if ((new ReferenceChecker($this->documentMapper, null, $this->config))->areDocumentsReferenced($this->getDocumentName(), $query)) {
+            throw new ReferencedDocumentDeletionException(null, 'The documents are still referenced');
+        }
+        return $this->documentMapper->deleteBatch($this->getDocumentName(), $query);
+    }
+
     public function __call(string $name, array $arguments): SismaCollection|int
     {
         $nameParts = explode('By', $name, 2);
@@ -168,7 +178,7 @@ abstract class BaseModel
         return match ($action) {
             'find', 'get' => $this->getDocumentCollection($query),
             'count' => $this->countDocumentCollection($query),
-            'delete' => $this->documentMapper->deleteBatch($this->getDocumentName(), $query),
+            'delete' => $this->deleteDocumentCollectionByQuery($query),
             default => throw new DocumentMapperException($name),
         };
     }

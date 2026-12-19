@@ -36,15 +36,15 @@ use SismaFramework\Security\Interfaces\Exceptions\ShouldBeLoggedException;
  */
 class ReferencedDocumentDeletionException extends BaseException implements ShouldBeLoggedException
 {
-    private BaseDocument $document;
+    private ?BaseDocument $document;
 
-    public function __construct(BaseDocument $document, string $message = "", int $code = 0, ?\Throwable $previous = null)
+    public function __construct(?BaseDocument $document, string $message = "", int $code = 0, ?\Throwable $previous = null)
     {
         $this->document = $document;
         parent::__construct($message, $code, $previous);
     }
 
-    public function getDocument(): BaseDocument
+    public function getDocument(): ?BaseDocument
     {
         return $this->document;
     }

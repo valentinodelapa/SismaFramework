@@ -28,6 +28,7 @@ namespace SismaFramework\Orm\HelperClasses;
 
 use SismaFramework\Core\HelperClasses\Config;
 use SismaFramework\Core\HelperClasses\NotationManager;
+use SismaFramework\Odm\HelperClasses\ReferenceChecker;
 use SismaFramework\Orm\Enumerations\ComparisonOperator;
 use SismaFramework\Orm\Exceptions\ReferencedEntityDeletionException;
 use SismaFramework\Orm\ExtendedClasses\ReferencedEntity;
@@ -42,11 +43,13 @@ class ReferencedEntitiesDeletionChecker
 
     private DataMapper $dataMapper;
     private Config $config;
+    private ReferenceChecker $referenceChecker;
 
-    public function __construct(DataMapper $dataMapper, ?Config $config = null)
+    public function __construct(DataMapper $dataMapper, ?Config $config = null, ?ReferenceChecker $referenceChecker = null)
     {
         $this->dataMapper = $dataMapper;
         $this->config = $config ?? Config::getInstance();
+        $this->referenceChecker = $referenceChecker ?? new ReferenceChecker(null, $dataMapper, $this->config);
     }
 
     public function check(string $entityName, Query $deletionQuery, array $bindValues = [], array $bindTypes = []): void
@@ -61,6 +64,24 @@ class ReferencedEntitiesDeletionChecker
                 }
             }
         }
+        $this->checkDocumentReferences($entityName, $deletionQuery, $bindValues, $bindTypes);
+    }
+
+    private function checkDocumentReferences(string $entityName, Query $deletionQuery, array $bindValues, array $bindTypes): void
+    {
+        if ($this->referenceChecker->hasDocumentReferences($entityName) === false) {
+            return;
+        }
+        if ($this->referenceChecker->areEntitiesReferencedByDocuments($entityName, $this->selectDeletedIds($deletionQuery, $bindValues, $bindTypes))) {
+            throw new ReferencedEntityDeletionException(null, 'The entities are still referenced by documents');
+        }
+    }
+
+    private function selectDeletedIds(Query $deletionQuery, array $bindValues, array $bindTypes): array
+    {
+        $primaryKeyPropertyName = $this->config->defaultPrimaryKeyPropertyName;
+        $deletedIds = $this->dataMapper->findColumnValues($this->buildDeletedIdsQuery($deletionQuery), NotationManager::convertPropertyNameToColumnName($primaryKeyPropertyName), $bindValues, $bindTypes);
+        return array_map('intval', $deletedIds);
     }
 
     private function countReferences(string $entityName, Query $deletionQuery, string $foreignKeyProperty, string $referencingEntityName, array $bindValues, array $bindTypes): int

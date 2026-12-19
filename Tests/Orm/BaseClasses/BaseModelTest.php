@@ -27,6 +27,7 @@
 namespace SismaFramework\Tests\Orm\BaseClasses;
 
 use PHPUnit\Framework\TestCase;
+use SismaFramework\Odm\HelperClasses\ReferenceMap;
 use SismaFramework\Core\HelperClasses\Config;
 use SismaFramework\Core\Exceptions\InvalidArgumentException;
 use SismaFramework\Core\Exceptions\ModelException;
@@ -69,6 +70,9 @@ class BaseModelTest extends TestCase
                 ->willReturnMap([
                     ['defaultPrimaryKeyPropertyName', 'id'],
                     ['developmentEnvironment', false],
+                    ['documentNamespace', 'TestsApplication\\Documents\\'],
+                    ['documentPath', 'TestsApplication' . DIRECTORY_SEPARATOR . 'Documents' . DIRECTORY_SEPARATOR],
+                    ['documentReferenceCachePath', $referenceCacheDirectory . 'documentReferenceCache.json'],
                     ['encryptionPassphrase', 'encryption-key'],
                     ['encryptedPropertyInitializationVectorSuffix', 'InitializationVector'],
                     ['encryptionAlgorithm', 'AES-256-CBC'],
@@ -93,6 +97,7 @@ class BaseModelTest extends TestCase
                 ->willReturn(true);
 
         Config::setInstance($this->configStub);
+        ReferenceMap::clearReferenceMap();
 
         $this->processedEntitiesCollectionMock = $this->createStub(ProcessedEntitiesCollection::class);
     }

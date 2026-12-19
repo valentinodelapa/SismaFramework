@@ -192,6 +192,7 @@ class Config
     /* Object Document Mapper Constant */
     protected readonly bool $odmCache;
     protected readonly string $documentReferenceCachePath;
+    protected readonly int $referenceCheckChunkSize;
     protected readonly OdmAdapterType $defaultOdmAdapterType;
     protected readonly string $odmDatabaseHost;
     protected readonly string $odmDatabaseName;

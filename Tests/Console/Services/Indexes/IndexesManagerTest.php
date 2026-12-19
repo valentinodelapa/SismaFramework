@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 use SismaFramework\Console\Services\Indexes\IndexesManager;
 use SismaFramework\Core\HelperClasses\Config;
 use SismaFramework\Odm\HelperClasses\DocumentMapper;
+use SismaFramework\TestsApplication\Documents\ReferencedSampleNote;
 use SismaFramework\TestsApplication\Documents\SampleDocument;
 use SismaFramework\TestsApplication\Documents\TypedDocument;
 
@@ -55,10 +56,10 @@ class IndexesManagerTest extends TestCase
     {
         $result = ['created' => [], 'dropped' => [], 'undeclared' => []];
         $documentMapperMock = $this->createMock(DocumentMapper::class);
-        $documentMapperMock->expects($this->exactly(2))
+        $documentMapperMock->expects($this->exactly(3))
                 ->method('synchronizeIndexes')
                 ->willReturnCallback(function (string $documentClass, bool $dropUndeclared) use ($result): array {
-                    $this->assertContains($documentClass, [SampleDocument::class, TypedDocument::class]);
+                    $this->assertContains($documentClass, [ReferencedSampleNote::class, SampleDocument::class, TypedDocument::class]);
                     $this->assertTrue($dropUndeclared);
                     return $result;
                 });
@@ -66,7 +67,7 @@ class IndexesManagerTest extends TestCase
 
         $report = $indexesManager->synchronize(true);
 
-        $this->assertEqualsCanonicalizing([SampleDocument::class, TypedDocument::class], array_keys($report));
+        $this->assertEqualsCanonicalizing([ReferencedSampleNote::class, SampleDocument::class, TypedDocument::class], array_keys($report));
     }
 
     public function testModulesWithoutDocumentDirectoryAreSkipped(): void
