@@ -77,7 +77,7 @@ class Cache
                 if (is_dir($config->referenceCacheDirectory) === false) {
                     mkdir($config->referenceCacheDirectory);
                 }
-                if (file_exists($config->referenceCachePath)) {
+                if (file_exists($config->entityReferenceCachePath)) {
                     static::getForeignKeyDataFromCacheFile($referencedEntityName, $propertyName, $config);
                 } else {
                     static::setForeignKeyDataFromEntities($config);
@@ -143,7 +143,7 @@ class Cache
 
     private static function getForeignKeyDataFromCacheFile(string $referencedEntityName, ?string $propertyName, Config $config): void
     {
-        static::$foreighKeyDataCache = json_decode(file_get_contents($config->referenceCachePath), true) ?? [];
+        static::$foreighKeyDataCache = json_decode(file_get_contents($config->entityReferenceCachePath), true) ?? [];
         if (self::checkEntityPresence($referencedEntityName, $propertyName) === false) {
             static::setForeignKeyDataFromEntities($config);
         }
@@ -157,7 +157,7 @@ class Cache
                 static::scanModuleEntities($module, $entitiesDirectory, $config);
             }
         }
-        file_put_contents($config->referenceCachePath, json_encode(static::$foreighKeyDataCache));
+        file_put_contents($config->entityReferenceCachePath, json_encode(static::$foreighKeyDataCache));
         self::$locker->lockFolder($config->referenceCacheDirectory);
     }
 

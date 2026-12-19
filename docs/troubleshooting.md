@@ -41,7 +41,7 @@ Se l'applicazione non riesce a connettersi al database:
 
 Se una relazione tra entità non funziona come previsto o se ricevi errori inaspettati dall'ORM:
 
-1.  **Cache delle Relazioni non aggiornata:** Il file `referenceCache.json` potrebbe essere obsoleto. Eliminalo dalla sua cartella (`Cache/` nella root del progetto, come indicato da `REFERENCE_CACHE_DIRECTORY`). Il framework lo rigenererà automaticamente alla richiesta successiva.
+1.  **Cache delle Relazioni non aggiornata:** Il file `entityReferenceCache.json` potrebbe essere obsoleto. Eliminalo dalla sua cartella (`Cache/` nella root del progetto, come indicato da `REFERENCE_CACHE_DIRECTORY`). Il framework lo rigenererà automaticamente alla richiesta successiva.
 2.  **Convenzioni non rispettate:** Controlla che i nomi delle tabelle e delle colonne nel database corrispondano alle convenzioni usate per i nomi delle classi `Entity` e delle loro proprietà.
 
 ## Gli Asset (CSS/JS) non vengono caricati

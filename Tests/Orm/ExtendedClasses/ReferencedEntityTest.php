@@ -66,7 +66,7 @@ class ReferencedEntityTest extends TestCase
                     ['moduleFolders', ['SismaFramework']],
                     ['ormCache', true],
                     ['referenceCacheDirectory', $referenceCacheDirectory],
-                    ['referenceCachePath', $referenceCacheDirectory . 'referenceCache.json'],
+                    ['entityReferenceCachePath', $referenceCacheDirectory . 'entityReferenceCache.json'],
                     ['rootPath', dirname(__DIR__, 4) . DIRECTORY_SEPARATOR],
         ]);
         Config::setInstance($configStub);

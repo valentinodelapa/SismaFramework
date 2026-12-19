@@ -56,6 +56,36 @@ class FieldTypeConverter
         }
     }
 
+    public static function getFieldTypeByPath(string $containerClass, string $path): string|array|null
+    {
+        $currentContainerClass = $containerClass;
+        $fieldType = null;
+        foreach (explode('.', $path) as $segment) {
+            if (ctype_digit($segment)) {
+                continue;
+            } elseif ($currentContainerClass === null) {
+                return null;
+            }
+            $fieldType = (new $currentContainerClass())->getFieldType($segment);
+            if ($fieldType === null) {
+                return null;
+            }
+            $currentContainerClass = self::getEmbeddedDocumentClass($fieldType);
+        }
+        return $fieldType;
+    }
+
+    private static function getEmbeddedDocumentClass(string|array $fieldType): ?string
+    {
+        $elementType = self::getElementType($fieldType);
+        return is_subclass_of($elementType, BaseEmbeddedDocument::class) ? $elementType : null;
+    }
+
+    public static function isDocumentReferenceType(string|array|null $fieldType): bool
+    {
+        return ($fieldType !== null) && is_subclass_of(self::getElementType($fieldType), BaseDocument::class);
+    }
+
     public static function getElementType(string|array $type): string
     {
         if (is_string($type)) {
@@ -130,6 +160,8 @@ class FieldTypeConverter
     {
         if (is_string($value) || is_int($value)) {
             return (string) $value;
+        } elseif ($value instanceof DocumentReference) {
+            return $value->id;
         } elseif ($value instanceof BaseDocument || $value instanceof BaseEntity) {
             throw new FieldTypeException('An instance of ' . $type . ' was expected, ' . get_class($value) . ' given');
         } else {

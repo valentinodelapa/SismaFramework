@@ -209,14 +209,16 @@ const DOCUMENT_PATH = APPLICATION_PATH . "Documents" . DIRECTORY_SEPARATOR;
 const DOCUMENT_NAMESPACE = APPLICATION_NAMESPACE . "Documents\\";
 const DOCUMENT_MODEL_NAMESPACE = APPLICATION_NAMESPACE . "DocumentModels\\";
 const DOCUMENT_FORMS = "DocumentForms";
+const DOCUMENT_REFERENCE_CACHE_PATH = REFERENCE_CACHE_DIRECTORY . "documentReferenceCache.json";
 ```
 
 | Costante | Descrizione |
 |----------|-------------|
-| `DOCUMENT_PATH` | Cartella dei documenti in ogni modulo, usata da `sisma odm-indexes` per trovare gli indici da creare |
+| `DOCUMENT_PATH` | Cartella dei documenti in ogni modulo, usata da `sisma odm-indexes` per trovare gli indici da creare e dal controllo dell'integrità referenziale per trovare i riferimenti |
 | `DOCUMENT_NAMESPACE` | Namespace dei documenti, relativo al modulo |
 | `DOCUMENT_MODEL_NAMESPACE` | Namespace dei modelli dei documenti, usato per caricare i riferimenti tra documenti |
 | `DOCUMENT_FORMS` | Cartella dei form dei documenti in ogni modulo, usata da `sisma scaffold --document` |
+| `DOCUMENT_REFERENCE_CACHE_PATH` | File in cui viene salvata la mappa dei riferimenti verso documenti ed entità, usata per impedire la cancellazione di ciò che è ancora referenziato (vedi [Integrità referenziale](odm.md#integrità-referenziale)) |
 
 ORM e ODM sono **completamente indipendenti**: un progetto può usare solo l'uno, solo l'altro, o entrambi insieme. Per i dettagli su documenti, modelli e query builder dell'ODM vedi la guida [ODM](odm.md).
 
@@ -235,7 +237,7 @@ const DEFAULT_ORM_ADAPTER_TYPE = 'mysql';
 
 // Cache riferimenti entità
 const REFERENCE_CACHE_DIRECTORY = 'path/to/cache/';
-const REFERENCE_CACHE_PATH = 'path/to/cache/referenceCache.json';
+const ENTITY_REFERENCE_CACHE_PATH = 'path/to/cache/entityReferenceCache.json';
 ```
 
 #### ORM_CACHE

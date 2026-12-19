@@ -86,7 +86,7 @@ class Upgrade12to13StrategyTest extends TestCase
         $breakingChanges = $this->strategy->getBreakingChanges();
 
         $this->assertNotEmpty($breakingChanges);
-        $this->assertCount(13, $breakingChanges);
+        $this->assertCount(14, $breakingChanges);
     }
 
     public function testGetBreakingChangesContainsExpectedItems(): void
@@ -113,6 +113,7 @@ class Upgrade12to13StrategyTest extends TestCase
         $this->assertStringContainsString('getFriendlyLabel([], new Localizator($language))', $joined);
         $this->assertStringContainsString('ORM_DATABASE_HOST', $joined);
         $this->assertStringContainsString('DEFAULT_ORM_ADAPTER_TYPE', $joined);
+        $this->assertStringContainsString('ENTITY_REFERENCE_CACHE_PATH', $joined);
         $this->assertStringContainsString('SismaFramework\\Core\\BaseClasses', $joined);
         $this->assertStringContainsString('SismaFramework\\Orm\\BaseClasses', $joined);
     }

@@ -138,8 +138,12 @@ abstract class BaseFieldContainer
 
     public function getFieldType(string $name): string|array|null
     {
-        self::$fieldTypes[static::class] ??= $this->getFieldTypes();
-        return self::$fieldTypes[static::class][$name] ?? null;
+        return $this->getDeclaredFieldTypes()[$name] ?? null;
+    }
+
+    public function getDeclaredFieldTypes(): array
+    {
+        return self::$fieldTypes[static::class] ??= $this->getFieldTypes();
     }
 
     private function convertToFieldType(string $name, mixed $value, bool $resolveReferences): mixed

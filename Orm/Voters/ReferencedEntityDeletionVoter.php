@@ -26,6 +26,7 @@
 
 namespace SismaFramework\Orm\Voters;
 
+use SismaFramework\Odm\HelperClasses\ReferenceChecker;
 use SismaFramework\Orm\ExtendedClasses\ReferencedEntity;
 use SismaFramework\Security\Enumerations\AccessControlEntry;
 use SismaFramework\Security\BaseClasses\BaseVoter;
@@ -47,14 +48,19 @@ class ReferencedEntityDeletionVoter extends BaseVoter
 
     private function canDeleteReferencedEntity(ReferencedEntity $referencedEntity): bool
     {
-        $result = true;
+        return $this->isReferencedByEntities($referencedEntity) === false &&
+                (new ReferenceChecker())->isEntityReferencedByDocuments($referencedEntity) === false;
+    }
+
+    private function isReferencedByEntities(ReferencedEntity $referencedEntity): bool
+    {
         foreach ($referencedEntity->getCollectionNames() as $collectionName) {
             $methodName = 'count'.ucfirst($collectionName);
             if($referencedEntity->$methodName() > 0){
-                $result = false;
+                return true;
             }
         }
-        return $result;
+        return false;
     }
 
     protected function isInstancePermitted(): bool

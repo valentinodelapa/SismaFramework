@@ -4186,6 +4186,11 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Odm-Adapters-AdapterMongodb.html#method_toObjectId"
         },                {
+            "fqsen": "\\SismaFramework\\Odm\\Adapters\\AdapterMongodb\u003A\u003AtoReferenceValue\u0028\u0029",
+            "name": "toReferenceValue",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Adapters-AdapterMongodb.html#method_toReferenceValue"
+        },                {
             "fqsen": "\\SismaFramework\\Odm\\Adapters\\AdapterMongodb\u003A\u003AcompileSortOptions\u0028\u0029",
             "name": "compileSortOptions",
             "summary": "",
@@ -4320,6 +4325,11 @@ Search.appendIndex(
             "name": "TYPE_MAP",
             "summary": "",
             "url": "classes/SismaFramework-Odm-Adapters-AdapterMongodb.html#constant_TYPE_MAP"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Adapters\\AdapterMongodb\u003A\u003AOBJECT_ID_PATTERN",
+            "name": "OBJECT_ID_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Adapters-AdapterMongodb.html#constant_OBJECT_ID_PATTERN"
         },                {
             "fqsen": "\\SismaFramework\\Odm\\Adapters\\AdapterMongodb\u003A\u003A\u0024client",
             "name": "client",
@@ -4705,6 +4715,11 @@ Search.appendIndex(
             "name": "getFieldType",
             "summary": "",
             "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_getFieldType"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003AgetDeclaredFieldTypes\u0028\u0029",
+            "name": "getDeclaredFieldTypes",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_getDeclaredFieldTypes"
         },                {
             "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003AconvertToFieldType\u0028\u0029",
             "name": "convertToFieldType",
@@ -5326,6 +5341,31 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Odm-Exceptions-IndexException.html#method_setResponseType"
         },                {
+            "fqsen": "\\SismaFramework\\Odm\\Exceptions\\ReferencedDocumentDeletionException",
+            "name": "ReferencedDocumentDeletionException",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Exceptions-ReferencedDocumentDeletionException.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Exceptions\\ReferencedDocumentDeletionException\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Exceptions-ReferencedDocumentDeletionException.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Exceptions\\ReferencedDocumentDeletionException\u003A\u003AgetDocument\u0028\u0029",
+            "name": "getDocument",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Exceptions-ReferencedDocumentDeletionException.html#method_getDocument"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Exceptions\\ReferencedDocumentDeletionException\u003A\u003AsetResponseType\u0028\u0029",
+            "name": "setResponseType",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Exceptions-ReferencedDocumentDeletionException.html#method_setResponseType"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Exceptions\\ReferencedDocumentDeletionException\u003A\u003A\u0024document",
+            "name": "document",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Exceptions-ReferencedDocumentDeletionException.html#property_document"
+        },                {
             "fqsen": "\\SismaFramework\\Odm\\Exceptions\\UnsupportedOperationException",
             "name": "UnsupportedOperationException",
             "summary": "",
@@ -5411,6 +5451,11 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Odm-HelperClasses-DocumentMapper.html#method_updateArray"
         },                {
+            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentMapper\u003A\u003AgetElementFieldType\u0028\u0029",
+            "name": "getElementFieldType",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-HelperClasses-DocumentMapper.html#method_getElementFieldType"
+        },                {
             "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentMapper\u003A\u003AapplyArrayOperation\u0028\u0029",
             "name": "applyArrayOperation",
             "summary": "",
@@ -5481,6 +5526,16 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Odm-HelperClasses-DocumentMapper.html#method_getCount"
         },                {
+            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentMapper\u003A\u003AapplyFieldTypes\u0028\u0029",
+            "name": "applyFieldTypes",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-HelperClasses-DocumentMapper.html#method_applyFieldTypes"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentMapper\u003A\u003AapplyFieldType\u0028\u0029",
+            "name": "applyFieldType",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-HelperClasses-DocumentMapper.html#method_applyFieldType"
+        },                {
             "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentMapper\u003A\u003Adistinct\u0028\u0029",
             "name": "distinct",
             "summary": "",
@@ -5515,6 +5570,11 @@ Search.appendIndex(
             "name": "clearCache",
             "summary": "",
             "url": "classes/SismaFramework-Odm-HelperClasses-DocumentMapper.html#method_clearCache"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentMapper\u003A\u003APATTERN_OPERATORS",
+            "name": "PATTERN_OPERATORS",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-HelperClasses-DocumentMapper.html#constant_PATTERN_OPERATORS"
         },                {
             "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentMapper\u003A\u003A\u0024config",
             "name": "config",
@@ -5591,6 +5651,16 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html#method_getConditions"
         },                {
+            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentQuery\u003A\u003AwithMappedConditions\u0028\u0029",
+            "name": "withMappedConditions",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html#method_withMappedConditions"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentQuery\u003A\u003AmapConditionNodes\u0028\u0029",
+            "name": "mapConditionNodes",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html#method_mapConditionNodes"
+        },                {
             "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentQuery\u003A\u003AgetSearch\u0028\u0029",
             "name": "getSearch",
             "summary": "",
@@ -5640,6 +5710,21 @@ Search.appendIndex(
             "name": "searchText",
             "summary": "",
             "url": "classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html#property_searchText"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentReference",
+            "name": "DocumentReference",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-HelperClasses-DocumentReference.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentReference\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-HelperClasses-DocumentReference.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentReference\u003A\u003A\u0024id",
+            "name": "id",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-HelperClasses-DocumentReference.html#property_id"
         },                {
             "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\Index",
             "name": "Index",
@@ -5691,6 +5776,26 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Odm-HelperClasses-Index.html#property_expireAfterSeconds"
         },                {
+            "fqsen": "\\SismaFramework\\Odm\\Permissions\\ReferencedDocumentDeletionPermission",
+            "name": "ReferencedDocumentDeletionPermission",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Permissions-ReferencedDocumentDeletionPermission.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Permissions\\ReferencedDocumentDeletionPermission\u003A\u003AcallParentPermissions\u0028\u0029",
+            "name": "callParentPermissions",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Permissions-ReferencedDocumentDeletionPermission.html#method_callParentPermissions"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Permissions\\ReferencedDocumentDeletionPermission\u003A\u003AcheckResult\u0028\u0029",
+            "name": "checkResult",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Permissions-ReferencedDocumentDeletionPermission.html#method_checkResult"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Permissions\\ReferencedDocumentDeletionPermission\u003A\u003AgetVoter\u0028\u0029",
+            "name": "getVoter",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Permissions-ReferencedDocumentDeletionPermission.html#method_getVoter"
+        },                {
             "fqsen": "\\SismaFramework\\Odm\\ResultSets\\ResultSetMongodb",
             "name": "ResultSetMongodb",
             "summary": "",
@@ -5740,6 +5845,21 @@ Search.appendIndex(
             "name": "getAdapterVersion",
             "summary": "",
             "url": "classes/SismaFramework-Odm-Traits-OdmKeyword.html#method_getAdapterVersion"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Voters\\ReferencedDocumentDeletionVoter",
+            "name": "ReferencedDocumentDeletionVoter",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Voters-ReferencedDocumentDeletionVoter.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Voters\\ReferencedDocumentDeletionVoter\u003A\u003AcheckVote\u0028\u0029",
+            "name": "checkVote",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Voters-ReferencedDocumentDeletionVoter.html#method_checkVote"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Voters\\ReferencedDocumentDeletionVoter\u003A\u003AisInstancePermitted\u0028\u0029",
+            "name": "isInstancePermitted",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Voters-ReferencedDocumentDeletionVoter.html#method_isInstancePermitted"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity",
             "name": "BaseEntity",
@@ -8601,6 +8721,11 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-Voters-ReferencedEntityDeletionVoter.html#method_canDeleteReferencedEntity"
         },                {
+            "fqsen": "\\SismaFramework\\Orm\\Voters\\ReferencedEntityDeletionVoter\u003A\u003AisReferencedByEntities\u0028\u0029",
+            "name": "isReferencedByEntities",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Voters-ReferencedEntityDeletionVoter.html#method_isReferencedByEntities"
+        },                {
             "fqsen": "\\SismaFramework\\Orm\\Voters\\ReferencedEntityDeletionVoter\u003A\u003AisInstancePermitted\u0028\u0029",
             "name": "isInstancePermitted",
             "summary": "",
@@ -9521,6 +9646,11 @@ Search.appendIndex(
             "summary": "",
             "url": "namespaces/sismaframework-odm-helperclasses.html"
         },                {
+            "fqsen": "\\SismaFramework\\Odm\\Permissions",
+            "name": "Permissions",
+            "summary": "",
+            "url": "namespaces/sismaframework-odm-permissions.html"
+        },                {
             "fqsen": "\\SismaFramework\\Odm\\ResultSets",
             "name": "ResultSets",
             "summary": "",
@@ -9530,6 +9660,11 @@ Search.appendIndex(
             "name": "Traits",
             "summary": "",
             "url": "namespaces/sismaframework-odm-traits.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Voters",
+            "name": "Voters",
+            "summary": "",
+            "url": "namespaces/sismaframework-odm-voters.html"
         },                {
             "fqsen": "\\SismaFramework\\Orm",
             "name": "Orm",

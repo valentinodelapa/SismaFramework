@@ -316,6 +316,12 @@
                                 &nbsp;: static    </span>
 </dt>
 
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html#method_withMappedConditions">withMappedConditions()</a>
+    <span>
+                                &nbsp;: static    </span>
+</dt>
+
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html#method_appendGroup">appendGroup()</a>
     <span>
@@ -324,6 +330,12 @@
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html#method_buildConditionNode">buildConditionNode()</a>
+    <span>
+                                &nbsp;: array&lt;string|int, mixed&gt;    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html#method_mapConditionNodes">mapConditionNodes()</a>
     <span>
                                 &nbsp;: array&lt;string|int, mixed&gt;    </span>
 </dt>
@@ -696,7 +708,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Odm/HelperClasses/DocumentQuery.php"><a href="files/odm-helperclasses-documentquery.html"><abbr title="Odm/HelperClasses/DocumentQuery.php">DocumentQuery.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">133</span>
+    <span class="phpdocumentor-element-found-in__line">149</span>
 
     </aside>
 
@@ -734,7 +746,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Odm/HelperClasses/DocumentQuery.php"><a href="files/odm-helperclasses-documentquery.html"><abbr title="Odm/HelperClasses/DocumentQuery.php">DocumentQuery.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">138</span>
+    <span class="phpdocumentor-element-found-in__line">154</span>
 
     </aside>
 
@@ -772,7 +784,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Odm/HelperClasses/DocumentQuery.php"><a href="files/odm-helperclasses-documentquery.html"><abbr title="Odm/HelperClasses/DocumentQuery.php">DocumentQuery.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">123</span>
+    <span class="phpdocumentor-element-found-in__line">139</span>
 
     </aside>
 
@@ -810,7 +822,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Odm/HelperClasses/DocumentQuery.php"><a href="files/odm-helperclasses-documentquery.html"><abbr title="Odm/HelperClasses/DocumentQuery.php">DocumentQuery.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">128</span>
+    <span class="phpdocumentor-element-found-in__line">144</span>
 
     </aside>
 
@@ -1256,6 +1268,54 @@
                     <article
         class="phpdocumentor-element
             -method
+            -public
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_withMappedConditions">
+        withMappedConditions()
+        <a href="classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html#method_withMappedConditions" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Odm/HelperClasses/DocumentQuery.php"><a href="files/odm-helperclasses-documentquery.html"><abbr title="Odm/HelperClasses/DocumentQuery.php">DocumentQuery.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">123</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+                    <span class="phpdocumentor-signature__name">withMappedConditions</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">callable&nbsp;</span><span class="phpdocumentor-signature__argument__name">$conditionMapper</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">static</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$conditionMapper</span>
+                : <span class="phpdocumentor-argument-list__argument__type">callable</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">static</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
             -private
                                                         "
 >
@@ -1322,7 +1382,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Odm/HelperClasses/DocumentQuery.php"><a href="files/odm-helperclasses-documentquery.html"><abbr title="Odm/HelperClasses/DocumentQuery.php">DocumentQuery.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">143</span>
+    <span class="phpdocumentor-element-found-in__line">159</span>
 
     </aside>
 
@@ -1354,6 +1414,61 @@
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-argument-list__argument__name">$value</span>
                 : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                    -static                    "
+>
+    <h4 class="phpdocumentor-element__name" id="method_mapConditionNodes">
+        mapConditionNodes()
+        <a href="classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html#method_mapConditionNodes" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Odm/HelperClasses/DocumentQuery.php"><a href="files/odm-helperclasses-documentquery.html"><abbr title="Odm/HelperClasses/DocumentQuery.php">DocumentQuery.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">130</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+            <span class="phpdocumentor-signature__static">static</span>        <span class="phpdocumentor-signature__name">mapConditionNodes</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$nodes</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">callable&nbsp;</span><span class="phpdocumentor-signature__argument__name">$conditionMapper</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$nodes</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$conditionMapper</span>
+                : <span class="phpdocumentor-argument-list__argument__type">callable</span>
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
                 
@@ -1418,8 +1533,10 @@
                                             <li class=""><a href="classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html#method_search">search()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html#method_where">where()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html#method_whereGroup">whereGroup()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html#method_withMappedConditions">withMappedConditions()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html#method_appendGroup">appendGroup()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html#method_buildConditionNode">buildConditionNode()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Odm-HelperClasses-DocumentQuery.html#method_mapConditionNodes">mapConditionNodes()</a></li>
                                     </ul>
             </li>
                     </ul>

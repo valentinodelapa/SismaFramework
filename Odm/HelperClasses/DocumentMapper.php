@@ -33,13 +33,17 @@ use SismaFramework\Odm\Enumerations\AdapterCapability;
 use SismaFramework\Odm\Enumerations\ArrayOperation;
 use SismaFramework\Odm\Enumerations\FilterOperator;
 use SismaFramework\Odm\Exceptions\DocumentMapperException;
+use SismaFramework\Odm\Permissions\ReferencedDocumentDeletionPermission;
 use SismaFramework\Orm\CustomTypes\SismaCollection;
+use SismaFramework\Security\Enumerations\AccessControlEntry;
 
 /**
  * @author Valentino de Lapa
  */
 class DocumentMapper
 {
+    private const array PATTERN_OPERATORS = [FilterOperator::like, FilterOperator::notLike, FilterOperator::regex, FilterOperator::notRegex];
+
     private Config $config;
 
     public function __construct(
@@ -102,7 +106,7 @@ class DocumentMapper
 
     private function extractData(BaseDocument $document): array
     {
-        $data = ValueNormalizer::normalize($document->toArray());
+        $data = ValueNormalizer::normalizeFields($document);
         unset($data['_id']);
         return $data;
     }
@@ -121,16 +125,24 @@ class DocumentMapper
             throw new DocumentMapperException('Cannot update an array field of a document without an ID.');
         }
         $this->getAdapter()->ensureConnected();
-        $this->getAdapter()->updateArray($document->getCollectionName(), (string) $document->_id, $operation, $field, ValueNormalizer::normalize($value));
+        $elementType = $this->getElementFieldType($document, $field);
+        $this->getAdapter()->updateArray($document->getCollectionName(), (string) $document->_id, $operation, $field, ValueNormalizer::normalize($value, $elementType));
         $wasModified = $document->modified;
-        $document->$field = $this->applyArrayOperation(is_array($document->$field) ? $document->$field : [], $operation, $value);
+        $currentItems = $document->toArray()[$field] ?? null;
+        $document->$field = $this->applyArrayOperation(is_array($currentItems) ? $currentItems : [], $operation, $value, $elementType);
         $document->modified = $wasModified;
     }
 
-    private function applyArrayOperation(array $items, ArrayOperation $operation, mixed $value): array
+    private function getElementFieldType(BaseDocument $document, string $field): ?string
     {
-        $normalizedValue = ValueNormalizer::normalize($value);
-        $matchesValue = fn(mixed $item): bool => $this->areEquivalent(ValueNormalizer::normalize($item), $normalizedValue);
+        $fieldType = $document->getFieldType($field);
+        return $fieldType === null ? null : FieldTypeConverter::getElementType($fieldType);
+    }
+
+    private function applyArrayOperation(array $items, ArrayOperation $operation, mixed $value, ?string $elementType): array
+    {
+        $normalizedValue = ValueNormalizer::normalize($value, $elementType);
+        $matchesValue = fn(mixed $item): bool => $this->areEquivalent(ValueNormalizer::normalize($item, $elementType), $normalizedValue);
         return match ($operation) {
             ArrayOperation::push => [...$items, $value],
             ArrayOperation::addToSet => empty(array_filter($items, $matchesValue)) ? [...$items, $value] : $items,
@@ -150,7 +162,7 @@ class DocumentMapper
     {
         $this->getAdapter()->ensureConnected();
         $prototype = new $documentClass();
-        $modifiedCount = $this->getAdapter()->updateMany($prototype->getCollectionName(), $query, ValueNormalizer::normalize($values), $removedFields);
+        $modifiedCount = $this->getAdapter()->updateMany($prototype->getCollectionName(), $this->applyFieldTypes($documentClass, $query), ValueNormalizer::normalizeFieldValues($documentClass, $values), $removedFields);
         $this->clearCache();
         return $modifiedCount;
     }
@@ -160,6 +172,7 @@ class DocumentMapper
         if (!$this->hasId($document)) {
             throw new DocumentMapperException('Cannot delete a document without an ID.');
         }
+        ReferencedDocumentDeletionPermission::isAllowed($document, AccessControlEntry::allow);
         $this->getAdapter()->ensureConnected();
         $this->getAdapter()->delete($document->getCollectionName(), (string) $document->_id);
         $document->_id = null;
@@ -171,7 +184,7 @@ class DocumentMapper
     {
         $this->getAdapter()->ensureConnected();
         $prototype = new $documentClass();
-        $deletedCount = $this->getAdapter()->deleteMany($prototype->getCollectionName(), $query);
+        $deletedCount = $this->getAdapter()->deleteMany($prototype->getCollectionName(), $this->applyFieldTypes($documentClass, $query));
         $this->clearCache();
         return $deletedCount;
     }
@@ -180,7 +193,7 @@ class DocumentMapper
     {
         $this->getAdapter()->ensureConnected();
         $prototype = new $documentClass();
-        $resultSet = $this->getAdapter()->find($prototype->getCollectionName(), $query);
+        $resultSet = $this->getAdapter()->find($prototype->getCollectionName(), $this->applyFieldTypes($documentClass, $query));
         $resultSet->setReturnType($documentClass);
 
         $collection = new SismaCollection($documentClass);
@@ -268,14 +281,27 @@ class DocumentMapper
     {
         $this->getAdapter()->ensureConnected();
         $prototype = new $documentClass();
-        return $this->getAdapter()->count($prototype->getCollectionName(), $query);
+        return $this->getAdapter()->count($prototype->getCollectionName(), $this->applyFieldTypes($documentClass, $query));
+    }
+
+    private function applyFieldTypes(string $documentClass, DocumentQuery $query): DocumentQuery
+    {
+        return $query->withMappedConditions(fn(array $condition): array => $this->applyFieldType($documentClass, $condition));
+    }
+
+    private function applyFieldType(string $documentClass, array $condition): array
+    {
+        if (!in_array($condition['operator'], self::PATTERN_OPERATORS, true)) {
+            $condition['value'] = ValueNormalizer::normalize($condition['value'], FieldTypeConverter::getFieldTypeByPath($documentClass, $condition['field']));
+        }
+        return $condition;
     }
 
     public function distinct(string $documentClass, string $field, DocumentQuery $query = new DocumentQuery()): array
     {
         $this->getAdapter()->ensureConnected();
         $prototype = new $documentClass();
-        $values = $this->getAdapter()->distinct($prototype->getCollectionName(), $field, $query);
+        $values = $this->getAdapter()->distinct($prototype->getCollectionName(), $field, $this->applyFieldTypes($documentClass, $query));
         $fieldType = $prototype->getFieldType($field);
         if ($fieldType === null) {
             return $values;

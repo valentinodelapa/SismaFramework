@@ -83,7 +83,7 @@ class BaseModelTest extends TestCase
                     ['ormCache', true],
                     ['parentPrefixPropertyName', 'parent'],
                     ['referenceCacheDirectory', $referenceCacheDirectory],
-                    ['referenceCachePath', $referenceCacheDirectory . 'referenceCache.json'],
+                    ['entityReferenceCachePath', $referenceCacheDirectory . 'entityReferenceCache.json'],
                     ['rootPath', dirname(__DIR__, 4) . DIRECTORY_SEPARATOR],
                     ['sonCollectionPropertyName', 'sonCollection'],
         ]);

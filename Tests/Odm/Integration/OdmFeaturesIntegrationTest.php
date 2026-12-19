@@ -38,8 +38,10 @@ use SismaFramework\Odm\BaseClasses\BaseAdapter;
 use SismaFramework\Odm\Enumerations\ArrayOperation;
 use SismaFramework\Odm\Enumerations\FilterOperator;
 use SismaFramework\Odm\Exceptions\AdapterException;
+use SismaFramework\Odm\Exceptions\ReferencedDocumentDeletionException;
 use SismaFramework\Odm\HelperClasses\DocumentMapper;
 use SismaFramework\Odm\HelperClasses\DocumentQuery;
+use SismaFramework\Odm\HelperClasses\ReferenceMap;
 use SismaFramework\Orm\CustomTypes\SismaDate;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
 use SismaFramework\Orm\CustomTypes\SismaJson;
@@ -78,12 +80,22 @@ class OdmFeaturesIntegrationTest extends TestCase
         $this->databaseName = getenv('ODM_TEST_DATABASE_NAME') ?: self::DEFAULT_DATABASE_NAME;
         $this->client = new Client($uri);
         $this->client->selectDatabase($this->databaseName)->drop();
+        ReferenceMap::clearReferenceMap();
+        $referenceCacheDirectory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . uniqid('cache_', true) . DIRECTORY_SEPARATOR;
         $settings = [
             'documentModelNamespace' => 'TestsApplication\\DocumentModels\\',
             'documentNamespace' => 'TestsApplication\\Documents\\',
             'odmDatabaseUri' => $uri,
             'odmDatabaseName' => $this->databaseName,
             'odmCache' => false,
+            'documentNamespace' => 'TestsApplication\\Documents\\',
+            'documentPath' => 'TestsApplication' . DIRECTORY_SEPARATOR . 'Documents' . DIRECTORY_SEPARATOR,
+            'documentReferenceCachePath' => $referenceCacheDirectory . 'documentReferenceCache.json',
+            'entityNamespace' => 'TestsApplication\\Entities\\',
+            'entityPath' => 'TestsApplication' . DIRECTORY_SEPARATOR . 'Entities' . DIRECTORY_SEPARATOR,
+            'moduleFolders' => ['SismaFramework'],
+            'referenceCacheDirectory' => $referenceCacheDirectory,
+            'rootPath' => dirname(__DIR__, 4) . DIRECTORY_SEPARATOR,
         ];
         $configStub = $this->createStub(Config::class);
         $configStub->method('__get')->willReturnCallback(fn(string $name): mixed => $settings[$name]);
@@ -169,14 +181,16 @@ class OdmFeaturesIntegrationTest extends TestCase
         $this->typedModel->save($document);
 
         $raw = $this->getRawDocument('typed_document', $document->_id);
-        $this->assertSame($first->_id, $raw['sample']);
-        $this->assertSame([$first->_id, $second->_id], $raw['samples']);
+        $this->assertEquals(new ObjectId($first->_id), $raw['sample']);
+        $this->assertEquals([new ObjectId($first->_id), new ObjectId($second->_id)], $raw['samples']);
 
         $readDocument = $this->typedModel->getDocumentById($document->_id);
         $this->assertSame($first->_id, $readDocument->toArray()['sample']);
         $this->assertSame('First', $readDocument->sample->title);
         $this->assertSame(['First', 'Second'], array_map(fn(SampleDocument $sample): string => $sample->title, $readDocument->samples));
         $this->assertCount(1, $this->typedModel->findBySample($first));
+        $this->assertSame(1, $this->typedModel->countDocumentCollection((new DocumentQuery())->where('sample', FilterOperator::equal, $first->_id)));
+        $this->assertSame(1, $this->typedModel->countDocumentCollection((new DocumentQuery())->where('samples', FilterOperator::equal, $second->_id)));
     }
 
     public function testReferencesAreLoadedInAdvance(): void
@@ -216,7 +230,8 @@ class OdmFeaturesIntegrationTest extends TestCase
         $this->assertSame(['city' => 'Roma', 'floor' => 2], $raw['address']);
         $this->assertTrue($raw['comments'][0]['approved']);
         $this->assertInstanceOf(UTCDateTime::class, $raw['comments'][0]['postedAt']);
-        $this->assertSame($author->_id, $raw['comments'][0]['author']);
+        $this->assertEquals(new ObjectId($author->_id), $raw['comments'][0]['author']);
+        $this->assertSame(1, $this->typedModel->countDocumentCollection((new DocumentQuery())->where('comments.author', FilterOperator::equal, $author->_id)));
 
         $readDocument = $this->typedModel->getDocumentById($document->_id);
         $this->assertInstanceOf(SampleAddress::class, $readDocument->address);
@@ -384,6 +399,28 @@ class OdmFeaturesIntegrationTest extends TestCase
         $this->assertSame(2, $this->typedModel->countDocumentCollection($search));
         $searchWithCondition = (new DocumentQuery())->where('title', FilterOperator::equal, 'Framework')->search('mongodb');
         $this->assertCount(1, $this->typedModel->getDocumentCollection($searchWithCondition));
+    }
+
+    public function testReferencedDocumentCannotBeDeleted(): void
+    {
+        $sample = $this->createSample('Referenced');
+        $comment = new SampleComment();
+        $comment->author = $sample;
+        $document = new TypedDocument();
+        $document->comments = [$comment];
+        $this->typedModel->save($document);
+
+        try {
+            $this->sampleModel->deleteDocumentById($sample->_id);
+            $this->fail('The deletion of a referenced document must be refused');
+        } catch (ReferencedDocumentDeletionException) {
+            $this->assertSame(1, $this->sampleModel->countDocumentCollection());
+        }
+
+        $document->comments = [];
+        $this->typedModel->save($document);
+        $this->sampleModel->deleteDocumentById($sample->_id);
+        $this->assertSame(0, $this->sampleModel->countDocumentCollection());
     }
 
     public function testCommittedTransactionPersistsChanges(): void

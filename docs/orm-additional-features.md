@@ -14,18 +14,18 @@ Questa cache è automatica ed è attiva quando `ORM_CACHE` vale `true` (il defau
 
 ## Generazione Cache delle Relazioni
 
-Le funzionalità "magiche" dell'ORM, come le collezioni inverse (es. `$user->postCollection`), sono possibili grazie a un file di cache, `referenceCache.json`.
+Le funzionalità "magiche" dell'ORM, come le collezioni inverse (es. `$user->postCollection`), sono possibili grazie a un file di cache, `entityReferenceCache.json`.
 
 Questo file contiene una mappa di tutte le relazioni tra le entità del tuo progetto. Viene generato automaticamente dal framework analizzando le proprietà tipizzate delle tue classi `Entity`.
 
 Questa cache è fondamentale per:
 -   **Risolvere le relazioni inverse:** Permette all'ORM di sapere che `postCollection` su un'entità `User` deve cercare tutte le entità `Post` la cui proprietà `author` è l'utente corrente.
--   **Proteggere l'integrità referenziale:** Viene usata dal componente di Sicurezza (in particolare dalla classe `ReferencedEntityDeletionPermission`) per impedire l'eliminazione di un'entità se è ancora referenziata da altre.
+-   **Proteggere l'integrità referenziale:** Viene usata dal componente di Sicurezza (in particolare dalla classe `ReferencedEntityDeletionPermission`) per impedire l'eliminazione di un'entità se è ancora referenziata da altre. Lo stesso controllo considera anche i documenti dell'ODM che dichiarano un riferimento all'entità, ricavati da una mappa separata salvata nel file `DOCUMENT_REFERENCE_CACHE_PATH` (vedi [Integrità referenziale](odm.md#integrità-referenziale)).
 
-Il percorso di questo file è definito nel file `Config/config.php` tramite le costanti `REFERENCE_CACHE_DIRECTORY` e `REFERENCE_CACHE_PATH`. In un progetto installato con `sisma install`, si trova in:
+Il percorso di questo file è definito nel file `Config/config.php` tramite le costanti `REFERENCE_CACHE_DIRECTORY` e `ENTITY_REFERENCE_CACHE_PATH`. In un progetto installato con `sisma install`, si trova in:
 
 ```
-Cache/referenceCache.json
+Cache/entityReferenceCache.json
 ```
 
 Se questo file diventa obsoleto (ad esempio, dopo aver aggiunto una nuova relazione), puoi semplicemente eliminarlo. Il framework lo rigenererà automaticamente alla richiesta successiva.

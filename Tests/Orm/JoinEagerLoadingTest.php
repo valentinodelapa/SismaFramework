@@ -82,7 +82,7 @@ class JoinEagerLoadingTest extends TestCase
                     ['ormCache', true],
                     ['parentPrefixPropertyName', 'parent'],
                     ['referenceCacheDirectory', $referenceCacheDirectory],
-                    ['referenceCachePath', $referenceCacheDirectory . 'referenceCache.json'],
+                    ['entityReferenceCachePath', $referenceCacheDirectory . 'entityReferenceCache.json'],
                     ['rootPath', dirname(__DIR__, 3) . DIRECTORY_SEPARATOR],
                     ['sonCollectionPropertyName', 'sonCollection'],
         ]);

@@ -28,9 +28,10 @@ namespace SismaFramework\Tests\Odm\HelperClasses;
 
 use PHPUnit\Framework\TestCase;
 use SismaFramework\Odm\Enumerations\FilterOperator;
-use SismaFramework\Odm\Enumerations\LogicalOperator;
 use SismaFramework\Odm\Enumerations\Indexing;
+use SismaFramework\Odm\Enumerations\LogicalOperator;
 use SismaFramework\Odm\HelperClasses\DocumentQuery;
+use SismaFramework\Odm\HelperClasses\DocumentReference;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
 use SismaFramework\TestsApplication\Documents\SampleDocument;
 
@@ -120,12 +121,31 @@ class DocumentQueryTest extends TestCase
         $this->assertSame(-1, $query->getConditions()[0]['value']);
     }
 
-    public function testWhereNormalizesDocumentToItsId(): void
+    public function testWhereNormalizesDocumentToAReference(): void
     {
         $document = new SampleDocument();
         $document->hydrate(['_id' => '507f1f77bcf86cd799439011']);
         $query = (new DocumentQuery())->where('author', FilterOperator::equal, $document);
-        $this->assertSame('507f1f77bcf86cd799439011', $query->getConditions()[0]['value']);
+        $this->assertEquals(new DocumentReference('507f1f77bcf86cd799439011'), $query->getConditions()[0]['value']);
+    }
+
+    public function testWithMappedConditionsMapsConditionsInsideGroupsAndKeepsTheOriginal(): void
+    {
+        $query = (new DocumentQuery())
+                ->where('title', FilterOperator::equal, 'a')
+                ->orWhereGroup(fn(DocumentQuery $group) => $group->where('title', FilterOperator::equal, 'b'))
+                ->limit(5);
+
+        $mappedQuery = $query->withMappedConditions(function (array $condition): array {
+            $condition['value'] = strtoupper($condition['value']);
+            return $condition;
+        });
+
+        $this->assertSame('A', $mappedQuery->getConditions()[0]['value']);
+        $this->assertSame(LogicalOperator::or, $mappedQuery->getConditions()[1]['operator']);
+        $this->assertSame('B', $mappedQuery->getConditions()[2]['conditions'][0]['value']);
+        $this->assertSame(5, $mappedQuery->getLimit());
+        $this->assertSame('a', $query->getConditions()[0]['value']);
     }
 
     public function testWhereKeepsDateValue(): void

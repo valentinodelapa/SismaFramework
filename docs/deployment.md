@@ -38,7 +38,7 @@ Se il server serve direttamente HTTPS non serve impostarla: il protocollo viene 
 Il tuo web server (es. l'utente `www-data` su sistemi Debian/Ubuntu) deve avere i permessi di scrittura su alcune cartelle specifiche per funzionare correttamente:
 
 *   **`Logs/`**: Per poter scrivere i file di log.
-*   **`Cache/`**: Se l'ORM è configurato per usare la cache delle relazioni (`ORM_CACHE = true`), il framework deve poter scrivere il file `referenceCache.json`.
+*   **`Cache/`**: Se l'ORM è configurato per usare la cache delle relazioni (`ORM_CACHE = true`), il framework deve poter scrivere il file `entityReferenceCache.json`.
 
 Assicurati che i permessi di queste cartelle siano impostati correttamente. Ad esempio:
 

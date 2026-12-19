@@ -30,6 +30,7 @@ namespace SismaFramework\Odm\HelperClasses;
 use SismaFramework\Core\HelperClasses\Parser;
 use SismaFramework\Odm\BaseClasses\BaseDocument;
 use SismaFramework\Odm\BaseClasses\BaseEmbeddedDocument;
+use SismaFramework\Odm\BaseClasses\BaseFieldContainer;
 use SismaFramework\Orm\BaseClasses\BaseEntity;
 use SismaFramework\Orm\CustomTypes\SismaJson;
 use SismaFramework\Orm\CustomTypes\SismaTime;
@@ -41,14 +42,18 @@ use SismaFramework\Orm\CustomTypes\SismaTime;
  */
 class ValueNormalizer
 {
-    public static function normalize(mixed $value): mixed
+    public static function normalize(mixed $value, string|array|null $fieldType = null): mixed
     {
-        if (is_array($value)) {
+        if (FieldTypeConverter::isDocumentReferenceType($fieldType)) {
+            return self::normalizeReference($value);
+        } elseif (is_array($value)) {
             return array_map(fn(mixed $item): mixed => self::normalize($item), $value);
         } elseif ($value instanceof SismaJson) {
             return self::normalize($value->toArray());
         } elseif ($value instanceof BaseEmbeddedDocument) {
-            return self::normalize($value->toArray());
+            return self::normalizeFields($value);
+        } elseif ($value instanceof BaseDocument) {
+            return self::buildReference($value->_id);
         } elseif (self::requiresUnparsing($value)) {
             return Parser::unparseValue($value);
         } else {
@@ -56,10 +61,45 @@ class ValueNormalizer
         }
     }
 
+    public static function normalizeFields(BaseFieldContainer $container): array
+    {
+        $normalizedFields = [];
+        foreach ($container->toArray() as $name => $value) {
+            $normalizedFields[$name] = self::normalize($value, $container->getFieldType($name));
+        }
+        return $normalizedFields;
+    }
+
+    public static function normalizeFieldValues(string $containerClass, array $values): array
+    {
+        $normalizedValues = [];
+        foreach ($values as $path => $value) {
+            $normalizedValues[$path] = self::normalize($value, FieldTypeConverter::getFieldTypeByPath($containerClass, (string) $path));
+        }
+        return $normalizedValues;
+    }
+
+    private static function normalizeReference(mixed $value): mixed
+    {
+        if (is_array($value)) {
+            return array_map(fn(mixed $item): mixed => self::normalizeReference($item), $value);
+        } elseif ($value instanceof BaseDocument) {
+            return self::buildReference($value->_id);
+        } elseif (is_string($value) || is_int($value)) {
+            return self::buildReference($value);
+        } else {
+            return self::normalize($value);
+        }
+    }
+
+    private static function buildReference(mixed $id): ?DocumentReference
+    {
+        return ($id === null) || ($id === '') ? null : new DocumentReference((string) $id);
+    }
+
     private static function requiresUnparsing(mixed $value): bool
     {
         return $value instanceof BaseEntity ||
-                $value instanceof BaseDocument ||
                 $value instanceof \UnitEnum ||
                 $value instanceof SismaTime;
     }

@@ -270,6 +270,32 @@ define(__NAMESPACE__ . '\ORM_DATABASE_HOST', getenv('ORM_DATABASE_HOST') ?: "");
 
 **Migrazione**: Rinominare le costanti in `Config/configFramework.php` e le variabili d'ambiente in tutti gli ambienti; sostituire gli accessi a `$config->database*` e `$config->defaultAdapterType` nel codice dei moduli. Vedi [UPGRADING.md](UPGRADING.md#da-12x-a-13x).
 
+#### `Config/config.php` — `REFERENCE_CACHE_PATH` rinominata in `ENTITY_REFERENCE_CACHE_PATH`
+
+La cache dei riferimenti tra entità dell'ORM si affianca alla mappa dei riferimenti dei documenti dell'ODM, salvata nel file `DOCUMENT_REFERENCE_CACHE_PATH`. Per coerenza la costante `REFERENCE_CACHE_PATH` diventa `ENTITY_REFERENCE_CACHE_PATH`, il file predefinito `referenceCache.json` diventa `entityReferenceCache.json` e la proprietà di `Config` `referenceCachePath` diventa `entityReferenceCachePath`. Il file viene rigenerato in automatico e non va migrato; una costante con il vecchio nome dichiarata nel `configFramework.php` del progetto viene però ignorata senza errori, e il file viene scritto nella cartella della cache del modulo SismaFramework.
+
+**Prima (12.x)**:
+```php
+const REFERENCE_CACHE_PATH = REFERENCE_CACHE_DIRECTORY . "referenceCache.json";
+```
+
+**Dopo (13.x)**:
+```php
+const ENTITY_REFERENCE_CACHE_PATH = REFERENCE_CACHE_DIRECTORY . "entityReferenceCache.json";
+```
+
+**File modificati**:
+- **`Config/config.php`**: costante `ENTITY_REFERENCE_CACHE_PATH`
+- **`Core/HelperClasses/Config.php`**: proprietà `entityReferenceCachePath`
+- **`Orm/HelperClasses/Cache.php`**: usa la proprietà rinominata
+- **`Tests/Orm/HelperClasses/CacheTest.php`**, **`Tests/Orm/HelperClasses/DataMapperTest.php`**, **`Tests/Orm/BaseClasses/BaseFormTest.php`**, **`Tests/Orm/BaseClasses/BaseModelTest.php`**, **`Tests/Orm/ExtendedClasses/*Test.php`**, **`Tests/Orm/JoinEagerLoadingTest.php`**: configurazione dei test aggiornata
+- **`Console/Services/Upgrade/Strategies/Upgrade12to13Strategy.php`**: aggiunto il breaking change, da applicare a mano
+- **`Tests/Console/Services/Upgrade/Strategies/Upgrade12to13StrategyTest.php`**: aggiornati il numero atteso di breaking change e le voci attese
+- **`UPGRADING.md`**: aggiunto il breaking change 11 e la voce corrispondente nella checklist della sezione "Da 12.x a 13.x"
+- **`docs/configuration-reference.md`**, **`docs/orm-additional-features.md`**, **`docs/deployment.md`**, **`docs/troubleshooting.md`**, **`docs/odm.md`**: documentati il nuovo nome e il nuovo file
+
+**Migrazione**: Rinominare la costante in `Config/configFramework.php`, aggiungere `DOCUMENT_REFERENCE_CACHE_PATH` ed eliminare il vecchio file `referenceCache.json`. Vedi [UPGRADING.md](UPGRADING.md#da-12x-a-13x).
+
 ### ✨ Nuove Funzionalità
 
 #### `Odm` — Object Document Mapper per i database documentali
@@ -278,13 +304,15 @@ Nuovo modulo `Odm`, parallelo e indipendente dall'ORM, per lavorare con database
 
 `FilterOperator::like` e `notLike` usano la sintassi dell'ORM, con i caratteri jolly `%` e `_` e `\` per i caratteri letterali: il pattern deve corrispondere all'intero valore e ogni altro carattere vale per sé stesso, per cui il testo inserito dall'utente si può usare senza precauzioni. Per le espressioni regolari ci sono `FilterOperator::regex` e `notRegex`, come `ComparisonOperator::regex` dell'ORM dalla 12.21.0. Entrambi non distinguono maiuscole e minuscole.
 
-I valori vengono salvati nei tipi nativi del database: le date (`SismaDate`, `SismaDateTime` e qualsiasi `DateTimeInterface`) come `UTCDateTime` di MongoDB, rilette come `SismaDateTime` nel fuso orario predefinito, e i booleani come booleani. Entità e documenti vengono salvati come identificativo, gli enum come valore, `SismaTime` come stringa e `SismaJson` come documento annidato; la stessa conversione si applica ai valori dei filtri, per cui `findByStato(Stato::attivo)` e `findByAutore($autore)` funzionano come nell'ORM. Un campo rimosso con `unset()` viene eliminato dal documento salvato.
+I valori vengono salvati nei tipi nativi del database: le date (`SismaDate`, `SismaDateTime` e qualsiasi `DateTimeInterface`) come `UTCDateTime` di MongoDB, rilette come `SismaDateTime` nel fuso orario predefinito, e i booleani come booleani. Le entità vengono salvate come identificativo, i riferimenti a documenti come `ObjectId`, gli enum come valore, `SismaTime` come stringa e `SismaJson` come documento annidato; la stessa conversione si applica ai valori dei filtri, per cui `findByStato(Stato::attivo)` e `findByAutore($autore)` funzionano come nell'ORM. Un valore è un riferimento a un documento quando è un oggetto `BaseDocument` o quando il campo è dichiarato come tale in `getFieldTypes()`: in quel caso basta anche l'identificativo come stringa, sia nel documento sia nei filtri, compresi quelli sui campi dei sotto-documenti (`comments.author`). Il riferimento arriva all'adapter come `DocumentReference`, che l'adapter MongoDB converte in `ObjectId`; nel codice l'identificativo resta una stringa. Un campo rimosso con `unset()` viene eliminato dal documento salvato.
 
 Il documento può dichiarare in `getFieldTypes()` il tipo dei campi da ricostruire in lettura: i tipi scalari `int`, `float`, `bool` e `string`, enum, `SismaDate`, `SismaDateTime`, `SismaTime`, `SismaJson`, sotto-documenti incorporati, documenti ed entità, anche come liste. La dichiarazione è facoltativa e parziale: i campi non dichiarati restano liberi. Il valore assegnato a un campo dichiarato viene convertito subito, e un valore non valido lancia `FieldTypeException`.
 
 Un sotto-documento incorporato estende `BaseEmbeddedDocument`: ha campi, valori predefiniti e tipi dichiarati come un documento, ma non ha collezione né `_id`, e viene salvato come documento annidato. Le modifiche al suo interno rendono modificato il documento che lo contiene: `isModified()` controlla il documento e i suoi sotto-documenti, anche in lista, e `save()` riscrive quelli modificati. `BaseDocument` e `BaseEmbeddedDocument` estendono la classe astratta comune `BaseFieldContainer`.
 
 I riferimenti a documenti ed entità vengono caricati in modo lazy al primo accesso. I riferimenti a documenti si possono anche caricare in anticipo, con `getDocumentCollectionWithReferences()` e `getDocumentByIdWithReferences()` o con il terzo parametro di `DocumentMapper::find()` e `findFirst()`: per ogni campo indicato i documenti riferiti vengono letti con una sola query, invece di una per documento. Con `ODM_CACHE` attiva ogni documento letto o salvato viene conservato per la durata della richiesta, come le entità con `ORM_CACHE`: leggere due volte lo stesso documento restituisce la stessa istanza.
+
+Un documento a cui puntano altri documenti o entità non può essere eliminato: `DocumentMapper::delete()` lancia `ReferencedDocumentDeletionException`, come `DataMapper::delete()` fa per le entità che estendono `ReferencedEntity`. Il controllo, svolto da `ReferencedDocumentDeletionPermission`, considera i riferimenti dichiarati in `getFieldTypes()` dei documenti, anche in liste e sotto-documenti, e le proprietà delle entità tipizzate con la classe del documento. Allo stesso modo `ReferencedEntityDeletionPermission` impedisce di eliminare un'entità che estende `ReferencedEntity` se un documento la dichiara come riferimento. La mappa dei riferimenti viene ricavata dai documenti e dalle entità dei moduli e salvata nel file indicato dalla nuova costante `DOCUMENT_REFERENCE_CACHE_PATH`. Come nell'ORM, le cancellazioni multiple non vengono controllate.
 
 `updateArray()` aggiunge o rimuove elementi di un campo array direttamente nel database (`ArrayOperation::push`, `pull`, `addToSet`), senza riscrivere il documento. `DocumentMapper` gestisce le transazioni con `startTransaction()`, `commitTransaction()` e `rollbackTransaction()`, come il `DataMapper` dell'ORM; su MongoDB richiedono un replica set.
 
@@ -315,8 +343,9 @@ $articles = $model->getDocumentCollection($query);
 ```
 
 **File modificati**:
-- **`Odm/`**: nuovo modulo con `BaseFieldContainer`, `BaseDocument`, `BaseEmbeddedDocument`, `BaseModel`, `BaseForm`, `BaseAdapter`, `BaseResultSet`, `DocumentMapper`, `DocumentQuery`, `Index`, `FieldTypeConverter`, `ValueNormalizer`, `Cache`, `AdapterMongodb`, `ResultSetMongodb`, le enumerazioni `AdapterCapability`, `AdapterType`, `ArrayOperation`, `FilterOperator`, `LogicalOperator` e `Indexing`, il trait `OdmKeyword` e le eccezioni `AdapterException`, `DocumentMapperException`, `FieldTypeException`, `IndexException` e `UnsupportedOperationException`
-- **`Config/config.php`**, **`Core/HelperClasses/Config.php`**: costanti e proprietà `ODM_DATABASE_*` (compresa `ODM_DATABASE_URI`), `DEFAULT_ODM_ADAPTER_TYPE`, `ODM_CACHE`, `DOCUMENT_PATH`, `DOCUMENT_NAMESPACE`, `DOCUMENT_MODEL_NAMESPACE` e `DOCUMENT_FORMS`
+- **`Odm/`**: nuovo modulo con `BaseFieldContainer`, `BaseDocument`, `BaseEmbeddedDocument`, `BaseModel`, `BaseForm`, `BaseAdapter`, `BaseResultSet`, `DocumentMapper`, `DocumentQuery`, `Index`, `FieldTypeConverter`, `ValueNormalizer`, `DocumentReference`, `ReferenceMap`, `ReferenceChecker`, `Cache`, `AdapterMongodb`, `ResultSetMongodb`, `ReferencedDocumentDeletionPermission`, `ReferencedDocumentDeletionVoter`, le enumerazioni `AdapterCapability`, `AdapterType`, `ArrayOperation`, `FilterOperator`, `LogicalOperator` e `Indexing`, il trait `OdmKeyword` e le eccezioni `AdapterException`, `DocumentMapperException`, `FieldTypeException`, `IndexException`, `ReferencedDocumentDeletionException` e `UnsupportedOperationException`
+- **`Orm/Voters/ReferencedEntityDeletionVoter.php`**: considera anche i documenti che dichiarano un riferimento all'entità
+- **`Config/config.php`**, **`Core/HelperClasses/Config.php`**: costanti e proprietà `ODM_DATABASE_*` (compresa `ODM_DATABASE_URI`), `DEFAULT_ODM_ADAPTER_TYPE`, `ODM_CACHE`, `DOCUMENT_PATH`, `DOCUMENT_NAMESPACE`, `DOCUMENT_MODEL_NAMESPACE`, `DOCUMENT_FORMS` e `DOCUMENT_REFERENCE_CACHE_PATH`
 - **`Console/Commands/OdmIndexesCommand.php`**, **`Console/Services/Indexes/IndexesManager.php`**: comando `odm-indexes`
 - **`Core/HelperClasses/Parser.php`**: `parseDocument()`; `unparseValue()` converte un documento nel suo `_id`
 - **`Core/HelperClasses/Dispatcher.php`**, **`Core/HelperClasses/Dispatcher/ActionArgumentsParser.php`**, **`Core/HelperClasses/Dispatcher/ControllerFactory.php`**: risoluzione dei documenti negli argomenti delle action
@@ -328,7 +357,7 @@ $articles = $model->getDocumentCollection($query);
 - **`.env.example`**: variabili `ODM_DATABASE_*`, con la descrizione di `ODM_DATABASE_URI`
 - **`composer.json`**: `ext-mongodb` e `mongodb/mongodb` tra i pacchetti suggeriti
 - **`phpunit.xml`**: test e sorgenti del modulo `Odm` inclusi nella suite
-- **`Tests/Odm/`**, **`TestsApplication/Documents/`**, **`TestsApplication/DocumentModels/`**, **`TestsApplication/DocumentForms/`**, **`TestsApplication/Fixtures/SampleDocumentFixture.php`**: test del modulo; la compilazione delle query di `AdapterMongodb` che non richiede il driver è verificata anche senza `ext-mongodb` da `AdapterMongodbQueryCompilationTest`; i test di `AdapterMongodb` vengono saltati senza `ext-mongodb`; i test di integrazione di `Tests/Odm/Integration` lavorano su un MongoDB reale e vengono saltati senza la variabile d'ambiente `ODM_TEST_DATABASE_URI`, quelli sulle transazioni anche se il server non è un replica set; **`Tests/Console/Commands/OdmIndexesCommandTest.php`**, **`Tests/Console/Services/Indexes/`**: test del comando `odm-indexes`; **`Tests/Console/Commands/ScaffoldCommandTest.php`**, **`Tests/Console/Services/Scaffolding/ScaffoldingManagerTest.php`**: generazione del form del documento; **`Tests/Orm/Enumerations/FilterTypeTest.php`**, **`Tests/Orm/HelperClasses/FilterTest.php`**: filtro `isDocument`
+- **`Tests/Odm/`**, **`TestsApplication/Documents/`**, **`TestsApplication/DocumentModels/`**, **`TestsApplication/DocumentForms/`**, **`TestsApplication/Fixtures/SampleDocumentFixture.php`**: test del modulo; la compilazione delle query di `AdapterMongodb` che non richiede il driver è verificata anche senza `ext-mongodb` da `AdapterMongodbQueryCompilationTest`; i test di `AdapterMongodb` vengono saltati senza `ext-mongodb`; i test di integrazione di `Tests/Odm/Integration` lavorano su un MongoDB reale e vengono saltati senza la variabile d'ambiente `ODM_TEST_DATABASE_URI`, quelli sulle transazioni anche se il server non è un replica set; **`Tests/Console/Commands/OdmIndexesCommandTest.php`**, **`Tests/Console/Services/Indexes/`**: test del comando `odm-indexes`; **`Tests/Console/Commands/ScaffoldCommandTest.php`**, **`Tests/Console/Services/Scaffolding/ScaffoldingManagerTest.php`**: generazione del form del documento; **`Tests/Orm/Enumerations/FilterTypeTest.php`**, **`Tests/Orm/HelperClasses/FilterTest.php`**: filtro `isDocument`; **`TestsApplication/Entities/EntityWithDocumentReference.php`**: entità che referenzia un documento, per i test dell'integrità referenziale
 - **`docs/odm.md`**: nuova guida; **`docs/index.md`**, **`docs/configuration-reference.md`**, **`docs/enumerations.md`**, **`docs/forms.md`**, **`docs/scaffolding.md`**, **`docs/installation.md`**, **`docs/testing.md`** (esecuzione dei test di integrazione con Docker), **`docs/troubleshooting.md`**: aggiornati
 - **`docs-phpdoc/`**: rigenerata tramite `composer phpdoc` per il modulo `Odm` e per le nuove firme dei costruttori
 
@@ -383,6 +412,7 @@ Lo spostamento di `Filter` dal modulo `Core` al modulo `Orm` non aveva aggiornat
 - **Breaking change per le applicazioni che passano un `Language` ai trait delle enumerazioni**: la chiamata provoca un `TypeError`; le chiamate senza argomenti o con un `Localizator` non sono interessate.
 - **Breaking change per la configurazione del database relazionale**: le costanti `DATABASE_*` e `DEFAULT_ADAPTER_TYPE` e le variabili d'ambiente `DATABASE_*` vengono ignorate senza errori, e l'ORM si connette con le credenziali vuote del default; vanno rinominate con il prefisso `ORM_`.
 - **ODM**: i progetti che non lo usano non devono dichiarare le nuove costanti `ODM_*`, e non richiedono `ext-mongodb` né `mongodb/mongodb`.
+- **Cancellazione delle entità referenziate**: `ReferencedEntityDeletionPermission` legge anche i documenti dei moduli, e alla prima cancellazione di un'entità che estende `ReferencedEntity` crea il file `DOCUMENT_REFERENCE_CACHE_PATH` nella cartella della cache dei riferimenti. Nei progetti senza documenti nessuna entità risulta referenziata da un documento e il comportamento non cambia.
 
 ---
 

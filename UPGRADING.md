@@ -15,7 +15,7 @@ Questa guida fornisce istruzioni dettagliate per aggiornare SismaFramework tra v
 
 > **Nota**: la 13.0.0 è al momento distribuita come pre-release (alpha). L'elenco dei breaking change in questa sezione riflette lo stato corrente e potrebbe crescere prima del rilascio definitivo.
 
-La versione 13.0.0 introduce un breaking change nella collocazione a modulo di `BaseForm`, `Filter` e `FilterType`, rimuove il supporto alla chiave piatta per la localizzazione dei template in sottocartelle, rimuove il metodo `configure()` dei comandi console, deprecato nella 12.5.0 a favore di `help()`, rende `CustomDateTimeInterface` un'estensione di `CustomTypeInterface`, rimuove il vettore d'inizializzazione condiviso delle proprietà cifrate, deprecato nella 12.11.0 a favore del vettore per proprietà, legge `DEVELOPMENT_ENVIRONMENT` da una variabile d'ambiente, con l'ambiente di produzione come default, rimuove l'estensione `.jsm` dalle risorse statiche, deprecata nella 12.15.0, rimuove il caricamento diretto di `Config/configFramework.php` da parte del comando `sisma`, deprecato nella 12.16.0 a favore di `Config/bootstrap.php`, rimuove dai trait delle enumerazioni gli argomenti `Language`, deprecati nella 12.17.0 a favore di `Localizator`, e, con l'introduzione dell'ODM, rinomina con il prefisso `ORM_` le costanti di configurazione del database relazionale.
+La versione 13.0.0 introduce un breaking change nella collocazione a modulo di `BaseForm`, `Filter` e `FilterType`, rimuove il supporto alla chiave piatta per la localizzazione dei template in sottocartelle, rimuove il metodo `configure()` dei comandi console, deprecato nella 12.5.0 a favore di `help()`, rende `CustomDateTimeInterface` un'estensione di `CustomTypeInterface`, rimuove il vettore d'inizializzazione condiviso delle proprietà cifrate, deprecato nella 12.11.0 a favore del vettore per proprietà, legge `DEVELOPMENT_ENVIRONMENT` da una variabile d'ambiente, con l'ambiente di produzione come default, rimuove l'estensione `.jsm` dalle risorse statiche, deprecata nella 12.15.0, rimuove il caricamento diretto di `Config/configFramework.php` da parte del comando `sisma`, deprecato nella 12.16.0 a favore di `Config/bootstrap.php`, rimuove dai trait delle enumerazioni gli argomenti `Language`, deprecati nella 12.17.0 a favore di `Localizator`, e, con l'introduzione dell'ODM, rinomina con il prefisso `ORM_` le costanti di configurazione del database relazionale e rinomina `REFERENCE_CACHE_PATH` in `ENTITY_REFERENCE_CACHE_PATH`, accanto alla nuova `DOCUMENT_REFERENCE_CACHE_PATH`.
 
 ### Breaking Changes
 
@@ -388,6 +388,34 @@ Le nuove costanti `ODM_*`, `DEFAULT_ODM_ADAPTER_TYPE`, `ODM_CACHE`, `DOCUMENT_NA
 
 Questa modifica non è gestita da `sisma upgrade`, che elabora i file dei moduli e non `Config/configFramework.php` del progetto né la configurazione dell'ambiente di esecuzione.
 
+#### 11. `REFERENCE_CACHE_PATH` rinominata in `ENTITY_REFERENCE_CACHE_PATH`
+
+**Impatto**: Basso
+**Componenti interessati**: Costante `REFERENCE_CACHE_PATH` in `Config/config.php`, proprietà `referenceCachePath` di `Config`
+
+La cache dei riferimenti tra entità dell'ORM si affianca alla mappa dei riferimenti dei documenti dell'ODM (`DOCUMENT_REFERENCE_CACHE_PATH`). Per coerenza la costante prende il prefisso `ENTITY_`, e il file predefinito diventa `entityReferenceCache.json`. La proprietà di `Config` cambia allo stesso modo (`$config->referenceCachePath` diventa `$config->entityReferenceCachePath`).
+
+**Prima (12.x)**:
+```php
+const REFERENCE_CACHE_PATH = REFERENCE_CACHE_DIRECTORY . "referenceCache.json";
+```
+
+**Dopo (13.x)**:
+```php
+const ENTITY_REFERENCE_CACHE_PATH = REFERENCE_CACHE_DIRECTORY . "entityReferenceCache.json";
+const DOCUMENT_REFERENCE_CACHE_PATH = REFERENCE_CACHE_DIRECTORY . "documentReferenceCache.json";
+```
+
+Il file contiene solo dati derivati dalle classi e viene rigenerato in automatico se manca, quindi non va migrato. Una costante con il vecchio nome dichiarata in `Config/configFramework.php` viene però ignorata senza errori: `Config` usa il default del modulo, e il file viene scritto nella cartella della cache del modulo SismaFramework invece che in quella del progetto.
+
+**Azione richiesta**:
+- Rinominare in `Config/configFramework.php` la costante `REFERENCE_CACHE_PATH` in `ENTITY_REFERENCE_CACHE_PATH`
+- Aggiungere `DOCUMENT_REFERENCE_CACHE_PATH`, anche nei progetti che non usano l'ODM: il controllo sulla cancellazione delle entità che estendono `ReferencedEntity` legge anche i documenti dei moduli e scrive quel file
+- Eliminare il vecchio file `referenceCache.json`
+- Sostituire nel codice dei moduli gli eventuali accessi a `$config->referenceCachePath`
+
+Questa modifica non è gestita da `sisma upgrade`, che elabora i file dei moduli e non `Config/configFramework.php` del progetto.
+
 ### Checklist di Migrazione
 
 - [ ] **Form applicativi che estendono `BaseForm`**
@@ -421,6 +449,9 @@ Questa modifica non è gestita da `sisma upgrade`, che elabora i file dei moduli
   - [ ] Rinominate in `Config/configFramework.php` le costanti `DATABASE_*` in `ORM_DATABASE_*` e `DEFAULT_ADAPTER_TYPE` in `DEFAULT_ORM_ADAPTER_TYPE`
   - [ ] Rinominate le variabili d'ambiente `DATABASE_*` in `ORM_DATABASE_*` in tutti gli ambienti
   - [ ] Sostituiti gli accessi a `$config->database*` e `$config->defaultAdapterType` nel codice dei moduli
+- [ ] **Cache dei riferimenti**
+  - [ ] Rinominata in `Config/configFramework.php` la costante `REFERENCE_CACHE_PATH` in `ENTITY_REFERENCE_CACHE_PATH` e aggiunta `DOCUMENT_REFERENCE_CACHE_PATH`
+  - [ ] Eliminato il vecchio file `referenceCache.json`
 - [ ] **Testing**
   - [ ] Eseguiti tutti i test unitari
   - [ ] Verificato che tutti i form dell'applicazione validino correttamente

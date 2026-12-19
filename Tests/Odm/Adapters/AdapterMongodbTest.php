@@ -38,6 +38,7 @@ use SismaFramework\Odm\Enumerations\FilterOperator;
 use SismaFramework\Odm\Enumerations\Indexing;
 use SismaFramework\Odm\Exceptions\AdapterException;
 use SismaFramework\Odm\HelperClasses\DocumentQuery;
+use SismaFramework\Odm\HelperClasses\DocumentReference;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
 
 /**
@@ -360,6 +361,40 @@ class AdapterMongodbTest extends TestCase
         $this->assertSame('Test', $result['title']);
         $this->assertInstanceOf(UTCDateTime::class, $result['author']['joinedAt']);
         $this->assertSame($date->getTimestamp(), $result['author']['joinedAt']->toDateTime()->getTimestamp());
+    }
+
+    public function testToBsonValueConvertsDocumentReferencesToObjectIds(): void
+    {
+        $result = $this->invokePrivate('toBsonValue', [
+            'author' => new DocumentReference('507f1f77bcf86cd799439011'),
+            'reviewers' => [new DocumentReference('507f191e810c19729de860ea')],
+            'legacy' => new DocumentReference('custom-identifier'),
+        ]);
+
+        $this->assertEquals(new ObjectId('507f1f77bcf86cd799439011'), $result['author']);
+        $this->assertEquals([new ObjectId('507f191e810c19729de860ea')], $result['reviewers']);
+        $this->assertSame('custom-identifier', $result['legacy']);
+    }
+
+    public function testCompileQueryConvertsDocumentReferencesToObjectIds(): void
+    {
+        $query = (new DocumentQuery())
+                ->where('author', FilterOperator::equal, new DocumentReference('507f1f77bcf86cd799439011'))
+                ->andWhere('reviewers', FilterOperator::in, [new DocumentReference('507f191e810c19729de860ea')]);
+
+        $filter = $this->adapter->compileQuery($query);
+
+        $this->assertEquals(new ObjectId('507f1f77bcf86cd799439011'), $filter['$and'][0]['author']['$eq']);
+        $this->assertEquals([new ObjectId('507f191e810c19729de860ea')], $filter['$and'][1]['reviewers']['$in']);
+    }
+
+    public function testCompileQueryConvertsDocumentReferenceOnIdToObjectId(): void
+    {
+        $query = (new DocumentQuery())->where('_id', FilterOperator::equal, new DocumentReference('507f1f77bcf86cd799439011'));
+
+        $filter = $this->adapter->compileQuery($query);
+
+        $this->assertEquals(new ObjectId('507f1f77bcf86cd799439011'), $filter['_id']['$eq']);
     }
 
     public function testDateRoundTripKeepsTheSameValue(): void

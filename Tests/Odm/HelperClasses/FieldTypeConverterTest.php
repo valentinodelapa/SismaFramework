@@ -29,6 +29,7 @@ namespace SismaFramework\Tests\Odm\HelperClasses;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use SismaFramework\Odm\Exceptions\FieldTypeException;
+use SismaFramework\Odm\HelperClasses\DocumentReference;
 use SismaFramework\Odm\HelperClasses\FieldTypeConverter;
 use SismaFramework\Orm\CustomTypes\SismaDate;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
@@ -214,6 +215,37 @@ class FieldTypeConverterTest extends TestCase
 
         $this->assertContainsOnlyInstancesOf(SampleComment::class, $comments);
         $this->assertSame('Second', $comments[1]->text);
+    }
+
+    public function testDocumentReferenceObjectIsKeptAsIdentifier(): void
+    {
+        $this->assertSame('664f3a2c9b1e8a0012345678', FieldTypeConverter::convert(SampleDocument::class, new DocumentReference('664f3a2c9b1e8a0012345678'), false));
+    }
+
+    public function testFieldTypeIsResolvedThroughEmbeddedDocumentsAndListIndexes(): void
+    {
+        $this->assertSame(SampleDocument::class, FieldTypeConverter::getFieldTypeByPath(TypedDocument::class, 'sample'));
+        $this->assertSame([SampleDocument::class], FieldTypeConverter::getFieldTypeByPath(TypedDocument::class, 'samples'));
+        $this->assertSame(SampleDocument::class, FieldTypeConverter::getFieldTypeByPath(TypedDocument::class, 'comments.author'));
+        $this->assertSame(SampleDocument::class, FieldTypeConverter::getFieldTypeByPath(TypedDocument::class, 'comments.0.author'));
+        $this->assertSame('int', FieldTypeConverter::getFieldTypeByPath(TypedDocument::class, 'address.floor'));
+    }
+
+    public function testFieldTypeOfUndeclaredPathIsNull(): void
+    {
+        $this->assertNull(FieldTypeConverter::getFieldTypeByPath(TypedDocument::class, 'notDeclared'));
+        $this->assertNull(FieldTypeConverter::getFieldTypeByPath(TypedDocument::class, 'comments.notDeclared'));
+        $this->assertNull(FieldTypeConverter::getFieldTypeByPath(TypedDocument::class, 'title.length'));
+    }
+
+    public function testIsDocumentReferenceType(): void
+    {
+        $this->assertTrue(FieldTypeConverter::isDocumentReferenceType(SampleDocument::class));
+        $this->assertTrue(FieldTypeConverter::isDocumentReferenceType([SampleDocument::class]));
+        $this->assertFalse(FieldTypeConverter::isDocumentReferenceType(BaseSample::class));
+        $this->assertFalse(FieldTypeConverter::isDocumentReferenceType(SampleAddress::class));
+        $this->assertFalse(FieldTypeConverter::isDocumentReferenceType('string'));
+        $this->assertFalse(FieldTypeConverter::isDocumentReferenceType(null));
     }
 
     public function testUnsupportedTypeThrows(): void

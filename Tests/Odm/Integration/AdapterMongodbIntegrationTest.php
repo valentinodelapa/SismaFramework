@@ -34,10 +34,12 @@ use PHPUnit\Framework\TestCase;
 use SismaFramework\Core\HelperClasses\Config;
 use SismaFramework\Core\HelperClasses\Debugger;
 use SismaFramework\Odm\Adapters\AdapterMongodb;
+use SismaFramework\Odm\BaseClasses\BaseAdapter;
 use SismaFramework\Odm\Enumerations\FilterOperator;
 use SismaFramework\Odm\Enumerations\Indexing;
 use SismaFramework\Odm\HelperClasses\DocumentMapper;
 use SismaFramework\Odm\HelperClasses\DocumentQuery;
+use SismaFramework\Odm\HelperClasses\ReferenceMap;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
 use SismaFramework\TestsApplication\DocumentModels\SampleDocumentModel;
 use SismaFramework\TestsApplication\Documents\SampleDocument;
@@ -66,15 +68,27 @@ class AdapterMongodbIntegrationTest extends TestCase
         $this->databaseName = getenv('ODM_TEST_DATABASE_NAME') ?: self::DEFAULT_DATABASE_NAME;
         $this->client = new Client($uri);
         $this->client->selectDatabase($this->databaseName)->drop();
+        ReferenceMap::clearReferenceMap();
+        $referenceCacheDirectory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . uniqid('cache_', true) . DIRECTORY_SEPARATOR;
         $settings = [
             'odmDatabaseUri' => $uri,
             'odmDatabaseName' => $this->databaseName,
             'odmCache' => false,
+            'documentNamespace' => 'TestsApplication\\Documents\\',
+            'documentPath' => 'TestsApplication' . DIRECTORY_SEPARATOR . 'Documents' . DIRECTORY_SEPARATOR,
+            'documentReferenceCachePath' => $referenceCacheDirectory . 'documentReferenceCache.json',
+            'entityNamespace' => 'TestsApplication\\Entities\\',
+            'entityPath' => 'TestsApplication' . DIRECTORY_SEPARATOR . 'Entities' . DIRECTORY_SEPARATOR,
+            'moduleFolders' => ['SismaFramework'],
+            'referenceCacheDirectory' => $referenceCacheDirectory,
+            'rootPath' => dirname(__DIR__, 4) . DIRECTORY_SEPARATOR,
         ];
         $configStub = $this->createStub(Config::class);
         $configStub->method('__get')->willReturnCallback(fn(string $name): mixed => $settings[$name]);
         $this->debugger = new Debugger();
+        Config::setInstance($configStub);
         $adapter = new AdapterMongodb($configStub, $this->debugger);
+        BaseAdapter::setDefault($adapter);
         $this->model = new SampleDocumentModel(new DocumentMapper($adapter, $configStub), $configStub);
     }
 

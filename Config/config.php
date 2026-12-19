@@ -71,7 +71,7 @@ const FIXTURE_NAMESPACE = APPLICATION_NAMESPACE . FIXTURES . "\\";
 /* Object Relational Mapper Constant */
 const ORM_CACHE = true;
 const REFERENCE_CACHE_DIRECTORY = SYSTEM_PATH . APPLICATION_PATH . CACHE . DIRECTORY_SEPARATOR;
-const REFERENCE_CACHE_PATH = REFERENCE_CACHE_DIRECTORY . "referenceCache.json";
+const ENTITY_REFERENCE_CACHE_PATH = REFERENCE_CACHE_DIRECTORY . "entityReferenceCache.json";
 
 /* Orm Adapter Constant */
 const DEFAULT_ORM_ADAPTER_TYPE = "mysql";
@@ -186,6 +186,7 @@ define(__NAMESPACE__ . '\ORM_DATABASE_USERNAME', getenv('ORM_DATABASE_USERNAME')
 
 /* Object Document Mapper Constant */
 const ODM_CACHE = true;
+const DOCUMENT_REFERENCE_CACHE_PATH = REFERENCE_CACHE_DIRECTORY . "documentReferenceCache.json";
 const DEFAULT_ODM_ADAPTER_TYPE = "mongodb";
 define(__NAMESPACE__ . '\ODM_DATABASE_HOST', getenv('ODM_DATABASE_HOST') ?: "");
 define(__NAMESPACE__ . '\ODM_DATABASE_NAME', getenv('ODM_DATABASE_NAME') ?: "");

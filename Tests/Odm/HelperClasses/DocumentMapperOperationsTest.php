@@ -39,6 +39,7 @@ use SismaFramework\Odm\Exceptions\DocumentMapperException;
 use SismaFramework\Odm\HelperClasses\Cache;
 use SismaFramework\Odm\HelperClasses\DocumentMapper;
 use SismaFramework\Odm\HelperClasses\DocumentQuery;
+use SismaFramework\Odm\HelperClasses\DocumentReference;
 use SismaFramework\Odm\HelperClasses\Index;
 use SismaFramework\Odm\ResultSets\ResultSetMongodb;
 use SismaFramework\Orm\CustomTypes\SismaJson;
@@ -165,11 +166,89 @@ class DocumentMapperOperationsTest extends TestCase
                 ->method('insert')
                 ->with('typed_document', [
                     'address' => ['city' => 'Roma', 'floor' => 2],
-                    'comments' => [['text' => 'First', 'author' => '664f3a2c9b1e8a0012345678']],
+                    'comments' => [['text' => 'First', 'author' => new DocumentReference('664f3a2c9b1e8a0012345678')]],
                 ])
                 ->willReturn('new-id');
 
         $this->mapper->save($document);
+    }
+
+    public function testSaveMarksDeclaredDocumentReferences(): void
+    {
+        $document = new TypedDocument();
+        $document->title = 'Post';
+        $document->sample = '664f3a2c9b1e8a0012345678';
+        $document->samples = [$this->createPersistedDocument('664f3a2c9b1e8a0012345679'), '664f3a2c9b1e8a001234567a'];
+        $document->notDeclared = '664f3a2c9b1e8a001234567b';
+
+        $this->adapterMock->expects($this->once())
+                ->method('insert')
+                ->with('typed_document', [
+                    'title' => 'Post',
+                    'sample' => new DocumentReference('664f3a2c9b1e8a0012345678'),
+                    'samples' => [new DocumentReference('664f3a2c9b1e8a0012345679'), new DocumentReference('664f3a2c9b1e8a001234567a')],
+                    'notDeclared' => '664f3a2c9b1e8a001234567b',
+                ])
+                ->willReturn('new-id');
+
+        $this->mapper->save($document);
+    }
+
+    public function testQueriesMarkValuesOfDeclaredReferenceFields(): void
+    {
+        $query = (new DocumentQuery())
+                ->where('sample', FilterOperator::equal, '664f3a2c9b1e8a0012345678')
+                ->andWhere('samples', FilterOperator::in, ['664f3a2c9b1e8a0012345679'])
+                ->andWhereGroup(fn(DocumentQuery $group) => $group->where('comments.author', FilterOperator::equal, '664f3a2c9b1e8a001234567a'))
+                ->andWhere('sample', FilterOperator::like, '664f%')
+                ->andWhere('title', FilterOperator::equal, '664f3a2c9b1e8a001234567b');
+
+        $this->adapterMock->expects($this->once())
+                ->method('count')
+                ->with('typed_document', $this->callback(function (DocumentQuery $compiledQuery): bool {
+                    $conditions = $compiledQuery->getConditions();
+                    $this->assertEquals(new DocumentReference('664f3a2c9b1e8a0012345678'), $conditions[0]['value']);
+                    $this->assertEquals([new DocumentReference('664f3a2c9b1e8a0012345679')], $conditions[2]['value']);
+                    $this->assertEquals(new DocumentReference('664f3a2c9b1e8a001234567a'), $conditions[4]['conditions'][0]['value']);
+                    $this->assertSame('664f%', $conditions[6]['value']);
+                    $this->assertSame('664f3a2c9b1e8a001234567b', $conditions[8]['value']);
+                    return true;
+                }))
+                ->willReturn(1);
+
+        $this->assertSame(1, $this->mapper->getCount(TypedDocument::class, $query));
+        $this->assertSame('664f3a2c9b1e8a0012345678', $query->getConditions()[0]['value']);
+    }
+
+    public function testUpdateBatchMarksDeclaredReferencesInValuesAndConditions(): void
+    {
+        $query = (new DocumentQuery())->where('sample', FilterOperator::equal, '664f3a2c9b1e8a0012345678');
+
+        $this->adapterMock->expects($this->once())
+                ->method('updateMany')
+                ->with(
+                        'typed_document',
+                        $this->callback(fn(DocumentQuery $compiledQuery): bool => $compiledQuery->getConditions()[0]['value'] == new DocumentReference('664f3a2c9b1e8a0012345678')),
+                        ['sample' => new DocumentReference('664f3a2c9b1e8a0012345679'), 'title' => 'Updated'],
+                        []
+                )
+                ->willReturn(1);
+
+        $this->mapper->updateBatch(TypedDocument::class, $query, ['sample' => '664f3a2c9b1e8a0012345679', 'title' => 'Updated']);
+    }
+
+    public function testUpdateArrayMarksDeclaredReferences(): void
+    {
+        $document = new TypedDocument();
+        $document->hydrate(['_id' => 'typed-id', 'samples' => ['664f3a2c9b1e8a0012345678']]);
+
+        $this->adapterMock->expects($this->once())
+                ->method('updateArray')
+                ->with('typed_document', 'typed-id', ArrayOperation::addToSet, 'samples', new DocumentReference('664f3a2c9b1e8a0012345678'));
+
+        $this->mapper->updateArray($document, ArrayOperation::addToSet, 'samples', $this->createPersistedDocument('664f3a2c9b1e8a0012345678'));
+
+        $this->assertSame(['664f3a2c9b1e8a0012345678'], $document->toArray()['samples']);
     }
 
     public function testSaveWritesChangesMadeOnlyInsideEmbeddedDocuments(): void

@@ -124,18 +124,27 @@ L'adapter salva i valori nei tipi nativi del database:
 | `bool`, `int`, `float`, `string`, `null` | tipo nativo | stesso tipo |
 | array | array o documento annidato | array |
 | entità (`BaseEntity`) | `id` dell'entità | `int` |
-| documento (`BaseDocument`) | `_id` del documento, come stringa | `string` |
+| documento (`BaseDocument`) | `ObjectId` del documento | `string` |
 | enum | `value` del case | valore grezzo (`int` o `string`) |
 | `SismaTime` | stringa `H:i:s` | `string` |
 | `SismaJson` | documento annidato | array |
 
 MongoDB conosce solo i propri tipi: enum, riferimenti, orari e JSON tornano come valore grezzo, a meno che il documento non dichiari il tipo del campo (vedi sotto).
 
+Un riferimento a un documento viene salvato come `ObjectId`, il tipo con cui MongoDB identifica i documenti, così le `$lookup` di `aggregate()` e gli strumenti esterni come Compass lo riconoscono senza conversioni. Nel codice l'identificativo resta una stringa. Il framework sa che un valore è un riferimento in due casi: quando assegni o filtri un oggetto `BaseDocument`, oppure quando il campo è dichiarato in `getFieldTypes()` come riferimento a un documento, e allora basta anche l'identificativo come stringa. Una stringa assegnata a un campo non dichiarato resta una stringa, perché da sola non si distingue da un testo qualsiasi. Gli identificativi che non hanno il formato di un ObjectId, ad esempio quelli di collezioni importate, vengono salvati come stringhe.
+
 Le stesse conversioni si applicano ai valori dei filtri, per cui puoi filtrare passando direttamente date, enum, entità e documenti:
 
 ```php
 $model->findByStatus(ArticleStatus::published);
 $model->findByAuthor($authorDocument);
+```
+
+Sui campi dichiarati come riferimento a un documento il filtro accetta anche l'identificativo come stringa, sia nei campi del documento sia in quelli dei sotto-documenti incorporati:
+
+```php
+$query = (new DocumentQuery())->where('author', FilterOperator::equal, '664f3a2c1b2e4f0012ab3d45');
+$query = (new DocumentQuery())->where('comments.author', FilterOperator::equal, $authorId);
 ```
 
 ### Dichiarare i tipi dei campi
@@ -336,6 +345,19 @@ $model->save($article); // esegue un UPDATE perché _id è già presente
 ```php
 $model->deleteDocumentById('664f3a2c1b2e4f0012ab3d45');
 ```
+
+#### Integrità referenziale
+
+Un documento a cui puntano altri documenti o entità non può essere eliminato: `DocumentMapper::delete()` lancia `ReferencedDocumentDeletionException`, come `DataMapper::delete()` dell'ORM lancia `ReferencedEntityDeletionException` per un'entità ancora referenziata. Il controllo è svolto da `ReferencedDocumentDeletionPermission` e considera:
+
+- i documenti che dichiarano in `getFieldTypes()` un riferimento al documento, anche in una lista o in un sotto-documento incorporato (`comments.author`);
+- le entità dell'ORM con una proprietà tipizzata con la classe del documento.
+
+Allo stesso modo un'entità dell'ORM che estende `ReferencedEntity` non può essere eliminata se un documento la dichiara come riferimento.
+
+La mappa dei riferimenti viene costruita leggendo i documenti (cartella `DOCUMENT_PATH`) e le entità (cartella `ENTITY_PATH`) di ogni modulo, e viene salvata nel file indicato da `DOCUMENT_REFERENCE_CACHE_PATH`. Il file viene rigenerato in automatico quando il controllo riguarda una classe che non contiene; se modifichi i riferimenti di una classe già presente, eliminalo, come il file `ENTITY_REFERENCE_CACHE_PATH` dell'ORM.
+
+Il controllo riguarda solo i riferimenti dichiarati e le cancellazioni di un singolo documento: le cancellazioni multiple (`deleteBy…`, `DocumentMapper::deleteBatch()`) non vengono controllate, come nell'ORM. Tra due database diversi non esiste un vincolo nel database né una transazione comune: è un controllo eseguito prima della cancellazione, che non vede le scritture fatte nel frattempo da altre richieste o fuori dal framework.
 
 ### Operazioni su più documenti
 
@@ -682,4 +704,4 @@ Odm/
 | Change tracking | Via `__set` su proprietà dichiarate | Via `__set` su array interno, esteso ai sotto-documenti con `isModified()` |
 | Form | `Orm\BaseClasses\BaseForm` | `Odm\BaseClasses\BaseForm` (vedi [Form dei documenti](#form-dei-documenti)) |
 | Proprietà cifrate | `addEncryptedProperty()` | Non disponibili |
-| Cancellazione dei riferiti | Protetta da `ReferencedEntityDeletionVoter` | Libera: un riferimento a un documento eliminato resta un identificativo, e la lettura lazy lancia `InvalidArgumentException` |
+| Cancellazione dei riferiti | Protetta da `ReferencedEntityDeletionPermission` per le entità che estendono `ReferencedEntity`, anche verso i documenti che le referenziano | Protetta da `ReferencedDocumentDeletionPermission` per tutti i documenti, verso documenti ed entità (vedi [Integrità referenziale](#integrità-referenziale)) |

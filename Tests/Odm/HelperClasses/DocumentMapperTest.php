@@ -32,9 +32,12 @@ use SismaFramework\Core\HelperClasses\Config;
 use SismaFramework\Odm\BaseClasses\BaseAdapter;
 use SismaFramework\Odm\Enumerations\Indexing;
 use SismaFramework\Odm\Exceptions\DocumentMapperException;
+use SismaFramework\Odm\Exceptions\ReferencedDocumentDeletionException;
 use SismaFramework\Odm\HelperClasses\Cache;
 use SismaFramework\Odm\HelperClasses\DocumentMapper;
 use SismaFramework\Odm\HelperClasses\DocumentQuery;
+use SismaFramework\Odm\HelperClasses\DocumentReference;
+use SismaFramework\Odm\HelperClasses\ReferenceMap;
 use SismaFramework\Odm\ResultSets\ResultSetMongodb;
 use SismaFramework\Orm\CustomTypes\SismaCollection;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
@@ -53,6 +56,8 @@ class DocumentMapperTest extends TestCase
     public function setUp(): void
     {
         Cache::clearDocumentCache();
+        ReferenceMap::clearReferenceMap();
+        Config::setInstance($this->createReferenceMapConfigStub([]));
         $this->adapterMock = $this->createMock(BaseAdapter::class);
         $configStub = $this->createStub(Config::class);
         $configStub->method('__get')->willReturnMap([['odmCache', false]]);
@@ -199,6 +204,66 @@ class DocumentMapperTest extends TestCase
         $this->mapper->delete($document);
 
         $this->assertNull($document->_id);
+    }
+
+    #[\Override]
+    public function tearDown(): void
+    {
+        ReferenceMap::clearReferenceMap();
+        $defaultAdapter = new \ReflectionProperty(BaseAdapter::class, 'adapter');
+        $defaultAdapter->setValue(null, null);
+    }
+
+    private function createReferenceMapConfigStub(array $moduleFolders): Config
+    {
+        $referenceCacheDirectory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . uniqid('cache_', true) . DIRECTORY_SEPARATOR;
+        $settings = [
+            'documentNamespace' => 'TestsApplication\\Documents\\',
+            'documentPath' => 'TestsApplication' . DIRECTORY_SEPARATOR . 'Documents' . DIRECTORY_SEPARATOR,
+            'documentReferenceCachePath' => $referenceCacheDirectory . 'documentReferenceCache.json',
+            'entityNamespace' => 'TestsApplication\\Entities\\',
+            'entityPath' => 'TestsApplication' . DIRECTORY_SEPARATOR . 'Entities' . DIRECTORY_SEPARATOR,
+            'moduleFolders' => $moduleFolders,
+            'odmCache' => false,
+            'referenceCacheDirectory' => $referenceCacheDirectory,
+            'rootPath' => dirname(__DIR__, 4) . DIRECTORY_SEPARATOR,
+        ];
+        $configStub = $this->createStub(Config::class);
+        $configStub->method('__get')->willReturnCallback(fn(string $name): mixed => $settings[$name] ?? null);
+        return $configStub;
+    }
+
+    public function testDeleteOfReferencedDocumentThrowsException(): void
+    {
+        Config::setInstance($this->createReferenceMapConfigStub(['SismaFramework']));
+        BaseAdapter::setDefault($this->adapterMock);
+        $document = new SampleDocument();
+        $document->hydrate(['_id' => '664f3a2c9b1e8a0012345678', 'title' => 'Referenced']);
+        $this->adapterMock->method('count')->willReturn(1);
+        $this->adapterMock->expects($this->never())->method('delete');
+
+        $this->expectException(ReferencedDocumentDeletionException::class);
+        $this->mapper->delete($document);
+    }
+
+    public function testDeleteOfUnreferencedDocumentChecksEveryReferencingField(): void
+    {
+        Config::setInstance($this->createReferenceMapConfigStub(['SismaFramework']));
+        BaseAdapter::setDefault($this->adapterMock);
+        $document = new SampleDocument();
+        $document->hydrate(['_id' => '664f3a2c9b1e8a0012345678', 'title' => 'Free']);
+        $countedFields = [];
+        $this->adapterMock->method('count')->willReturnCallback(function (string $collection, DocumentQuery $query) use (&$countedFields): int {
+            $condition = $query->getConditions()[0];
+            $countedFields[] = $collection . '.' . $condition['field'];
+            $this->assertEquals(new DocumentReference('664f3a2c9b1e8a0012345678'), $condition['value']);
+            return 0;
+        });
+        $this->adapterMock->expects($this->once())->method('delete');
+
+        $this->mapper->delete($document);
+
+        $this->assertEqualsCanonicalizing(['typed_document.sample', 'typed_document.samples', 'typed_document.comments.author'], $countedFields);
     }
 
     public function testDeleteDocumentWithoutIdThrowsException(): void

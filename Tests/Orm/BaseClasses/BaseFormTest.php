@@ -101,7 +101,7 @@ class BaseFormTest extends TestCase
                     ['primaryKeyPassAccepted', false],
                     ['rootPath', dirname(__DIR__, 4) . DIRECTORY_SEPARATOR],
                     ['referenceCacheDirectory', $referenceCacheDirectory],
-                    ['referenceCachePath', $referenceCacheDirectory . 'referenceCache.json'],
+                    ['entityReferenceCachePath', $referenceCacheDirectory . 'entityReferenceCache.json'],
                     ['sonCollectionPropertyName', 'sonCollection'],
         ]);
         Config::setInstance($this->configStub);

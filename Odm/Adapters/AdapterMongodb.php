@@ -42,6 +42,7 @@ use SismaFramework\Odm\Enumerations\FilterOperator;
 use SismaFramework\Odm\Enumerations\LogicalOperator;
 use SismaFramework\Odm\Exceptions\AdapterException;
 use SismaFramework\Odm\HelperClasses\DocumentQuery;
+use SismaFramework\Odm\HelperClasses\DocumentReference;
 use SismaFramework\Odm\HelperClasses\Index;
 use SismaFramework\Odm\ResultSets\ResultSetMongodb;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
@@ -53,6 +54,7 @@ class AdapterMongodb extends BaseAdapter
 {
     private const string PRIMARY_INDEX_NAME = '_id_';
     private const array TYPE_MAP = ['root' => 'array', 'document' => 'array', 'array' => 'array'];
+    private const string OBJECT_ID_PATTERN = '/^[0-9a-f]{24}$/i';
 
     private ?Client $client = null;
     private ?Session $session = null;
@@ -319,8 +321,8 @@ class AdapterMongodb extends BaseAdapter
 
     private function assertAllowedFilterValue(mixed $value): void
     {
-        if ($value !== null && !is_scalar($value) && !($value instanceof ObjectId) && !($value instanceof \DateTimeInterface)) {
-            throw new AdapterException('Invalid filter value: only scalars, null, dates and ObjectId are allowed');
+        if ($value !== null && !is_scalar($value) && !($value instanceof ObjectId) && !($value instanceof \DateTimeInterface) && !($value instanceof DocumentReference)) {
+            throw new AdapterException('Invalid filter value: only scalars, null, dates, ObjectId and document references are allowed');
         }
     }
 
@@ -340,11 +342,17 @@ class AdapterMongodb extends BaseAdapter
         if ($value instanceof ObjectId) {
             return $value;
         }
+        $id = $value instanceof DocumentReference ? $value->id : (string) $value;
         try {
-            return new ObjectId((string) $value);
+            return new ObjectId($id);
         } catch (\Exception $e) {
-            throw new AdapterException('Invalid ObjectId: ' . $value, (int) $e->getCode(), $e);
+            throw new AdapterException('Invalid ObjectId: ' . $id, (int) $e->getCode(), $e);
         }
+    }
+
+    private function toReferenceValue(DocumentReference $reference): ObjectId|string
+    {
+        return preg_match(self::OBJECT_ID_PATTERN, $reference->id) === 1 ? new ObjectId($reference->id) : $reference->id;
     }
 
     private function compileSortOptions(DocumentQuery $query): array
@@ -645,6 +653,8 @@ class AdapterMongodb extends BaseAdapter
             return array_map(fn(mixed $item): mixed => $this->toBsonValue($item), $value);
         } elseif ($value instanceof \DateTimeInterface) {
             return new UTCDateTime($value);
+        } elseif ($value instanceof DocumentReference) {
+            return $this->toReferenceValue($value);
         } else {
             return $value;
         }

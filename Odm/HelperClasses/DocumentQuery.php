@@ -120,6 +120,22 @@ class DocumentQuery
         return $this->conditions;
     }
 
+    public function withMappedConditions(callable $conditionMapper): static
+    {
+        $mappedQuery = clone $this;
+        $mappedQuery->conditions = self::mapConditionNodes($this->conditions, $conditionMapper);
+        return $mappedQuery;
+    }
+
+    private static function mapConditionNodes(array $nodes, callable $conditionMapper): array
+    {
+        return array_map(fn(array $node): array => match ($node['type']) {
+            'condition' => $conditionMapper($node),
+            'group' => ['type' => 'group', 'conditions' => self::mapConditionNodes($node['conditions'], $conditionMapper)],
+            default => $node,
+        }, $nodes);
+    }
+
     public function getSearch(): ?string
     {
         return $this->searchText;

@@ -76,7 +76,7 @@ class Config
     /* Object Relational Mapper Constant */
     protected readonly bool $ormCache;
     protected readonly string $referenceCacheDirectory;
-    protected readonly string $referenceCachePath;
+    protected readonly string $entityReferenceCachePath;
 
     /* Orm Adapter Constant */
     protected readonly AdapterType $defaultOrmAdapterType;
@@ -191,6 +191,7 @@ class Config
 
     /* Object Document Mapper Constant */
     protected readonly bool $odmCache;
+    protected readonly string $documentReferenceCachePath;
     protected readonly OdmAdapterType $defaultOdmAdapterType;
     protected readonly string $odmDatabaseHost;
     protected readonly string $odmDatabaseName;

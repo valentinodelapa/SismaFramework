@@ -64,7 +64,7 @@ class CacheTest extends TestCase
                     ['moduleFolders', ['SismaFramework']],
                     ['ormCache', true],
                     ['referenceCacheDirectory', $referenceCacheDirectory],
-                    ['referenceCachePath', $referenceCacheDirectory . 'referenceCache.json'],
+                    ['entityReferenceCachePath', $referenceCacheDirectory . 'entityReferenceCache.json'],
                     ['rootPath', dirname(__DIR__, 4) . DIRECTORY_SEPARATOR],
         ]);
         Config::setInstance($this->configStub);
@@ -129,26 +129,26 @@ class CacheTest extends TestCase
 
     public function testGenerateReferencedCacheFile()
     {
-        $this->assertFalse(file_exists($this->configStub->referenceCachePath));
+        $this->assertFalse(file_exists($this->configStub->entityReferenceCachePath));
         $cacheInformationsOne = Cache::getForeignKeyData(ReferencedSample::class);
         $this->assertIsArray($cacheInformationsOne);
         $this->assertArrayHasKey('baseSample', $cacheInformationsOne);
-        $this->assertTrue(file_exists($this->configStub->referenceCachePath));
+        $this->assertTrue(file_exists($this->configStub->entityReferenceCachePath));
         Cache::clearForeighKeyDataCache();
         $cacheInformationsTwo = Cache::getForeignKeyData(ReferencedSample::class);
         $this->assertIsArray($cacheInformationsTwo);
         $this->assertArrayHasKey('baseSample', $cacheInformationsTwo);
-        $this->assertTrue(file_exists($this->configStub->referenceCachePath));
-        unlink($this->configStub->referenceCachePath);
+        $this->assertTrue(file_exists($this->configStub->entityReferenceCachePath));
+        unlink($this->configStub->entityReferenceCachePath);
         unlink($this->configStub->referenceCacheDirectory . '.lock');
         rmdir($this->configStub->referenceCacheDirectory);
         Cache::clearForeighKeyDataCache();
         $this->assertFalse(is_dir($this->configStub->referenceCacheDirectory));
-        $this->assertFalse(file_exists($this->configStub->referenceCachePath));
+        $this->assertFalse(file_exists($this->configStub->entityReferenceCachePath));
         $cacheInformationsThree = Cache::getForeignKeyData(ReferencedSample::class);
         $this->assertIsArray($cacheInformationsThree);
         $this->assertArrayHasKey('baseSample', $cacheInformationsThree);
-        $this->assertTrue(file_exists($this->configStub->referenceCachePath));
+        $this->assertTrue(file_exists($this->configStub->entityReferenceCachePath));
         Cache::clearForeighKeyDataCache();
     }
 }
