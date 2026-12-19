@@ -75,6 +75,8 @@ use SismaFramework\Orm\ExtendedClasses\ReferencedEntity;
 use SismaFramework\Orm\HelperClasses\Cache;
 use SismaFramework\Orm\HelperClasses\Query;
 use SismaFramework\Orm\HelperClasses\DataMapper;
+use SismaFramework\Orm\Permissions\ReferencedEntityDeletionPermission;
+use SismaFramework\Security\Enumerations\AccessControlEntry;
 
 /**
  * @author Valentino de Lapa
@@ -439,6 +441,7 @@ abstract class BaseModel
 
     public function deleteEntityById(int $id): bool
     {
+        $this->checkReferencedEntityDeletion($id);
         $query = $this->initQuery();
         $query->setWhere();
         $query->appendCondition('id', ComparisonOperator::equal, Placeholder::placeholder);
@@ -448,6 +451,16 @@ abstract class BaseModel
                         ], [
                     DataType::typeInteger,
         ]);
+    }
+
+    private function checkReferencedEntityDeletion(int $id): void
+    {
+        if (is_subclass_of($this->entityName, ReferencedEntity::class)) {
+            $entity = $this->getEntityById($id);
+            if ($entity !== null) {
+                ReferencedEntityDeletionPermission::isAllowed($entity, AccessControlEntry::allow);
+            }
+        }
     }
 
     public function findSingleColumn(string $propertyName, string $columnName, bool $isForeignKey): ?BaseEntity

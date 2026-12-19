@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file.
 
+## [11.9.21] - 2026-12-19 - Integrità Referenziale in `deleteEntityById()`
+
+Patch che applica a `deleteEntityById()` il controllo sull'integrità referenziale già svolto da `DataMapper::delete()`.
+
+### 🐛 Bug Fix
+
+#### `Orm/BaseClasses/BaseModel::deleteEntityById()` — eliminazione di entità ancora referenziate
+
+`deleteEntityById()` eliminava l'entità con `DataMapper::deleteBatch()`, che non esegue il controllo di `ReferencedEntityDeletionPermission`: un'entità che estende `ReferencedEntity` veniva eliminata anche se altre entità la referenziavano ancora, mentre `DataMapper::delete()` lo impediva. Ora, se l'entità del modello estende `ReferencedEntity`, il metodo la carica e verifica che nessuna entità la referenzi; altrimenti lancia `ReferencedEntityDeletionException` e non la elimina. Per le entità che non estendono `ReferencedEntity` il comportamento e le query restano invariati; se l'id non esiste il metodo esegue la cancellazione come prima.
+
+**File modificati**:
+- **`Orm/BaseClasses/BaseModel.php`**: `deleteEntityById()` chiama il nuovo metodo privato `checkReferencedEntityDeletion()`
+- **`Tests/Orm/BaseClasses/BaseModelTest.php`**: aggiunti `testDeleteEntityByIdOfReferencedEntityStillReferencedThrowsException()`, `testDeleteEntityByIdOfUnreferencedReferencedEntity()` e `testDeleteEntityByIdOfMissingReferencedEntity()`
+- **`docs/orm.md`**, **`docs/orm-additional-features.md`**: documentati il controllo su `deleteEntityById()` e l'assenza del controllo nelle eliminazioni massive
+- **`docs-phpdoc/`**: rigenerate le pagine di `BaseModel`, `DependentModel` e `SelfReferencedModel` (numeri di riga) e l'indice di ricerca; la rigenerazione ha aggiornato anche le pagine rimaste indietro rispetto a release precedenti (`UpgradeManager`, `Session`, `RouterService`, `ReferencedSelectableEnumeration`, `BaseResultSet`, `ReferencedEntity`, `SelfReferencedEntity`, `DataMapper`, `Query`, `ResultSetMysql`)
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change nell'API**: firma e valore restituito di `deleteEntityById()` sono invariati.
+- **Comportamento**: per le entità che estendono `ReferencedEntity`, `deleteEntityById()` esegue una query in più per caricare l'entità e le query di conteggio delle collezioni, e lancia `ReferencedEntityDeletionException` dove prima eliminava un'entità ancora referenziata.
+
+---
+
 ## [11.9.20] - 2026-11-25 - Filtri dei Form e Altre Incongruenze nella Documentazione
 
 Patch della documentazione che corregge gli esempi dei filtri dei form, scritti con case di `FilterType` inesistenti, e le altre incongruenze tra documentazione e codice emerse da una revisione completa della documentazione.

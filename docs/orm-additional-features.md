@@ -20,7 +20,7 @@ Questo file contiene una mappa di tutte le relazioni tra le entità del tuo prog
 
 Questa cache è fondamentale per:
 -   **Risolvere le relazioni inverse:** Permette all'ORM di sapere che `postCollection` su un'entità `User` deve cercare tutte le entità `Post` la cui proprietà `author` è l'utente corrente.
--   **Proteggere l'integrità referenziale:** Viene usata dal componente di Sicurezza (in particolare dalla classe `ReferencedEntityDeletionPermission`) per impedire l'eliminazione di un'entità se è ancora referenziata da altre.
+-   **Proteggere l'integrità referenziale:** Viene usata dal componente di Sicurezza (in particolare dalla classe `ReferencedEntityDeletionPermission`) per impedire l'eliminazione di un'entità se è ancora referenziata da altre. Il controllo riguarda le entità che estendono `ReferencedEntity` eliminate con `DataMapper::delete()` o con `deleteEntityById()`; le eliminazioni massive (`deleteBatch()`, `deleteEntityCollectionByProperties()` e i metodi magici `deleteBy...()`) non lo eseguono.
 
 Il percorso di questo file è definito nel file `Config/config.php` tramite le costanti `REFERENCE_CACHE_DIRECTORY` e `REFERENCE_CACHE_PATH`. In un progetto installato con `sisma install`, si trova in:
 

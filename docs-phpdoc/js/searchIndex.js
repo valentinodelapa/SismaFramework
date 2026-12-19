@@ -3876,6 +3876,21 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Core-Services-RouterService.html#method_reloadWithParsedQueryString"
         },                {
+            "fqsen": "\\SismaFramework\\Core\\Services\\RouterService\u003A\u003AappendQueryArguments\u0028\u0029",
+            "name": "appendQueryArguments",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-Services-RouterService.html#method_appendQueryArguments"
+        },                {
+            "fqsen": "\\SismaFramework\\Core\\Services\\RouterService\u003A\u003AisScalarList\u0028\u0029",
+            "name": "isScalarList",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-Services-RouterService.html#method_isScalarList"
+        },                {
+            "fqsen": "\\SismaFramework\\Core\\Services\\RouterService\u003A\u003AappendQueryArgument\u0028\u0029",
+            "name": "appendQueryArgument",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-Services-RouterService.html#method_appendQueryArgument"
+        },                {
             "fqsen": "\\SismaFramework\\Core\\Services\\RouterService\u003A\u003AgetParsedUrl\u0028\u0029",
             "name": "getParsedUrl",
             "summary": "",
@@ -4216,6 +4231,16 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-BaseClasses-BaseModel.html#method_appendNestedRelationJoin"
         },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseModel\u003A\u003AisRelationJoined\u0028\u0029",
+            "name": "isRelationJoined",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseModel.html#method_isRelationJoined"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseModel\u003A\u003AappendRelationSegmentJoin\u0028\u0029",
+            "name": "appendRelationSegmentJoin",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseModel.html#method_appendRelationSegmentJoin"
+        },                {
             "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseModel\u003A\u003AisCollectionRelation\u0028\u0029",
             "name": "isCollectionRelation",
             "summary": "",
@@ -4275,6 +4300,11 @@ Search.appendIndex(
             "name": "deleteEntityById",
             "summary": "",
             "url": "classes/SismaFramework-Orm-BaseClasses-BaseModel.html#method_deleteEntityById"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseModel\u003A\u003AcheckReferencedEntityDeletion\u0028\u0029",
+            "name": "checkReferencedEntityDeletion",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseModel.html#method_checkReferencedEntityDeletion"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseModel\u003A\u003AfindSingleColumn\u0028\u0029",
             "name": "findSingleColumn",
@@ -4435,6 +4465,21 @@ Search.appendIndex(
             "name": "convertToBaseEntity",
             "summary": "",
             "url": "classes/SismaFramework-Orm-BaseClasses-BaseResultSet.html#method_convertToBaseEntity"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseResultSet\u003A\u003AresolvePropertyName\u0028\u0029",
+            "name": "resolvePropertyName",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseResultSet.html#method_resolvePropertyName"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseResultSet\u003A\u003AisEntityProperty\u0028\u0029",
+            "name": "isEntityProperty",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseResultSet.html#method_isEntityProperty"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseResultSet\u003A\u003AdecryptValue\u0028\u0029",
+            "name": "decryptValue",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseResultSet.html#method_decryptValue"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseResultSet\u003A\u003ACOLUMN_SEPARATOR",
             "name": "COLUMN_SEPARATOR",
@@ -5481,6 +5526,11 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_parseSingleProperty"
         },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\DataMapper\u003A\u003AinitializationVectorIsRenewable\u0028\u0029",
+            "name": "initializationVectorIsRenewable",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_initializationVectorIsRenewable"
+        },                {
             "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\DataMapper\u003A\u003AparseForeignKeyIndexes\u0028\u0029",
             "name": "parseForeignKeyIndexes",
             "summary": "",
@@ -5766,6 +5816,16 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendCondition"
         },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003AqualifyColumnForCurrentCondition\u0028\u0029",
+            "name": "qualifyColumnForCurrentCondition",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#method_qualifyColumnForCurrentCondition"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003AqualifyColumn\u0028\u0029",
+            "name": "qualifyColumn",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#method_qualifyColumn"
+        },                {
             "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003AappendConditionOnEncryptedColumn\u0028\u0029",
             "name": "appendConditionOnEncryptedColumn",
             "summary": "",
@@ -5775,6 +5835,11 @@ Search.appendIndex(
             "name": "appendFulltextCondition",
             "summary": "",
             "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendFulltextCondition"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003AappendToCurrentCondition\u0028\u0029",
+            "name": "appendToCurrentCondition",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#method_appendToCurrentCondition"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003AappendSubqueryCondition\u0028\u0029",
             "name": "appendSubqueryCondition",
@@ -5826,10 +5891,15 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#method_getCommandToExecute"
         },                {
-            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003A\u0024tableName",
-            "name": "tableName",
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003A\u0024tableReference",
+            "name": "tableReference",
             "summary": "",
-            "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#property_tableName"
+            "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#property_tableReference"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003A\u0024tableReferenceName",
+            "name": "tableReferenceName",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#property_tableReferenceName"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Query\u003A\u003A\u0024table",
             "name": "table",
