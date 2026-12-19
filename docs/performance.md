@@ -133,7 +133,8 @@ class PostModel extends DependentModel
             ->appendAnd()
             ->appendCondition('createdAt', ComparisonOperator::less, Placeholder::placeholder);
 
-        return $this->dataMapper->deleteBatch($query, [PostStatus::draft, $cutoffDate], [DataType::typeEnumeration, DataType::typeDate]);
+        $query->close();
+        return $this->deleteEntityCollectionByQuery($query, [PostStatus::draft, $cutoffDate], [DataType::typeEnumeration, DataType::typeDate]);
     }
 }
 ```

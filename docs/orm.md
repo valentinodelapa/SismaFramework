@@ -185,7 +185,7 @@ Ogni modello eredita un set di metodi standard:
 - `getEntityById(int $id)`: Trova un'entità tramite il suo ID.
 - `getEntityCollection(?string $searchKey, ?array $order, ?int $offset, ?int $limit)`: Recupera una collezione di entità, con opzioni di filtro, ordinamento e paginazione.
 - `countEntityCollection(?string $searchKey)`: Conta le entità, opzionalmente filtrate.
-- `deleteEntityById(int $id)`: Elimina un'entità dal suo ID.
+- `deleteEntityById(int $id)`: Elimina un'entità dal suo ID. Se l'entità estende `ReferencedEntity` ed è ancora referenziata, lancia `ReferencedEntityDeletionException`, come `DataMapper::delete()` e gli altri metodi di cancellazione dei modelli (vedi [Integrità referenziale](orm-additional-features.md#generazione-cache-delle-relazioni)).
 
 **Esempio di utilizzo in un Controller:**
 
