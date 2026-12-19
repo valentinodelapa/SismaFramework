@@ -490,7 +490,7 @@ public function getCount(Query $query = new Query(), array $bindValues = [], arr
 // Inserisce o aggiorna un'entità, insieme alle entità collegate modificate
 public function save(BaseEntity $entity, Query $query = new Query()): bool
 
-// Elimina un'entità, o le righe di una query
+// Elimina un'entità, verificando l'integrità referenziale, o le righe di una query, senza verificarla
 public function delete(BaseEntity $entity, Query $query = new Query()): bool
 public function deleteBatch(Query $query = new Query(), array $bindValues = [], array $bindTypes = []): bool
 
@@ -514,6 +514,9 @@ public function getEntityCollection(?string $searchKey = null, ?array $order = n
 public function countEntityCollection(?string $searchKey = null): int
 public function getOtherEntityCollection(BaseEntity $excludedEntity): SismaCollection
 public function deleteEntityById(int $id): bool
+
+// Elimina le entità selezionate dalla query, verificando l'integrità referenziale (per i metodi dei modelli)
+protected function deleteEntityCollectionByQuery(Query $query, array $bindValues = [], array $bindTypes = []): bool
 
 // Eager loading con JOIN (vedi join-eager-loading.md)
 public function getEntityByIdWithRelations(int $id, array $relations, JoinType $joinType = JoinType::left): ?BaseEntity

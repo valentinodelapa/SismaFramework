@@ -37,9 +37,9 @@ use SismaFramework\Orm\BaseClasses\BaseEntity;
 class ReferencedEntityDeletionException extends BaseException implements ShouldBeLoggedException
 {
 
-    private BaseEntity $entity;
+    private ?BaseEntity $entity;
 
-    public function __construct(BaseEntity $entity, string $message = "", int $code = 0, ?\Throwable $previous = null)
+    public function __construct(?BaseEntity $entity, string $message = "", int $code = 0, ?\Throwable $previous = null)
     {
         $this->entity = $entity;
         parent::__construct($message, $code, $previous);
