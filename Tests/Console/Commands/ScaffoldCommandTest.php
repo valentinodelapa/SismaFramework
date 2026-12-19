@@ -109,12 +109,22 @@ class ScaffoldCommandTest extends TestCase
             ->with('MockEntity', 'TestModule')
             ->willReturn(true);
 
+        $this->scaffoldingManagerMock
+            ->expects($this->once())
+            ->method('getGeneratedFiles')
+            ->willReturn([
+                'TestModule' . DIRECTORY_SEPARATOR . 'Application' . DIRECTORY_SEPARATOR . 'Modelli' . DIRECTORY_SEPARATOR . 'MockEntityModel.php',
+                'TestModule' . DIRECTORY_SEPARATOR . 'Application' . DIRECTORY_SEPARATOR . 'Viste' . DIRECTORY_SEPARATOR . 'mockEntity' . DIRECTORY_SEPARATOR . 'index.php',
+            ]);
+
         ob_start();
         $result = $this->command->run();
         $output = ob_get_clean();
 
         $this->assertTrue($result);
         $this->assertStringContainsString('Scaffolding generated successfully', $output);
+        $this->assertStringContainsString('  - TestModule/Application/Modelli/MockEntityModel.php', $output);
+        $this->assertStringContainsString('  - TestModule/Application/Viste/mockEntity/index.php', $output);
         $this->assertStringNotContainsString('Usage:', $output);
         $this->assertStringNotContainsString('Use --help', $output);
     }

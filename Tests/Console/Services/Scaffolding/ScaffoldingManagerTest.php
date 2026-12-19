@@ -30,6 +30,7 @@ class ScaffoldingManagerTest extends TestCase
                     ['forms', 'Forms'],
                     ['documentForms', 'DocumentForms'],
                     ['models', 'Models'],
+                    ['views', 'Views'],
                     ['structuralTemplatesPath', dirname(__DIR__, 4) . DIRECTORY_SEPARATOR . 'Structural' . DIRECTORY_SEPARATOR . 'Templates' . DIRECTORY_SEPARATOR],
                     ['rootPath', $this->tempDir],
         ]);
@@ -306,6 +307,55 @@ PHP);
         $this->expectExceptionMessage("File already exists: " . $this->tempDir . "TestModule" . DIRECTORY_SEPARATOR . "Application" . DIRECTORY_SEPARATOR . "Models" . DIRECTORY_SEPARATOR . "OtherSimpleEntityModel.php. Use --force to overwrite.");
         $this->scaffoldingManager->setForce(false);
         $this->scaffoldingManager->generateScaffolding('OtherSimpleEntity', 'TestModule');
+    }
+
+    public function testGenerateScaffoldingUsesConfiguredDirectories(): void
+    {
+        $configStub = $this->createStub(Config::class);
+        $configStub->method('__get')
+                ->willReturnMap([
+                    ['application', 'Application'],
+                    ['controllers', 'Controllori'],
+                    ['defaultPrimaryKeyPropertyName', 'id'],
+                    ['entities', 'Entities'],
+                    ['forms', 'Moduli'],
+                    ['models', 'Modelli'],
+                    ['views', 'Viste'],
+                    ['rootPath', $this->tempDir],
+        ]);
+        $scaffoldingManager = new ScaffoldingManager($configStub);
+        $entityFile = $this->tempDir . '/TestModule/Application/Entities/ConfiguredEntity.php';
+        file_put_contents($entityFile, <<<'PHP'
+<?php
+namespace TestModule\Application\Entities;
+
+use SismaFramework\Orm\BaseClasses\BaseEntity;
+
+class ConfiguredEntity extends BaseEntity
+{
+        protected int $id;
+	protected string $name;
+	
+	protected function setEncryptedProperties(): void {}
+	protected function setPropertyDefaultValue(): void {}
+}
+PHP);
+        require_once $entityFile;
+        $this->assertTrue($scaffoldingManager->generateScaffolding('ConfiguredEntity', 'TestModule'));
+        $applicationPath = 'TestModule' . DIRECTORY_SEPARATOR . 'Application' . DIRECTORY_SEPARATOR;
+        $expectedFiles = [
+            $applicationPath . 'Modelli' . DIRECTORY_SEPARATOR . 'ConfiguredEntityModel.php',
+            $applicationPath . 'Moduli' . DIRECTORY_SEPARATOR . 'ConfiguredEntityForm.php',
+            $applicationPath . 'Controllori' . DIRECTORY_SEPARATOR . 'ConfiguredEntityController.php',
+            $applicationPath . 'Viste' . DIRECTORY_SEPARATOR . 'configuredEntity' . DIRECTORY_SEPARATOR . 'index.php',
+            $applicationPath . 'Viste' . DIRECTORY_SEPARATOR . 'configuredEntity' . DIRECTORY_SEPARATOR . 'create.php',
+            $applicationPath . 'Viste' . DIRECTORY_SEPARATOR . 'configuredEntity' . DIRECTORY_SEPARATOR . 'update.php',
+        ];
+        $this->assertEquals($expectedFiles, $scaffoldingManager->getGeneratedFiles());
+        foreach ($expectedFiles as $expectedFile) {
+            $this->assertFileExists($this->tempDir . $expectedFile);
+        }
+        $this->assertFileDoesNotExist($this->tempDir . 'TestModule/Application/Models/ConfiguredEntityModel.php');
     }
 
     public function testFakeModule()

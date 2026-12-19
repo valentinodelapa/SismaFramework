@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-Modifiche presenti nel ramo della versione 13 e non ancora incluse in una release. Oltre a tutte le modifiche già rilasciate fino alla 12.22.2, comprende la rimozione del supporto alla chiave piatta per la localizzazione dei template in sottocartelle, deprecata in [12.4.0](#1240---2026-09-27---localizzazione-gerarchica-dei-template-e-label-common-facoltative-in-localizator), la rimozione del metodo `configure()` dei comandi console, deprecato in 12.5.0 a favore di `help()`, l'unificazione delle interfacce dei tipi custom introdotte con la 12.6.0, la rimozione del vettore d'inizializzazione condiviso delle proprietà cifrate, deprecato in 12.11.0 a favore del vettore per proprietà, la lettura di `DEVELOPMENT_ENVIRONMENT` da variabile d'ambiente con l'ambiente di produzione come default, la lettura di `HTTPS_IS_FORCED` da variabile d'ambiente, la rimozione dell'estensione `.jsm` dalle risorse statiche, deprecata in 12.15.0, la rimozione del caricamento diretto di `Config/configFramework.php` da parte del comando `sisma`, deprecato in 12.16.0 a favore di `Config/bootstrap.php`, e la rimozione degli argomenti `Language` dei trait delle enumerazioni, deprecati in [12.17.0](#12170---2026-11-22---localizator-come-api-pubblica-trait-localizableenumeration-e-label-dei-template) a favore di `Localizator`.
+Modifiche presenti nel ramo della versione 13 e non ancora incluse in una release. Oltre a tutte le modifiche già rilasciate fino alla 12.22.3, comprende la rimozione del supporto alla chiave piatta per la localizzazione dei template in sottocartelle, deprecata in [12.4.0](#1240---2026-09-27---localizzazione-gerarchica-dei-template-e-label-common-facoltative-in-localizator), la rimozione del metodo `configure()` dei comandi console, deprecato in 12.5.0 a favore di `help()`, l'unificazione delle interfacce dei tipi custom introdotte con la 12.6.0, la rimozione del vettore d'inizializzazione condiviso delle proprietà cifrate, deprecato in 12.11.0 a favore del vettore per proprietà, la lettura di `DEVELOPMENT_ENVIRONMENT` da variabile d'ambiente con l'ambiente di produzione come default, la lettura di `HTTPS_IS_FORCED` da variabile d'ambiente, la rimozione dell'estensione `.jsm` dalle risorse statiche, deprecata in 12.15.0, la rimozione del caricamento diretto di `Config/configFramework.php` da parte del comando `sisma`, deprecato in 12.16.0 a favore di `Config/bootstrap.php`, e la rimozione degli argomenti `Language` dei trait delle enumerazioni, deprecati in [12.17.0](#12170---2026-11-22---localizator-come-api-pubblica-trait-localizableenumeration-e-label-dei-template) a favore di `Localizator`.
 
 ### 💥 Breaking Changes
 
@@ -415,6 +415,35 @@ Lo spostamento di `Filter` dal modulo `Core` al modulo `Orm` non aveva aggiornat
 - **Breaking change per la configurazione del database relazionale**: le costanti `DATABASE_*` e `DEFAULT_ADAPTER_TYPE` e le variabili d'ambiente `DATABASE_*` vengono ignorate senza errori, e l'ORM si connette con le credenziali vuote del default; vanno rinominate con il prefisso `ORM_`.
 - **ODM**: i progetti che non lo usano non devono dichiarare le nuove costanti `ODM_*`, e non richiedono `ext-mongodb` né `mongodb/mongodb`.
 - **Cancellazione delle entità referenziate**: `ReferencedEntityDeletionPermission` e i metodi di cancellazione dei modelli leggono anche i documenti dei moduli, e alla prima cancellazione di un'entità che estende `ReferencedEntity` creano il file `DOCUMENT_REFERENCE_CACHE_PATH` nella cartella della cache dei riferimenti. Nei progetti senza documenti nessuna entità risulta referenziata da un documento e il comportamento non cambia.
+
+---
+
+## [12.22.3] - 2026-12-19 - Percorsi dei File Generati dallo Scaffolding
+
+Patch che allinea i percorsi dei file generati da `sisma scaffold` alla configurazione e al controller generato.
+
+### 🐛 Bug Fix
+
+#### `Console/Services/Scaffolding/ScaffoldingManager` — file generati in cartelle diverse da quelle configurate
+
+Lo scaffolding creava le cartelle del modulo e ricavava i namespace dalle costanti `MODELS`, `FORMS`, `CONTROLLERS` e `VIEWS`, ma scriveva i file in `Models`, `Forms`, `Controllers` e `Views`, nomi scritti nel codice: con valori diversi da quelli predefiniti, modello, form, controller e viste finivano in cartelle che non corrispondevano al loro namespace e che il framework non legge. I file vengono ora scritti nelle cartelle indicate dalla configurazione.
+
+La cartella delle viste prendeva inoltre il nome dell'entità (`Views/Product/`), mentre il controller generato renderizza `product/index`, come le cartelle delle viste del framework: su un filesystem che distingue maiuscole e minuscole le viste generate non venivano trovate. La cartella usa ora il nome dell'entità in camelCase (`Views/product/`).
+
+Il comando elencava infine percorsi fissi (`<Modulo>/Application/Models/...`), senza le viste: ora elenca i file effettivamente generati, restituiti dal nuovo `ScaffoldingManager::getGeneratedFiles()`.
+
+**File modificati**:
+- **`Console/Services/Scaffolding/ScaffoldingManager.php`**: i file vengono scritti nelle cartelle `models`, `forms`, `controllers` e `views` della configurazione; la cartella delle viste usa `lcfirst()` del nome dell'entità; nuovo metodo `getGeneratedFiles()`
+- **`Console/Commands/ScaffoldCommand.php`**: elenca i file restituiti da `getGeneratedFiles()`
+- **`Tests/Console/Services/Scaffolding/ScaffoldingManagerTest.php`**: aggiunto `testGenerateScaffoldingUsesConfiguredDirectories()`, con nomi di cartella diversi da quelli predefiniti
+- **`Tests/Console/Commands/ScaffoldCommandTest.php`**: `testSuccessfulExecution()` verifica l'elenco dei file generati
+- **`docs/scaffolding.md`**: documentati il nome della cartella delle viste, l'uso delle costanti della configurazione e l'elenco dei file generati
+- **`docs-phpdoc/`**: rigenerata tramite `composer phpdoc` la pagina di `ScaffoldingManager`, con l'indice di ricerca
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change nell'API**: `getGeneratedFiles()` è un metodo pubblico nuovo.
+- **Comportamento**: con la configurazione predefinita modello, form e controller vengono generati negli stessi percorsi di prima; la cartella delle viste di una nuova entità è `Views/product/` invece di `Views/Product/`. Le viste già generate non vengono spostate.
 
 ---
 

@@ -105,9 +105,9 @@ OUTPUT;
 
         $this->output('Scaffolding generated successfully!');
         $this->output('Generated files:');
-        $this->output("  - {$module}/Application/Models/{$entityName}Model.php");
-        $this->output("  - {$module}/Application/Controllers/{$entityName}Controller.php");
-        $this->output("  - {$module}/Application/Forms/{$entityName}Form.php");
+        foreach ($this->scaffoldingManager->getGeneratedFiles() as $generatedFile) {
+            $this->output('  - ' . str_replace(DIRECTORY_SEPARATOR, '/', $generatedFile));
+        }
         return true;
     }
 

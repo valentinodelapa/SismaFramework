@@ -8,7 +8,7 @@ La libreria è dotata di un meccanismo di scaffolding che, data un'entità, ne g
 
 - `Form`: nell'implementazione base, verranno implementati i filtri standard per tutte le proprietà dell'entità. Il sistema analizza automaticamente il tipo di ogni proprietà e genera il filtro appropriato (vedi sezione "Generazione Automatica dei Filtri" sotto).
 
-- `Views`: nella cartella Views del modulo, verrà creata la cartella che si riferisce al controller ed, al suo interno, verranno creati (vuoti) i files relativi alle view `index`, `create` e `update`
+- `Views`: nella cartella delle viste del modulo verrà creata la cartella che si riferisce al controller, con il nome dell'entità in camelCase (`product` per `Product`), la stessa da cui il controller generato renderizza le viste; al suo interno verranno creati (vuoti) i files relativi alle view `index`, `create` e `update`
 
 Tale comando presuppone che l'entità di riferimento sia stata precedentemente creata manualmente dallo sviluppatore.
 
@@ -155,7 +155,7 @@ Per il corretto funzionamento dello scaffolding, è necessario che:
 1. La classe dell'entità esista già all'interno del modulo specificato, nel percorso `<NomeModulo>/Application/Entities/<NomeEntita>.php`.
 2. Esistano la cartella del modulo e la sua cartella `Application/`: in caso contrario il comando termina con un errore.
 
-Le cartelle `Controllers`, `Models`, `Forms`, `Entities` e `Views` di `<NomeModulo>/Application/`, se mancano, vengono create automaticamente.
+Le cartelle `Controllers`, `Models`, `Forms`, `Entities` e `Views` di `<NomeModulo>/Application/`, se mancano, vengono create automaticamente. I loro nomi sono quelli delle costanti `CONTROLLERS`, `MODELS`, `FORMS`, `ENTITIES` e `VIEWS` della configurazione, e i file vengono generati nelle stesse cartelle. Al termine il comando elenca i file generati.
 
 ### Esempio di utilizzo
 
