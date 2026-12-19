@@ -581,6 +581,11 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-Services-Scaffolding-ScaffoldingManager.html#method_generateScaffolding"
         },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Scaffolding\\ScaffoldingManager\u003A\u003AgetGeneratedFiles\u0028\u0029",
+            "name": "getGeneratedFiles",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Scaffolding-ScaffoldingManager.html#method_getGeneratedFiles"
+        },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Scaffolding\\ScaffoldingManager\u003A\u003AgetModulePath\u0028\u0029",
             "name": "getModulePath",
             "summary": "",
@@ -710,6 +715,11 @@ Search.appendIndex(
             "name": "customTemplatePath",
             "summary": "",
             "url": "classes/SismaFramework-Console-Services-Scaffolding-ScaffoldingManager.html#property_customTemplatePath"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Scaffolding\\ScaffoldingManager\u003A\u003A\u0024generatedFiles",
+            "name": "generatedFiles",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Scaffolding-ScaffoldingManager.html#property_generatedFiles"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\DTO\\TransformationResult",
             "name": "TransformationResult",

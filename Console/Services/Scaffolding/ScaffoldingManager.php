@@ -53,6 +53,7 @@ class ScaffoldingManager
     private \ReflectionClass $entityReflection;
     private ?string $customType = null;
     private ?string $customTemplatePath = null;
+    private array $generatedFiles = [];
 
     public function __construct(?Config $config = null)
     {
@@ -83,6 +84,7 @@ class ScaffoldingManager
     {
         $this->module = $module;
         $this->entityShortName = $entityShortName;
+        $this->generatedFiles = [];
         $modulePath = $this->getModulePath();
         $applicationPath = $this->getApplicationPath($modulePath);
         $this->checkRequiredDirectoriesExists($applicationPath);
@@ -93,6 +95,11 @@ class ScaffoldingManager
         $success &= $this->generateController($applicationPath);
         $success &= $this->generateViews($applicationPath);
         return $success;
+    }
+
+    public function getGeneratedFiles(): array
+    {
+        return $this->generatedFiles;
     }
 
     private function getModulePath(): string
@@ -158,7 +165,7 @@ class ScaffoldingManager
         $modelType = $this->customType ? ModelType::from($this->customType) : $this->determineModelType();
         $this->setPlaceholder('modelType', $modelType->value);
         $this->setPlaceholder('modelTypeNamespace', $modelType->getNamespace());
-        return $this->generate('Model', $applicationPath . DIRECTORY_SEPARATOR . 'Models' . DIRECTORY_SEPARATOR . $this->entityShortName . 'Model.php');
+        return $this->generate('Model', $applicationPath . DIRECTORY_SEPARATOR . $this->config->models . DIRECTORY_SEPARATOR . $this->entityShortName . 'Model.php');
     }
 
     private function determineModelType(): ModelType
@@ -197,6 +204,7 @@ class ScaffoldingManager
         if (!is_dir($outputDir)) {
             mkdir($outputDir, 0777, true);
         }
+        $this->generatedFiles[] = str_replace($this->config->rootPath, '', $outputPath);
         return file_put_contents($outputPath, $content) !== false;
     }
 
@@ -214,7 +222,7 @@ class ScaffoldingManager
         $properties = $this->analyzeEntityProperties($this->entityReflection);
         $filtersCode = $this->generateFiltersCode($properties);
         $this->setPlaceholder('filters', $filtersCode);
-        return $this->generate('Form', $applicationPath . DIRECTORY_SEPARATOR . 'Forms' . DIRECTORY_SEPARATOR . $this->entityShortName . 'Form.php');
+        return $this->generate('Form', $applicationPath . DIRECTORY_SEPARATOR . $this->config->forms . DIRECTORY_SEPARATOR . $this->entityShortName . 'Form.php');
     }
 
     private function analyzeEntityProperties(\ReflectionClass $entityReflection): array
@@ -251,12 +259,12 @@ class ScaffoldingManager
     {
         $controllerName = str_replace('Controller', '', $this->entityShortName . 'Controller');
         $this->setPlaceholder('controllerRoute', NotationManager::convertToKebabCase($controllerName));
-        return $this->generate('Controller', $applicationPath . DIRECTORY_SEPARATOR . 'Controllers' . DIRECTORY_SEPARATOR . $this->entityShortName . 'Controller.php');
+        return $this->generate('Controller', $applicationPath . DIRECTORY_SEPARATOR . $this->config->controllers . DIRECTORY_SEPARATOR . $this->entityShortName . 'Controller.php');
     }
 
     private function generateViews(string $applicationPath): bool
     {
-        $viewsPath = $applicationPath . DIRECTORY_SEPARATOR . 'Views' . DIRECTORY_SEPARATOR . $this->entityShortName . DIRECTORY_SEPARATOR;
+        $viewsPath = $applicationPath . DIRECTORY_SEPARATOR . $this->config->views . DIRECTORY_SEPARATOR . lcfirst($this->entityShortName) . DIRECTORY_SEPARATOR;
         if (!is_dir($viewsPath)) {
             if (!mkdir($viewsPath, 0777, true)) {
                 throw new \RuntimeException("Failed to create directory: {$viewsPath}");

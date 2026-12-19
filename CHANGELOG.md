@@ -2,6 +2,35 @@
 
 All notable changes to this project will be documented in this file.
 
+## [11.9.23] - 2026-12-19 - Percorsi dei File Generati dallo Scaffolding
+
+Patch che allinea i percorsi dei file generati da `sisma scaffold` alla configurazione e al controller generato.
+
+### 🐛 Bug Fix
+
+#### `Console/Services/Scaffolding/ScaffoldingManager` — file generati in cartelle diverse da quelle configurate
+
+Lo scaffolding creava le cartelle del modulo e ricavava i namespace dalle costanti `MODELS`, `FORMS`, `CONTROLLERS` e `VIEWS`, ma scriveva i file in `Models`, `Forms`, `Controllers` e `Views`, nomi scritti nel codice: con valori diversi da quelli predefiniti, modello, form, controller e viste finivano in cartelle che non corrispondevano al loro namespace e che il framework non legge. I file vengono ora scritti nelle cartelle indicate dalla configurazione.
+
+La cartella delle viste prendeva inoltre il nome dell'entità (`Views/Product/`), mentre il controller generato renderizza `product/index`, come le cartelle delle viste del framework: su un filesystem che distingue maiuscole e minuscole le viste generate non venivano trovate. La cartella usa ora il nome dell'entità in camelCase (`Views/product/`).
+
+Il comando elencava infine percorsi fissi (`<Modulo>/Application/Models/...`), senza le viste: ora elenca i file effettivamente generati, restituiti dal nuovo `ScaffoldingManager::getGeneratedFiles()`.
+
+**File modificati**:
+- **`Console/Services/Scaffolding/ScaffoldingManager.php`**: i file vengono scritti nelle cartelle `models`, `forms`, `controllers` e `views` della configurazione; la cartella delle viste usa `lcfirst()` del nome dell'entità; nuovo metodo `getGeneratedFiles()`
+- **`Console/Commands/ScaffoldCommand.php`**: elenca i file restituiti da `getGeneratedFiles()`
+- **`Tests/Console/Services/Scaffolding/ScaffoldingManagerTest.php`**: aggiunto `testGenerateScaffoldingUsesConfiguredDirectories()`, con nomi di cartella diversi da quelli predefiniti
+- **`Tests/Console/Commands/ScaffoldCommandTest.php`**: `testSuccessfulExecution()` verifica l'elenco dei file generati
+- **`docs/scaffolding.md`**: documentati il nome della cartella delle viste, l'uso delle costanti della configurazione e l'elenco dei file generati
+- **`docs-phpdoc/`**: rigenerata tramite `composer phpdoc` la pagina di `ScaffoldingManager`, con l'indice di ricerca
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change nell'API**: `getGeneratedFiles()` è un metodo pubblico nuovo.
+- **Comportamento**: con la configurazione predefinita modello, form e controller vengono generati negli stessi percorsi di prima; la cartella delle viste di una nuova entità è `Views/product/` invece di `Views/Product/`. Le viste già generate non vengono spostate.
+
+---
+
 ## [11.9.22] - 2026-12-19 - Integrità Referenziale nelle Cancellazioni dei Modelli
 
 Patch che estende il controllo sull'integrità referenziale a tutti i metodi di cancellazione dei modelli, con un controllo sull'intero insieme delle entità eliminate.
