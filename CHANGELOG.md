@@ -2,6 +2,47 @@
 
 All notable changes to this project will be documented in this file.
 
+## [11.9.22] - 2026-12-19 - Integrità Referenziale nelle Cancellazioni dei Modelli
+
+Patch che estende il controllo sull'integrità referenziale a tutti i metodi di cancellazione dei modelli, con un controllo sull'intero insieme delle entità eliminate.
+
+### 🐛 Bug Fix
+
+#### `Orm/BaseClasses/BaseModel`, `Orm/ExtendedClasses/DependentModel`, `Orm/ExtendedClasses/SelfReferencedModel` — cancellazione di entità ancora referenziate
+
+La 11.9.21 aveva aggiunto il controllo solo a `deleteEntityById()`. Gli altri metodi di cancellazione dei modelli, `deleteEntityCollectionByProperties()`, i metodi magici `deleteBy...()`, `deleteEntityCollectionByEntity()` di `DependentModel` e `deleteEntityCollectionByParent()`, `deleteEntityCollectionByParentAndEntity()` e `deleteByParentAnd...()` di `SelfReferencedModel`, eliminavano con `DataMapper::deleteBatch()` anche le entità che estendono `ReferencedEntity` ancora referenziate da altre entità.
+
+Ora tutti i metodi di cancellazione dei modelli passano dal nuovo metodo protetto `deleteEntityCollectionByQuery()`, che prima della `DELETE` verifica l'intero insieme delle entità eliminate: per ogni chiave esterna che punta all'entità, comprese quelle ereditate dalla classe padre, esegue un solo conteggio delle righe che referenziano una delle entità selezionate dalle stesse condizioni della cancellazione:
+
+```sql
+SELECT COUNT(*) FROM `base_sample`
+WHERE `base_sample`.`referenced_sample_id` IN (SELECT `id` FROM `referenced_sample` WHERE <condizioni della cancellazione>)
+```
+
+Se trova un riferimento lancia `ReferencedEntityDeletionException` e non elimina nulla. Il numero di query non dipende dal numero di entità eliminate, e le entità non vengono caricate. Quando la chiave esterna è nella stessa tabella, come tra padre e figli in `SelfReferencedModel`, le righe eliminate nella stessa operazione vengono escluse dal conteggio (`AND id NOT IN (...)`), così i riferimenti interni all'insieme non bloccano la cancellazione. `deleteEntityById()` usa lo stesso controllo al posto di quello introdotto dalla 11.9.21, che caricava l'entità e contava i riferimenti di ogni collezione con una query distinta.
+
+`DataMapper::deleteBatch()` resta un'operazione di basso livello: riceve una `Query` qualsiasi ed esegue la `DELETE` senza controlli. Nei metodi personalizzati dei modelli si usa `deleteEntityCollectionByQuery()`.
+
+**File modificati**:
+- **`Orm/HelperClasses/ReferencedEntitiesDeletionChecker.php`**: nuova classe `@internal` che esegue il controllo sull'insieme delle entità eliminate; le subquery vengono composte con `BaseAdapter::opSubquery()`, perché la 11 non accetta una `Query` come valore di `appendCondition()`, con lo stesso SQL della 12.22.2
+- **`Orm/BaseClasses/BaseModel.php`**: nuovo metodo protetto `deleteEntityCollectionByQuery()`, usato da `deleteEntityById()` e `deleteEntityCollectionByProperties()`; rimosso il metodo privato `checkReferencedEntityDeletion()` della 11.9.21
+- **`Orm/ExtendedClasses/DependentModel.php`**: `deleteEntityCollectionByEntity()` usa `deleteEntityCollectionByQuery()`
+- **`Orm/ExtendedClasses/SelfReferencedModel.php`**: `deleteEntityCollectionByParent()`, `deleteEntityCollectionByParentAndEntity()` e `deleteEntityCollectionByParentAndProperties()` usano `deleteEntityCollectionByQuery()`
+- **`Orm/Exceptions/ReferencedEntityDeletionException.php`**: il costruttore accetta `null` al posto dell'entità, per le cancellazioni che non caricano le entità
+- **`Tests/Orm/HelperClasses/ReferencedEntitiesDeletionCheckerTest.php`**: nuovo, verifica sull'SQL generato dall'adapter MySQL il conteggio per ogni chiave esterna, le chiavi ereditate, l'esclusione delle righe eliminate nelle chiavi verso la stessa tabella, l'interruzione al primo riferimento e la query di cancellazione non modificata
+- **`Tests/Orm/BaseClasses/BaseModelTest.php`**: i test di `deleteEntityById()` della 11.9.21 verificano il controllo sull'insieme, senza caricamento delle entità
+- **`Tests/Orm/ExtendedClasses/SelfReferencedModelTest.php`**: i test delle cancellazioni accettano le query di conteggio del controllo
+- **`docs/orm-additional-features.md`**, **`docs/orm.md`**, **`docs/advanced-orm.md`**, **`docs/performance.md`**, **`docs/api-reference.md`**: documentati il controllo sulle cancellazioni dei modelli e `deleteEntityCollectionByQuery()`; gli esempi di cancellazione in blocco usano `deleteEntityCollectionByQuery()`
+- **`docs-phpdoc/`**: rigenerate le pagine di `BaseModel`, `DependentModel`, `SelfReferencedModel` e `ReferencedEntityDeletionException`, l'indice dei file (con `ReferencedEntitiesDeletionChecker`, `@internal`) e l'indice di ricerca
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change nell'API**: firme e valori restituiti dei metodi di cancellazione sono invariati; `deleteEntityCollectionByQuery()` è un metodo protetto nuovo.
+- **Comportamento**: per le entità che estendono `ReferencedEntity`, i metodi di cancellazione dei modelli eseguono una query di conteggio per ogni chiave esterna che punta all'entità e lanciano `ReferencedEntityDeletionException` dove prima eliminavano entità ancora referenziate. Per le altre entità le query restano invariate.
+- **`ReferencedEntityDeletionException`**: lanciata da una cancellazione dei modelli, non contiene l'entità.
+
+---
+
 ## [11.9.21] - 2026-12-19 - Integrità Referenziale in `deleteEntityById()`
 
 Patch che applica a `deleteEntityById()` il controllo sull'integrità referenziale già svolto da `DataMapper::delete()`.

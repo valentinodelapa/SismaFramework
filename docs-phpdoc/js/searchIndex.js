@@ -4301,10 +4301,10 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-BaseClasses-BaseModel.html#method_deleteEntityById"
         },                {
-            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseModel\u003A\u003AcheckReferencedEntityDeletion\u0028\u0029",
-            "name": "checkReferencedEntityDeletion",
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseModel\u003A\u003AdeleteEntityCollectionByQuery\u0028\u0029",
+            "name": "deleteEntityCollectionByQuery",
             "summary": "",
-            "url": "classes/SismaFramework-Orm-BaseClasses-BaseModel.html#method_checkReferencedEntityDeletion"
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseModel.html#method_deleteEntityCollectionByQuery"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseModel\u003A\u003AfindSingleColumn\u0028\u0029",
             "name": "findSingleColumn",

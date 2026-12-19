@@ -791,7 +791,8 @@ class PostModel extends DependentModel
         $query->setWhere()
             ->appendCondition('id', ComparisonOperator::in, array_fill(0, count($postIds), Placeholder::placeholder));
 
-        return $this->dataMapper->deleteBatch($query, $postIds, array_fill(0, count($postIds), DataType::typeInteger));
+        $query->close();
+        return $this->deleteEntityCollectionByQuery($query, $postIds, array_fill(0, count($postIds), DataType::typeInteger));
     }
 
     public function incrementViewCounts(array $postIds): bool
@@ -803,7 +804,7 @@ class PostModel extends DependentModel
 }
 ```
 
-`deleteBatch()` esegue una sola `DELETE` invece di cancellare le entità una alla volta. Per gli aggiornamenti in blocco si esegue SQL diretto tramite l'adapter, sempre con i valori legati.
+`deleteEntityCollectionByQuery()` esegue una sola `DELETE` invece di cancellare le entità una alla volta; se l'entità estende `ReferencedEntity`, prima verifica con un conteggio per ogni chiave esterna che nessuna delle entità eliminate sia ancora referenziata, altrimenti lancia `ReferencedEntityDeletionException`. `DataMapper::deleteBatch()` esegue la stessa `DELETE` senza il controllo. Per gli aggiornamenti in blocco si esegue SQL diretto tramite l'adapter, sempre con i valori legati.
 
 Per creare più entità in modo atomico si usa una transazione (vedi [Gestione Transazioni](#gestione-transazioni)):
 

@@ -90,6 +90,20 @@ class SelfReferencedModelTest extends TestCase
         $this->processedEntitiesCollectionMock = $this->createStub(ProcessedEntitiesCollection::class);
     }
     
+    private function expectDeletionQuery(): void
+    {
+        $deletionQueryReturned = false;
+        $this->dataMapperMock->expects($this->atLeastOnce())
+                ->method('initQuery')
+                ->willReturnCallback(function () use (&$deletionQueryReturned) {
+                    if ($deletionQueryReturned) {
+                        return $this->createStub(Query::class);
+                    }
+                    $deletionQueryReturned = true;
+                    return $this->queryMock;
+                });
+    }
+
     private function initializeMock()
     {
         $this->dataMapperMock = $this->createMock(DataMapper::class);
@@ -510,9 +524,7 @@ class SelfReferencedModelTest extends TestCase
         $this->initializeMock();
         $parentEntity = $this->createStub(SelfReferencedSample::class);
 
-        $this->dataMapperMock->expects($this->once())
-            ->method('initQuery')
-            ->willReturn($this->queryMock);
+        $this->expectDeletionQuery();
 
         $this->queryMock->expects($this->once())
             ->method('setWhere');
@@ -520,7 +532,7 @@ class SelfReferencedModelTest extends TestCase
         $this->queryMock->expects($this->once())
             ->method('appendCondition');
 
-        $this->queryMock->expects($this->once())
+        $this->queryMock->expects($this->atLeastOnce())
             ->method('close');
 
         $this->dataMapperMock->expects($this->once())
@@ -537,9 +549,7 @@ class SelfReferencedModelTest extends TestCase
         $parentEntity = $this->createStub(SelfReferencedSample::class);
         $referencedEntities = ['parentSelfReferencedSample' => $this->createStub(SelfReferencedSample::class)];
 
-        $this->dataMapperMock->expects($this->once())
-            ->method('initQuery')
-            ->willReturn($this->queryMock);
+        $this->expectDeletionQuery();
 
         $this->queryMock->expects($this->once())
             ->method('setWhere');
@@ -550,7 +560,7 @@ class SelfReferencedModelTest extends TestCase
         $this->queryMock->expects($this->once())
             ->method('appendAnd');
 
-        $this->queryMock->expects($this->once())
+        $this->queryMock->expects($this->atLeastOnce())
             ->method('close');
 
         $this->dataMapperMock->expects($this->once())
@@ -684,9 +694,7 @@ class SelfReferencedModelTest extends TestCase
             'text' => 'delete this'
         ];
 
-        $this->dataMapperMock->expects($this->once())
-            ->method('initQuery')
-            ->willReturn($this->queryMock);
+        $this->expectDeletionQuery();
 
         $this->queryMock->expects($this->once())
             ->method('setWhere');
@@ -697,7 +705,7 @@ class SelfReferencedModelTest extends TestCase
         $this->queryMock->expects($this->exactly(2))
             ->method('appendAnd');
 
-        $this->queryMock->expects($this->once())
+        $this->queryMock->expects($this->atLeastOnce())
             ->method('close');
 
         $this->dataMapperMock->expects($this->once())
@@ -778,9 +786,7 @@ class SelfReferencedModelTest extends TestCase
         $this->initializeMock();
         $parentEntity = $this->createStub(SelfReferencedSample::class);
 
-        $this->dataMapperMock->expects($this->once())
-            ->method('initQuery')
-            ->willReturn($this->queryMock);
+        $this->expectDeletionQuery();
 
         $this->queryMock->expects($this->once())
             ->method('setWhere');
@@ -791,7 +797,7 @@ class SelfReferencedModelTest extends TestCase
         $this->queryMock->expects($this->once())
             ->method('appendAnd');
 
-        $this->queryMock->expects($this->once())
+        $this->queryMock->expects($this->atLeastOnce())
             ->method('close');
 
         $this->dataMapperMock->expects($this->once())
@@ -879,9 +885,7 @@ class SelfReferencedModelTest extends TestCase
         $this->initializeMock();
         $parentEntity = $this->createStub(SelfReferencedSample::class);
 
-        $this->dataMapperMock->expects($this->once())
-            ->method('initQuery')
-            ->willReturn($this->queryMock);
+        $this->expectDeletionQuery();
 
         $this->queryMock->expects($this->once())
             ->method('setWhere');
@@ -892,7 +896,7 @@ class SelfReferencedModelTest extends TestCase
         $this->queryMock->expects($this->exactly(2))
             ->method('appendAnd');
 
-        $this->queryMock->expects($this->once())
+        $this->queryMock->expects($this->atLeastOnce())
             ->method('close');
 
         $this->dataMapperMock->expects($this->once())

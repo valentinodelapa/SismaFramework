@@ -117,7 +117,7 @@ abstract class DependentModel extends BaseModel
             $this->appendSearchCondition($query, $searchKey, $bindValues, $bindTypes);
         }
         $query->close();
-        return $this->dataMapper->deleteBatch($query, $bindValues, $bindTypes);
+        return $this->deleteEntityCollectionByQuery($query, $bindValues, $bindTypes);
     }
 
     public function getOtherEntityCollectionByEntity(BaseEntity $excludedEntity, string $propertyName, ?BaseEntity $baseEntity = null): SismaCollection

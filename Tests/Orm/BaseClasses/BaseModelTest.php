@@ -43,7 +43,6 @@ use SismaFramework\Orm\CustomTypes\SismaCollection;
 use SismaFramework\Orm\Exceptions\ReferencedEntityDeletionException;
 use SismaFramework\TestsApplication\Models\NotDependentEntityModel;
 use SismaFramework\TestsApplication\Models\ReferencedSampleModel;
-use SismaFramework\TestsApplication\Entities\ReferencedSample;
 use SismaFramework\TestsApplication\Entities\NotDependentEntity;
 use SismaFramework\TestsApplication\Enumerations\SampleType;
 
@@ -366,8 +365,6 @@ class BaseModelTest extends TestCase
         $dataMapperMock = $this->createMock(DataMapper::class);
         $dataMapperMock->method('initQuery')
                 ->willReturn($this->createStub(Query::class));
-        $dataMapperMock->method('findFirst')
-                ->willReturn($this->buildReferencedSample($dataMapperMock));
         $dataMapperMock->method('getCount')
                 ->willReturn(1);
         $dataMapperMock->expects($this->never())
@@ -378,15 +375,15 @@ class BaseModelTest extends TestCase
         $model->deleteEntityById(1);
     }
 
-    public function testDeleteEntityByIdOfUnreferencedReferencedEntity()
+    public function testDeleteEntityByIdOfUnreferencedReferencedEntityCountsReferencesWithoutLoadingEntities()
     {
         $dataMapperMock = $this->createMock(DataMapper::class);
         $dataMapperMock->method('initQuery')
                 ->willReturn($this->createStub(Query::class));
-        $dataMapperMock->expects($this->once())
-                ->method('findFirst')
-                ->willReturn($this->buildReferencedSample($dataMapperMock));
-        $dataMapperMock->method('getCount')
+        $dataMapperMock->expects($this->never())
+                ->method('findFirst');
+        $dataMapperMock->expects($this->atLeastOnce())
+                ->method('getCount')
                 ->willReturn(0);
         $dataMapperMock->expects($this->once())
                 ->method('deleteBatch')
@@ -396,28 +393,19 @@ class BaseModelTest extends TestCase
         $this->assertTrue($model->deleteEntityById(1));
     }
 
-    public function testDeleteEntityByIdOfMissingReferencedEntity()
+    public function testDeleteEntityByIdOfNotReferencedEntityDoesNotCountReferences()
     {
         $dataMapperMock = $this->createMock(DataMapper::class);
         $dataMapperMock->method('initQuery')
                 ->willReturn($this->createStub(Query::class));
-        $dataMapperMock->method('findFirst')
-                ->willReturn(null);
         $dataMapperMock->expects($this->never())
                 ->method('getCount');
         $dataMapperMock->expects($this->once())
                 ->method('deleteBatch')
                 ->willReturn(true);
-        $model = new ReferencedSampleModel($dataMapperMock, $this->configStub);
+        $model = new NotDependentEntityModel($dataMapperMock, $this->configStub);
 
         $this->assertTrue($model->deleteEntityById(1));
-    }
-
-    private function buildReferencedSample(DataMapper $dataMapper): ReferencedSample
-    {
-        $referencedSample = new ReferencedSample($dataMapper);
-        $referencedSample->id = 1;
-        return $referencedSample;
     }
 
     public function testFindSingleColumn()

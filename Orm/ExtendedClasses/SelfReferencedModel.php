@@ -285,7 +285,7 @@ abstract class SelfReferencedModel extends DependentModel
             $this->appendSearchCondition($query, $searchKey, $bindValues, $bindTypes);
         }
         $query->close();
-        return $this->dataMapper->deleteBatch($query, $bindValues, $bindTypes);
+        return $this->deleteEntityCollectionByQuery($query, $bindValues, $bindTypes);
     }
 
     /**
@@ -310,7 +310,7 @@ abstract class SelfReferencedModel extends DependentModel
             $this->appendSearchCondition($query, $searchKey, $bindValues, $bindTypes);
         }
         $query->close();
-        return $this->dataMapper->deleteBatch($query, $bindValues, $bindTypes);
+        return $this->deleteEntityCollectionByQuery($query, $bindValues, $bindTypes);
     }
 
     private function deleteEntityCollectionByParentAndProperties(array $properties, ?BaseEntity $parentEntity = null, ?string $searchKey = null): bool
@@ -332,7 +332,7 @@ abstract class SelfReferencedModel extends DependentModel
             $this->appendSearchCondition($query, $searchKey, $bindValues, $bindTypes);
         }
         $query->close();
-        return $this->dataMapper->deleteBatch($query, $bindValues, $bindTypes);
+        return $this->deleteEntityCollectionByQuery($query, $bindValues, $bindTypes);
     }
 
     public function deleteEntityTree(BaseEntity $entityTree): void
