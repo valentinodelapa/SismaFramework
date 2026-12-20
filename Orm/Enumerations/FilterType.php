@@ -26,6 +26,7 @@
 
 namespace SismaFramework\Orm\Enumerations;
 
+use SismaFramework\Odm\BaseClasses\BaseDocument;
 use SismaFramework\Orm\HelperClasses\Filter;
 use SismaFramework\Orm\BaseClasses\BaseEntity;
 use SismaFramework\Orm\CustomTypes\SismaDate;
@@ -81,25 +82,24 @@ enum FilterType
 
     public static function fromPhpType(\ReflectionNamedType $reflectionNamedType): self
     {
-        if ($reflectionNamedType->isBuiltin()) {
-            return match ($reflectionNamedType->getName()) {
-                'int' => self::isInteger,
-                'float' => self::isFloat,
-                'string' => self::isString,
-                'bool' => self::isBoolean,
-            };
-        } elseif (is_subclass_of($reflectionNamedType->getName(), BaseEntity::class)) {
-            return self::isEntity;
-        } elseif (enum_exists($reflectionNamedType->getName())) {
-            return self::isEnumeration;
-        } elseif (is_a($reflectionNamedType->getName(), SismaDate::class, true)) {
-            return self::isDate;
-        } elseif (is_a($reflectionNamedType->getName(), SismaDateTime::class, true)) {
-            return self::isDatetime;
-        } elseif (is_a($reflectionNamedType->getName(), SismaTime::class, true)) {
-            return self::isTime;
-        } elseif (is_a($reflectionNamedType->getName(), SismaJson::class, true)) {
-            return self::isJson;
-        }
+        return self::fromTypeName($reflectionNamedType->getName());
+    }
+
+    public static function fromTypeName(string $typeName): self
+    {
+        return match (true) {
+            $typeName === 'int' => self::isInteger,
+            $typeName === 'float' => self::isFloat,
+            $typeName === 'string' => self::isString,
+            $typeName === 'bool' => self::isBoolean,
+            $typeName === 'array' => self::isArray,
+            is_subclass_of($typeName, BaseEntity::class) => self::isEntity,
+            is_subclass_of($typeName, BaseDocument::class) => self::isDocument,
+            enum_exists($typeName) => self::isEnumeration,
+            is_a($typeName, SismaDate::class, true) => self::isDate,
+            is_a($typeName, SismaDateTime::class, true) => self::isDatetime,
+            is_a($typeName, SismaTime::class, true) => self::isTime,
+            is_a($typeName, SismaJson::class, true) => self::isJson,
+        };
     }
 }

@@ -26,10 +26,13 @@
 
 namespace SismaFramework\Tests\Orm\Enumerations;
 
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use SismaFramework\Orm\Enumerations\FilterType;
 use SismaFramework\Orm\HelperClasses\Filter;
 use SismaFramework\Sample\Entities\SampleBaseEntity;
+use SismaFramework\TestsApplication\Documents\SampleDocument;
 use SismaFramework\TestsApplication\Enumerations\SampleType;
 use SismaFramework\Orm\CustomTypes\SismaDate;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
@@ -315,81 +318,44 @@ class FilterTypeTest extends TestCase
         FilterType::customFilter->applyFilter('value', ['regulatExpression'], $this->filterMock);
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testFromPhpType()
     {
-        $this->filterMock->expects($this->never())
-                ->method(FilterType::customFilter->name);
-        $reflectionNabedTypeMock = $this->createMock(\ReflectionNamedType::class);
-        $matcherOne = $this->exactly(10);
-        $reflectionNabedTypeMock->expects($matcherOne)
-                ->method('isBuiltin')
-                ->willReturnCallback(function ()use ($matcherOne) {
-                    switch ($matcherOne->numberOfInvocations()) {
-                        case 1:
-                        case 2:
-                        case 3:
-                        case 4:
-                            return true;
-                        case 5:
-                        case 6:
-                        case 7:
-                        case 8:
-                        case 9:
-                        case 10:
-                            return false;
-                    }
-                });
-        $matcherTwo = $this->exactly(25);
-        $reflectionNabedTypeMock->expects($matcherTwo)
-                ->method('getName')
-                ->willReturnCallback(function ()use ($matcherTwo) {
-                    switch ($matcherTwo->numberOfInvocations()) {
-                        case 1:
-                            return 'int';
-                        case 2:
-                            return 'float';
-                        case 3:
-                            return 'string';
-                        case 4:
-                            return 'bool';
-                        case 5:
-                            return SampleBaseEntity::class;
-                        case 6:
-                        case 7:
-                            return SampleType::class;
-                        case 8:
-                        case 9:
-                        case 10:
-                            return SismaDate::class;
-                        case 11:
-                        case 12:
-                        case 13:
-                        case 14:
-                            return SismaDateTime::class;
-                        case 15:
-                        case 16:
-                        case 17:
-                        case 18:
-                        case 19:
-                            return SismaTime::class;
-                        case 20:
-                        case 21:
-                        case 22:
-                        case 23:
-                        case 24:
-                        case 25:
-                            return SismaJson::class;
-                    }
-                });
-        $this->assertEquals(FilterType::isInteger, FilterType::fromPhpType($reflectionNabedTypeMock));
-        $this->assertEquals(FilterType::isFloat, FilterType::fromPhpType($reflectionNabedTypeMock));
-        $this->assertEquals(FilterType::isString, FilterType::fromPhpType($reflectionNabedTypeMock));
-        $this->assertEquals(FilterType::isBoolean, FilterType::fromPhpType($reflectionNabedTypeMock));
-        $this->assertEquals(FilterType::isEntity, FilterType::fromPhpType($reflectionNabedTypeMock));
-        $this->assertEquals(FilterType::isEnumeration, FilterType::fromPhpType($reflectionNabedTypeMock));
-        $this->assertEquals(FilterType::isDate, FilterType::fromPhpType($reflectionNabedTypeMock));
-        $this->assertEquals(FilterType::isDatetime, FilterType::fromPhpType($reflectionNabedTypeMock));
-        $this->assertEquals(FilterType::isTime, FilterType::fromPhpType($reflectionNabedTypeMock));
-        $this->assertEquals(FilterType::isJson, FilterType::fromPhpType($reflectionNabedTypeMock));
+        $reflectionNamedTypeStub = $this->createStub(\ReflectionNamedType::class);
+        $reflectionNamedTypeStub->method('getName')
+                ->willReturn(SampleBaseEntity::class);
+        $this->assertEquals(FilterType::isEntity, FilterType::fromPhpType($reflectionNamedTypeStub));
+    }
+
+    #[AllowMockObjectsWithoutExpectations]
+        #[DataProvider('typeNameProvider')]
+    public function testFromTypeName(string $typeName, FilterType $expectedFilterType)
+    {
+        $this->assertEquals($expectedFilterType, FilterType::fromTypeName($typeName));
+    }
+
+    public static function typeNameProvider(): array
+    {
+        return [
+            ['int', FilterType::isInteger],
+            ['float', FilterType::isFloat],
+            ['string', FilterType::isString],
+            ['bool', FilterType::isBoolean],
+            ['array', FilterType::isArray],
+            [SampleBaseEntity::class, FilterType::isEntity],
+            [SampleDocument::class, FilterType::isDocument],
+            [SampleType::class, FilterType::isEnumeration],
+            [SismaDate::class, FilterType::isDate],
+            [SismaDateTime::class, FilterType::isDatetime],
+            [SismaTime::class, FilterType::isTime],
+            [SismaJson::class, FilterType::isJson],
+        ];
+    }
+
+    #[AllowMockObjectsWithoutExpectations]
+    public function testFromTypeNameWithUnsupportedType()
+    {
+        $this->expectException(\UnhandledMatchError::class);
+        FilterType::fromTypeName(\stdClass::class);
     }
 }

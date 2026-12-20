@@ -172,9 +172,24 @@ class ScaffoldCommandTest extends TestCase
 
         $this->scaffoldingManagerMock
             ->expects($this->once())
+            ->method('setCustomTemplatePath')
+            ->with(null)
+            ->willReturnSelf();
+
+        $this->scaffoldingManagerMock
+            ->expects($this->once())
             ->method('generateDocumentScaffolding')
             ->with('ArticleDocument', 'TestModule')
             ->willReturn(true);
+
+        $this->scaffoldingManagerMock
+            ->expects($this->once())
+            ->method('getGeneratedFiles')
+            ->willReturn([
+                'TestModule' . DIRECTORY_SEPARATOR . 'Application' . DIRECTORY_SEPARATOR . 'DocumentModels' . DIRECTORY_SEPARATOR . 'ArticleDocumentModel.php',
+                'TestModule' . DIRECTORY_SEPARATOR . 'Application' . DIRECTORY_SEPARATOR . 'DocumentForms' . DIRECTORY_SEPARATOR . 'ArticleDocumentForm.php',
+                'TestModule' . DIRECTORY_SEPARATOR . 'Application' . DIRECTORY_SEPARATOR . 'Controllers' . DIRECTORY_SEPARATOR . 'ArticleDocumentController.php',
+            ]);
 
         $this->scaffoldingManagerMock
             ->expects($this->never())
@@ -186,9 +201,58 @@ class ScaffoldCommandTest extends TestCase
 
         $this->assertTrue($result);
         $this->assertStringContainsString('Document scaffolding generated successfully', $output);
-        $this->assertStringContainsString('TestModule/Application/Documents/ArticleDocument.php', $output);
         $this->assertStringContainsString('TestModule/Application/DocumentModels/ArticleDocumentModel.php', $output);
         $this->assertStringContainsString('TestModule/Application/DocumentForms/ArticleDocumentForm.php', $output);
+        $this->assertStringContainsString('TestModule/Application/Controllers/ArticleDocumentController.php', $output);
+    }
+
+    public function testDocumentExecutionWithCustomTemplate(): void
+    {
+        $this->command->setArguments([
+            '0' => 'ArticleDocument',
+            '1' => 'TestModule'
+        ]);
+        $this->command->setOptions(['document' => true, 'template' => __DIR__]);
+
+        $this->scaffoldingManagerMock
+            ->method('setForce')
+            ->willReturnSelf();
+
+        $this->scaffoldingManagerMock
+            ->expects($this->once())
+            ->method('setCustomTemplatePath')
+            ->with(__DIR__)
+            ->willReturnSelf();
+
+        $this->scaffoldingManagerMock
+            ->method('getGeneratedFiles')
+            ->willReturn([]);
+
+        ob_start();
+        $result = $this->command->run();
+        ob_get_clean();
+
+        $this->assertTrue($result);
+    }
+
+    public function testDocumentExecutionRejectsModelType(): void
+    {
+        $this->command->setArguments([
+            '0' => 'ArticleDocument',
+            '1' => 'TestModule'
+        ]);
+        $this->command->setOptions(['document' => true, 'type' => 'BaseModel']);
+
+        $this->scaffoldingManagerMock
+            ->expects($this->never())
+            ->method('generateDocumentScaffolding');
+
+        ob_start();
+        $result = $this->command->run();
+        $output = ob_get_clean();
+
+        $this->assertFalse($result);
+        $this->assertStringContainsString('Error: The --type option is not applicable to documents', $output);
     }
 
     public function testHelpOutput(): void

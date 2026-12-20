@@ -495,7 +495,7 @@ Poiché il documento non ha uno schema, il form gestisce **solo i campi per cui 
 
 `addDocumentFromForm()` collega a un campo il form di un sotto-documento incorporato, singolo o in lista: i valori arrivano annidati nella richiesta (`address[city]`, `comments[0][text]`) e gli errori si leggono con `$formErrors->address->cityError` o `$formErrors->comments[0]->textError`. Nella modifica i sotto-documenti esistenti vengono aggiornati, non sostituiti; per una lista contano le chiavi inviate, per cui un elemento non inviato viene tolto. Il form di un riferimento a un altro documento non è previsto: un riferimento si sceglie tra i documenti esistenti con `FilterType::isDocument`.
 
-`sisma scaffold <Documento> <Modulo> --document` genera anche il form, nella cartella indicata da `DOCUMENT_FORMS` (`DocumentForms` per default).
+`sisma scaffold <Documento> <Modulo> --document` genera, a partire da un documento esistente, il form con i filtri dei campi dichiarati in `getFieldTypes()`, nella cartella indicata da `DOCUMENT_FORMS` (`DocumentForms` per default), insieme a modello, controller e viste (vedi [Scaffolding](scaffolding.md#scaffolding-dei-documenti)).
 
 ---
 

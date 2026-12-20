@@ -55,14 +55,15 @@ class ScaffoldCommand extends BaseCommand
 Usage: php SismaFramework/Console/sisma scaffold <entity> <module> [options]
 
 Arguments:
-  entity    The entity name (e.g. User, Product)
+  entity    The entity name, or the document name with --document (e.g. User, Product)
   module    The module name where to generate the files
 
 Options:
   --force         Force overwrite of existing files
   --type=TYPE     Force a specific model type (BaseModel, DependentModel, SelfDependentModel)
   --template=PATH  Use custom templates from the specified path
-  --document       Generate a Document with its DocumentModel and DocumentForm (ODM) instead of an Entity/Model (ORM)
+  --document       Scaffold an existing ODM document instead of an ORM entity: DocumentModel, DocumentForm,
+                   Controller and Views (only the DocumentForm for an embedded document)
 
 Example:
   php SismaFramework/Console/sisma scaffold User Blog
@@ -84,17 +85,17 @@ OUTPUT;
             return false;
         }
         $force = $this->getOption('force') !== null;
-        if ($this->getOption('document') !== null) {
-            return $this->executeDocumentScaffolding($entityName, $module, $force);
-        }
         $type = $this->getOption('type');
         $templatePath = $this->getOption('template');
-        if ($type && !in_array($type, $this->validTypes)) {
-            $this->output('Error: Invalid model type. Valid types are: ' . implode(', ', $this->validTypes));
-            return false;
-        }
         if ($templatePath && !is_dir($templatePath)) {
             $this->output('Error: Template path does not exist: ' . $templatePath);
+            return false;
+        }
+        if ($this->getOption('document') !== null) {
+            return $this->executeDocumentScaffolding($entityName, $module, $force, $type, $templatePath);
+        }
+        if ($type && !in_array($type, $this->validTypes)) {
+            $this->output('Error: Invalid model type. Valid types are: ' . implode(', ', $this->validTypes));
             return false;
         }
         $this->scaffoldingManager
@@ -111,17 +112,22 @@ OUTPUT;
         return true;
     }
 
-    private function executeDocumentScaffolding(string $documentName, string $module, bool $force): bool
+    private function executeDocumentScaffolding(string $documentName, string $module, bool $force, ?string $type, ?string $templatePath): bool
     {
+        if ($type) {
+            $this->output('Error: The --type option is not applicable to documents');
+            return false;
+        }
         $this->scaffoldingManager
                 ->setForce($force)
+                ->setCustomTemplatePath($templatePath)
                 ->generateDocumentScaffolding($documentName, $module);
 
         $this->output('Document scaffolding generated successfully!');
         $this->output('Generated files:');
-        $this->output("  - {$module}/Application/Documents/{$documentName}.php");
-        $this->output("  - {$module}/Application/DocumentModels/{$documentName}Model.php");
-        $this->output("  - {$module}/Application/DocumentForms/{$documentName}Form.php");
+        foreach ($this->scaffoldingManager->getGeneratedFiles() as $generatedFile) {
+            $this->output('  - ' . str_replace(DIRECTORY_SEPARATOR, '/', $generatedFile));
+        }
         return true;
     }
 }

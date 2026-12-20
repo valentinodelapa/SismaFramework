@@ -3,6 +3,7 @@
 namespace SismaFramework\Tests\Console\Services\Scaffolding;
 
 use PHPUnit\Framework\TestCase;
+use SismaFramework\Console\Exceptions\DocumentPathException;
 use SismaFramework\Console\Services\Scaffolding\ScaffoldingManager;
 use SismaFramework\Core\HelperClasses\Config;
 use SismaFramework\Core\HelperClasses\Templater;
@@ -29,6 +30,9 @@ class ScaffoldingManagerTest extends TestCase
                     ['entities', 'Entities'],
                     ['forms', 'Forms'],
                     ['documentForms', 'DocumentForms'],
+                    ['documentNamespace', 'Application\\Documents\\'],
+                    ['documentModelNamespace', 'Application\\DocumentModels\\'],
+                    ['documentPath', 'Application' . DIRECTORY_SEPARATOR . 'Documents' . DIRECTORY_SEPARATOR],
                     ['models', 'Models'],
                     ['views', 'Views'],
                     ['structuralTemplatesPath', dirname(__DIR__, 4) . DIRECTORY_SEPARATOR . 'Structural' . DIRECTORY_SEPARATOR . 'Templates' . DIRECTORY_SEPARATOR],
@@ -460,39 +464,142 @@ PHP);
         $this->assertEquals('', $controllerContent);
     }
 
+    public function testGenerateScaffoldingWithDocumentReference(): void
+    {
+        $entityFile = $this->tempDir . '/TestModule/Application/Entities/NoteEntity.php';
+        file_put_contents($entityFile, <<<'PHP'
+<?php
+namespace TestModule\Application\Entities;
+
+use SismaFramework\Orm\BaseClasses\BaseEntity;
+use SismaFramework\TestsApplication\Documents\SampleDocument;
+
+class NoteEntity extends BaseEntity
+{
+        protected int $id;
+	protected ?SampleDocument $sampleDocument;
+	
+	protected function setEncryptedProperties(): void {}
+	protected function setPropertyDefaultValue(): void {}
+}
+PHP);
+        require_once $entityFile;
+        $this->scaffoldingManager->generateScaffolding('NoteEntity', 'TestModule');
+        $formContent = file_get_contents($this->tempDir . 'TestModule/Application/Forms/NoteEntityForm.php');
+        $this->assertStringContainsString('$this->addFilterFieldMode("sampleDocument", FilterType::isDocument, [], true);', $formContent);
+    }
+
     public function testGenerateDocumentScaffolding(): void
     {
+        $this->createDocumentClass('ArticleComment', 'BaseEmbeddedDocument', <<<'PHP'
+            'author' => 'string',
+            'replies' => [ArticleComment::class],
+PHP);
+        $this->createDocumentClass('ArticleAddress', 'BaseEmbeddedDocument', <<<'PHP'
+            'city' => 'string',
+PHP);
+        $this->createDocumentClass('ArticleDocument', 'BaseDocument', <<<'PHP'
+            'title' => 'string',
+            'views' => 'int',
+            'publishedAt' => \SismaFramework\Orm\CustomTypes\SismaDateTime::class,
+            'type' => \SismaFramework\TestsApplication\Enumerations\SampleType::class,
+            'sample' => \SismaFramework\TestsApplication\Documents\SampleDocument::class,
+            'entity' => \SismaFramework\TestsApplication\Entities\BaseSample::class,
+            'tags' => ['string'],
+            'address' => ArticleAddress::class,
+            'comments' => [ArticleComment::class],
+PHP);
         $result = $this->scaffoldingManager->generateDocumentScaffolding('ArticleDocument', 'TestModule');
         $this->assertTrue($result);
-        $documentPath = $this->tempDir . 'TestModule/Application/Documents/ArticleDocument.php';
-        $documentModelPath = $this->tempDir . 'TestModule/Application/DocumentModels/ArticleDocumentModel.php';
-        $documentFormPath = $this->tempDir . 'TestModule/Application/DocumentForms/ArticleDocumentForm.php';
-        $this->assertFileExists($documentPath);
-        $this->assertFileExists($documentModelPath);
-        $this->assertFileExists($documentFormPath);
+        $applicationPath = $this->tempDir . 'TestModule' . DIRECTORY_SEPARATOR . 'Application' . DIRECTORY_SEPARATOR;
         $vars = [
+            'controllerNamespace' => 'TestModule\Application\Controllers',
+            'controllerRoute' => 'article-document',
             'documentShortName' => 'ArticleDocument',
+            'documentShortNameLower' => 'articleDocument',
             'documentNamespace' => 'TestModule\Application\Documents',
             'documentModelNamespace' => 'TestModule\Application\DocumentModels',
             'documentFormNamespace' => 'TestModule\Application\DocumentForms',
-            'collectionName' => 'article_document',
+            'filters' => '        $this->addFilterFieldMode("title", FilterType::isString)
+            ->addFilterFieldMode("views", FilterType::isInteger)
+            ->addFilterFieldMode("publishedAt", FilterType::isDatetime)
+            ->addFilterFieldMode("type", FilterType::isEnumeration)
+            ->addFilterFieldMode("sample", FilterType::isDocument)
+            ->addFilterFieldMode("entity", FilterType::isEntity)
+            ->addFilterFieldMode("tags", FilterType::isArray);',
+            'embeddedDocumentForms' => '        $this->addDocumentFromForm("address", ArticleAddressForm::class)
+            ->addDocumentFromForm("comments", ArticleCommentForm::class);',
         ];
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Document.tpl', $vars), file_get_contents($documentPath));
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'DocumentModel.tpl', $vars), file_get_contents($documentModelPath));
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'DocumentForm.tpl', $vars), file_get_contents($documentFormPath));
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'DocumentModel.tpl', $vars), file_get_contents($applicationPath . 'DocumentModels' . DIRECTORY_SEPARATOR . 'ArticleDocumentModel.php'));
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'DocumentForm.tpl', $vars), file_get_contents($applicationPath . 'DocumentForms' . DIRECTORY_SEPARATOR . 'ArticleDocumentForm.php'));
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'DocumentController.tpl', $vars), file_get_contents($applicationPath . 'Controllers' . DIRECTORY_SEPARATOR . 'ArticleDocumentController.php'));
+        $commentFormVars = [
+            'documentShortName' => 'ArticleComment',
+            'documentNamespace' => 'TestModule\Application\Documents',
+            'documentFormNamespace' => 'TestModule\Application\DocumentForms',
+            'filters' => '        $this->addFilterFieldMode("author", FilterType::isString);',
+            'embeddedDocumentForms' => '        $this->addDocumentFromForm("replies", ArticleCommentForm::class);',
+        ];
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'DocumentForm.tpl', $commentFormVars), file_get_contents($applicationPath . 'DocumentForms' . DIRECTORY_SEPARATOR . 'ArticleCommentForm.php'));
+        $this->assertEquals([
+            'TestModule' . DIRECTORY_SEPARATOR . 'Application' . DIRECTORY_SEPARATOR . 'DocumentModels' . DIRECTORY_SEPARATOR . 'ArticleDocumentModel.php',
+            'TestModule' . DIRECTORY_SEPARATOR . 'Application' . DIRECTORY_SEPARATOR . 'DocumentForms' . DIRECTORY_SEPARATOR . 'ArticleDocumentForm.php',
+            'TestModule' . DIRECTORY_SEPARATOR . 'Application' . DIRECTORY_SEPARATOR . 'DocumentForms' . DIRECTORY_SEPARATOR . 'ArticleAddressForm.php',
+            'TestModule' . DIRECTORY_SEPARATOR . 'Application' . DIRECTORY_SEPARATOR . 'DocumentForms' . DIRECTORY_SEPARATOR . 'ArticleCommentForm.php',
+            'TestModule' . DIRECTORY_SEPARATOR . 'Application' . DIRECTORY_SEPARATOR . 'Controllers' . DIRECTORY_SEPARATOR . 'ArticleDocumentController.php',
+            'TestModule' . DIRECTORY_SEPARATOR . 'Application' . DIRECTORY_SEPARATOR . 'Views' . DIRECTORY_SEPARATOR . 'articleDocument' . DIRECTORY_SEPARATOR . 'index.php',
+            'TestModule' . DIRECTORY_SEPARATOR . 'Application' . DIRECTORY_SEPARATOR . 'Views' . DIRECTORY_SEPARATOR . 'articleDocument' . DIRECTORY_SEPARATOR . 'create.php',
+            'TestModule' . DIRECTORY_SEPARATOR . 'Application' . DIRECTORY_SEPARATOR . 'Views' . DIRECTORY_SEPARATOR . 'articleDocument' . DIRECTORY_SEPARATOR . 'update.php',
+        ], $this->scaffoldingManager->getGeneratedFiles());
     }
 
-    public function testGenerateDocumentScaffoldingCreatesMissingDirectories(): void
+    public function testGenerateDocumentScaffoldingWithoutDeclaredFieldTypes(): void
     {
-        $this->assertDirectoryDoesNotExist($this->tempDir . 'TestModule/Application/Documents');
-        $this->scaffoldingManager->generateDocumentScaffolding('ProductDocument', 'TestModule');
-        $this->assertDirectoryExists($this->tempDir . 'TestModule/Application/Documents');
-        $this->assertDirectoryExists($this->tempDir . 'TestModule/Application/DocumentModels');
-        $this->assertDirectoryExists($this->tempDir . 'TestModule/Application/DocumentForms');
+        $this->createDocumentClass('FreeDocument', 'BaseDocument', '');
+        $this->scaffoldingManager->generateDocumentScaffolding('FreeDocument', 'TestModule');
+        $vars = [
+            'documentShortName' => 'FreeDocument',
+            'documentNamespace' => 'TestModule\Application\Documents',
+            'documentFormNamespace' => 'TestModule\Application\DocumentForms',
+            'filters' => '',
+            'embeddedDocumentForms' => '',
+        ];
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'DocumentForm.tpl', $vars), file_get_contents($this->tempDir . 'TestModule/Application/DocumentForms/FreeDocumentForm.php'));
+    }
+
+    public function testGenerateDocumentScaffoldingWithEmbeddedDocumentGeneratesOnlyForm(): void
+    {
+        $this->createDocumentClass('ProductDimensions', 'BaseEmbeddedDocument', <<<'PHP'
+            'width' => 'float',
+PHP);
+        $result = $this->scaffoldingManager->generateDocumentScaffolding('ProductDimensions', 'TestModule');
+        $this->assertTrue($result);
+        $this->assertEquals([
+            'TestModule' . DIRECTORY_SEPARATOR . 'Application' . DIRECTORY_SEPARATOR . 'DocumentForms' . DIRECTORY_SEPARATOR . 'ProductDimensionsForm.php',
+        ], $this->scaffoldingManager->getGeneratedFiles());
+        $this->assertDirectoryDoesNotExist($this->tempDir . 'TestModule/Application/DocumentModels');
+    }
+
+    public function testGenerateDocumentScaffoldingKeepsExistingEmbeddedDocumentForm(): void
+    {
+        $this->createDocumentClass('OrderLine', 'BaseEmbeddedDocument', <<<'PHP'
+            'quantity' => 'int',
+PHP);
+        $this->createDocumentClass('OrderDocument', 'BaseDocument', <<<'PHP'
+            'lines' => [OrderLine::class],
+PHP);
+        $embeddedFormPath = $this->tempDir . 'TestModule/Application/DocumentForms/OrderLineForm.php';
+        mkdir(dirname($embeddedFormPath), 0777, true);
+        file_put_contents($embeddedFormPath, 'custom content');
+        $this->scaffoldingManager->setForce(true);
+        $this->scaffoldingManager->generateDocumentScaffolding('OrderDocument', 'TestModule');
+        $this->assertEquals('custom content', file_get_contents($embeddedFormPath));
+        $this->assertFileExists($this->tempDir . 'TestModule/Application/DocumentForms/OrderDocumentForm.php');
     }
 
     public function testGenerateDocumentScaffoldingWithoutForceThrowsOnSecondRun(): void
     {
+        $this->createDocumentClass('DuplicateDocument', 'BaseDocument', '');
         $this->scaffoldingManager->generateDocumentScaffolding('DuplicateDocument', 'TestModule');
         $this->expectException(\RuntimeException::class);
         $this->scaffoldingManager->generateDocumentScaffolding('DuplicateDocument', 'TestModule');
@@ -500,13 +607,76 @@ PHP);
 
     public function testGenerateDocumentScaffoldingWithForceOverwrites(): void
     {
+        $this->createDocumentClass('OverwritableDocument', 'BaseDocument', '');
         $this->scaffoldingManager->generateDocumentScaffolding('OverwritableDocument', 'TestModule');
-        $documentPath = $this->tempDir . 'TestModule/Application/Documents/OverwritableDocument.php';
-        file_put_contents($documentPath, 'stale content');
+        $formPath = $this->tempDir . 'TestModule/Application/DocumentForms/OverwritableDocumentForm.php';
+        file_put_contents($formPath, 'stale content');
         $this->scaffoldingManager->setForce(true);
         $result = $this->scaffoldingManager->generateDocumentScaffolding('OverwritableDocument', 'TestModule');
         $this->assertTrue($result);
-        $this->assertNotEquals('stale content', file_get_contents($documentPath));
+        $this->assertNotEquals('stale content', file_get_contents($formPath));
+    }
+
+    public function testGenerateDocumentScaffoldingWithCustomTemplate(): void
+    {
+        $customTemplatesPath = $this->tempDir . 'CustomDocumentTemplates';
+        mkdir($customTemplatesPath . DIRECTORY_SEPARATOR . 'Views', 0777, true);
+        foreach (['DocumentModel', 'DocumentForm', 'DocumentController', 'Views' . DIRECTORY_SEPARATOR . 'index', 'Views' . DIRECTORY_SEPARATOR . 'create', 'Views' . DIRECTORY_SEPARATOR . 'update'] as $templateName) {
+            file_put_contents($customTemplatesPath . DIRECTORY_SEPARATOR . $templateName . '.tpl', 'custom');
+        }
+        $this->createDocumentClass('CustomTemplateDocument', 'BaseDocument', '');
+        $this->scaffoldingManager->setCustomTemplatePath($customTemplatesPath);
+        $this->scaffoldingManager->generateDocumentScaffolding('CustomTemplateDocument', 'TestModule');
+        $this->assertEquals('custom', file_get_contents($this->tempDir . 'TestModule/Application/DocumentModels/CustomTemplateDocumentModel.php'));
+        $this->assertEquals('custom', file_get_contents($this->tempDir . 'TestModule/Application/DocumentForms/CustomTemplateDocumentForm.php'));
+        $this->assertEquals('custom', file_get_contents($this->tempDir . 'TestModule/Application/Controllers/CustomTemplateDocumentController.php'));
+    }
+
+    public function testFakeDocument(): void
+    {
+        $this->expectException(DocumentPathException::class);
+        $this->expectExceptionMessage(<<<ERROR
+Document class not found: TestModule\Application\Documents\FakeDocument
+Make sure the document exists in:
+  TestModule/Application/Documents/FakeDocument.php
+
+The document class should be defined as:
+  namespace TestModule\Application\Documents;
+  class FakeDocument extends BaseDocument { ... }
+or, for an embedded document:
+  class FakeDocument extends BaseEmbeddedDocument { ... }
+ERROR);
+        $this->scaffoldingManager->generateDocumentScaffolding('FakeDocument', 'TestModule');
+    }
+
+    private function createDocumentClass(string $shortName, string $parentClass, string $fieldTypes): void
+    {
+        $documentFile = $this->tempDir . 'TestModule/Application/Documents/' . $shortName . '.php';
+        if (!is_dir(dirname($documentFile))) {
+            mkdir(dirname($documentFile), 0777, true);
+        }
+        $collectionName = ($parentClass === 'BaseDocument') ? "public function getCollectionName(): string { return 'collection'; }" : '';
+        file_put_contents($documentFile, <<<PHP
+<?php
+namespace TestModule\Application\Documents;
+
+use SismaFramework\Odm\BaseClasses\\{$parentClass};
+
+class {$shortName} extends {$parentClass}
+{
+    {$collectionName}
+
+    protected function setPropertyDefaultValue(): void {}
+
+    protected function getFieldTypes(): array
+    {
+        return [
+{$fieldTypes}
+        ];
+    }
+}
+PHP);
+        require_once $documentFile;
     }
 
     public function testFakeCustomTemplate()

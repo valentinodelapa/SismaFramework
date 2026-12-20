@@ -28,12 +28,16 @@ namespace SismaFramework\Console\Services\Scaffolding;
 
 use SismaFramework\Console\Enumerations\ModelType;
 use SismaFramework\Console\Exceptions\ApplicationPathException;
+use SismaFramework\Console\Exceptions\DocumentPathException;
 use SismaFramework\Console\Exceptions\EntityPathException;
 use SismaFramework\Console\Exceptions\ModulePathException;
 use SismaFramework\Orm\Enumerations\FilterType;
 use SismaFramework\Core\HelperClasses\Config;
 use SismaFramework\Core\HelperClasses\NotationManager;
 use SismaFramework\Core\HelperClasses\Templater;
+use SismaFramework\Odm\BaseClasses\BaseEmbeddedDocument;
+use SismaFramework\Odm\BaseClasses\BaseFieldContainer;
+use SismaFramework\Odm\HelperClasses\FieldTypeConverter;
 use SismaFramework\Orm\BaseClasses\BaseEntity;
 use SismaFramework\Orm\ExtendedClasses\SelfReferencedEntity;
 
@@ -93,48 +97,123 @@ class ScaffoldingManager
         $success = $this->generateModel($applicationPath);
         $success &= $this->generateForm($applicationPath);
         $success &= $this->generateController($applicationPath);
-        $success &= $this->generateViews($applicationPath);
+        $success &= $this->generateViews($applicationPath, $this->entityShortName);
         return $success;
-    }
-
-    public function generateDocumentScaffolding(string $documentShortName, string $module): bool
-    {
-        $this->module = $module;
-        $modulePath = $this->getModulePath();
-        $applicationPath = $this->getApplicationPath($modulePath);
-        $this->checkRequiredDocumentDirectoriesExists($applicationPath);
-        $this->setDocumentPlaceholders($documentShortName);
-        $success = $this->generate('Document', $applicationPath . DIRECTORY_SEPARATOR . 'Documents' . DIRECTORY_SEPARATOR . $documentShortName . '.php');
-        $success &= $this->generate('DocumentModel', $applicationPath . DIRECTORY_SEPARATOR . 'DocumentModels' . DIRECTORY_SEPARATOR . $documentShortName . 'Model.php');
-        $success &= $this->generate('DocumentForm', $applicationPath . DIRECTORY_SEPARATOR . $this->config->documentForms . DIRECTORY_SEPARATOR . $documentShortName . 'Form.php');
-        return $success;
-    }
-
-    private function checkRequiredDocumentDirectoriesExists(string $applicationPath): void
-    {
-        foreach (['Documents', 'DocumentModels', $this->config->documentForms] as $dir) {
-            $dirPath = $applicationPath . '/' . $dir;
-            if (!is_dir($dirPath)) {
-                if (!mkdir($dirPath, 0777, true)) {
-                    throw new \RuntimeException("Failed to create directory: " . $dirPath);
-                }
-            }
-        }
-    }
-
-    private function setDocumentPlaceholders(string $documentShortName): void
-    {
-        $applicationNamespace = $this->module . '\\' . $this->config->application;
-        $this->setPlaceholder('documentShortName', $documentShortName);
-        $this->setPlaceholder('documentNamespace', $applicationNamespace . '\\Documents');
-        $this->setPlaceholder('documentModelNamespace', $applicationNamespace . '\\DocumentModels');
-        $this->setPlaceholder('documentFormNamespace', $applicationNamespace . '\\' . $this->config->documentForms);
-        $this->setPlaceholder('collectionName', NotationManager::convertToSnakeCase($documentShortName));
     }
 
     public function getGeneratedFiles(): array
     {
         return $this->generatedFiles;
+    }
+
+    public function generateDocumentScaffolding(string $documentShortName, string $module): bool
+    {
+        $this->module = $module;
+        $this->generatedFiles = [];
+        $applicationPath = $this->getApplicationPath($this->getModulePath());
+        $documentClass = $this->getDocumentClass($documentShortName);
+        if (is_subclass_of($documentClass, BaseEmbeddedDocument::class)) {
+            return $this->generateDocumentForm($documentClass, $applicationPath);
+        }
+        $this->setDocumentPlaceholders($documentShortName);
+        $success = $this->generate('DocumentModel', $this->getDocumentModelPath($documentShortName));
+        $success &= $this->generateDocumentForm($documentClass, $applicationPath);
+        $success &= $this->generate('DocumentController', $applicationPath . DIRECTORY_SEPARATOR . $this->config->controllers . DIRECTORY_SEPARATOR . $documentShortName . 'Controller.php');
+        $success &= $this->generateViews($applicationPath, $documentShortName);
+        return $success;
+    }
+
+    private function getDocumentModelPath(string $documentShortName): string
+    {
+        $documentModelDirectory = str_replace('\\', DIRECTORY_SEPARATOR, $this->config->documentModelNamespace);
+        return $this->config->rootPath . $this->module . DIRECTORY_SEPARATOR . $documentModelDirectory . $documentShortName . 'Model.php';
+    }
+
+    private function getDocumentClass(string $documentShortName): string
+    {
+        $documentNamespace = $this->module . '\\' . rtrim($this->config->documentNamespace, '\\');
+        $documentClass = $documentNamespace . '\\' . $documentShortName;
+        if (is_subclass_of($documentClass, BaseFieldContainer::class) === false) {
+            $documentPath = str_replace(DIRECTORY_SEPARATOR, '/', $this->module . '/' . $this->config->documentPath . $documentShortName . '.php');
+            throw new DocumentPathException($documentClass, $documentNamespace, $documentShortName, $documentPath);
+        }
+        return $documentClass;
+    }
+
+    private function setDocumentPlaceholders(string $documentShortName): void
+    {
+        $this->setPlaceholder('documentShortName', $documentShortName);
+        $this->setPlaceholder('documentShortNameLower', lcfirst($documentShortName));
+        $this->setPlaceholder('documentNamespace', $this->module . '\\' . rtrim($this->config->documentNamespace, '\\'));
+        $this->setPlaceholder('documentModelNamespace', $this->module . '\\' . rtrim($this->config->documentModelNamespace, '\\'));
+        $this->setPlaceholder('documentFormNamespace', $this->getDocumentFormNamespace());
+        $this->setPlaceholder('controllerNamespace', $this->module . '\\' . $this->config->application . '\\' . $this->config->controllers);
+        $this->setPlaceholder('controllerRoute', NotationManager::convertToKebabCase($documentShortName));
+    }
+
+    private function getDocumentFormNamespace(): string
+    {
+        return $this->module . '\\' . $this->config->application . '\\' . $this->config->documentForms;
+    }
+
+    private function generateDocumentForm(string $documentClass, string $applicationPath): bool
+    {
+        $documentReflection = new \ReflectionClass($documentClass);
+        $fieldTypes = (new $documentClass())->getDeclaredFieldTypes();
+        $embeddedDocumentClasses = $this->getEmbeddedDocumentClasses($fieldTypes);
+        $success = $this->writeTemplate('DocumentForm', $this->getDocumentFormPath($applicationPath, $documentReflection->getShortName()), [
+            'documentFormNamespace' => $this->getDocumentFormNamespace(),
+            'documentNamespace' => $documentReflection->getNamespaceName(),
+            'documentShortName' => $documentReflection->getShortName(),
+            'filters' => $this->generateDocumentFiltersCode(array_diff_key($fieldTypes, $embeddedDocumentClasses)),
+            'embeddedDocumentForms' => $this->generateEmbeddedDocumentFormsCode($embeddedDocumentClasses),
+        ]);
+        foreach (array_unique($embeddedDocumentClasses) as $embeddedDocumentClass) {
+            $success &= $this->generateMissingEmbeddedDocumentForm($embeddedDocumentClass, $applicationPath);
+        }
+        return $success;
+    }
+
+    private function getDocumentFormPath(string $applicationPath, string $documentShortName): string
+    {
+        return $applicationPath . DIRECTORY_SEPARATOR . $this->config->documentForms . DIRECTORY_SEPARATOR . $documentShortName . 'Form.php';
+    }
+
+    private function getEmbeddedDocumentClasses(array $fieldTypes): array
+    {
+        $elementTypes = array_map(fn(string|array $fieldType): string => FieldTypeConverter::getElementType($fieldType), $fieldTypes);
+        return array_filter($elementTypes, fn(string $elementType): bool => is_subclass_of($elementType, BaseEmbeddedDocument::class));
+    }
+
+    private function generateDocumentFiltersCode(array $fieldTypes): string
+    {
+        $instructionsPlaceholders = [];
+        foreach ($fieldTypes as $fieldName => $fieldType) {
+            $instructionsPlaceholders[$fieldName] = [
+                'propertyName' => $fieldName,
+                'filterType' => FilterType::fromTypeName(is_array($fieldType) ? 'array' : $fieldType)->name,
+                'additionalInformation' => '',
+            ];
+        }
+        return $this->generateChainedInstructions('propertyFilter', $instructionsPlaceholders);
+    }
+
+    private function generateEmbeddedDocumentFormsCode(array $embeddedDocumentClasses): string
+    {
+        $instructionsPlaceholders = [];
+        foreach ($embeddedDocumentClasses as $fieldName => $embeddedDocumentClass) {
+            $instructionsPlaceholders[$fieldName] = [
+                'fieldName' => $fieldName,
+                'formShortName' => (new \ReflectionClass($embeddedDocumentClass))->getShortName() . 'Form',
+            ];
+        }
+        return $this->generateChainedInstructions('embeddedDocumentForm', $instructionsPlaceholders);
+    }
+
+    private function generateMissingEmbeddedDocumentForm(string $embeddedDocumentClass, string $applicationPath): bool
+    {
+        $formPath = $this->getDocumentFormPath($applicationPath, (new \ReflectionClass($embeddedDocumentClass))->getShortName());
+        return file_exists($formPath) || $this->generateDocumentForm($embeddedDocumentClass, $applicationPath);
     }
 
     private function getModulePath(): string
@@ -227,6 +306,11 @@ class ScaffoldingManager
 
     private function generate(string $templateName, string $outputPath): bool
     {
+        return $this->writeTemplate($templateName, $outputPath, $this->placeholders);
+    }
+
+    private function writeTemplate(string $templateName, string $outputPath, array $placeholders): bool
+    {
         $templateFile = $this->getTemplatePath($templateName);
         if (!file_exists($templateFile)) {
             throw new \RuntimeException("Template file not found: {$templateFile}");
@@ -234,7 +318,7 @@ class ScaffoldingManager
         if (file_exists($outputPath) && ($this->force === false)) {
             throw new \RuntimeException("File already exists: {$outputPath}. Use --force to overwrite.");
         }
-        $content = Templater::parseTemplate($templateFile, $this->placeholders);
+        $content = Templater::parseTemplate($templateFile, $placeholders);
         $outputDir = dirname($outputPath);
         if (!is_dir($outputDir)) {
             mkdir($outputDir, 0777, true);
@@ -277,17 +361,23 @@ class ScaffoldingManager
 
     private function generateFiltersCode(array $properties): string
     {
-        $filters = '';
-        foreach ($properties as $key => $property) {
-            $filters .= Templater::parseTemplate($this->templatesPath . 'propertyFilter.tpl', [
-                'prefix' => ($key === array_key_first($properties)) ? '$this' : '    ',
-                'propertyName' => $property['name'],
-                'filterType' => FilterType::fromPhpType($property['type'])->name,
-                'additionalInformation' => $property['type']->allowsNull() ? ', [], true' : '',
-                'closeInstruction' => ($key === array_key_last($properties)) ? ';' : '',
+        return $this->generateChainedInstructions('propertyFilter', array_map(fn(array $property): array => [
+                    'propertyName' => $property['name'],
+                    'filterType' => FilterType::fromPhpType($property['type'])->name,
+                    'additionalInformation' => $property['type']->allowsNull() ? ', [], true' : '',
+                        ], $properties));
+    }
+
+    private function generateChainedInstructions(string $templateName, array $instructionsPlaceholders): string
+    {
+        $code = '';
+        foreach ($instructionsPlaceholders as $key => $placeholders) {
+            $code .= Templater::parseTemplate($this->templatesPath . $templateName . '.tpl', $placeholders + [
+                'prefix' => ($key === array_key_first($instructionsPlaceholders)) ? '$this' : '    ',
+                'closeInstruction' => ($key === array_key_last($instructionsPlaceholders)) ? ';' : '',
             ]);
         }
-        return rtrim($filters, "\n");
+        return rtrim($code, "\n");
     }
 
     private function generateController(string $applicationPath): bool
@@ -297,9 +387,9 @@ class ScaffoldingManager
         return $this->generate('Controller', $applicationPath . DIRECTORY_SEPARATOR . $this->config->controllers . DIRECTORY_SEPARATOR . $this->entityShortName . 'Controller.php');
     }
 
-    private function generateViews(string $applicationPath): bool
+    private function generateViews(string $applicationPath, string $shortName): bool
     {
-        $viewsPath = $applicationPath . DIRECTORY_SEPARATOR . $this->config->views . DIRECTORY_SEPARATOR . lcfirst($this->entityShortName) . DIRECTORY_SEPARATOR;
+        $viewsPath = $applicationPath . DIRECTORY_SEPARATOR . $this->config->views . DIRECTORY_SEPARATOR . lcfirst($shortName) . DIRECTORY_SEPARATOR;
         if (!is_dir($viewsPath)) {
             if (!mkdir($viewsPath, 0777, true)) {
                 throw new \RuntimeException("Failed to create directory: {$viewsPath}");

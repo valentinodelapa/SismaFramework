@@ -24,13 +24,13 @@ class {{documentShortName}}Form extends BaseForm
     #[\Override]
     protected function setFilterFieldsMode(): void
     {
-
+{{filters}}
     }
 
     #[\Override]
     protected function setDocumentFromForm(): void
     {
-
+{{embeddedDocumentForms}}
     }
 
     #[\Override]

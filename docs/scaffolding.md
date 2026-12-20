@@ -25,6 +25,7 @@ Il sistema di scaffolding analizza ogni proprietà dell'entità tramite **Reflec
 | `string` | `FilterType::isString` | Valida stringhe di testo |
 | `bool` | `FilterType::isBoolean` | Valida valori booleani |
 | `BaseEntity` (e sottoclassi) | `FilterType::isEntity` | Valida entità referenziate |
+| `BaseDocument` (e sottoclassi) | `FilterType::isDocument` | Valida documenti dell'[ODM](odm.md) referenziati |
 | `BackedEnum` | `FilterType::isEnumeration` | Valida enum PHP 8.1+ |
 | `SismaDate` | `FilterType::isDate` | Valida date |
 | `SismaDateTime` | `FilterType::isDatetime` | Valida date con orario |
@@ -136,7 +137,7 @@ Il comando richiede due argomenti obbligatori:
   - `SelfDependentModel`
     Se questa opzione non viene fornita, il sistema analizzerà l'entità per determinare automaticamente il tipo di modello più appropriato. Ad esempio, se l'entità estende `SelfReferencedEntity`, verrà generato un `SelfDependentModel`. Se ha proprietà che sono altre entità, verrà generato un `DependentModel`. Altrimenti, verrà generato un `BaseModel`.
 
-- `--document`: genera, al posto di entità, modello e form dell'ORM, un documento dell'[ODM](odm.md) con il relativo modello e il relativo form: `Documents/<Nome>.php`, `DocumentModels/<Nome>Model.php` e `<DOCUMENT_FORMS>/<Nome>Form.php` (`DocumentForms` per default). Le cartelle mancanti vengono create. Il documento non ha uno schema da cui ricavare i filtri, per cui il form viene generato vuoto: i campi da validare si dichiarano in `setFilterFieldsMode()` (vedi [Form dei documenti](odm.md#form-dei-documenti)).
+- `--document`: il primo argomento indica un documento dell'[ODM](odm.md) invece di un'entità (vedi [Scaffolding dei documenti](#scaffolding-dei-documenti)). Non è compatibile con `--type`.
 
 - `--template=<PERCORSO>`: Permette di specificare un percorso a una cartella contenente template personalizzati per la generazione dei file. Se questa opzione non viene specificata, verranno utilizzati i template predefiniti del framework. La cartella deve avere la seguente struttura:
   
@@ -147,6 +148,8 @@ Il comando richiede due argomenti obbligatori:
     - `create.tpl`
     - `index.tpl`
     - `update.tpl`
+
+  Con `--document` i template usati sono `DocumentController.tpl`, `DocumentForm.tpl`, `DocumentModel.tpl` e le stesse viste.
 
 ### Prerequisiti e Struttura delle Cartelle
 
@@ -189,3 +192,82 @@ Per utilizzare template personalizzati:
 ```bash
 php SismaFramework/Console/sisma scaffold Product Catalog --template=/path/to/custom/templates
 ```
+
+## Scaffolding dei documenti
+
+Con l'opzione `--document` lo scaffolding parte da un documento dell'[ODM](odm.md), come per le entità: il documento va scritto prima dallo sviluppatore, nella cartella indicata da `DOCUMENT_PATH` (`Application/Documents/` per default) e nel namespace `DOCUMENT_NAMESPACE`. Se non esiste, il comando termina con un errore.
+
+```bash
+php SismaFramework/Console/sisma scaffold Article Blog --document
+```
+
+Per un documento che estende `BaseDocument` vengono generati:
+
+- `DocumentModels/<Nome>Model.php`: il modello, che estende `Odm\BaseClasses\BaseModel`, nel namespace `DOCUMENT_MODEL_NAMESPACE`, da cui il framework lo ricava per risolvere i documenti negli argomenti delle action
+- `<DOCUMENT_FORMS>/<Nome>Form.php` (`DocumentForms` per default): il form, che estende `Odm\BaseClasses\BaseForm`
+- `Controllers/<Nome>Controller.php`: il controller CRUD con `index`, `create`, `update` e `delete`, che salva ed elimina tramite il `DocumentMapper` del controller
+- `Views/<nome>/`: le viste `index`, `create` e `update`, vuote, nella cartella con il nome del documento in camelCase (`article` per `Article`), da cui il controller generato le renderizza
+
+Un sotto-documento incorporato, che estende `BaseEmbeddedDocument`, non ha collezione né `_id`: per esso viene generato solo il form.
+
+Il comando elenca al termine i file generati.
+
+### Filtri dei documenti
+
+Il documento non ha uno schema: i filtri vengono ricavati dai campi dichiarati in `getFieldTypes()`, con la stessa corrispondenza delle entità (`'int'` → `isInteger`, `SismaDateTime::class` → `isDatetime`, enum → `isEnumeration`, entità → `isEntity`, e così via). In più:
+
+| Tipo dichiarato | Codice generato |
+|-----------------|-----------------|
+| Documento (`BaseDocument`) | `FilterType::isDocument` in `setFilterFieldsMode()` |
+| Lista (`[Tipo::class]`, `['string']`) | `FilterType::isArray` in `setFilterFieldsMode()` |
+| Sotto-documento incorporato (`BaseEmbeddedDocument`), singolo o in lista | `addDocumentFromForm()` in `setDocumentFromForm()`, con il form del sotto-documento |
+
+I campi non dichiarati in `getFieldTypes()` non sono visibili allo scaffolding: i loro filtri vanno aggiunti a mano. Poiché il documento non dice quali campi siano facoltativi, tutti i filtri vengono generati come obbligatori; per accettare un campo vuoto si aggiunge `[], true` alla chiamata.
+
+Il form di un sotto-documento incorporato viene generato nella stessa cartella se non esiste ancora, anche per i sotto-documenti annidati; un form già presente non viene sovrascritto, nemmeno con `--force`. Per rigenerarlo si esegue lo scaffolding del sotto-documento stesso.
+
+**Esempio**: dato il documento
+
+```php
+class Article extends BaseDocument
+{
+    public function getCollectionName(): string
+    {
+        return 'article';
+    }
+
+    protected function setPropertyDefaultValue(): void
+    {
+    }
+
+    protected function getFieldTypes(): array
+    {
+        return [
+            'title' => 'string',
+            'publishedAt' => SismaDateTime::class,
+            'author' => Author::class,
+            'tags' => ['string'],
+            'comments' => [Comment::class],
+        ];
+    }
+}
+```
+
+dove `Author` è un documento e `Comment` un sotto-documento incorporato, il form generato contiene:
+
+```php
+protected function setFilterFieldsMode(): void
+{
+    $this->addFilterFieldMode("title", FilterType::isString)
+        ->addFilterFieldMode("publishedAt", FilterType::isDatetime)
+        ->addFilterFieldMode("author", FilterType::isDocument)
+        ->addFilterFieldMode("tags", FilterType::isArray);
+}
+
+protected function setDocumentFromForm(): void
+{
+    $this->addDocumentFromForm("comments", CommentForm::class);
+}
+```
+
+e viene generato anche `CommentForm`, se manca.

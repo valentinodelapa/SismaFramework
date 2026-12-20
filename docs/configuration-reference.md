@@ -216,8 +216,8 @@ const REFERENCE_CHECK_CHUNK_SIZE = 1000;
 | Costante | Descrizione |
 |----------|-------------|
 | `DOCUMENT_PATH` | Cartella dei documenti in ogni modulo, usata da `sisma odm-indexes` per trovare gli indici da creare e dal controllo dell'integrità referenziale per trovare i riferimenti |
-| `DOCUMENT_NAMESPACE` | Namespace dei documenti, relativo al modulo |
-| `DOCUMENT_MODEL_NAMESPACE` | Namespace dei modelli dei documenti, usato per caricare i riferimenti tra documenti |
+| `DOCUMENT_NAMESPACE` | Namespace dei documenti, relativo al modulo, usato anche da `sisma scaffold --document` per trovare il documento |
+| `DOCUMENT_MODEL_NAMESPACE` | Namespace dei modelli dei documenti, usato per caricare i riferimenti tra documenti e da `sisma scaffold --document` per collocare il modello |
 | `DOCUMENT_FORMS` | Cartella dei form dei documenti in ogni modulo, usata da `sisma scaffold --document` |
 | `DOCUMENT_REFERENCE_CACHE_PATH` | File in cui viene salvata la mappa dei riferimenti verso documenti ed entità, usata per impedire la cancellazione di ciò che è ancora referenziato (vedi [Integrità referenziale](odm.md#integrità-referenziale)) |
 | `REFERENCE_CHECK_CHUNK_SIZE` | Numero massimo di identificativi di documenti per ogni query `IN` con cui le cancellazioni multiple contano le entità che li referenziano; mantiene ogni query sotto il limite dei placeholder del database relazionale |
