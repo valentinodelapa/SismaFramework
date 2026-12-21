@@ -153,7 +153,7 @@ class RememberMeAuthentication extends BaseAuthentication
         return null;
     }
 
-    private function isValidatorCorrect(RememberMeInterface $rememberMeInterface, string $validator): bool
+    private function isValidatorCorrect(RememberMeInterface $rememberMeInterface, #[\SensitiveParameter] string $validator): bool
     {
         return hash_equals($rememberMeInterface->getTokenHash(), $this->getTokenHash($validator));
     }
@@ -172,7 +172,7 @@ class RememberMeAuthentication extends BaseAuthentication
         return $parts;
     }
 
-    private function isHexadecimalOfBytes(string $value, int $bytes): bool
+    private function isHexadecimalOfBytes(#[\SensitiveParameter] string $value, int $bytes): bool
     {
         return (strlen($value) === ($bytes * 2)) && ctype_xdigit($value);
     }
@@ -184,7 +184,7 @@ class RememberMeAuthentication extends BaseAuthentication
         }
     }
 
-    private function getTokenHash(string $validator): string
+    private function getTokenHash(#[\SensitiveParameter] string $validator): string
     {
         return hash($this->config->rememberMeHashAlgorithm, $validator);
     }

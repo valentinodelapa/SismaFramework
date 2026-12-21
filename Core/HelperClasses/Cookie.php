@@ -40,7 +40,7 @@ class Cookie
         $this->config = $customConfig ?? Config::getInstance();
     }
 
-    public function set(string $name, string $value, int $expires, bool $secure): bool
+    public function set(string $name, #[\SensitiveParameter] string $value, int $expires, bool $secure): bool
     {
         return setcookie($name, $value, $this->getOptions($expires, $secure));
     }

@@ -39,19 +39,19 @@ class Encryptor
         return bin2hex(random_bytes($config->simpleRandomTokenBytes));
     }
 
-    public static function getSimpleHash(string $text, ?Config $customConfig = null): string
+    public static function getSimpleHash(#[\SensitiveParameter] string $text, ?Config $customConfig = null): string
     {
         $config = $customConfig ?? Config::getInstance();
         return hash($config->simpleHashAlgorithm, $text);
     }
 
-    public static function verifySimpleHash(string $text, string $hash, ?Config $customConfig = null): bool
+    public static function verifySimpleHash(#[\SensitiveParameter] string $text, string $hash, ?Config $customConfig = null): bool
     {
         $config = $customConfig ?? Config::getInstance();
         return hash($config->simpleHashAlgorithm, $text) === $hash;
     }
 
-    public static function getBlowfishHash(string $text, ?Config $customConfig = null): string
+    public static function getBlowfishHash(#[\SensitiveParameter] string $text, ?Config $customConfig = null): string
     {
         $config = $customConfig ?? Config::getInstance();
         return password_hash($text, PASSWORD_BCRYPT, [
@@ -59,7 +59,7 @@ class Encryptor
         ]);
     }
 
-    public static function verifyBlowfishHash(string $text, string $hash): bool
+    public static function verifyBlowfishHash(#[\SensitiveParameter] string $text, string $hash): bool
     {
         return password_verify($text, $hash);
     }
@@ -70,7 +70,7 @@ class Encryptor
         return random_bytes($config->initializationVectorBytes);
     }
 
-    public static function encryptString(string $plainText, string $initializationVector, ?Config $customConfig = null): string
+    public static function encryptString(#[\SensitiveParameter] string $plainText, string $initializationVector, ?Config $customConfig = null): string
     {
         $config = $customConfig ?? Config::getInstance();
         return openssl_encrypt($plainText, $config->encryptionAlgorithm, $config->encryptionPassphrase, 0, $initializationVector);
@@ -98,7 +98,7 @@ class Encryptor
         ];
     }
 
-    public static function generateCertificateSigningRequest(string $privateKeyPem, array $distinguishedName, ?Config $customConfig = null): string
+    public static function generateCertificateSigningRequest(#[\SensitiveParameter] string $privateKeyPem, array $distinguishedName, ?Config $customConfig = null): string
     {
         $config = $customConfig ?? Config::getInstance();
         $certificateSigningRequestResource = self::createCertificateSigningRequestResource($privateKeyPem, $distinguishedName, $config);
@@ -106,7 +106,7 @@ class Encryptor
         return $certificateSigningRequestPem;
     }
 
-    public static function generateSelfSignedCertificate(string $privateKeyPem, array $distinguishedName, bool $certificationAuthority = true, ?Config $customConfig = null): string
+    public static function generateSelfSignedCertificate(#[\SensitiveParameter] string $privateKeyPem, array $distinguishedName, bool $certificationAuthority = true, ?Config $customConfig = null): string
     {
         $config = $customConfig ?? Config::getInstance();
         $certificateSigningRequestResource = self::createCertificateSigningRequestResource($privateKeyPem, $distinguishedName, $config);
@@ -120,7 +120,7 @@ class Encryptor
         return $certificatePem;
     }
 
-    public static function signCertificateSigningRequest(string $certificateSigningRequestPem, string $issuerCertificatePem, string $issuerPrivateKeyPem, bool $certificationAuthority = false, ?Config $customConfig = null): string
+    public static function signCertificateSigningRequest(string $certificateSigningRequestPem, string $issuerCertificatePem, #[\SensitiveParameter] string $issuerPrivateKeyPem, bool $certificationAuthority = false, ?Config $customConfig = null): string
     {
         $config = $customConfig ?? Config::getInstance();
         $options = self::buildOpensslOptions([
@@ -133,7 +133,7 @@ class Encryptor
         return $certificatePem;
     }
 
-    public static function signData(string $data, string $privateKeyPem, ?Config $customConfig = null): string
+    public static function signData(string $data, #[\SensitiveParameter] string $privateKeyPem, ?Config $customConfig = null): string
     {
         $config = $customConfig ?? Config::getInstance();
         $privateKeyResource = openssl_pkey_get_private($privateKeyPem);
@@ -155,7 +155,7 @@ class Encryptor
         return openssl_x509_verify($certificateResource, $issuerPublicKeyResource) === 1;
     }
 
-    public static function encryptWithPublicKey(string $data, string $certificateOrPublicKeyPem, ?Config $customConfig = null): array
+    public static function encryptWithPublicKey(#[\SensitiveParameter] string $data, string $certificateOrPublicKeyPem, ?Config $customConfig = null): array
     {
         $config = $customConfig ?? Config::getInstance();
         $publicKeyResource = openssl_pkey_get_public($certificateOrPublicKeyPem);
@@ -167,7 +167,7 @@ class Encryptor
         ];
     }
 
-    public static function decryptWithPrivateKey(array $encryptedEnvelope, string $privateKeyPem, ?Config $customConfig = null): string|false
+    public static function decryptWithPrivateKey(array $encryptedEnvelope, #[\SensitiveParameter] string $privateKeyPem, ?Config $customConfig = null): string|false
     {
         $config = $customConfig ?? Config::getInstance();
         $privateKeyResource = openssl_pkey_get_private($privateKeyPem);
@@ -182,7 +182,7 @@ class Encryptor
         return $success ? $decryptedData : false;
     }
 
-    public static function encryptWithPassword(string $plainText, string $password, ?int $iterations = null, ?Config $customConfig = null): string
+    public static function encryptWithPassword(#[\SensitiveParameter] string $plainText, #[\SensitiveParameter] string $password, ?int $iterations = null, ?Config $customConfig = null): string
     {
         $config = $customConfig ?? Config::getInstance();
         $iterations ??= $config->passwordKeyDerivationDefaultIterations;
@@ -197,7 +197,7 @@ class Encryptor
         return implode($config->passwordEnvelopeSeparator, [$header, base64_encode($initializationVector), base64_encode($tag), base64_encode($cipherText)]);
     }
 
-    private static function validatePasswordEncryptionParameters(string $password, int $iterations, Config $config): void
+    private static function validatePasswordEncryptionParameters(#[\SensitiveParameter] string $password, int $iterations, Config $config): void
     {
         if ($password === '') {
             throw new \InvalidArgumentException('The password must not be empty.');
@@ -216,7 +216,7 @@ class Encryptor
         }
     }
 
-    public static function decryptWithPassword(string $envelope, string $password, ?Config $customConfig = null): string|false
+    public static function decryptWithPassword(string $envelope, #[\SensitiveParameter] string $password, ?Config $customConfig = null): string|false
     {
         $config = $customConfig ?? Config::getInstance();
         $fields = self::parsePasswordEnvelope($envelope, $config);
@@ -279,12 +279,12 @@ class Encryptor
         return $isAuthenticatedMode && in_array($cipher, openssl_get_cipher_methods(), true);
     }
 
-    private static function derivePasswordKey(string $password, string $hashAlgorithm, string $salt, int $iterations, string $cipher): string
+    private static function derivePasswordKey(#[\SensitiveParameter] string $password, string $hashAlgorithm, string $salt, int $iterations, string $cipher): string
     {
         return hash_pbkdf2($hashAlgorithm, $password, $salt, $iterations, openssl_cipher_key_length($cipher), true);
     }
 
-    private static function createCertificateSigningRequestResource(string $privateKeyPem, array $distinguishedName, Config $config): \OpenSSLCertificateSigningRequest
+    private static function createCertificateSigningRequestResource(#[\SensitiveParameter] string $privateKeyPem, array $distinguishedName, Config $config): \OpenSSLCertificateSigningRequest
     {
         $options = self::buildOpensslOptions(['digest_alg' => $config->asymmetricDigestAlgorithm], $config);
         $privateKeyResource = openssl_pkey_get_private($privateKeyPem);

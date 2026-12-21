@@ -111,7 +111,7 @@ interface OAuthWrapperInterface
 
     // Scambia il codice di autorizzazione per un identificatore utente (es. email).
     // In caso di errore (token invalido, errore di rete), propaga un'eccezione.
-    public function getAuthenticableIdentifier(string $code): string;
+    public function getAuthenticableIdentifier(#[\SensitiveParameter] string $code): string;
 }
 ```
 
@@ -147,7 +147,7 @@ class GoogleOAuthWrapper implements OAuthWrapperInterface
         return 'https://accounts.google.com/o/oauth2/v2/auth?' . $params;
     }
 
-    public function getAuthenticableIdentifier(string $code): string
+    public function getAuthenticableIdentifier(#[\SensitiveParameter] string $code): string
     {
         // Scambia il code per un access token, poi recupera l'email
         // (implementazione specifica del provider)
@@ -766,7 +766,7 @@ Le interfacce delle entità (`Security/Interfaces/Entities/`) non dichiarano met
 | `MultiFactorRecoveryModelInterface` | `getMultiFactorRecoveryInterfaceCollectionByMultiFactorInterface(MultiFactorInterface $multiFactorInterface): SismaCollection` |
 | `RememberMeModelInterface` | `getRememberMeInterfaceBySelector(string $selector): ?RememberMeInterface`, `createRememberMeInterface(AuthenticableInterface $authenticableInterface, string $selector, string $tokenHash, SismaDateTime $expirationDate): RememberMeInterface`, `getRememberMeInterfaceCollectionByAuthenticableInterface(AuthenticableInterface $authenticableInterface): SismaCollection` |
 
-Il secondo fattore è verificato da un `MultiFactorWrapperInterface` (`Security/Interfaces/Wrappers/`), che implementa `testCodeForLogin(MultiFactorInterface $multiFactorInterface, string $code): bool`, ad esempio con un algoritmo TOTP.
+Il secondo fattore è verificato da un `MultiFactorWrapperInterface` (`Security/Interfaces/Wrappers/`), che implementa `testCodeForLogin(MultiFactorInterface $multiFactorInterface, #[\SensitiveParameter] string $code): bool`, ad esempio con un algoritmo TOTP.
 
 ## Esempi Pratici
 
@@ -933,6 +933,7 @@ class PasswordResetController extends BaseController
 
 ### 4. Gestione Errori
 - Non rivelare informazioni specifiche negli errori
+- Marca con `#[\SensitiveParameter]` i parametri che ricevono segreti, così il loro valore non compare negli stack trace (vedi [Dati riservati nello stack trace](error-handling-and-logging.md#dati-riservati-nello-stack-trace))
 - Logga tentativi di accesso falliti
 - Implementa temporary lockout dopo tentativi multipli
 

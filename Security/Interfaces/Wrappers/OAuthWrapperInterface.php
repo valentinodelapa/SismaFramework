@@ -33,5 +33,5 @@ interface OAuthWrapperInterface
 {
     public function getAuthorizationUrl(string $state): string;
 
-    public function getAuthenticableIdentifier(string $code): string;
+    public function getAuthenticableIdentifier(#[\SensitiveParameter] string $code): string;
 }

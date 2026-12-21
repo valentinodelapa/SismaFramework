@@ -449,4 +449,20 @@ class EncryptorTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         Encryptor::encryptWithPassword('dati', '123456', self::MINIMUM_ITERATIONS - 1, $this->configStub);
     }
+
+    public function testSecretsAreHiddenFromExceptionTrace()
+    {
+        $previousIgnoreArgs = ini_set('zend.exception_ignore_args', '0');
+        try {
+            Encryptor::encryptWithPassword('dati riservati', 'password segreta', self::MINIMUM_ITERATIONS - 1, $this->configStub);
+            $this->fail('Expected InvalidArgumentException');
+        } catch (\InvalidArgumentException $exception) {
+            [$validationCall, $encryptionCall] = $exception->getTrace();
+        } finally {
+            ini_set('zend.exception_ignore_args', $previousIgnoreArgs);
+        }
+        $this->assertInstanceOf(\SensitiveParameterValue::class, $validationCall['args'][0]);
+        $this->assertInstanceOf(\SensitiveParameterValue::class, $encryptionCall['args'][0]);
+        $this->assertInstanceOf(\SensitiveParameterValue::class, $encryptionCall['args'][1]);
+    }
 }
