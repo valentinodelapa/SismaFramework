@@ -48,7 +48,7 @@ class InstallationManager
         return $this;
     }
 
-    public function install(string $projectName, array $config = []): bool
+    public function install(string $projectName, #[\SensitiveParameter] array $config = []): bool
     {
         try {
             $this->createProjectStructure();
@@ -174,7 +174,7 @@ class InstallationManager
         }
     }
 
-    private function updateConfigFile(array $config): void
+    private function updateConfigFile(#[\SensitiveParameter] array $config): void
     {
         $configPath = $this->projectRoot . DIRECTORY_SEPARATOR . "Config" . DIRECTORY_SEPARATOR . "configFramework.php";
         if (!file_exists($configPath)) {

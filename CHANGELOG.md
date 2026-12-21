@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-Modifiche presenti nel ramo della versione 13 e non ancora incluse in una release. Oltre a tutte le modifiche già rilasciate fino alla 12.22.3, comprende la rimozione del supporto alla chiave piatta per la localizzazione dei template in sottocartelle, deprecata in [12.4.0](#1240---2026-09-27---localizzazione-gerarchica-dei-template-e-label-common-facoltative-in-localizator), la rimozione del metodo `configure()` dei comandi console, deprecato in 12.5.0 a favore di `help()`, l'unificazione delle interfacce dei tipi custom introdotte con la 12.6.0, la rimozione del vettore d'inizializzazione condiviso delle proprietà cifrate, deprecato in 12.11.0 a favore del vettore per proprietà, la lettura di `DEVELOPMENT_ENVIRONMENT` da variabile d'ambiente con l'ambiente di produzione come default, la lettura di `HTTPS_IS_FORCED` da variabile d'ambiente, la rimozione dell'estensione `.jsm` dalle risorse statiche, deprecata in 12.15.0, la rimozione del caricamento diretto di `Config/configFramework.php` da parte del comando `sisma`, deprecato in 12.16.0 a favore di `Config/bootstrap.php`, e la rimozione degli argomenti `Language` dei trait delle enumerazioni, deprecati in [12.17.0](#12170---2026-11-22---localizator-come-api-pubblica-trait-localizableenumeration-e-label-dei-template) a favore di `Localizator`.
+Modifiche presenti nel ramo della versione 13 e non ancora incluse in una release. Oltre a tutte le modifiche già rilasciate fino alla 12.22.4, comprende la rimozione del supporto alla chiave piatta per la localizzazione dei template in sottocartelle, deprecata in [12.4.0](#1240---2026-09-27---localizzazione-gerarchica-dei-template-e-label-common-facoltative-in-localizator), la rimozione del metodo `configure()` dei comandi console, deprecato in 12.5.0 a favore di `help()`, l'unificazione delle interfacce dei tipi custom introdotte con la 12.6.0, la rimozione del vettore d'inizializzazione condiviso delle proprietà cifrate, deprecato in 12.11.0 a favore del vettore per proprietà, la lettura di `DEVELOPMENT_ENVIRONMENT` da variabile d'ambiente con l'ambiente di produzione come default, la lettura di `HTTPS_IS_FORCED` da variabile d'ambiente, la rimozione dell'estensione `.jsm` dalle risorse statiche, deprecata in 12.15.0, la rimozione del caricamento diretto di `Config/configFramework.php` da parte del comando `sisma`, deprecato in 12.16.0 a favore di `Config/bootstrap.php`, e la rimozione degli argomenti `Language` dei trait delle enumerazioni, deprecati in [12.17.0](#12170---2026-11-22---localizator-come-api-pubblica-trait-localizableenumeration-e-label-dei-template) a favore di `Localizator`.
 
 ### 💥 Breaking Changes
 
@@ -351,6 +351,7 @@ $articles = $model->getDocumentCollection($query);
 - **`Orm/HelperClasses/DataMapper.php`**, **`Orm/HelperClasses/DataMapper/QueryExecutor.php`**: nuovo metodo `findColumnValues()`
 - **`Config/config.php`**, **`Core/HelperClasses/Config.php`**: costanti e proprietà `ODM_DATABASE_*` (compresa `ODM_DATABASE_URI`), `DEFAULT_ODM_ADAPTER_TYPE`, `ODM_CACHE`, `DOCUMENT_PATH`, `DOCUMENT_NAMESPACE`, `DOCUMENT_MODEL_NAMESPACE`, `DOCUMENT_FORMS`, `DOCUMENT_REFERENCE_CACHE_PATH` e `REFERENCE_CHECK_CHUNK_SIZE`
 - **`Console/Commands/OdmIndexesCommand.php`**, **`Console/Services/Indexes/IndexesManager.php`**: comando `odm-indexes`
+- **`Console/HelperClasses/CommandDispatcher.php`**: `odm-indexes` aggiunto all'elenco dei comandi mostrato da `sisma` senza argomenti
 - **`Core/HelperClasses/Parser.php`**: `parseDocument()`; `unparseValue()` converte un documento nel suo `_id`
 - **`Core/HelperClasses/Dispatcher.php`**, **`Core/HelperClasses/Dispatcher/ActionArgumentsParser.php`**, **`Core/HelperClasses/Dispatcher/ControllerFactory.php`**: risoluzione dei documenti negli argomenti delle action
 - **`Core/BaseClasses/BaseController.php`**, **`Orm/BaseClasses/BaseForm.php`**, **`Orm/BaseClasses/BaseForm/FormValidator.php`**: accettano un `DocumentMapper`, nei costruttori pubblici come ultimo parametro
@@ -419,6 +420,50 @@ Lo spostamento di `Filter` dal modulo `Core` al modulo `Orm` non aveva aggiornat
 - **Breaking change per la configurazione del database relazionale**: le costanti `DATABASE_*` e `DEFAULT_ADAPTER_TYPE` e le variabili d'ambiente `DATABASE_*` vengono ignorate senza errori, e l'ORM si connette con le credenziali vuote del default; vanno rinominate con il prefisso `ORM_`.
 - **ODM**: i progetti che non lo usano non devono dichiarare le nuove costanti `ODM_*`, e non richiedono `ext-mongodb` né `mongodb/mongodb`.
 - **Cancellazione delle entità referenziate**: `ReferencedEntityDeletionPermission` e i metodi di cancellazione dei modelli leggono anche i documenti dei moduli, e alla prima cancellazione di un'entità che estende `ReferencedEntity` creano il file `DOCUMENT_REFERENCE_CACHE_PATH` nella cartella della cache dei riferimenti. Nei progetti senza documenti nessuna entità risulta referenziata da un documento e il comportamento non cambia.
+
+---
+
+## [12.22.4] - 2026-12-21 - Dati Riservati negli Stack Trace ed Elenco dei Comandi
+
+Patch che nasconde i dati riservati dagli argomenti degli stack trace e completa l'elenco dei comandi mostrato da `sisma`.
+
+### 🔒 Sicurezza
+
+#### Parametri riservati marcati con `#[\SensitiveParameter]`
+
+`SismaLogger` e la pagina di errore di sviluppo non mostrano gli argomenti delle funzioni, ma un logger PSR-3 personalizzato o un servizio di monitoraggio poteva registrarli, con `zend.exception_ignore_args` disattivato. I parametri che contengono password, chiavi private, testi da cifrare, codici di verifica, token di accesso persistente e credenziali del database sono ora marcati con `#[\SensitiveParameter]`, e negli stack trace il loro valore è sostituito da `SensitiveParameterValue`.
+
+#### `Orm/Adapters/AdapterMysql` — password del database tra le opzioni di `\PDO`
+
+L'adapter passava al costruttore di `\PDO`, come opzioni del driver, l'intero array di connessione, password compresa: quel parametro non è protetto da PHP e la password compariva nello stack trace di una connessione fallita. Ora vengono passate solo le opzioni con chiave intera (`\PDO::ATTR_*`), le uniche che `\PDO` considera.
+
+**File modificati**:
+- **`Core/HelperClasses/Encryptor.php`**, **`Core/HelperClasses/Cookie.php`**, **`Core/HelperClasses/Filter.php`**: marcati i parametri riservati
+- **`Security/HttpClasses/Authentication.php`**, **`Security/HttpClasses/RememberMeAuthentication.php`**, **`Security/Interfaces/Wrappers/MultiFactorWrapperInterface.php`**, **`Security/Interfaces/Wrappers/OAuthWrapperInterface.php`**: marcati codici di verifica e token
+- **`Orm/BaseClasses/BaseAdapter.php`**, **`Orm/BaseClasses/BasePdoAdapter.php`**, **`Orm/Adapters/AdapterMysql.php`**: marcate le opzioni di connessione; nuovo metodo protetto `BasePdoAdapter::extractDriverOptions()`
+- **`Console/Services/Installation/InstallationManager.php`**: marcata la configurazione del database
+- **`Tests/Core/HelperClasses/EncryptorTest.php`**, **`Tests/Security/HttpClasses/AuthenticationTest.php`**, **`Tests/Orm/Adapters/AdapterMysqlTest.php`**: verificano che i segreti non compaiano negli stack trace e che a `\PDO` arrivino solo le opzioni del driver
+
+### 🐛 Bug Fix
+
+#### `Console/HelperClasses/CommandDispatcher` — elenco dei comandi incompleto
+
+Eseguito senza argomenti, `sisma` elencava solo `scaffold`. L'elenco comprende ora anche `install`, `fixtures` e `upgrade`.
+
+**File modificati**:
+- **`Console/HelperClasses/CommandDispatcher.php`**: completato l'elenco dei comandi
+- **`Tests/Console/HelperClasses/CommandDispatcherTest.php`**: aggiunto `testUsageListsEveryFrameworkCommand()`, che confronta l'elenco con i comandi presenti in `Console/Commands`
+
+### 📖 Documentazione
+
+- **`docs/error-handling-and-logging.md`**: nuova sezione sui dati riservati nello stack trace
+- **`docs/security.md`**, **`docs/api-reference.md`**: aggiornate le firme dei wrapper e le best practices
+- **`docs-phpdoc/`**: rigenerata tramite `composer phpdoc` la pagina di `CommandDispatcher`
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change**: le firme restano compatibili con le implementazioni e le sottoclassi esistenti.
+- **Da valutare nelle applicazioni**: l'attributo non si eredita, quindi va ripetuto nelle implementazioni di `MultiFactorWrapperInterface` e `OAuthWrapperInterface`.
 
 ---
 

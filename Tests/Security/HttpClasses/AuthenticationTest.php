@@ -257,6 +257,33 @@ class AuthenticationTest extends TestCase
         $this->assertTrue($authentication->checkMultiFactor($this->authenticableInterfaceMock, $this->createStub(DataMapper::class)));
     }
 
+    public function testMultiFactorCodeIsHiddenFromExceptionTrace()
+    {
+        $multiFactorRecoveryModelStub = $this->createStub(MultiFactorRecoveryModelInterface::class);
+        $multiFactorRecoveryModelStub->method('getMultiFactorRecoveryInterfaceCollectionByMultiFactorInterface')
+                ->willReturnCallback(fn() => throw new \RuntimeException('Recovery codes unavailable'));
+        $multiFactorModelStub = $this->createStub(MultiFactorModelInterface::class);
+        $multiFactorModelStub->method('getLastActiveMultiFactorByAuthenticableInterface')
+                ->willReturn($this->multiFactorInterfaceMock);
+        $authentication = new Authentication($this->requestMock, $this->createFilterAcceptingStrings(), $this->createStub(Session::class), $this->createConfigStubWith(['authenticationMultiFactorCodeField' => 'code']));
+        $authentication->setMultiFactorModelInterface($multiFactorModelStub);
+        $authentication->setMultiFactorRecoveryModelInterface($multiFactorRecoveryModelStub);
+        $authentication->setMultiFactorWrapperInterface($this->createStub(MultiFactorWrapperInterface::class));
+        $this->requestMock->input = ['code' => '123456'];
+
+        $previousIgnoreArgs = ini_set('zend.exception_ignore_args', '0');
+        try {
+            $authentication->checkMultiFactor($this->authenticableInterfaceMock, $this->createStub(DataMapper::class));
+            $this->fail('Expected RuntimeException');
+        } catch (\RuntimeException $exception) {
+            $argumentsByFunction = array_column($exception->getTrace(), 'args', 'function');
+        } finally {
+            ini_set('zend.exception_ignore_args', $previousIgnoreArgs);
+        }
+        $this->assertInstanceOf(\SensitiveParameterValue::class, $argumentsByFunction['checkMultiFactorRecovery'][1]);
+        $this->assertInstanceOf(\SensitiveParameterValue::class, $argumentsByFunction['switchMultiFactorOptions'][1]);
+    }
+
     private function createConfigStubWith(array $customValues): Config
     {
         $values = array_merge([

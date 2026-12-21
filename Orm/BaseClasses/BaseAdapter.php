@@ -95,7 +95,7 @@ abstract class BaseAdapter
     protected array $connectionOptions = [];
     protected Debugger $debugger;
 
-    public function __construct(array $options = [], ?Debugger $debugger = null)
+    public function __construct(#[\SensitiveParameter] array $options = [], ?Debugger $debugger = null)
     {
         $this->connectionOptions = $options;
         $this->adapterType = $this->setAdapterType();
@@ -114,7 +114,7 @@ abstract class BaseAdapter
         }
     }
 
-    abstract protected function connect(array $options = []): void;
+    abstract protected function connect(#[\SensitiveParameter] array $options = []): void;
 
     abstract protected function setAdapterType(): AdapterType;
 
@@ -144,7 +144,7 @@ abstract class BaseAdapter
         static::$adapter = &$adapter;
     }
 
-    public static function create(string $adapterClass, array $options = []): BaseAdapter
+    public static function create(string $adapterClass, #[\SensitiveParameter] array $options = []): BaseAdapter
     {
         return new $adapterClass($options);
     }

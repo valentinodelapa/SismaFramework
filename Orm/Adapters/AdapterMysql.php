@@ -66,7 +66,7 @@ class AdapterMysql extends BasePdoAdapter
     protected string $backtick = "`";
 
     #[\Override]
-    protected function createConnection(array $options): \PDO
+    protected function createConnection(#[\SensitiveParameter] array $options): \PDO
     {
         $hostname = $options['hostname'] ?? 'localhost';
         $port = $options['port'] ?? null;
@@ -76,7 +76,7 @@ class AdapterMysql extends BasePdoAdapter
         $charset = $options['charset'] ?? 'utf8';
 
         $dsn = 'mysql:' . 'host=' . $hostname . ';' . ($port !== null ? 'port=' . $port . ';' : '') . 'dbname=' . $database . ';' . 'charset=' . $charset;
-        $connection = new \PDO($dsn, $username, $password, $options);
+        $connection = new \PDO($dsn, $username, $password, $this->extractDriverOptions($options));
         $connection->exec('SET names ' . $charset);
         return $connection;
     }

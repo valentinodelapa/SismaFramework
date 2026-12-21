@@ -152,7 +152,7 @@ class Authentication extends BaseAuthentication
         return false;
     }
 
-    private function switchMultiFactorOptions(MultiFactorInterface $multiFactorInterface, string $code, DataMapper $dataMapper): bool
+    private function switchMultiFactorOptions(MultiFactorInterface $multiFactorInterface, #[\SensitiveParameter] string $code, DataMapper $dataMapper): bool
     {
         if ($this->multiFactorWrapperInterface->testCodeForLogin($multiFactorInterface, $code)) {
             return true;
@@ -164,7 +164,7 @@ class Authentication extends BaseAuthentication
         }
     }
 
-    public function checkMultiFactorRecovery(MultiFactorInterface $multiFactorInterface, string $code, DataMapper $dataMapper = new DataMapper()): bool
+    public function checkMultiFactorRecovery(MultiFactorInterface $multiFactorInterface, #[\SensitiveParameter] string $code, DataMapper $dataMapper = new DataMapper()): bool
     {
         $result = false;
         $multiFactorRecoveryInterfaceCollection = $this->multiFactorRecoveryModelInterface->getMultiFactorRecoveryInterfaceCollectionByMultiFactorInterface($multiFactorInterface);

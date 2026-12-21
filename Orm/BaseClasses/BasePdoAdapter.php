@@ -60,14 +60,19 @@ abstract class BasePdoAdapter extends BaseAdapter
 {
 
     #[\Override]
-    public function connect(array $options = []): void
+    public function connect(#[\SensitiveParameter] array $options = []): void
     {
         if (static::$connection === null) {
             static::$connection = $this->createConnection($options);
         }
     }
 
-    abstract protected function createConnection(array $options): \PDO;
+    abstract protected function createConnection(#[\SensitiveParameter] array $options): \PDO;
+
+    protected function extractDriverOptions(#[\SensitiveParameter] array $options): array
+    {
+        return array_filter($options, is_int(...), ARRAY_FILTER_USE_KEY);
+    }
 
     #[\Override]
     public function close(): void

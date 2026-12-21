@@ -119,6 +119,16 @@ $logger->error('Questo è un messaggio di errore', ['code' => 500]);
 
 Questo ti permette di sfruttare feature avanzate come l'invio di log a servizi esterni (Slack, email, Sentry, ecc.) senza modificare il core del framework
 
+#### Dati riservati nello stack trace
+
+`SismaLogger` scrive per ogni chiamata dello stack trace solo classe, funzione, file e riga. Un logger personalizzato o un servizio di monitoraggio può invece registrare anche gli argomenti delle funzioni, se `zend.exception_ignore_args` è disattivato in `php.ini`.
+
+I parametri del framework che contengono password, chiavi private, testi da cifrare, codici di verifica e credenziali del database sono marcati con `#[\SensitiveParameter]`: nello stack trace il loro valore è sostituito da un oggetto `SensitiveParameterValue`. L'attributo vale solo per il metodo che lo dichiara e non si eredita: va ripetuto nei metodi dell'applicazione che ricevono un segreto, comprese le implementazioni di `MultiFactorWrapperInterface` e `OAuthWrapperInterface`.
+
+```php
+public function changePassword(User $user, #[\SensitiveParameter] string $newPassword): void
+```
+
 * * *
 
 [Indice](index.md) | Precedente: [Data Fixtures](data-fixtures.md) | Successivo: [Best Practices](best-practices.md)
