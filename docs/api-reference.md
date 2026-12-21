@@ -544,7 +544,7 @@ public function getAuthorizationUrl(string $state): string
 Costruisce e restituisce l'URL di autorizzazione del provider, includendo il parametro `state`.
 
 ```php
-public function getAuthenticableIdentifier(string $code): string
+public function getAuthenticableIdentifier(#[\SensitiveParameter] string $code): string
 ```
 Scambia il codice di autorizzazione per un identificatore utente (es. email). In caso di errore propaga un'eccezione.
 

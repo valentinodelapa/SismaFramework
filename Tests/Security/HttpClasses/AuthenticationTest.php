@@ -461,4 +461,24 @@ class AuthenticationTest extends TestCase
         $this->assertTrue($this->authentication->checkAuthenticable(false));
         $this->assertEquals($this->authenticableInterfaceMock, $this->authentication->getAuthenticableInterface());
     }
+
+    public function testMultiFactorCodeIsHiddenFromExceptionTrace()
+    {
+        $multiFactorRecoveryModelStub = $this->createStub(MultiFactorRecoveryModelInterface::class);
+        $multiFactorRecoveryModelStub->method('getMultiFactorRecoveryInterfaceCollectionByMultiFactorInterface')
+                ->willReturnCallback(fn() => throw new \RuntimeException('Recovery codes unavailable'));
+        $authentication = new Authentication($this->requestMock, $this->createStub(Filter::class), $this->createStub(Session::class), $this->configStub);
+        $authentication->setMultiFactorRecoveryModelInterface($multiFactorRecoveryModelStub);
+
+        $previousIgnoreArgs = ini_set('zend.exception_ignore_args', '0');
+        try {
+            $authentication->checkMultiFactorRecovery($this->multiFactorInterfaceMock, '123456', $this->createStub(DataMapper::class));
+            $this->fail('Expected RuntimeException');
+        } catch (\RuntimeException $exception) {
+            $argumentsByFunction = array_column($exception->getTrace(), 'args', 'function');
+        } finally {
+            ini_set('zend.exception_ignore_args', $previousIgnoreArgs);
+        }
+        $this->assertInstanceOf(\SensitiveParameterValue::class, $argumentsByFunction['checkMultiFactorRecovery'][1]);
+    }
 }

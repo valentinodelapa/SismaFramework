@@ -34,5 +34,5 @@ use SismaFramework\Security\Interfaces\Entities\MultiFactorInterface;
 interface MultiFactorWrapperInterface
 {
 
-    public function testCodeForLogin(MultiFactorInterface $multiFactorInterface, string $code): bool;
+    public function testCodeForLogin(MultiFactorInterface $multiFactorInterface, #[\SensitiveParameter] string $code): bool;
 }

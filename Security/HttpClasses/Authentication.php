@@ -157,7 +157,7 @@ class Authentication extends BaseAuthentication
         }
     }
 
-    public function checkMultiFactorRecovery(MultiFactorInterface $multiFactorInterface, string $code, DataMapper $dataMapper = new DataMapper()): bool
+    public function checkMultiFactorRecovery(MultiFactorInterface $multiFactorInterface, #[\SensitiveParameter] string $code, DataMapper $dataMapper = new DataMapper()): bool
     {
         $result = false;
         $multiFactorRecoveryInterfaceCollection = $this->multiFactorRecoveryModelInterface->getMultiFactorRecoveryInterfaceCollectionByMultiFactorInterface($multiFactorInterface);

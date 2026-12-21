@@ -159,7 +159,7 @@ class Filter
         return $this->isLengthRangeForValidator($value, $minLimit, $maxLimit, fn($v) => $this->isStrictAlphanumericString($v));
     }
 
-    public function isSecurePassword(mixed $value): bool
+    public function isSecurePassword(#[\SensitiveParameter] mixed $value): bool
     {
         $result = true;
         $result = ($this->isString($value)) ? $result : false;

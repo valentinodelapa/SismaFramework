@@ -916,4 +916,28 @@ class AdapterMysqlTest extends TestCase
             }
         };
     }
+
+    public function testDatabasePasswordIsHiddenFromConnectionExceptionTrace()
+    {
+        AdapterMysql::setConnection(null);
+        $adapterMysql = AdapterMysql::create(AdapterMysql::class, ['hostname' => '127.0.0.1', 'port' => 1, 'password' => 'database-password']);
+        $previousIgnoreArgs = ini_set('zend.exception_ignore_args', '0');
+        try {
+            $adapterMysql->select('SELECT 1');
+            $this->fail('Expected PDOException');
+        } catch (\PDOException $exception) {
+            $arguments = array_merge(...array_map(fn(array $call) => $call['args'] ?? [], array_slice($exception->getTrace(), 0, 3)));
+        } finally {
+            ini_set('zend.exception_ignore_args', $previousIgnoreArgs);
+        }
+        $this->assertNotEmpty($arguments);
+        $this->assertStringNotContainsString('database-password', print_r($arguments, true));
+    }
+
+    public function testExtractDriverOptionsKeepsOnlyPdoAttributes()
+    {
+        $extractDriverOptions = new \ReflectionMethod(AdapterMysql::class, 'extractDriverOptions');
+        $options = ['hostname' => 'localhost', 'password' => 'database-password', \PDO::ATTR_TIMEOUT => 5];
+        $this->assertSame([\PDO::ATTR_TIMEOUT => 5], $extractDriverOptions->invoke(new AdapterMysql(), $options));
+    }
 }

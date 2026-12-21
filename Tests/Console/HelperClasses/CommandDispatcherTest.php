@@ -53,6 +53,24 @@ class CommandDispatcherTest extends TestCase
         new CommandDispatcher([], $this->configStub);
     }
 
+    public function testUsageListsEveryFrameworkCommand(): void
+    {
+        try {
+            new CommandDispatcher([], $this->configStub);
+            $this->fail('Expected RuntimeException');
+        } catch (\RuntimeException $exception) {
+            preg_match_all('/^  (\S+).* - /m', $exception->getMessage(), $matches);
+        }
+        $listedCommands = $matches[1];
+        $commandFiles = glob(dirname(__DIR__, 3) . '/Console/Commands/*Command.php');
+        $this->assertCount(count($commandFiles), $listedCommands);
+        foreach ($commandFiles as $commandFile) {
+            $commandClassName = 'SismaFramework\\Console\\Commands\\' . basename($commandFile, '.php');
+            $command = (new \ReflectionClass($commandClassName))->newInstanceWithoutConstructor();
+            $this->assertCount(1, array_filter($listedCommands, $command->checkCompatibility(...)), $commandClassName);
+        }
+    }
+
     public function testRunThrowsForUnknownCommand(): void
     {
         $dispatcher = new CommandDispatcher(['unknown-command'], $this->configStub);

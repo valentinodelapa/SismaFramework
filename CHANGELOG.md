@@ -2,6 +2,50 @@
 
 All notable changes to this project will be documented in this file.
 
+## [11.9.24] - 2026-12-21 - Dati Riservati negli Stack Trace ed Elenco dei Comandi
+
+Patch che riporta dalla 12.22.4 la protezione dei dati riservati negli stack trace e l'elenco completo dei comandi mostrato da `sisma`.
+
+### 🔒 Sicurezza
+
+#### Parametri riservati marcati con `#[\SensitiveParameter]`
+
+`SismaLogger` e la pagina di errore di sviluppo non mostrano gli argomenti delle funzioni, ma un logger PSR-3 personalizzato o un servizio di monitoraggio poteva registrarli, con `zend.exception_ignore_args` disattivato. I parametri che contengono password, testi da cifrare, codici di verifica e credenziali del database sono ora marcati con `#[\SensitiveParameter]`, e negli stack trace il loro valore è sostituito da `SensitiveParameterValue`.
+
+#### `Orm/Adapters/AdapterMysql` — password del database tra le opzioni di `\PDO`
+
+L'adapter passava al costruttore di `\PDO`, come opzioni del driver, l'intero array di connessione, password compresa: quel parametro non è protetto da PHP e la password compariva nello stack trace di una connessione fallita. Ora vengono passate solo le opzioni con chiave intera (`\PDO::ATTR_*`), le uniche che `\PDO` considera.
+
+**File modificati**:
+- **`Core/HelperClasses/Encryptor.php`**, **`Core/HelperClasses/Filter.php`**: marcati i parametri riservati
+- **`Security/HttpClasses/Authentication.php`**, **`Security/Interfaces/Wrappers/MultiFactorWrapperInterface.php`**, **`Security/Interfaces/Wrappers/OAuthWrapperInterface.php`**: marcati i codici di verifica
+- **`Orm/BaseClasses/BaseAdapter.php`**, **`Orm/Adapters/AdapterMysql.php`**: marcate le opzioni di connessione; nuovo metodo privato `AdapterMysql::extractDriverOptions()`
+- **`Console/Services/Installation/InstallationManager.php`**: marcata la configurazione del database
+- **`Tests/Core/HelperClasses/EncryptorTest.php`**, **`Tests/Security/HttpClasses/AuthenticationTest.php`**, **`Tests/Orm/Adapters/AdapterMysqlTest.php`**: verificano che i segreti non compaiano negli stack trace e che a `\PDO` arrivino solo le opzioni del driver
+
+### 🐛 Bug Fix
+
+#### `Console/HelperClasses/CommandDispatcher` — elenco dei comandi incompleto
+
+Eseguito senza argomenti, `sisma` elencava solo `scaffold`. L'elenco comprende ora anche `install`, `fixtures` e `upgrade`.
+
+**File modificati**:
+- **`Console/HelperClasses/CommandDispatcher.php`**: completato l'elenco dei comandi
+- **`Tests/Console/HelperClasses/CommandDispatcherTest.php`**: aggiunto `testUsageListsEveryFrameworkCommand()`, che confronta l'elenco con i comandi presenti in `Console/Commands`
+
+### 📖 Documentazione
+
+- **`docs/error-handling-and-logging.md`**: nuova sezione sui dati riservati nello stack trace
+- **`docs/security.md`**, **`docs/api-reference.md`**: aggiornate le firme dei wrapper e le best practices
+- **`docs-phpdoc/`**: rigenerata tramite `composer phpdoc`
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change**: le firme restano compatibili con le implementazioni e le sottoclassi esistenti.
+- **Da valutare nelle applicazioni**: l'attributo non si eredita, quindi va ripetuto nelle implementazioni di `MultiFactorWrapperInterface` e `OAuthWrapperInterface`.
+
+---
+
 ## [11.9.23] - 2026-12-19 - Percorsi dei File Generati dallo Scaffolding
 
 Patch che allinea i percorsi dei file generati da `sisma scaffold` alla configurazione e al controller generato.

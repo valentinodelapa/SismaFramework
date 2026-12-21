@@ -65,7 +65,7 @@ class AdapterMysql extends BaseAdapter
     protected string $backtick = "`";
 
     #[\Override]
-    public function connect(array $options = []): void
+    public function connect(#[\SensitiveParameter] array $options = []): void
     {
         if (self::$connection === null) {
             $hostname = $options['hostname'] ?? 'localhost';
@@ -76,7 +76,7 @@ class AdapterMysql extends BaseAdapter
             $charset = $options['charset'] ?? 'utf8';
 
             $dsn = 'mysql:' . 'host=' . $hostname . ';' . ($port !== null ? 'port=' . $port . ';' : '') . 'dbname=' . $database . ';' . 'charset=' . $charset;
-            self::$connection = new \PDO($dsn, $username, $password, $options);
+            self::$connection = new \PDO($dsn, $username, $password, $this->extractDriverOptions($options));
             if (!self::$connection) {
                 self::$connection = null;
                 throw new AdapterException('DB: unable to connect');
@@ -86,6 +86,11 @@ class AdapterMysql extends BaseAdapter
                 BaseAdapter::setDefault($this);
             }
         }
+    }
+
+    private function extractDriverOptions(#[\SensitiveParameter] array $options): array
+    {
+        return array_filter($options, is_int(...), ARRAY_FILTER_USE_KEY);
     }
 
     #[\Override]

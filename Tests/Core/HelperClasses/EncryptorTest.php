@@ -83,4 +83,18 @@ class EncryptorTest extends TestCase
         $this->assertEquals($testString, Encryptor::decryptString($cryptTestString, $initializationVector, $this->configStub));
         $this->assertNotEquals($fakeTestString, Encryptor::decryptString($cryptTestString, $initializationVector, $this->configStub));
     }
+
+    public function testSecretsAreHiddenFromExceptionTrace()
+    {
+        $previousIgnoreArgs = ini_set('zend.exception_ignore_args', '0');
+        try {
+            Encryptor::getBlowfishHash("password\0segreta", $this->configStub);
+            $this->fail('Expected ValueError');
+        } catch (\ValueError $exception) {
+            $argumentsByFunction = array_column($exception->getTrace(), 'args', 'function');
+        } finally {
+            ini_set('zend.exception_ignore_args', $previousIgnoreArgs);
+        }
+        $this->assertInstanceOf(\SensitiveParameterValue::class, $argumentsByFunction['getBlowfishHash'][0]);
+    }
 }

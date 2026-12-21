@@ -50,7 +50,10 @@ class CommandDispatcher
             throw new \RuntimeException(<<<ERROR
 Usage: php SismaFramework/Console/sisma <command> [arguments] [options]
 Available commands:
+  install <projectName> - Install a new project
   scaffold <entity> <module> - Generate scaffolding for an entity
+  fixtures - Execute the fixtures of the configured modules
+  upgrade <module> --to=VERSION - Upgrade a module to a new framework major version
 Type 'php SismaFramework/Console/sisma <command> --help' for more information about a command
 ERROR);
         }

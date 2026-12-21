@@ -40,19 +40,19 @@ class Encryptor
         return bin2hex(random_bytes(16));
     }
 
-    public static function getSimpleHash(string $text, ?Config $customConfig = null): string
+    public static function getSimpleHash(#[\SensitiveParameter] string $text, ?Config $customConfig = null): string
     {
         $config = $customConfig ?? Config::getInstance();
         return hash($config->simpleHashAlgorithm, $text);
     }
 
-    public static function verifySimpleHash(string $text, string $hash, ?Config $customConfig = null): bool
+    public static function verifySimpleHash(#[\SensitiveParameter] string $text, string $hash, ?Config $customConfig = null): bool
     {
         $config = $customConfig ?? Config::getInstance();
         return hash($config->simpleHashAlgorithm, $text) === $hash;
     }
 
-    public static function getBlowfishHash(string $text, ?Config $customConfig = null): string
+    public static function getBlowfishHash(#[\SensitiveParameter] string $text, ?Config $customConfig = null): string
     {
         $config = $customConfig ?? Config::getInstance();
         return password_hash($text, PASSWORD_BCRYPT, [
@@ -60,7 +60,7 @@ class Encryptor
         ]);
     }
 
-    public static function verifyBlowfishHash(string $text, string $hash): bool
+    public static function verifyBlowfishHash(#[\SensitiveParameter] string $text, string $hash): bool
     {
         return password_verify($text, $hash);
     }
@@ -71,7 +71,7 @@ class Encryptor
         return random_bytes($config->initializationVectorBytes);
     }
 
-    public static function encryptString(string $plainText, string $initializationVector, ?Config $customConfig = null): string
+    public static function encryptString(#[\SensitiveParameter] string $plainText, string $initializationVector, ?Config $customConfig = null): string
     {
         $config = $customConfig ?? Config::getInstance();
         return openssl_encrypt($plainText, $config->encryptionAlgorithm, $config->encryptionPassphrase, 0, $initializationVector);
