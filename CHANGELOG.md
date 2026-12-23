@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## [12.22.5] - 2026-12-23 - Cifratura delle Proprietà del Modulo Sample
+
+Patch che corregge la cifratura delle proprietà riservate del modulo Sample, che venivano salvate in chiaro.
+
+### 🐛 Bug Fix
+
+#### `Sample/Entities` — proprietà cifrate salvate in chiaro
+
+`SampleBaseEntity::$internalNotes` e `SampleReferencedEntity::$email` erano dichiarate cifrate, ma le entità non avevano le proprietà del vettore d'inizializzazione, e lo schema di `Sample/database_setup.sql` chiamava le colonne `internal_notes_iv` ed `email_iv`, di tipo testuale: `isEncryptedProperty()` restituiva `false` e i valori venivano salvati in chiaro, senza errori. Le entità dichiarano ora `internalNotesInitializationVector` ed `emailInitializationVector`, e le colonne si chiamano `internal_notes_initialization_vector` ed `email_initialization_vector`, binarie e nullable; i dati di esempio non hanno vettore e vengono mostrati così come sono.
+
+**File modificati**:
+- **`Sample/Entities/SampleBaseEntity.php`**, **`Sample/Entities/SampleReferencedEntity.php`**: proprietà del vettore d'inizializzazione
+- **`Sample/database_setup.sql`**, **`Sample/README.md`**: colonne del vettore d'inizializzazione
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change** per le applicazioni: la correzione riguarda solo il modulo Sample.
+- **Database del Sample già creati**: vanno ricreati con `Sample/database_setup.sql`, oppure vanno rinominate le colonne `email_iv` e `internal_notes_iv` in `email_initialization_vector` e `internal_notes_initialization_vector`, di tipo `VARBINARY(16) NULL`. I valori già salvati restano in chiaro e vengono cifrati al salvataggio successivo.
+
+---
+
 ## [12.22.4] - 2026-12-21 - Dati Riservati negli Stack Trace ed Elenco dei Comandi
 
 Patch che nasconde i dati riservati dagli argomenti degli stack trace e completa l'elenco dei comandi mostrato da `sisma`.

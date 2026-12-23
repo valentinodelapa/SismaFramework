@@ -58,6 +58,7 @@ CREATE TABLE `sample_referenced_entity` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `full_name` varchar(255) NOT NULL,
   `email` text NOT NULL,  -- Crittografata dall'ORM
+  `email_initialization_vector` varbinary(16) DEFAULT NULL,
   `bio` text DEFAULT NULL,
   `verified` tinyint(1) DEFAULT 0,
   PRIMARY KEY (`id`)
@@ -73,6 +74,7 @@ CREATE TABLE `sample_base_entity` (
   `published_at` datetime NOT NULL,
   `status` char(1) NOT NULL,  -- Enum: D, P, A
   `internal_notes` text DEFAULT NULL,  -- Crittografata dall'ORM
+  `internal_notes_initialization_vector` varbinary(16) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
