@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file.
 
+## [12.22.6] - 2026-12-23 - Date Create con `SismaDate::createFromFormat()`
+
+Patch che riporta a mezzanotte le date create con `SismaDate::createFromFormat()` e fa confrontare a `SismaDate::equals()` solo la data.
+
+### 🐛 Bug Fix
+
+#### `Orm/CustomTypes/SismaDate` — `createFromFormat()` manteneva l'ora corrente
+
+`SismaDate::createFromFormat()` era il metodo ereditato da `DateTimeImmutable`, che non passa dal costruttore di `SismaDate`: con un formato senza ora, come `'Y-m-d'`, la data prendeva l'ora corrente invece della mezzanotte (`2020-01-15 13:47:43` invece di `2020-01-15 00:00:00`). Poiché `equals()` confrontava i timestamp, assegnare a un'entità una data creata così la segnava come modificata anche se la data era la stessa, e il confronto tra due date create così dipendeva dal secondo in cui erano state create. Il valore salvato nel database non era interessato, perché viene scritto con il formato `Y-m-d`. `createFromFormat()` restituisce ora la mezzanotte della data letta, nel fuso orario letto, e `equals()` confronta solo la data, come `SismaTime::equals()` confronta solo l'ora.
+
+**File modificati**:
+- **`Orm/CustomTypes/SismaDate.php`**: `createFromFormat()` ridefinito; `equals()` confronta il formato `Y-m-d`
+- **`Tests/Orm/CustomTypes/SismaDateTest.php`**: aggiunti `testCreateFromFormatReturnsMidnightOfTheParsedDate()`, `testCreateFromFormatKeepsTheParsedTimezone()`, `testCreateFromFormatWithInvalidDateReturnsFalse()` e `testEqualsComparesOnlyTheDate()`
+- **`docs-phpdoc/`**: rigenerata tramite `composer phpdoc` la pagina di `SismaDate`, con l'indice di ricerca
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change**: le date costruite con `new SismaDate()` non cambiano.
+- **`SismaDate::equals()`**: una data confrontata con un `SismaDateTime` dello stesso giorno, con un'ora diversa dalla mezzanotte, risulta ora uguale; il tracciamento delle modifiche delle entità confronta sempre valori dello stesso tipo.
+
+---
+
 ## [12.22.5] - 2026-12-23 - Cifratura delle Proprietà del Modulo Sample
 
 Patch che corregge la cifratura delle proprietà riservate del modulo Sample, che venivano salvate in chiaro.
