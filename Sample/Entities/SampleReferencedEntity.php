@@ -50,6 +50,7 @@ class SampleReferencedEntity extends ReferencedEntity
 
     /** Email dell'autore (crittografata per privacy) */
     protected string $email;
+    protected ?string $initializationVector = null;
 
     /** Biografia dell'autore */
     protected ?string $bio = null;

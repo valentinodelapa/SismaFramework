@@ -67,6 +67,7 @@ class SampleBaseEntity extends BaseEntity
 
     /** Note interne sensibili (verranno crittografate) */
     protected ?string $internalNotes = null;
+    protected ?string $initializationVector = null;
 
     /**
      * Definisce quali proprietà devono essere crittografate nel database
