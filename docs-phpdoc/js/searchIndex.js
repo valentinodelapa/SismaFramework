@@ -4591,6 +4591,11 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-CustomTypes-SismaDate.html#method___construct"
         },                {
+            "fqsen": "\\SismaFramework\\Orm\\CustomTypes\\SismaDate\u003A\u003AcreateFromFormat\u0028\u0029",
+            "name": "createFromFormat",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-CustomTypes-SismaDate.html#method_createFromFormat"
+        },                {
             "fqsen": "\\SismaFramework\\Orm\\CustomTypes\\SismaDate\u003A\u003Aequals\u0028\u0029",
             "name": "equals",
             "summary": "",

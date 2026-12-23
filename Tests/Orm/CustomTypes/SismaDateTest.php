@@ -57,4 +57,31 @@ class SismaDateTest extends TestCase
         $this->assertfalse($sismaDateOne->equals($sismaDateThree));
         
     }
+
+    public function testCreateFromFormatReturnsMidnightOfTheParsedDate()
+    {
+        $sismaDate = SismaDate::createFromFormat('Y-m-d', '2020-01-15');
+        $this->assertInstanceOf(SismaDate::class, $sismaDate);
+        $this->assertEquals('2020-01-15 00:00:00', $sismaDate->format('Y-m-d H:i:s'));
+        $this->assertTrue($sismaDate->equals(new SismaDate('2020-01-15')));
+    }
+
+    public function testCreateFromFormatKeepsTheParsedTimezone()
+    {
+        $sismaDate = SismaDate::createFromFormat('Y-m-d', '2020-01-15', new \DateTimeZone('Europe/Rome'));
+        $this->assertEquals('Europe/Rome', $sismaDate->getTimezone()->getName());
+        $this->assertEquals('2020-01-15 00:00:00', $sismaDate->format('Y-m-d H:i:s'));
+    }
+
+    public function testCreateFromFormatWithInvalidDateReturnsFalse()
+    {
+        $this->assertFalse(SismaDate::createFromFormat('Y-m-d', 'not a date'));
+    }
+
+    public function testEqualsComparesOnlyTheDate()
+    {
+        $sismaDate = new SismaDate('2020-01-15');
+        $this->assertTrue($sismaDate->equals($sismaDate->setTime(13, 47, 43)));
+        $this->assertFalse($sismaDate->equals($sismaDate->modify('+1 day')));
+    }
 }

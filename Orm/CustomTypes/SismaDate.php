@@ -43,8 +43,15 @@ class SismaDate extends \DateTimeImmutable implements CustomDateTimeInterface
     }
 
     #[\Override]
+    public static function createFromFormat(string $format, string $datetime, ?\DateTimeZone $timezone = null): static|false
+    {
+        $parsedDateTime = \DateTimeImmutable::createFromFormat($format, $datetime, $timezone);
+        return $parsedDateTime === false ? false : new static($parsedDateTime->format('Y-m-d'), $parsedDateTime->getTimezone());
+    }
+
+    #[\Override]
     public function equals(CustomDateTimeInterface $other): bool
     {
-        return $this->getTimestamp() === $other->getTimestamp();
+        return $this->format('Y-m-d') === $other->format('Y-m-d');
     }
 }
