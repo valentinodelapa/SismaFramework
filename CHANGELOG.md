@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-Modifiche presenti nel ramo della versione 13 e non ancora incluse in una release. Oltre a tutte le modifiche già rilasciate fino alla 12.22.4, comprende la rimozione del supporto alla chiave piatta per la localizzazione dei template in sottocartelle, deprecata in [12.4.0](#1240---2026-09-27---localizzazione-gerarchica-dei-template-e-label-common-facoltative-in-localizator), la rimozione del metodo `configure()` dei comandi console, deprecato in 12.5.0 a favore di `help()`, l'unificazione delle interfacce dei tipi custom introdotte con la 12.6.0, la rimozione del vettore d'inizializzazione condiviso delle proprietà cifrate, deprecato in 12.11.0 a favore del vettore per proprietà, la lettura di `DEVELOPMENT_ENVIRONMENT` da variabile d'ambiente con l'ambiente di produzione come default, la lettura di `HTTPS_IS_FORCED` da variabile d'ambiente, la rimozione dell'estensione `.jsm` dalle risorse statiche, deprecata in 12.15.0, la rimozione del caricamento diretto di `Config/configFramework.php` da parte del comando `sisma`, deprecato in 12.16.0 a favore di `Config/bootstrap.php`, e la rimozione degli argomenti `Language` dei trait delle enumerazioni, deprecati in [12.17.0](#12170---2026-11-22---localizator-come-api-pubblica-trait-localizableenumeration-e-label-dei-template) a favore di `Localizator`.
+Modifiche presenti nel ramo della versione 13 e non ancora incluse in una release. Oltre a tutte le modifiche già rilasciate fino alla 12.22.5, comprende la rimozione del supporto alla chiave piatta per la localizzazione dei template in sottocartelle, deprecata in [12.4.0](#1240---2026-09-27---localizzazione-gerarchica-dei-template-e-label-common-facoltative-in-localizator), la rimozione del metodo `configure()` dei comandi console, deprecato in 12.5.0 a favore di `help()`, l'unificazione delle interfacce dei tipi custom introdotte con la 12.6.0, la rimozione del vettore d'inizializzazione condiviso delle proprietà cifrate, deprecato in 12.11.0 a favore del vettore per proprietà, la lettura di `DEVELOPMENT_ENVIRONMENT` da variabile d'ambiente con l'ambiente di produzione come default, la lettura di `HTTPS_IS_FORCED` da variabile d'ambiente, la rimozione dell'estensione `.jsm` dalle risorse statiche, deprecata in 12.15.0, la rimozione del caricamento diretto di `Config/configFramework.php` da parte del comando `sisma`, deprecato in 12.16.0 a favore di `Config/bootstrap.php`, e la rimozione degli argomenti `Language` dei trait delle enumerazioni, deprecati in [12.17.0](#12170---2026-11-22---localizator-come-api-pubblica-trait-localizableenumeration-e-label-dei-template) a favore di `Localizator`.
 
 ### 💥 Breaking Changes
 
@@ -420,6 +420,27 @@ Lo spostamento di `Filter` dal modulo `Core` al modulo `Orm` non aveva aggiornat
 - **Breaking change per la configurazione del database relazionale**: le costanti `DATABASE_*` e `DEFAULT_ADAPTER_TYPE` e le variabili d'ambiente `DATABASE_*` vengono ignorate senza errori, e l'ORM si connette con le credenziali vuote del default; vanno rinominate con il prefisso `ORM_`.
 - **ODM**: i progetti che non lo usano non devono dichiarare le nuove costanti `ODM_*`, e non richiedono `ext-mongodb` né `mongodb/mongodb`.
 - **Cancellazione delle entità referenziate**: `ReferencedEntityDeletionPermission` e i metodi di cancellazione dei modelli leggono anche i documenti dei moduli, e alla prima cancellazione di un'entità che estende `ReferencedEntity` creano il file `DOCUMENT_REFERENCE_CACHE_PATH` nella cartella della cache dei riferimenti. Nei progetti senza documenti nessuna entità risulta referenziata da un documento e il comportamento non cambia.
+
+---
+
+## [12.22.5] - 2026-12-23 - Cifratura delle Proprietà del Modulo Sample
+
+Patch che corregge la cifratura delle proprietà riservate del modulo Sample, che venivano salvate in chiaro.
+
+### 🐛 Bug Fix
+
+#### `Sample/Entities` — proprietà cifrate salvate in chiaro
+
+`SampleBaseEntity::$internalNotes` e `SampleReferencedEntity::$email` erano dichiarate cifrate, ma le entità non avevano le proprietà del vettore d'inizializzazione, e lo schema di `Sample/database_setup.sql` chiamava le colonne `internal_notes_iv` ed `email_iv`, di tipo testuale: `isEncryptedProperty()` restituiva `false` e i valori venivano salvati in chiaro, senza errori. Le entità dichiarano ora `internalNotesInitializationVector` ed `emailInitializationVector`, e le colonne si chiamano `internal_notes_initialization_vector` ed `email_initialization_vector`, binarie e nullable; i dati di esempio non hanno vettore e vengono mostrati così come sono.
+
+**File modificati**:
+- **`Sample/Entities/SampleBaseEntity.php`**, **`Sample/Entities/SampleReferencedEntity.php`**: proprietà del vettore d'inizializzazione
+- **`Sample/database_setup.sql`**, **`Sample/README.md`**: colonne del vettore d'inizializzazione
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change** per le applicazioni: la correzione riguarda solo il modulo Sample.
+- **Database del Sample già creati**: vanno ricreati con `Sample/database_setup.sql`, oppure vanno rinominate le colonne `email_iv` e `internal_notes_iv` in `email_initialization_vector` e `internal_notes_initialization_vector`, di tipo `VARBINARY(16) NULL`. I valori già salvati restano in chiaro e vengono cifrati al salvataggio successivo.
 
 ---
 
