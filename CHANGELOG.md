@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-Modifiche presenti nel ramo della versione 13 e non ancora incluse in una release. Oltre a tutte le modifiche già rilasciate fino alla 12.22.5, comprende la rimozione del supporto alla chiave piatta per la localizzazione dei template in sottocartelle, deprecata in [12.4.0](#1240---2026-09-27---localizzazione-gerarchica-dei-template-e-label-common-facoltative-in-localizator), la rimozione del metodo `configure()` dei comandi console, deprecato in 12.5.0 a favore di `help()`, l'unificazione delle interfacce dei tipi custom introdotte con la 12.6.0, la rimozione del vettore d'inizializzazione condiviso delle proprietà cifrate, deprecato in 12.11.0 a favore del vettore per proprietà, la lettura di `DEVELOPMENT_ENVIRONMENT` da variabile d'ambiente con l'ambiente di produzione come default, la lettura di `HTTPS_IS_FORCED` da variabile d'ambiente, la rimozione dell'estensione `.jsm` dalle risorse statiche, deprecata in 12.15.0, la rimozione del caricamento diretto di `Config/configFramework.php` da parte del comando `sisma`, deprecato in 12.16.0 a favore di `Config/bootstrap.php`, e la rimozione degli argomenti `Language` dei trait delle enumerazioni, deprecati in [12.17.0](#12170---2026-11-22---localizator-come-api-pubblica-trait-localizableenumeration-e-label-dei-template) a favore di `Localizator`.
+Modifiche presenti nel ramo della versione 13 e non ancora incluse in una release. Oltre a tutte le modifiche già rilasciate fino alla 12.22.6, comprende la rimozione del supporto alla chiave piatta per la localizzazione dei template in sottocartelle, deprecata in [12.4.0](#1240---2026-09-27---localizzazione-gerarchica-dei-template-e-label-common-facoltative-in-localizator), la rimozione del metodo `configure()` dei comandi console, deprecato in 12.5.0 a favore di `help()`, l'unificazione delle interfacce dei tipi custom introdotte con la 12.6.0, la rimozione del vettore d'inizializzazione condiviso delle proprietà cifrate, deprecato in 12.11.0 a favore del vettore per proprietà, la lettura di `DEVELOPMENT_ENVIRONMENT` da variabile d'ambiente con l'ambiente di produzione come default, la lettura di `HTTPS_IS_FORCED` da variabile d'ambiente, la rimozione dell'estensione `.jsm` dalle risorse statiche, deprecata in 12.15.0, la rimozione del caricamento diretto di `Config/configFramework.php` da parte del comando `sisma`, deprecato in 12.16.0 a favore di `Config/bootstrap.php`, e la rimozione degli argomenti `Language` dei trait delle enumerazioni, deprecati in [12.17.0](#12170---2026-11-22---localizator-come-api-pubblica-trait-localizableenumeration-e-label-dei-template) a favore di `Localizator`.
 
 ### 💥 Breaking Changes
 
@@ -420,6 +420,25 @@ Lo spostamento di `Filter` dal modulo `Core` al modulo `Orm` non aveva aggiornat
 - **Breaking change per la configurazione del database relazionale**: le costanti `DATABASE_*` e `DEFAULT_ADAPTER_TYPE` e le variabili d'ambiente `DATABASE_*` vengono ignorate senza errori, e l'ORM si connette con le credenziali vuote del default; vanno rinominate con il prefisso `ORM_`.
 - **ODM**: i progetti che non lo usano non devono dichiarare le nuove costanti `ODM_*`, e non richiedono `ext-mongodb` né `mongodb/mongodb`.
 - **Cancellazione delle entità referenziate**: `ReferencedEntityDeletionPermission` e i metodi di cancellazione dei modelli leggono anche i documenti dei moduli, e alla prima cancellazione di un'entità che estende `ReferencedEntity` creano il file `DOCUMENT_REFERENCE_CACHE_PATH` nella cartella della cache dei riferimenti. Nei progetti senza documenti nessuna entità risulta referenziata da un documento e il comportamento non cambia.
+## [12.22.6] - 2026-12-23 - Date Create con `SismaDate::createFromFormat()`
+
+Patch che riporta a mezzanotte le date create con `SismaDate::createFromFormat()` e fa confrontare a `SismaDate::equals()` solo la data.
+
+### 🐛 Bug Fix
+
+#### `Orm/CustomTypes/SismaDate` — `createFromFormat()` manteneva l'ora corrente
+
+`SismaDate::createFromFormat()` era il metodo ereditato da `DateTimeImmutable`, che non passa dal costruttore di `SismaDate`: con un formato senza ora, come `'Y-m-d'`, la data prendeva l'ora corrente invece della mezzanotte (`2020-01-15 13:47:43` invece di `2020-01-15 00:00:00`). Poiché `equals()` confrontava i timestamp, assegnare a un'entità una data creata così la segnava come modificata anche se la data era la stessa, e il confronto tra due date create così dipendeva dal secondo in cui erano state create. Il valore salvato nel database non era interessato, perché viene scritto con il formato `Y-m-d`. `createFromFormat()` restituisce ora la mezzanotte della data letta, nel fuso orario letto, e `equals()` confronta solo la data, come `SismaTime::equals()` confronta solo l'ora.
+
+**File modificati**:
+- **`Orm/CustomTypes/SismaDate.php`**: `createFromFormat()` ridefinito; `equals()` confronta il formato `Y-m-d`
+- **`Tests/Orm/CustomTypes/SismaDateTest.php`**: aggiunti `testCreateFromFormatReturnsMidnightOfTheParsedDate()`, `testCreateFromFormatKeepsTheParsedTimezone()`, `testCreateFromFormatWithInvalidDateReturnsFalse()` e `testEqualsComparesOnlyTheDate()`
+- **`docs-phpdoc/`**: rigenerata tramite `composer phpdoc` la pagina di `SismaDate`, con l'indice di ricerca
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change**: le date costruite con `new SismaDate()` non cambiano.
+- **`SismaDate::equals()`**: una data confrontata con un `SismaDateTime` dello stesso giorno, con un'ora diversa dalla mezzanotte, risulta ora uguale; il tracciamento delle modifiche delle entità confronta sempre valori dello stesso tipo.
 
 ---
 
