@@ -35,14 +35,4 @@ class OtherBaseSample extends BaseEntity
 {
     protected int $id;
     protected ExtendedReferencedSample $extendedReferencedSample;
-    
-    protected function setEncryptedProperties(): void
-    {
-        
-    }
-
-    protected function setPropertyDefaultValue(): void
-    {
-        
-    }
 }

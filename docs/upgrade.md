@@ -241,6 +241,37 @@ Il transformer `DeprecatedMethodUsageTransformer` non modifica il codice: segnal
 - Rimozione di `LogException` e `NoLogException`: le eccezioni estendono direttamente `BaseException`, implementando `ShouldBeLoggedException` se vanno registrate nel log
 - Rimozione da `Config/config.php` delle costanti non utilizzate dal framework (tra cui `DEFAULT_CONTROLLER`, `DEFAULT_META_URL`, `CONFIGURATION_PASSWORD`, `LOG_WARNING_ROW` e `LOG_DANGER_ROW`): il report le elenca tutte, e un modulo che le usa direttamente deve dichiararle nella propria configurazione
 
+## Strategia di Upgrade 12.x -> 13.0.0
+
+La strategia `Upgrade12to13Strategy` applica quattro transformer.
+
+### Spostamento di `BaseForm`, `Filter` e `FilterType`
+
+Il transformer `ClassRenameTransformer` (confidence: 95%) aggiorna i riferimenti a `BaseForm`, `Filter` e `FilterType`, spostate dal modulo `Core` al modulo `Orm`.
+
+### `#[AsCommand]` al posto di `checkCompatibility()`
+
+Il transformer `CommandAttributeTransformer` (confidence: 95%) elabora i comandi di `Console/Commands`: un `checkCompatibility()` che confronta il comando con un solo nome viene rimosso, e il nome passa all'attributo `#[AsCommand]` della classe, con lo statement `use` corrispondente. La descrizione mostrata nell'elenco dei comandi va aggiunta a mano, e il report lo segnala per ogni comando; un `checkCompatibility()` con altra logica viene lasciato com'è e segnalato per la revisione manuale.
+
+Sulla 13 la console carica i comandi di tutti i moduli, e un comando non ancora convertito ne blocca l'avvio. L'upgrade va quindi eseguito caricando solo i comandi del framework:
+
+```bash
+php SismaFramework/Console/sisma upgrade MyModule --to=13.0.0 --module=SismaFramework
+```
+
+### `#[Encrypted]` al posto di `setEncryptedProperties()`
+
+Il transformer `EncryptedPropertyAttributeTransformer` (confidence: 95%) rimuove `setEncryptedProperties()` dalle entità e aggiunge `#[Encrypted]` alle proprietà passate ad `addEncryptedProperty()`, con lo statement `use` corrispondente; un metodo vuoto viene semplicemente rimosso. Le proprietà dichiarate in un'entità padre vengono segnalate per l'aggiunta manuale dell'attributo, e un metodo che contiene altro codice viene lasciato com'è e segnalato per la revisione manuale.
+
+### Default nella dichiarazione e `#[DefaultValue]` al posto di `setPropertyDefaultValue()`
+
+Il transformer `PropertyDefaultValueAttributeTransformer` (confidence: 95%) converte le assegnazioni di `setPropertyDefaultValue()` delle entità:
+- un valore costante (scalare, array, caso di enum o costante di classe) diventa il default della dichiarazione della proprietà;
+- `new Tipo()` o `new Tipo($this->dataMapper)`, dove `Tipo` è il tipo dichiarato della proprietà, diventa `#[DefaultValue]` senza argomenti;
+- un'istanza con argomenti costanti diventa `#[DefaultValue(new Tipo(...))]`.
+
+Viene aggiunto lo statement `use` dell'attributo e il metodo viene rimosso. Le assegnazioni che non si possono convertire, come le factory statiche (`SismaDate::createFromFormat()`) e le proprietà dichiarate in un'entità padre, restano in un `setPropertyDefaultValue()` senza `#[\Override]` e vengono segnalate per la revisione manuale. Un metodo che contiene altro codice viene lasciato com'è.
+
 ## Il Report di Upgrade
 
 Al termine dell'esecuzione, il comando genera un report che include:

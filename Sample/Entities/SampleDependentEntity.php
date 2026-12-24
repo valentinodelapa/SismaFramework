@@ -26,6 +26,7 @@
 
 namespace SismaFramework\Sample\Entities;
 
+use SismaFramework\Orm\Attributes\DefaultValue;
 use SismaFramework\Orm\BaseClasses\BaseEntity;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
 use SismaFramework\Sample\Enumerations\ArticleStatus;
@@ -55,10 +56,11 @@ class SampleDependentEntity extends BaseEntity
     protected string $content;
 
     /** Data di creazione */
+    #[DefaultValue]
     protected SismaDateTime $createdAt;
 
     /** Stato dell'articolo */
-    protected ArticleStatus $status;
+    protected ArticleStatus $status = ArticleStatus::DRAFT;
 
     /** Numero di visualizzazioni */
     protected int $views = 0;
@@ -72,21 +74,6 @@ class SampleDependentEntity extends BaseEntity
      * Nel database, questa proprietà si mappa alla colonna 'sample_referenced_entity_id'
      */
     protected SampleReferencedEntity $sampleReferencedEntity;
-
-    #[\Override]
-    protected function setEncryptedProperties(): void
-    {
-        // Nessuna proprietà crittografata in questo esempio
-    }
-
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-        // Imposta valori di default
-        $this->status = ArticleStatus::DRAFT;
-        $this->createdAt = new SismaDateTime();
-        $this->views = 0;
-    }
 
     /**
      * Esempio di utilizzo del Lazy Loading:

@@ -37,15 +37,5 @@ class OtherReferencedSample extends ReferencedEntity
 {
     protected int $id;
     protected string $text;
-    
-    protected function setEncryptedProperties(): void
-    {
-        
-    }
-
-    protected function setPropertyDefaultValue(): void
-    {
-        
-    }
 
 }

@@ -140,7 +140,7 @@ Mostra l'uso di:
 - ✅ BackedEnum: `ArticleStatus`
 - ✅ Proprietà nullable
 - ✅ Crittografia: `internalNotes` viene crittografata nel DB
-- ✅ Valori default: `setPropertyDefaultValue()`
+- ✅ Valori di default: nella dichiarazione per scalari ed enum (`status`), con `#[DefaultValue]` per gli oggetti (`publishedAt`)
 
 #### **SampleReferencedEntity** (ReferencedEntity)
 Mostra:

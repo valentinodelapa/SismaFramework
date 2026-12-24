@@ -26,7 +26,7 @@ Per usare l'ODM con MongoDB sono necessari:
 
 L'ODM si basa su tre tipi di classi principali:
 
-1. **Documento (`BaseDocument`):** rappresenta un documento del database. A differenza delle Entità dell'ORM, non ha proprietà PHP dichiarate staticamente: i campi sono flessibili e vengono gestiti tramite un array interno, rispecchiando la natura schema-less dei database documentali.
+1. **Documento (`BaseDocument`):** rappresenta un documento del database. I campi noti si dichiarano come proprietà tipizzate, come nelle entità dell'ORM; a differenza di un'entità, un documento accetta anche campi non dichiarati, rispecchiando la natura schema-less dei database documentali.
 
 2. **Modello (`BaseModel`, namespace `Odm\BaseClasses`):** il repository che costruisce le query e coordina le operazioni di lettura/scrittura. Equivalente di `BaseModel` nell'ORM (namespace `Orm\BaseClasses`).
 
@@ -67,39 +67,54 @@ Se non viene configurato nulla, le costanti restano stringhe vuote e l'adapter M
 
 ## Creare un Documento
 
-Crea una classe che estende `BaseDocument`. Definisci i valori di default dei campi in `setPropertyDefaultValue()` e restituisci il nome della collezione MongoDB in `getCollectionName()`.
+Crea una classe che estende `BaseDocument`. Dichiara i campi come proprietà `protected` tipizzate e restituisci il nome della collezione MongoDB in `getCollectionName()`.
 
 ```php
 namespace MyModule\App\Documents;
 
+use SismaFramework\Odm\Attributes\ListOf;
 use SismaFramework\Odm\BaseClasses\BaseDocument;
+use SismaFramework\Orm\Attributes\DefaultValue;
+use SismaFramework\Orm\CustomTypes\SismaDateTime;
 
 class ArticleDocument extends BaseDocument
 {
+    protected string $title;
+    protected ?string $content;
+    protected ArticleStatus $status = ArticleStatus::draft;
+    protected int $viewCount = 0;
+    #[ListOf('string')]
+    protected array $tags = [];
+    #[DefaultValue]
+    protected SismaDateTime $createdAt;
+
     #[\Override]
     public function getCollectionName(): string
     {
         return 'articles'; // nome della collezione MongoDB
     }
-
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-        $this->status    = 'draft';
-        $this->viewCount = 0;
-        $this->tags      = [];
-    }
 }
 ```
 
-I campi sono accessibili come proprietà PHP normali:
+I campi, dichiarati o no, sono accessibili come proprietà:
 
 ```php
 $article = new ArticleDocument();
 $article->title   = 'Il mio primo articolo';
 $article->content = 'Contenuto dell\'articolo...';
 $article->tags    = ['php', 'mongodb', 'odm'];
+$article->source  = 'newsletter'; // campo non dichiarato: viene salvato così com'è
 ```
+
+L'identificativo `_id` è già dichiarato da `BaseDocument` e viene valorizzato dal database.
+
+### Valori di default
+
+I default si scrivono come nell'ORM: nella dichiarazione per scalari, array ed enum, con l'attributo `#[DefaultValue]` per gli oggetti, che vengono creati di nuovo per ogni documento (vedi [Valori di Default](orm.md#valori-di-default)). `#[DefaultValue]` si può usare anche sui sotto-documenti incorporati, ma non sui riferimenti a documenti ed entità: una nuova istanza non ha ancora un identificativo a cui riferirsi, e il documento lancia `FieldTypeException` alla costruzione.
+
+Un documento letto dal database può non contenere un campo, perché è stato salvato prima che il campo venisse aggiunto alla classe: in questo caso il campo assume il valore di default, e viene scritto nel database al primo salvataggio del documento. La lettura da sola non rende il documento modificato. I filtri delle query lavorano invece sui dati salvati: `where('viewCount', FilterOperator::equal, 0)` non trova i documenti in cui il campo manca.
+
+> **Attenzione:** `#[DefaultValue]` senza argomenti su una data vale il momento della creazione dell'oggetto, anche per un documento letto dal database in cui il campo manca. Se la differenza è importante, aggiungi il campo ai documenti esistenti con `updateDocumentCollection()` o dichiaralo nullable.
 
 ### Campi Embedded
 
@@ -131,7 +146,7 @@ L'adapter salva i valori nei tipi nativi del database:
 
 MongoDB conosce solo i propri tipi: enum, riferimenti, orari e JSON tornano come valore grezzo, a meno che il documento non dichiari il tipo del campo (vedi sotto).
 
-Un riferimento a un documento viene salvato come `ObjectId`, il tipo con cui MongoDB identifica i documenti, così le `$lookup` di `aggregate()` e gli strumenti esterni come Compass lo riconoscono senza conversioni. Nel codice l'identificativo resta una stringa. Il framework sa che un valore è un riferimento in due casi: quando assegni o filtri un oggetto `BaseDocument`, oppure quando il campo è dichiarato in `getFieldTypes()` come riferimento a un documento, e allora basta anche l'identificativo come stringa. Una stringa assegnata a un campo non dichiarato resta una stringa, perché da sola non si distingue da un testo qualsiasi. Gli identificativi che non hanno il formato di un ObjectId, ad esempio quelli di collezioni importate, vengono salvati come stringhe.
+Un riferimento a un documento viene salvato come `ObjectId`, il tipo con cui MongoDB identifica i documenti, così le `$lookup` di `aggregate()` e gli strumenti esterni come Compass lo riconoscono senza conversioni. Nel codice l'identificativo resta una stringa. Il framework sa che un valore è un riferimento in due casi: quando assegni o filtri un oggetto `BaseDocument`, oppure quando il campo è dichiarato come riferimento a un documento, e allora basta anche l'identificativo come stringa. Una stringa assegnata a un campo non dichiarato resta una stringa, perché da sola non si distingue da un testo qualsiasi. Gli identificativi che non hanno il formato di un ObjectId, ad esempio quelli di collezioni importate, vengono salvati come stringhe.
 
 Le stesse conversioni si applicano ai valori dei filtri, per cui puoi filtrare passando direttamente date, enum, entità e documenti:
 
@@ -149,78 +164,86 @@ $query = (new DocumentQuery())->where('comments.author', FilterOperator::equal, 
 
 ### Dichiarare i tipi dei campi
 
-Il documento resta senza schema, ma può dichiarare in `getFieldTypes()` il tipo dei campi che vanno ricostruiti in lettura. La dichiarazione è facoltativa e parziale: i campi elencati vengono convertiti, tutti gli altri restano liberi. Dichiarare un campo non lo rende obbligatorio: significa solo "se c'è, è di questo tipo".
+La dichiarazione è facoltativa e parziale: i campi dichiarati come proprietà vengono convertiti nel loro tipo, tutti gli altri restano liberi.
 
 ```php
+use SismaFramework\Odm\Attributes\ListOf;
 use SismaFramework\Orm\CustomTypes\SismaDate;
 use SismaFramework\Orm\CustomTypes\SismaJson;
 
 class ArticleDocument extends BaseDocument
 {
-    #[\Override]
-    protected function getFieldTypes(): array
-    {
-        return [
-            'status' => ArticleStatus::class,       // enum
-            'categories' => [Category::class],      // lista di enum
-            'publishedOn' => SismaDate::class,
-            'metadata' => SismaJson::class,
-            'author' => AuthorDocument::class,      // riferimento a un documento
-            'relatedArticles' => [ArticleDocument::class],
-            'owner' => User::class,                 // riferimento a un'entità dell'ORM
-        ];
-    }
+    protected ArticleStatus $status = ArticleStatus::draft; // enum
+    #[ListOf(Category::class)]
+    protected array $categories = [];                       // lista di enum
+    protected ?SismaDate $publishedOn;
+    protected ?SismaJson $metadata;
+    protected AuthorDocument $author;                       // riferimento a un documento
+    #[ListOf(ArticleDocument::class)]
+    protected array $relatedArticles = [];
+    protected ?User $owner;                                 // riferimento a un'entità dell'ORM
+    // ...
 }
 ```
 
-Tipi supportati: i tipi scalari `'int'`, `'float'`, `'bool'` e `'string'`, enum con valore (`BackedEnum`), `SismaDate`, `SismaDateTime`, `SismaTime`, `SismaJson`, sotto-documenti incorporati (`BaseEmbeddedDocument`), documenti (`BaseDocument`) ed entità (`BaseEntity`); una lista si dichiara racchiudendo il tipo tra parentesi quadre. Per un campo dichiarato:
+Tipi supportati: `int`, `float`, `bool`, `string` e `array`, enum con valore (`BackedEnum`), `SismaDate`, `SismaDateTime`, `SismaTime`, `SismaJson`, sotto-documenti incorporati (`BaseEmbeddedDocument`), documenti (`BaseDocument`) ed entità (`BaseEntity`). PHP non permette di indicare il tipo degli elementi di un array, quindi per una lista si aggiunge l'attributo `#[ListOf]` con uno di questi tipi, `array` escluso; un `array` senza attributo contiene valori grezzi. Una proprietà senza tipo o di tipo `mixed` è un campo libero, che può comunque avere un default.
+
+Per un campo dichiarato:
 
 - **in lettura** il valore viene ricostruito nel tipo dichiarato;
 - **in scrittura** il valore assegnato viene convertito subito: `$article->status = 'published'` diventa `ArticleStatus::published`, e un valore non valido lancia `FieldTypeException`;
 - **i riferimenti** a documenti ed entità vengono caricati in modo lazy, al primo accesso alla proprietà, come le chiavi esterne dell'ORM. Finché non vi accedi il documento contiene solo l'identificativo, senza query aggiuntive. Per evitare una query per ogni documento di una collezione, i riferimenti a documenti si possono caricare in anticipo (vedi [Caricare i riferimenti in anticipo](#caricare-i-riferimenti-in-anticipo)).
 
-I tipi scalari servono soprattutto ai valori che arrivano come stringhe, ad esempio da un form: `'int'` accetta `'42'` ma non `'abc'` né `'1.5'`, `'bool'` accetta `'1'`, `'true'`, `'on'`, `'yes'` e i rispettivi contrari, e un valore non convertibile lancia `FieldTypeException`.
+Le stesse regole valgono per il codice interno al documento: un metodo che legge o assegna `$this->author` passa dalla stessa conversione, dal caricamento lazy e dal tracciamento delle modifiche.
+
+#### Campi nullable e campi mancanti
+
+| Dichiarazione | Campo mancante e senza default | Assegnazione di `null` |
+|---|---|---|
+| `protected ?string $content;` | vale `null` | ammessa |
+| `protected string $title;` | la lettura lancia `FieldTypeException` | lancia `FieldTypeException` |
+| non dichiarato | vale `null` | ammessa |
+
+`isset($article->title)` e `$article->title ?? ''` non lanciano eccezioni, quindi si usano per i campi non nullable che potrebbero mancare. Un `null` presente nel database per un campo non nullable viene trattato come un campo mancante, così un vecchio documento incompleto non impedisce di leggere la collezione.
+
+#### Proprietà che non sono campi
+
+Le proprietà `private` e quelle statiche non sono campi: non vengono salvate e restano a disposizione del documento per il proprio stato interno. Lo stesso vale per le proprietà con hook di PHP 8.4, utili per i valori calcolati. I campi ereditati da una classe base, anche astratta, sono campi come gli altri.
+
+Una dichiarazione che il framework non può gestire lancia un'eccezione alla prima costruzione del documento, invece di essere ignorata: tipi unione, classi non supportate, campi `readonly`, `#[ListOf]` su una proprietà che non è un `array`, `#[Encrypted]`, disponibile solo per le entità, e attributi inesistenti, ad esempio per un `use` mancante.
+
+I tipi scalari convertono anche i valori che arrivano come stringhe, ad esempio da un form: `int` accetta `'42'` ma non `'abc'` né `'1.5'`, `bool` accetta `'1'`, `'true'`, `'on'`, `'yes'` e i rispettivi contrari, e un valore non convertibile lancia `FieldTypeException`.
 
 ### Sotto-documenti incorporati
 
-Un sotto-documento incorporato è una classe che estende `BaseEmbeddedDocument`: ha campi, valori predefiniti e tipi dichiarati come un documento, ma non ha collezione né `_id`, perché viene salvato all'interno del documento che lo contiene. Si dichiara in `getFieldTypes()`, singolo o in lista:
+Un sotto-documento incorporato è una classe che estende `BaseEmbeddedDocument`: ha campi, valori predefiniti e tipi dichiarati come un documento, ma non ha collezione né `_id`, perché viene salvato all'interno del documento che lo contiene. Si usa come tipo di un campo, singolo o in lista:
 
 ```php
+use SismaFramework\Odm\Attributes\ListOf;
 use SismaFramework\Odm\BaseClasses\BaseEmbeddedDocument;
 
 class Address extends BaseEmbeddedDocument
 {
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-        $this->country = 'IT';
-    }
-
-    #[\Override]
-    protected function getFieldTypes(): array
-    {
-        return ['floor' => 'int'];
-    }
+    protected string $city;
+    protected string $country = 'IT';
+    protected ?int $floor;
 }
 
 class CustomerDocument extends BaseDocument
 {
-    #[\Override]
-    protected function getFieldTypes(): array
-    {
-        return [
-            'address' => Address::class,
-            'comments' => [Comment::class],
-        ];
-    }
+    protected ?Address $address;
+    #[ListOf(Comment::class)]
+    protected array $comments = [];
+    // ...
 }
 ```
 
-In lettura il documento annidato diventa un'istanza della classe dichiarata, e a un campo dichiarato si può assegnare sia un'istanza sia un array, che viene convertito. In entrambi i casi i valori dell'array sostituiscono quelli predefiniti, come quando il documento viene letto dal database:
+In lettura il documento annidato diventa un'istanza della classe dichiarata, e a un campo dichiarato si può assegnare sia un'istanza sia un array, che viene convertito. I campi che mancano nell'array assumono il valore predefinito, come quando il documento viene letto dal database:
 
 ```php
 $customer->address = ['city' => 'Roma', 'floor' => '2'];
-$customer->address->floor; // 2
+$customer->address->floor;   // 2
+$customer->address->country; // 'IT'
 ```
 
 Le modifiche fatte all'interno di un sotto-documento rendono modificato anche il documento che lo contiene: `isModified()` controlla il documento e tutti i suoi sotto-documenti, anche in lista, e `save()` riscrive il sotto-documento modificato. La proprietà `$modified` indica invece solo le modifiche dirette del documento.
@@ -322,7 +345,7 @@ $total = $model->countDocumentCollection($query);
 
 ### Caricare i riferimenti in anticipo
 
-Un riferimento letto in modo lazy costa una query la prima volta che vi accedi: su una collezione di cento articoli, leggere l'autore di ognuno significa cento query. `getDocumentCollectionWithReferences()` e `getDocumentByIdWithReferences()` ricevono l'elenco dei campi da caricare subito e, per ogni campo, leggono tutti i documenti riferiti con **una sola** query `_id in [...]`. Funziona sia con i riferimenti singoli sia con le liste; ogni campo deve essere dichiarato in `getFieldTypes()` come riferimento a un documento, altrimenti viene lanciata `DocumentMapperException`. Un riferimento a un documento che non esiste più resta un identificativo.
+Un riferimento letto in modo lazy costa una query la prima volta che vi accedi: su una collezione di cento articoli, leggere l'autore di ognuno significa cento query. `getDocumentCollectionWithReferences()` e `getDocumentByIdWithReferences()` ricevono l'elenco dei campi da caricare subito e, per ogni campo, leggono tutti i documenti riferiti con **una sola** query `_id in [...]`. Funziona sia con i riferimenti singoli sia con le liste; ogni campo deve essere dichiarato come riferimento a un documento, altrimenti viene lanciata `DocumentMapperException`. Un riferimento a un documento che non esiste più resta un identificativo.
 
 Lo stesso caricamento è disponibile da codice con il terzo parametro di `DocumentMapper::find()` e `DocumentMapper::findFirst()`. I riferimenti a entità dell'ORM e i percorsi annidati (`author.company`) restano lazy.
 
@@ -350,7 +373,7 @@ $model->deleteDocumentById('664f3a2c1b2e4f0012ab3d45');
 
 Un documento a cui puntano altri documenti o entità non può essere eliminato: `DocumentMapper::delete()` e `deleteDocumentById()` lanciano `ReferencedDocumentDeletionException`, come `DataMapper::delete()` dell'ORM lancia `ReferencedEntityDeletionException` per un'entità ancora referenziata. Il controllo considera:
 
-- i documenti che dichiarano in `getFieldTypes()` un riferimento al documento, anche in una lista o in un sotto-documento incorporato (`comments.author`);
+- i documenti che dichiarano un riferimento al documento, anche in una lista o in un sotto-documento incorporato (`comments.author`);
 - le entità dell'ORM con una proprietà tipizzata con la classe del documento.
 
 Allo stesso modo un'entità dell'ORM che estende `ReferencedEntity` non può essere eliminata se un documento la dichiara come riferimento.
@@ -491,11 +514,11 @@ public function create(Request $request): Response
 
 Per modificare un documento esistente lo si passa al costruttore: `new CustomerDocumentForm($customer)`.
 
-Poiché il documento non ha uno schema, il form gestisce **solo i campi per cui è dichiarato un filtro**: gli altri valori della richiesta vengono ignorati. Ogni valore viene convertito nel tipo dichiarato in `getFieldTypes()` prima di applicare il filtro, per cui `isInteger`, `isBoolean`, `isEnumeration`, `isDate` o `isDocument` ricevono già un intero, un booleano, un case, una data o il documento riferito; i campi senza tipo dichiarato restano stringhe. Un valore che non si può convertire (un intero non numerico, un case inesistente, un riferimento a un documento che non esiste) è un errore del campo, e il form conserva il valore inviato per mostrarlo di nuovo. Un campo `'bool'` assente vale `false`, come una checkbox non selezionata; gli altri campi assenti o vuoti valgono `null`, accettato solo se il filtro lo permette.
+Il form gestisce **solo i campi per cui è dichiarato un filtro**: gli altri valori della richiesta vengono ignorati. Ogni valore viene convertito nel tipo dichiarato prima di applicare il filtro, per cui `isInteger`, `isBoolean`, `isEnumeration`, `isDate` o `isDocument` ricevono già un intero, un booleano, un case, una data o il documento riferito; i campi senza tipo dichiarato restano stringhe. Un valore che non si può convertire (un intero non numerico, un case inesistente, un riferimento a un documento che non esiste) è un errore del campo, e il form conserva il valore inviato per mostrarlo di nuovo. Un campo `'bool'` assente vale `false`, come una checkbox non selezionata; gli altri campi assenti o vuoti valgono `null`, accettato solo se il filtro lo permette.
 
 `addDocumentFromForm()` collega a un campo il form di un sotto-documento incorporato, singolo o in lista: i valori arrivano annidati nella richiesta (`address[city]`, `comments[0][text]`) e gli errori si leggono con `$formErrors->address->cityError` o `$formErrors->comments[0]->textError`. Nella modifica i sotto-documenti esistenti vengono aggiornati, non sostituiti; per una lista contano le chiavi inviate, per cui un elemento non inviato viene tolto. Il form di un riferimento a un altro documento non è previsto: un riferimento si sceglie tra i documenti esistenti con `FilterType::isDocument`.
 
-`sisma scaffold <Documento> <Modulo> --document` genera, a partire da un documento esistente, il form con i filtri dei campi dichiarati in `getFieldTypes()`, nella cartella indicata da `DOCUMENT_FORMS` (`DocumentForms` per default), insieme a modello, controller e viste (vedi [Scaffolding](scaffolding.md#scaffolding-dei-documenti)).
+`sisma scaffold <Documento> <Modulo> --document` genera, a partire da un documento esistente, il form con i filtri dei campi dichiarati, nella cartella indicata da `DOCUMENT_FORMS` (`DocumentForms` per default), insieme a modello, controller e viste (vedi [Scaffolding](scaffolding.md#scaffolding-dei-documenti)).
 
 ---
 
@@ -665,6 +688,7 @@ Il controllo è fatto da `BaseAdapter` nei metodi pubblici, che poi delegano all
 
 ```
 Odm/
+├── Attributes/ListOf.php              — tipo degli elementi di un campo lista
 ├── Traits/OdmKeyword.php              — forza ogni enum a tradursi per ogni adapter
 ├── Enumerations/
 │   ├── AdapterCapability.php          — funzionalità che un adapter può supportare
@@ -684,6 +708,8 @@ Odm/
 ├── HelperClasses/
 │   ├── DocumentQuery.php              — AST neutro (non SQL, non MongoDB)
 │   ├── DocumentMapper.php             — coordinatore della persistenza
+│   ├── FieldDeclaration.php           — tipo, nullabilità e default di un campo
+│   ├── FieldDeclarationReader.php     — lettura dei campi dalle proprietà del documento
 │   ├── FieldTypeConverter.php         — conversione dei campi dichiarati
 │   └── Index.php                      — definizione neutra di un indice
 ├── Adapters/
@@ -698,14 +724,14 @@ Odm/
 
 | Aspetto | ORM (`BaseEntity`) | ODM (`BaseDocument`) |
 |---|---|---|
-| Schema | Fisso, definito da `protected` properties | Flessibile, array interno `$data` |
+| Schema | Fisso, definito da proprietà `protected` tipizzate | Campi noti in proprietà `protected` tipizzate, più i campi liberi non dichiarati |
 | Primary key | `int $id` (auto-increment SQL) | `string $_id` (ObjectId MongoDB) |
-| Relazioni | FK tipizzate, lazy loading, collezioni inverse ed eager loading con join | Sotto-documenti incorporati o riferimenti dichiarati in `getFieldTypes()`, con lazy loading o caricamento anticipato; nessuna collezione inversa |
+| Relazioni | FK tipizzate, lazy loading, collezioni inverse ed eager loading con join | Sotto-documenti incorporati o riferimenti dichiarati, con lazy loading o caricamento anticipato; nessuna collezione inversa |
 | Query builder | `Query` (frammenti SQL) | `DocumentQuery` (AST neutro) |
-| Tipi custom | Ricostruiti dal tipo delle proprietà | Ricostruiti per i campi dichiarati in `getFieldTypes()` (vedi [Dichiarare i tipi dei campi](#dichiarare-i-tipi-dei-campi)) |
+| Tipi custom | Ricostruiti dal tipo delle proprietà | Ricostruiti dal tipo delle proprietà dichiarate (vedi [Dichiarare i tipi dei campi](#dichiarare-i-tipi-dei-campi)) |
 | Indici | Nello schema SQL | Dichiarati in `getIndexes()` e creati con `sisma odm-indexes` |
 | Transazioni | ACID via PDO | Su replica set o cluster sharded |
-| Change tracking | Via `__set` su proprietà dichiarate | Via `__set` su array interno, esteso ai sotto-documenti con `isModified()` |
+| Change tracking | Via `__set` su proprietà dichiarate | Via `__set` su tutti i campi, dichiarati e liberi, esteso ai sotto-documenti con `isModified()` |
 | Form | `Orm\BaseClasses\BaseForm` | `Odm\BaseClasses\BaseForm` (vedi [Form dei documenti](#form-dei-documenti)) |
-| Proprietà cifrate | `addEncryptedProperty()` | Non disponibili |
+| Proprietà cifrate | Attributo `#[Encrypted]` | Non disponibili |
 | Cancellazione dei riferiti | Protetta da `ReferencedEntityDeletionPermission` per le entità che estendono `ReferencedEntity`, anche verso i documenti che le referenziano | Protetta per tutti i documenti, verso documenti ed entità, nelle cancellazioni singole e in quelle multiple del modello (vedi [Integrità referenziale](#integrità-referenziale)) |

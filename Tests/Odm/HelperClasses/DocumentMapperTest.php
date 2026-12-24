@@ -156,7 +156,7 @@ class DocumentMapperTest extends TestCase
 
         $this->adapterMock->expects($this->once())
             ->method('update')
-            ->with('sample_document', 'existing-id', ['title' => 'Title'], ['subtitle']);
+            ->with('sample_document', 'existing-id', ['title' => 'Title', 'status' => 'draft', 'count' => 0], ['subtitle']);
 
         $this->mapper->save($document);
 

@@ -26,24 +26,20 @@
 
 namespace SismaFramework\Console\Commands;
 
+use SismaFramework\Console\Attributes\AsCommand;
 use SismaFramework\Console\BaseClasses\BaseCommand;
 use SismaFramework\Console\Services\Indexes\IndexesManager;
 
 /**
  * @author Valentino de Lapa
  */
+#[AsCommand('odm-indexes', 'Create the indexes declared by the documents of each module')]
 class OdmIndexesCommand extends BaseCommand
 {
 
     public function __construct(private IndexesManager $indexesManager = new IndexesManager())
     {
         
-    }
-
-    #[\Override]
-    public function checkCompatibility(string $command): bool
-    {
-        return $command === 'odm-indexes';
     }
 
     #[\Override]

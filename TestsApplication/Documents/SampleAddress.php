@@ -33,17 +33,6 @@ use SismaFramework\Odm\BaseClasses\BaseEmbeddedDocument;
  */
 class SampleAddress extends BaseEmbeddedDocument
 {
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-        $this->country = 'IT';
-    }
-
-    #[\Override]
-    protected function getFieldTypes(): array
-    {
-        return [
-            'floor' => 'int',
-        ];
-    }
+    protected ?string $country = 'IT';
+    protected ?int $floor;
 }

@@ -34,16 +34,4 @@ use SismaFramework\Orm\ExtendedClasses\ReferencedEntity;
 class EntityWithTwoCollection extends ReferencedEntity
 {
     public int $id;
-    
-    #[\Override]
-    protected function setEncryptedProperties(): void
-    {
-        
-    }
-
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-        
-    }
 }

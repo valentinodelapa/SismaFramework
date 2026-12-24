@@ -39,16 +39,4 @@ class DependentEntityThree extends BaseEntity
     protected string $string;
     protected EntityWithOneCollectionOne $entityWithOneCollectionOne;
     protected EntityWithOneCollectionTwo $entityWithOneCollectionTwo;
-    
-    #[\Override]
-    protected function setEncryptedProperties(): void
-    {
-        
-    }
-
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-        
-    }
 }

@@ -26,6 +26,7 @@
 
 namespace SismaFramework\Sample\Entities;
 
+use SismaFramework\Orm\Attributes\Encrypted;
 use SismaFramework\Orm\ExtendedClasses\ReferencedEntity;
 
 /**
@@ -49,6 +50,7 @@ class SampleReferencedEntity extends ReferencedEntity
     protected string $fullName;
 
     /** Email dell'autore (crittografata per privacy) */
+    #[Encrypted]
     protected string $email;
     protected ?string $emailInitializationVector = null;
 
@@ -57,26 +59,6 @@ class SampleReferencedEntity extends ReferencedEntity
 
     /** Flag per autore verificato */
     protected bool $verified = false;
-
-    /**
-     * Definisce le proprietà da crittografare
-     */
-    #[\Override]
-    protected function setEncryptedProperties(): void
-    {
-        // L'email è un dato personale sensibile, quindi la crittografiamo
-        $this->addEncryptedProperty('email');
-    }
-
-    /**
-     * Definisce i valori di default
-     */
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-        // I nuovi autori non sono verificati di default
-        $this->verified = false;
-    }
 
     /**
      * Esempio di property magica per accedere agli articoli di questo autore

@@ -281,10 +281,6 @@ class RememberMe extends BaseEntity implements RememberMeInterface
     {
         return $this->expirationDate;
     }
-
-    protected function setEncryptedProperties(): void {}
-
-    protected function setPropertyDefaultValue(): void {}
 }
 ```
 
@@ -790,9 +786,6 @@ class User extends ReferencedEntity implements AuthenticableInterface
     protected int $id;
     protected string $email;
     protected bool $active = true;
-
-    protected function setEncryptedProperties(): void {}
-    protected function setPropertyDefaultValue(): void {}
 }
 
 class Password extends BaseEntity implements PasswordInterface
@@ -800,9 +793,6 @@ class Password extends BaseEntity implements PasswordInterface
     protected int $id;
     protected User $user;
     protected string $password; // hash Blowfish
-
-    protected function setEncryptedProperties(): void {}
-    protected function setPropertyDefaultValue(): void {}
 }
 
 class UserModel extends BaseModel implements AuthenticableModelInterface

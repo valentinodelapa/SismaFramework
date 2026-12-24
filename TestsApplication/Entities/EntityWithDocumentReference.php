@@ -36,14 +36,4 @@ class EntityWithDocumentReference extends BaseEntity
 {
     protected int $id;
     protected TypedDocument $typedDocument;
-
-    #[\Override]
-    protected function setEncryptedProperties(): void
-    {
-    }
-
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-    }
 }

@@ -123,7 +123,7 @@ abstract class BaseForm
         if (($fieldType === null) || !$this->isEmbeddedDocumentForm($fieldType, $formFieldClass)) {
             throw new FormException($fieldName . ' - ' . $formFieldClass);
         }
-        $currentValue = $embedDocument ? $this->document->$fieldName : null;
+        $currentValue = $embedDocument ? ($this->document->$fieldName ?? null) : null;
         if (is_array($fieldType)) {
             $this->documentFromForm[$fieldName] = $this->generateFormList($fieldName, $formFieldClass, $currentValue ?? []);
         } else {

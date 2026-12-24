@@ -230,7 +230,7 @@ class OdmFeaturesIntegrationTest extends TestCase
         $this->typedModel->save($document);
 
         $raw = $this->getRawDocument('typed_document', $document->_id);
-        $this->assertSame(['city' => 'Roma', 'floor' => 2], $raw['address']);
+        $this->assertSame(['city' => 'Roma', 'floor' => 2, 'country' => 'IT'], $raw['address']);
         $this->assertTrue($raw['comments'][0]['approved']);
         $this->assertInstanceOf(UTCDateTime::class, $raw['comments'][0]['postedAt']);
         $this->assertEquals(new ObjectId($author->_id), $raw['comments'][0]['author']);

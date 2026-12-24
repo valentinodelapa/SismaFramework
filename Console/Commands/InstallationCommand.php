@@ -26,6 +26,7 @@
 
 namespace SismaFramework\Console\Commands;
 
+use SismaFramework\Console\Attributes\AsCommand;
 use SismaFramework\Console\BaseClasses\BaseCommand;
 use SismaFramework\Console\Services\Installation\InstallationManager;
 use SismaFramework\Console\Traits\InteractiveInputTrait;
@@ -33,6 +34,7 @@ use SismaFramework\Console\Traits\InteractiveInputTrait;
 /**
  * @author Valentino de Lapa <valentino.delapa@gmail.com>
  */
+#[AsCommand('install', 'Install a new project', '<projectName>')]
 class InstallationCommand extends BaseCommand
 {
 
@@ -41,12 +43,6 @@ class InstallationCommand extends BaseCommand
     public function __construct(private InstallationManager $installationManager = new InstallationManager())
     {
         
-    }
-
-    #[\Override]
-    public function checkCompatibility(string $command): bool
-    {
-        return $command === "install";
     }
 
     #[\Override]

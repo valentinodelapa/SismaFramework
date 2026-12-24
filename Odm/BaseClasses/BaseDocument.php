@@ -31,6 +31,8 @@ namespace SismaFramework\Odm\BaseClasses;
  */
 abstract class BaseDocument extends BaseFieldContainer
 {
+    protected mixed $_id;
+
     public function getIndexes(): array
     {
         return [];

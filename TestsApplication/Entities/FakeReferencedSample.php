@@ -34,15 +34,5 @@ use SismaFramework\Orm\ExtendedClasses\ReferencedEntity;
 class FakeReferencedSample extends ReferencedEntity
 {
     protected int $id;
-    
-    protected function setEncryptedProperties(): void
-    {
-        
-    }
-
-    protected function setPropertyDefaultValue(): void
-    {
-        
-    }
 
 }

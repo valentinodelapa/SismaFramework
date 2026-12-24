@@ -26,6 +26,7 @@
 
 namespace SismaFramework\Console\Commands;
 
+use SismaFramework\Console\Attributes\AsCommand;
 use SismaFramework\Console\BaseClasses\BaseCommand;
 use SismaFramework\Console\Services\Upgrade\UpgradeManager;
 use SismaFramework\Console\Services\Upgrade\Utils\ReportGenerator;
@@ -35,6 +36,7 @@ use SismaFramework\Console\Services\Upgrade\Utils\ReportGenerator;
  *
  * @author Valentino de Lapa <valentino.delapa@gmail.com>
  */
+#[AsCommand('upgrade', 'Upgrade a module to a new framework major version', '<module> --to=VERSION')]
 class UpgradeCommand extends BaseCommand
 {
 
@@ -42,12 +44,6 @@ class UpgradeCommand extends BaseCommand
             private ReportGenerator $reportGenerator = new ReportGenerator())
     {
         
-    }
-
-    #[\Override]
-    public function checkCompatibility(string $command): bool
-    {
-        return $command === 'upgrade';
     }
 
     #[\Override]

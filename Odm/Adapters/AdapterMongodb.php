@@ -80,9 +80,17 @@ class AdapterMongodb extends BaseAdapter
         if ($this->databaseName === '') {
             throw new AdapterException('MongoDB: the database name is not configured');
         }
-        $this->runOperation('connect', function (): void {
-            $this->client = new Client($this->buildConnectionUri());
-        });
+        $this->client = $this->createClient($this->buildConnectionUri());
+    }
+
+    private function createClient(#[\SensitiveParameter] string $connectionUri): Client
+    {
+        try {
+            return new Client($connectionUri);
+        } catch (\Exception $exception) {
+            $this->recordError($exception);
+            throw new AdapterException('MongoDB: connect failed: ' . $exception->getMessage(), (int) $exception->getCode());
+        }
     }
 
     private function buildConnectionUri(): string

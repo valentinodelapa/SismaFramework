@@ -43,7 +43,17 @@ use SismaFramework\Orm\CustomTypes\SismaTime;
  */
 class FieldTypeConverter
 {
+    public const string ARRAY_TYPE = 'array';
     private const array SCALAR_TYPES = ['int', 'float', 'bool', 'string'];
+    private const array CUSTOM_TYPES = [SismaDate::class, SismaDateTime::class, SismaTime::class, SismaJson::class];
+    private const array SUPPORTED_BASE_TYPES = [BaseEmbeddedDocument::class, BaseDocument::class, BaseEntity::class, \BackedEnum::class];
+
+    public static function isSupportedType(string $type): bool
+    {
+        return in_array($type, self::SCALAR_TYPES, true) ||
+                in_array($type, self::CUSTOM_TYPES, true) ||
+                array_filter(self::SUPPORTED_BASE_TYPES, fn(string $baseType): bool => is_subclass_of($type, $baseType)) !== [];
+    }
 
     public static function convert(string|array $type, mixed $value, bool $resolveReferences): mixed
     {
@@ -109,6 +119,8 @@ class FieldTypeConverter
     {
         if (in_array($type, self::SCALAR_TYPES, true)) {
             return self::convertScalar($type, $value);
+        } elseif ($type === self::ARRAY_TYPE) {
+            return self::convertArray($value);
         } elseif ($value instanceof $type) {
             return $value;
         } elseif (is_subclass_of($type, BaseEmbeddedDocument::class)) {
@@ -130,6 +142,14 @@ class FieldTypeConverter
         } else {
             throw new FieldTypeException('Unsupported field type: ' . $type);
         }
+    }
+
+    private static function convertArray(mixed $value): array
+    {
+        if (!is_array($value)) {
+            throw new FieldTypeException('Invalid value for ' . self::ARRAY_TYPE);
+        }
+        return $value;
     }
 
     private static function convertScalar(string $type, mixed $value): int|float|bool|string

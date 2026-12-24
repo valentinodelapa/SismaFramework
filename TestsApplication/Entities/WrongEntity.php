@@ -35,15 +35,5 @@ USE SismaFramework\Orm\BaseClasses\BaseEntity;
  */
 class WrongEntity extends BaseEntity
 {
-    
-    protected function setEncryptedProperties(): void
-    {
-        
-    }
-
-    protected function setPropertyDefaultValue(): void
-    {
-        
-    }
 
 }

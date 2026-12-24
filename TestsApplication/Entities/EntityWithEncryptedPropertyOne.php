@@ -26,6 +26,7 @@
 
 namespace SismaFramework\TestsApplication\Entities;
 
+use SismaFramework\Orm\Attributes\Encrypted;
 use SismaFramework\Orm\BaseClasses\BaseEntity;
 
 /**
@@ -37,21 +38,10 @@ class EntityWithEncryptedPropertyOne extends BaseEntity
 {
 
     protected int $id;
+    #[Encrypted]
     protected string $encryptedPropertyOne;
     protected ?string $encryptedPropertyOneInitializationVector = null;
+    #[Encrypted]
     protected string $encryptedPropertyTwo;
     protected ?string $encryptedPropertyTwoInitializationVector = null;
-
-    #[\Override]
-    protected function setEncryptedProperties(): void
-    {
-        $this->addEncryptedProperty('encryptedPropertyOne')
-                ->addEncryptedProperty('encryptedPropertyTwo');
-    }
-
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-        
-    }
 }

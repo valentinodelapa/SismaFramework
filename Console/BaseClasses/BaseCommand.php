@@ -35,8 +35,6 @@ abstract class BaseCommand
     protected array $arguments = [];
     protected array $options = [];
     
-    abstract public function checkCompatibility(string $command): bool;
-
     abstract protected function help(): string;
 
     abstract protected function execute(): bool;

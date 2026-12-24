@@ -27,6 +27,7 @@
 namespace SismaFramework\Tests\Console\HelperClasses;
 
 use PHPUnit\Framework\TestCase;
+use SismaFramework\Console\Attributes\AsCommand;
 use SismaFramework\Console\BaseClasses\BaseCommand;
 use SismaFramework\Console\HelperClasses\CommandDispatcher;
 use SismaFramework\Core\HelperClasses\Config;
@@ -55,20 +56,66 @@ class CommandDispatcherTest extends TestCase
 
     public function testUsageListsEveryFrameworkCommand(): void
     {
+        $frameworkConfigStub = $this->createStub(Config::class);
+        $frameworkConfigStub->method('__get')->willReturnMap([
+            ['systemPath', dirname(__DIR__, 3) . DIRECTORY_SEPARATOR],
+            ['system', 'SismaFramework'],
+            ['rootPath', '/nonexistent/root/'],
+            ['moduleFolders', []],
+        ]);
         try {
-            new CommandDispatcher([], $this->configStub);
+            new CommandDispatcher([], $frameworkConfigStub);
             $this->fail('Expected RuntimeException');
         } catch (\RuntimeException $exception) {
             preg_match_all('/^  (\S+).* - /m', $exception->getMessage(), $matches);
         }
-        $listedCommands = $matches[1];
-        $commandFiles = glob(dirname(__DIR__, 3) . '/Console/Commands/*Command.php');
-        $this->assertCount(count($commandFiles), $listedCommands);
-        foreach ($commandFiles as $commandFile) {
-            $commandClassName = 'SismaFramework\\Console\\Commands\\' . basename($commandFile, '.php');
-            $command = (new \ReflectionClass($commandClassName))->newInstanceWithoutConstructor();
-            $this->assertCount(1, array_filter($listedCommands, $command->checkCompatibility(...)), $commandClassName);
+        $declaredCommandNames = [];
+        foreach (glob(dirname(__DIR__, 3) . '/Console/Commands/*Command.php') as $commandFile) {
+            $commandReflection = new \ReflectionClass('SismaFramework\\Console\\Commands\\' . basename($commandFile, '.php'));
+            $declaredCommandNames[] = $commandReflection->getAttributes(AsCommand::class)[0]->newInstance()->name;
         }
+        $this->assertCount(5, $declaredCommandNames);
+        $this->assertEqualsCanonicalizing($declaredCommandNames, $matches[1]);
+    }
+
+    public function testUsageShowsArgumentsAndDescriptionOfCommands(): void
+    {
+        $dispatcher = new CommandDispatcher(['cmd'], $this->configStub);
+        $dispatcher->addCommandStrategy(new #[AsCommand('described', 'Describe the command', '<argument>')] class extends BaseCommand {
+
+            protected function help(): string
+            {
+                return '';
+            }
+
+            protected function execute(): bool
+            {
+                return true;
+            }
+        });
+        $usageMethod = new \ReflectionMethod($dispatcher, 'buildUsage');
+
+        $this->assertStringContainsString('  described <argument> - Describe the command' . PHP_EOL, $usageMethod->invoke($dispatcher));
+    }
+
+    public function testCommandWithoutAttributeIsRejected(): void
+    {
+        $dispatcher = new CommandDispatcher(['cmd'], $this->configStub);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('must declare its name with the #[' . AsCommand::class . '] attribute');
+        $dispatcher->addCommandStrategy(new class extends BaseCommand {
+
+            protected function help(): string
+            {
+                return '';
+            }
+
+            protected function execute(): bool
+            {
+                return true;
+            }
+        });
     }
 
     public function testRunThrowsForUnknownCommand(): void
@@ -81,34 +128,42 @@ class CommandDispatcherTest extends TestCase
 
     public function testAddCommandStrategyAndRun(): void
     {
-        $commandStub = $this->createStub(BaseCommand::class);
-        $commandStub->method('checkCompatibility')->willReturnMap([
-            ['mycommand', true],
-        ]);
-        $commandStub->method('run')->willReturn(true);
-
-        $dispatcher = new CommandDispatcher(['mycommand'], $this->configStub);
-        $dispatcher->addCommandStrategy($commandStub);
+        $command = $this->createRecordingCommand();
+        $dispatcher = new CommandDispatcher(['cmd'], $this->configStub);
+        $dispatcher->addCommandStrategy($command);
 
         $this->assertTrue($dispatcher->run());
+        $this->assertSame(1, $command->runCount);
+    }
+
+    public function testCommandWithAnotherNameIsNotRun(): void
+    {
+        $command = $this->createRecordingCommand();
+        $dispatcher = new CommandDispatcher(['other-cmd'], $this->configStub);
+        $dispatcher->addCommandStrategy($command);
+
+        try {
+            $dispatcher->run();
+            $this->fail('Expected RuntimeException');
+        } catch (\RuntimeException $exception) {
+            $this->assertStringContainsString('Unknown command', $exception->getMessage());
+        }
+        $this->assertSame(0, $command->runCount);
     }
 
     public function testRunDispatchesArgumentsAndOptionsToCommand(): void
     {
-        $commandMock = $this->createMock(BaseCommand::class);
-        $commandMock->method('checkCompatibility')->willReturn(true);
-        $commandMock->expects($this->once())->method('setArguments')->with(['0' => 'arg1']);
-        $commandMock->expects($this->once())->method('setOptions')->with(['flag' => true, 'key' => 'value']);
-        $commandMock->method('run')->willReturn(true);
-
-        $dispatcher = new CommandDispatcher(['mycommand', 'arg1', '--flag', '--key=value'], $this->configStub);
-        $dispatcher->addCommandStrategy($commandMock);
+        $command = $this->createRecordingCommand();
+        $dispatcher = new CommandDispatcher(['cmd', 'arg1', '--flag', '--key=value'], $this->configStub);
+        $dispatcher->addCommandStrategy($command);
         $dispatcher->run();
+
+        $this->assertSame(['0' => 'arg1'], $command->receivedArguments);
+        $this->assertSame(['flag' => true, 'key' => 'value'], $command->receivedOptions);
     }
 
     public function testDiscoverySkipsNonExistentDirectories(): void
     {
-        // No exception should be thrown even when paths do not exist
         $dispatcher = new CommandDispatcher(['somecommand'], $this->configStub);
         $this->assertInstanceOf(CommandDispatcher::class, $dispatcher);
     }
@@ -124,8 +179,8 @@ class CommandDispatcherTest extends TestCase
 <?php
 namespace SismaFakeSystem\Console\Commands;
 use SismaFramework\Console\BaseClasses\BaseCommand;
+#[\SismaFramework\Console\Attributes\AsCommand('system-fake')]
 class SystemFakeCommand extends BaseCommand {
-    public function checkCompatibility(string $command): bool { return $command === 'system-fake'; }
     protected function help(): string { return ''; }
     protected function execute(): bool { return true; }
 }
@@ -173,8 +228,8 @@ PHP);
 <?php
 namespace FakeModule\Console\Commands;
 use SismaFramework\Console\BaseClasses\BaseCommand;
+#[\SismaFramework\Console\Attributes\AsCommand('module-fake')]
 class ModuleFakeCommand extends BaseCommand {
-    public function checkCompatibility(string $command): bool { return $command === 'module-fake'; }
     protected function help(): string { return ''; }
     protected function execute(): bool { return true; }
 }
@@ -213,75 +268,66 @@ PHP);
 
     public function testFirstMatchingCommandIsUsed(): void
     {
-        $firstCommandMock = $this->createMock(BaseCommand::class);
-        $firstCommandMock->method('checkCompatibility')->willReturn(true);
-        $firstCommandMock->expects($this->once())->method('run')->willReturn(true);
-
-        $secondCommandMock = $this->createMock(BaseCommand::class);
-        $secondCommandMock->method('checkCompatibility')->willReturn(true);
-        $secondCommandMock->expects($this->never())->method('run');
-
+        $firstCommand = $this->createRecordingCommand();
+        $secondCommand = $this->createRecordingCommand();
         $dispatcher = new CommandDispatcher(['cmd'], $this->configStub);
-        $dispatcher->addCommandStrategy($firstCommandMock);
-        $dispatcher->addCommandStrategy($secondCommandMock);
+        $dispatcher->addCommandStrategy($firstCommand);
+        $dispatcher->addCommandStrategy($secondCommand);
         $dispatcher->run();
+
+        $this->assertSame(1, $firstCommand->runCount);
+        $this->assertSame(0, $secondCommand->runCount);
     }
 
     public function testAddCommandStrategyWithModuleRunsNormally(): void
     {
-        $commandMock = $this->createMock(BaseCommand::class);
-        $commandMock->method('checkCompatibility')->willReturn(true);
-        $commandMock->expects($this->once())->method('run')->willReturn(true);
-
+        $command = $this->createRecordingCommand();
         $dispatcher = new CommandDispatcher(['cmd'], $this->configStub);
-        $dispatcher->addCommandStrategy($commandMock, 'SomeModule');
+        $dispatcher->addCommandStrategy($command, 'SomeModule');
+
         $this->assertTrue($dispatcher->run());
+        $this->assertSame(1, $command->runCount);
     }
 
     public function testModuleFilterRunsOnlyMatchingModuleCommand(): void
     {
-        $commandA = $this->createMock(BaseCommand::class);
-        $commandA->method('checkCompatibility')->willReturn(true);
-        $commandA->expects($this->once())->method('run')->willReturn(true);
-
-        $commandB = $this->createMock(BaseCommand::class);
-        $commandB->method('checkCompatibility')->willReturn(true);
-        $commandB->expects($this->never())->method('run');
-
-        $dispatcher = new CommandDispatcher(['cmd', '--module=ModuleA'], $this->configStub);
+        $commandA = $this->createRecordingCommand();
+        $commandB = $this->createRecordingCommand();
+        $dispatcher = new CommandDispatcher(['cmd', '--module=ModuleB'], $this->configStub);
         $dispatcher->addCommandStrategy($commandA, 'ModuleA');
         $dispatcher->addCommandStrategy($commandB, 'ModuleB');
         $dispatcher->run();
+
+        $this->assertSame(0, $commandA->runCount);
+        $this->assertSame(1, $commandB->runCount);
     }
 
     public function testModuleFilterSkipsAllCommandsWhenModuleNotFound(): void
     {
-        $commandMock = $this->createMock(BaseCommand::class);
-        $commandMock->method('checkCompatibility')->willReturn(true);
-        $commandMock->expects($this->never())->method('run');
-
+        $command = $this->createRecordingCommand();
         $dispatcher = new CommandDispatcher(['cmd', '--module=NonExistent'], $this->configStub);
-        $dispatcher->addCommandStrategy($commandMock, 'ModuleA');
+        $dispatcher->addCommandStrategy($command, 'ModuleA');
 
-        $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessageMatches('/Unknown command/');
-        $dispatcher->run();
+        try {
+            $dispatcher->run();
+            $this->fail('Expected RuntimeException');
+        } catch (\RuntimeException $exception) {
+            $this->assertStringContainsString('Unknown command', $exception->getMessage());
+        }
+        $this->assertSame(0, $command->runCount);
     }
 
     public function testModuleFilterWithoutModuleOptionIgnoresModuleOwnership(): void
     {
-        $commandA = $this->createMock(BaseCommand::class);
-        $commandA->method('checkCompatibility')->willReturn(true);
-        $commandA->expects($this->once())->method('run')->willReturn(true);
-
-        $commandB = $this->createMock(BaseCommand::class);
-        $commandB->method('checkCompatibility')->willReturn(true);
-        $commandB->expects($this->never())->method('run');
-
+        $commandA = $this->createRecordingCommand();
+        $commandB = $this->createRecordingCommand();
         $dispatcher = new CommandDispatcher(['cmd'], $this->configStub);
         $dispatcher->addCommandStrategy($commandA, 'ModuleA');
         $dispatcher->addCommandStrategy($commandB, 'ModuleB');
         $dispatcher->run();
+
+        $this->assertSame(1, $commandA->runCount);
+        $this->assertSame(0, $commandB->runCount);
     }
 
     public function testDiscoveryFindsCommandsInUnconfiguredModuleFolders(): void
@@ -296,8 +342,8 @@ PHP);
 <?php
 namespace UnconfiguredModule\Console\Commands;
 use SismaFramework\Console\BaseClasses\BaseCommand;
+#[\SismaFramework\Console\Attributes\AsCommand('unconfigured-fake')]
 class UnconfiguredFakeCommand extends BaseCommand {
-    public function checkCompatibility(string $command): bool { return $command === 'unconfigured-fake'; }
     protected function help(): string { return ''; }
     protected function execute(): bool { return true; }
 }
@@ -349,8 +395,8 @@ PHP);
 <?php
 namespace {$module}\\Console\\Commands;
 use SismaFramework\\Console\\BaseClasses\\BaseCommand;
+#[\\SismaFramework\\Console\\Attributes\\AsCommand('prio-cmd')]
 class {$className} extends BaseCommand {
-    public function checkCompatibility(string \$command): bool { return \$command === 'prio-cmd'; }
     protected function help(): string { return ''; }
     protected function execute(): bool { echo '{$module}'; return true; }
 }
@@ -393,5 +439,73 @@ PHP);
 
         $this->assertTrue($result);
         $this->assertStringContainsString($unconfiguredModule, $output);
+    }
+
+    public function testModuleOptionSkipsTheCommandsOfOtherModules(): void
+    {
+        $tempRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'sisma_skip_' . uniqid();
+        $legacyCommandsDir = $tempRoot . DIRECTORY_SEPARATOR . 'LegacyModule' . DIRECTORY_SEPARATOR . 'Console' . DIRECTORY_SEPARATOR . 'Commands';
+        mkdir($legacyCommandsDir, 0755, true);
+        file_put_contents($legacyCommandsDir . DIRECTORY_SEPARATOR . 'LegacyCommand.php', <<<'PHP'
+<?php
+namespace LegacyModule\Console\Commands;
+use SismaFramework\Console\BaseClasses\BaseCommand;
+class LegacyCommand extends BaseCommand {
+    protected function help(): string { return ''; }
+    protected function execute(): bool { return true; }
+}
+PHP);
+        $autoloader = function (string $className) use ($legacyCommandsDir): void {
+            if ($className === 'LegacyModule\\Console\\Commands\\LegacyCommand') {
+                require_once $legacyCommandsDir . DIRECTORY_SEPARATOR . 'LegacyCommand.php';
+            }
+        };
+        spl_autoload_register($autoloader, true, true);
+        $configStub = $this->createStub(Config::class);
+        $configStub->method('__get')->willReturnMap([
+            ['systemPath', '/nonexistent/'],
+            ['system', 'SismaFakeSystem'],
+            ['rootPath', $tempRoot . DIRECTORY_SEPARATOR],
+            ['moduleFolders', ['LegacyModule']],
+        ]);
+
+        try {
+            $dispatcher = new CommandDispatcher(['cmd', '--module=SismaFakeSystem'], $configStub);
+            $dispatcher->addCommandStrategy($this->createRecordingCommand(), 'SismaFakeSystem');
+            $this->assertTrue($dispatcher->run());
+            $this->expectException(\RuntimeException::class);
+            $this->expectExceptionMessage('upgrade <module> --to=13.0.0 --module=SismaFakeSystem');
+            new CommandDispatcher(['cmd'], $configStub);
+        } finally {
+            spl_autoload_unregister($autoloader);
+            unlink($legacyCommandsDir . DIRECTORY_SEPARATOR . 'LegacyCommand.php');
+            rmdir($legacyCommandsDir);
+            rmdir(dirname($legacyCommandsDir));
+            rmdir(dirname($legacyCommandsDir, 2));
+            rmdir($tempRoot);
+        }
+    }
+
+    private function createRecordingCommand(): BaseCommand
+    {
+        return new #[AsCommand('cmd')] class extends BaseCommand {
+
+            public int $runCount = 0;
+            public array $receivedArguments = [];
+            public array $receivedOptions = [];
+
+            protected function help(): string
+            {
+                return '';
+            }
+
+            protected function execute(): bool
+            {
+                $this->runCount++;
+                $this->receivedArguments = $this->arguments;
+                $this->receivedOptions = $this->options;
+                return true;
+            }
+        };
     }
 }

@@ -303,7 +303,7 @@ class DocumentMapper
         $prototype = new $documentClass();
         $values = $this->getAdapter()->distinct($prototype->getCollectionName(), $field, $this->applyFieldTypes($documentClass, $query));
         $fieldType = $prototype->getFieldType($field);
-        if ($fieldType === null) {
+        if ($fieldType === null || $fieldType === FieldTypeConverter::ARRAY_TYPE) {
             return $values;
         }
         $elementType = FieldTypeConverter::getElementType($fieldType);

@@ -165,7 +165,7 @@ class DocumentMapperOperationsTest extends TestCase
         $this->adapterMock->expects($this->once())
                 ->method('insert')
                 ->with('typed_document', [
-                    'address' => ['city' => 'Roma', 'floor' => 2],
+                    'address' => ['city' => 'Roma', 'floor' => 2, 'country' => 'IT'],
                     'comments' => [['text' => 'First', 'author' => new DocumentReference('664f3a2c9b1e8a0012345678')]],
                 ])
                 ->willReturn('new-id');
@@ -259,7 +259,7 @@ class DocumentMapperOperationsTest extends TestCase
 
         $this->adapterMock->expects($this->once())
                 ->method('update')
-                ->with('typed_document', 'typed-1', ['address' => ['city' => 'Milano']], []);
+                ->with('typed_document', 'typed-1', ['address' => ['city' => 'Milano', 'country' => 'IT']], []);
 
         $this->mapper->save($document);
 
@@ -274,7 +274,7 @@ class DocumentMapperOperationsTest extends TestCase
 
         $this->adapterMock->expects($this->once())
                 ->method('insertMany')
-                ->with('typed_document', [['address' => ['city' => 'Milano']]])
+                ->with('typed_document', [['address' => ['city' => 'Milano', 'country' => 'IT']]])
                 ->willReturn(['typed-1']);
 
         $this->mapper->saveCollection([$document]);
@@ -579,11 +579,6 @@ class DocumentMapperOperationsTest extends TestCase
             public function getCollectionName(): string
             {
                 return 'invalid_indexes';
-            }
-
-            #[\Override]
-            protected function setPropertyDefaultValue(): void
-            {
             }
 
             #[\Override]

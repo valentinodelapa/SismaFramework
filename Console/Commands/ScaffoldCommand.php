@@ -26,12 +26,14 @@
 
 namespace SismaFramework\Console\Commands;
 
+use SismaFramework\Console\Attributes\AsCommand;
 use SismaFramework\Console\BaseClasses\BaseCommand;
 use SismaFramework\Console\Services\Scaffolding\ScaffoldingManager;
 
 /**
  * @author Valentino de Lapa <valentino.delapa@gmail.com>
  */
+#[AsCommand('scaffold', 'Generate scaffolding for an entity', '<entity> <module>')]
 class ScaffoldCommand extends BaseCommand
 {
 
@@ -40,12 +42,6 @@ class ScaffoldCommand extends BaseCommand
     public function __construct(private ScaffoldingManager $scaffoldingManager = new ScaffoldingManager())
     {
         
-    }
-
-    #[\Override]
-    public function checkCompatibility(string $command): bool
-    {
-        return $command === 'scaffold';
     }
 
     #[\Override]

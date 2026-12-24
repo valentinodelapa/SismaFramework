@@ -15,7 +15,7 @@ Questa guida fornisce istruzioni dettagliate per aggiornare SismaFramework tra v
 
 > **Nota**: la 13.0.0 è al momento distribuita come pre-release (alpha). L'elenco dei breaking change in questa sezione riflette lo stato corrente e potrebbe crescere prima del rilascio definitivo.
 
-La versione 13.0.0 introduce un breaking change nella collocazione a modulo di `BaseForm`, `Filter` e `FilterType`, rimuove il supporto alla chiave piatta per la localizzazione dei template in sottocartelle, rimuove il metodo `configure()` dei comandi console, deprecato nella 12.5.0 a favore di `help()`, rende `CustomDateTimeInterface` un'estensione di `CustomTypeInterface`, rimuove il vettore d'inizializzazione condiviso delle proprietà cifrate, deprecato nella 12.11.0 a favore del vettore per proprietà, legge `DEVELOPMENT_ENVIRONMENT` da una variabile d'ambiente, con l'ambiente di produzione come default, rimuove l'estensione `.jsm` dalle risorse statiche, deprecata nella 12.15.0, rimuove il caricamento diretto di `Config/configFramework.php` da parte del comando `sisma`, deprecato nella 12.16.0 a favore di `Config/bootstrap.php`, rimuove dai trait delle enumerazioni gli argomenti `Language`, deprecati nella 12.17.0 a favore di `Localizator`, e, con l'introduzione dell'ODM, rinomina con il prefisso `ORM_` le costanti di configurazione del database relazionale e rinomina `REFERENCE_CACHE_PATH` in `ENTITY_REFERENCE_CACHE_PATH`, accanto alla nuova `DOCUMENT_REFERENCE_CACHE_PATH`.
+La versione 13.0.0 introduce un breaking change nella collocazione a modulo di `BaseForm`, `Filter` e `FilterType`, rimuove il supporto alla chiave piatta per la localizzazione dei template in sottocartelle, rimuove il metodo `configure()` dei comandi console, deprecato nella 12.5.0 a favore di `help()`, rende `CustomDateTimeInterface` un'estensione di `CustomTypeInterface`, rimuove il vettore d'inizializzazione condiviso delle proprietà cifrate, deprecato nella 12.11.0 a favore del vettore per proprietà, legge `DEVELOPMENT_ENVIRONMENT` da una variabile d'ambiente, con l'ambiente di produzione come default, rimuove l'estensione `.jsm` dalle risorse statiche, deprecata nella 12.15.0, rimuove il caricamento diretto di `Config/configFramework.php` da parte del comando `sisma`, deprecato nella 12.16.0 a favore di `Config/bootstrap.php`, rimuove dai trait delle enumerazioni gli argomenti `Language`, deprecati nella 12.17.0 a favore di `Localizator`, e, con l'introduzione dell'ODM, rinomina con il prefisso `ORM_` le costanti di configurazione del database relazionale e rinomina `REFERENCE_CACHE_PATH` in `ENTITY_REFERENCE_CACHE_PATH`, accanto alla nuova `DOCUMENT_REFERENCE_CACHE_PATH`. Sostituisce infine tre metodi: `checkCompatibility()` dei comandi console con l'attributo `#[AsCommand]`, `setEncryptedProperties()` delle entità con l'attributo `#[Encrypted]` e `setPropertyDefaultValue()` delle entità con i default nella dichiarazione e l'attributo `#[DefaultValue]`.
 
 ### Breaking Changes
 
@@ -416,6 +416,138 @@ Il file contiene solo dati derivati dalle classi e viene rigenerato in automatic
 
 Questa modifica non è gestita da `sisma upgrade`, che elabora i file dei moduli e non `Config/configFramework.php` del progetto.
 
+#### 12. `#[AsCommand]` al posto di `BaseCommand::checkCompatibility()`
+
+**Impatto**: Basso
+**Componenti interessati**: Comandi console dei moduli che estendono `BaseCommand`
+
+> **Importante**: sulla 13 la console carica i comandi di tutti i moduli, e un comando non convertito ne blocca l'avvio: con `#[\Override]` su `checkCompatibility()` provoca un fatal error, senza attributo una `RuntimeException`. Eseguire quindi `sisma upgrade` con `--module=SismaFramework`, che carica solo i comandi del framework.
+
+Il nome di un comando era restituito da `checkCompatibility(string $command): bool`, e l'elenco mostrato da `sisma` senza argomenti era scritto a mano in `CommandDispatcher`, senza i comandi dei moduli. Ora ogni comando dichiara nome, descrizione e argomenti con l'attributo `SismaFramework\Console\Attributes\AsCommand`: il dispatcher legge gli attributi senza istanziare le classi, istanzia solo il comando eseguito e costruisce dagli attributi l'elenco dei comandi, compresi quelli dei moduli. `checkCompatibility()` è rimosso da `BaseCommand`, e un comando senza attributo interrompe la console con una `RuntimeException`.
+
+**Prima (12.x)**:
+```php
+class ReportCommand extends BaseCommand
+{
+
+    #[\Override]
+    public function checkCompatibility(string $command): bool
+    {
+        return $command === 'report';
+    }
+}
+```
+
+**Dopo (13.x)**:
+```php
+use SismaFramework\Console\Attributes\AsCommand;
+
+#[AsCommand('report', 'Generate the report of a module', '<module>')]
+class ReportCommand extends BaseCommand
+{
+}
+```
+
+**Azione richiesta**:
+- Eseguire `php SismaFramework/Console/sisma upgrade <modulo> --to=13.0.0 --module=SismaFramework`, che converte i `checkCompatibility()` che confrontano il comando con un solo nome
+- Aggiungere a ogni `#[AsCommand]` la descrizione e, se servono, gli argomenti, mostrati nell'elenco dei comandi
+- Convertire a mano i `checkCompatibility()` segnalati dal report, che contengono altra logica (per esempio più nomi per lo stesso comando)
+
+#### 13. `#[Encrypted]` al posto di `BaseEntity::setEncryptedProperties()`
+
+**Impatto**: Medio
+**Componenti interessati**: Tutte le entità che estendono `BaseEntity`
+
+Le proprietà cifrate erano elencate nel metodo astratto `setEncryptedProperties()` con `addEncryptedProperty()`, che ogni entità doveva implementare anche senza proprietà cifrate. Ora si marcano con l'attributo `SismaFramework\Orm\Attributes\Encrypted`, accanto alla dichiarazione della proprietà, e `setEncryptedProperties()` e `addEncryptedProperty()` sono rimossi. Per evitare che una proprietà venga salvata in chiaro senza errori, alla creazione dell'entità lanciano un'`InvalidPropertyException`:
+- un'entità che dichiara ancora `setEncryptedProperties()` (con `#[\Override]` PHP la rifiuta già con un fatal error);
+- una proprietà con `#[Encrypted]` senza la proprietà `<proprietà>InitializationVector`, che prima disattivava la cifratura senza errori;
+- un attributo di proprietà inesistente, per esempio `#[Encripted]`, che PHP ignorerebbe.
+
+**Prima (12.x)**:
+```php
+class Certificate extends BaseEntity
+{
+    protected ?string $privateKey = null;
+    protected ?string $privateKeyInitializationVector = null;
+
+    #[\Override]
+    protected function setEncryptedProperties(): void
+    {
+        $this->addEncryptedProperty('privateKey');
+    }
+}
+```
+
+**Dopo (13.x)**:
+```php
+use SismaFramework\Orm\Attributes\Encrypted;
+
+class Certificate extends BaseEntity
+{
+    #[Encrypted]
+    protected ?string $privateKey = null;
+    protected ?string $privateKeyInitializationVector = null;
+}
+```
+
+**Azione richiesta**:
+- Eseguire `sisma upgrade`, che rimuove `setEncryptedProperties()` e aggiunge `#[Encrypted]` alle proprietà passate ad `addEncryptedProperty()`
+- Aggiungere a mano `#[Encrypted]` alle proprietà dichiarate in un'entità padre, che il report segnala, e convertire i metodi che contengono altro codice
+- Verificare che ogni proprietà cifrata abbia la proprietà e la colonna del proprio vettore d'inizializzazione: un'entità che prima salvava in chiaro senza errori ora non si istanzia
+
+#### 14. Default nella dichiarazione e `#[DefaultValue]` al posto di `setPropertyDefaultValue()`
+
+**Impatto**: Medio
+**Componenti interessati**: Tutte le entità che estendono `BaseEntity`
+
+`setPropertyDefaultValue()` era un metodo astratto, che ogni entità doveva implementare anche senza valori di default. Il metodo è rimosso.
+
+Il default di una proprietà scalare o di tipo enum si scrive nella dichiarazione. Per le proprietà di tipo oggetto, per le quali PHP non ammette `new` nella dichiarazione, si usa l'attributo `SismaFramework\Orm\Attributes\DefaultValue`:
+- **senza argomenti** crea a ogni costruzione una nuova istanza del tipo dichiarato. Se il tipo è un'entità, la costruisce con le stesse dipendenze dell'entità che la contiene, al posto di `new Author($this->dataMapper)`, e nei test riceve quindi i mock;
+- **con un argomento** assegna il valore indicato, valutato di nuovo a ogni costruzione. Gli argomenti degli attributi ammettono solo espressioni costanti e `new`: le factory statiche come `SismaDate::createFromFormat('Y-m-d', '2020-01-01')` vanno sostituite con il costruttore (`new SismaDate('2020-01-01')`).
+
+Alla creazione dell'entità lanciano un'`InvalidPropertyException`:
+- un'entità che dichiara ancora `setPropertyDefaultValue()` (con `#[\Override]` PHP la rifiuta già con un fatal error);
+- `#[DefaultValue]` su una proprietà scalare o di tipo enum, il cui default va nella dichiarazione;
+- `#[DefaultValue]` con un argomento su una proprietà di tipo entità, che non riceverebbe le dipendenze;
+- `#[DefaultValue]` senza argomenti su un tipo che non può istanziare: tipo unione, interfaccia, classe astratta o classe il cui costruttore ha parametri obbligatori.
+
+**Prima (12.x)**:
+```php
+class Article extends BaseEntity
+{
+    protected ArticleStatus $status;
+    protected SismaDateTime $createdAt;
+    protected Author $author;
+
+    #[\Override]
+    protected function setPropertyDefaultValue(): void
+    {
+        $this->status = ArticleStatus::draft;
+        $this->createdAt = new SismaDateTime();
+        $this->author = new Author($this->dataMapper);
+    }
+}
+```
+
+**Dopo (13.x)**:
+```php
+use SismaFramework\Orm\Attributes\DefaultValue;
+
+class Article extends BaseEntity
+{
+    protected ArticleStatus $status = ArticleStatus::draft;
+    #[DefaultValue]
+    protected SismaDateTime $createdAt;
+    #[DefaultValue]
+    protected Author $author;
+}
+```
+
+**Azione richiesta**:
+- Eseguire `sisma upgrade`, che sposta nella dichiarazione i valori costanti, converte in `#[DefaultValue]` le istanze con argomenti costanti o con `$this->dataMapper` e rimuove i metodi vuoti
+- Convertire a mano i default segnalati dal report: factory statiche, proprietà dichiarate in un'entità padre e metodi con altro codice. Il transformer lascia questi default in un `setPropertyDefaultValue()` senza `#[\Override]`, che l'entità rifiuta finché non viene rimosso
+
 ### Checklist di Migrazione
 
 - [ ] **Form applicativi che estendono `BaseForm`**
@@ -452,6 +584,15 @@ Questa modifica non è gestita da `sisma upgrade`, che elabora i file dei moduli
 - [ ] **Cache dei riferimenti**
   - [ ] Rinominata in `Config/configFramework.php` la costante `REFERENCE_CACHE_PATH` in `ENTITY_REFERENCE_CACHE_PATH` e aggiunta `DOCUMENT_REFERENCE_CACHE_PATH`
   - [ ] Eliminato il vecchio file `referenceCache.json`
+- [ ] **Nomi dei comandi console**
+  - [ ] Eseguito `sisma upgrade <modulo> --to=13.0.0 --module=SismaFramework`
+  - [ ] Aggiunte descrizione e argomenti a ogni `#[AsCommand]` e convertiti a mano i `checkCompatibility()` segnalati
+- [ ] **Proprietà cifrate**
+  - [ ] Sostituito `setEncryptedProperties()` con `#[Encrypted]` sulle proprietà, comprese quelle ereditate segnalate dal report
+  - [ ] Verificato che ogni proprietà cifrata abbia il proprio vettore d'inizializzazione
+- [ ] **Valori di default**
+  - [ ] Sostituito `setPropertyDefaultValue()` con i default nella dichiarazione e `#[DefaultValue]`
+  - [ ] Convertite a mano le factory statiche e i default segnalati dal report
 - [ ] **Testing**
   - [ ] Eseguiti tutti i test unitari
   - [ ] Verificato che tutti i form dell'applicazione validino correttamente

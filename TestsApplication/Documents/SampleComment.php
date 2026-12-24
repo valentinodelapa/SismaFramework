@@ -34,18 +34,7 @@ use SismaFramework\Orm\CustomTypes\SismaDateTime;
  */
 class SampleComment extends BaseEmbeddedDocument
 {
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-    }
-
-    #[\Override]
-    protected function getFieldTypes(): array
-    {
-        return [
-            'approved' => 'bool',
-            'postedAt' => SismaDateTime::class,
-            'author' => SampleDocument::class,
-        ];
-    }
+    protected ?bool $approved;
+    protected ?SismaDateTime $postedAt;
+    protected ?SampleDocument $author;
 }

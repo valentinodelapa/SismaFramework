@@ -36,16 +36,4 @@ class SampleSelfReferencedEntity extends SelfReferencedEntity
 
     protected int $id;
     protected ?SampleSelfReferencedEntity $parentSampleSelfReferencedEntity = null;
-
-    #[\Override]
-    protected function setEncryptedProperties(): void
-    {
-        
-    }
-
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-        
-    }
 }

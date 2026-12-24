@@ -4,6 +4,7 @@ namespace SismaFramework\Tests\Console\Commands;
 
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
+use SismaFramework\Console\Attributes\AsCommand;
 use SismaFramework\Console\Commands\UpgradeCommand;
 use SismaFramework\Console\Exceptions\UpgradeException;
 use SismaFramework\Console\Services\Upgrade\DTO\UpgradeReport;
@@ -24,11 +25,9 @@ class UpgradeCommandTest extends TestCase
         $this->command = new UpgradeCommand($this->upgradeManagerMock, $this->reportGeneratorStub);
     }
 
-    public function testCheckCompatibility(): void
+    public function testCommandNameIsDeclaredByAttribute(): void
     {
-        $this->assertTrue($this->command->checkCompatibility('upgrade'));
-        $this->assertFalse($this->command->checkCompatibility('install'));
-        $this->assertFalse($this->command->checkCompatibility('other'));
+        $this->assertSame('upgrade', (new \ReflectionClass(UpgradeCommand::class))->getAttributes(AsCommand::class)[0]->newInstance()->name);
     }
 
     public function testHelpOptionShowsHelpMessage(): void

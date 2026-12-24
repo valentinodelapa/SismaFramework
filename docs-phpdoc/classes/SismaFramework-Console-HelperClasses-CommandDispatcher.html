@@ -142,7 +142,7 @@
         <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/HelperClasses/CommandDispatcher.php"><a href="files/console-helperclasses-commanddispatcher.html"><abbr title="Console/HelperClasses/CommandDispatcher.php">CommandDispatcher.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">36</span>
+    <span class="phpdocumentor-element-found-in__line">38</span>
 
     </aside>
 
@@ -201,15 +201,9 @@
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -property -private">
-    <a class="" href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#property_commandList">$commandList</a>
+    <a class="" href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#property_commandFactory">$commandFactory</a>
     <span>
-                        &nbsp;: array&lt;string|int, mixed&gt;            </span>
-</dt>
-
-            <dt class="phpdocumentor-table-of-contents__entry -property -private">
-    <a class="" href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#property_commandModules">$commandModules</a>
-    <span>
-                        &nbsp;: array&lt;string|int, mixed&gt;            </span>
+                        &nbsp;: <a href="classes/SismaFramework-Console-HelperClasses-Dispatcher-CommandFactory.html"><abbr title="\SismaFramework\Console\HelperClasses\Dispatcher\CommandFactory">CommandFactory</abbr></a>            </span>
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -property -private">
@@ -226,6 +220,12 @@
 
             <dt class="phpdocumentor-table-of-contents__entry -property -private">
     <a class="" href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#property_options">$options</a>
+    <span>
+                        &nbsp;: array&lt;string|int, mixed&gt;            </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -property -private">
+    <a class="" href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#property_registeredCommands">$registeredCommands</a>
     <span>
                         &nbsp;: array&lt;string|int, mixed&gt;            </span>
 </dt>
@@ -257,6 +257,12 @@
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_buildUsage">buildUsage()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_discoverCommands">discoverCommands()</a>
     <span>
                                 &nbsp;: void    </span>
@@ -278,6 +284,12 @@
     <a class="" href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_extractModuleOption">extractModuleOption()</a>
     <span>
                                 &nbsp;: string|null    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_getCommandDefinition">getCommandDefinition()</a>
+    <span>
+                                &nbsp;: <a href="classes/SismaFramework-Console-Attributes-AsCommand.html"><abbr title="\SismaFramework\Console\Attributes\AsCommand">AsCommand</abbr></a>    </span>
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
@@ -322,7 +334,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/HelperClasses/CommandDispatcher.php"><a href="files/console-helperclasses-commanddispatcher.html"><abbr title="Console/HelperClasses/CommandDispatcher.php">CommandDispatcher.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">44</span>
+    <span class="phpdocumentor-element-found-in__line">45</span>
 
     </aside>
 
@@ -359,7 +371,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/HelperClasses/CommandDispatcher.php"><a href="files/console-helperclasses-commanddispatcher.html"><abbr title="Console/HelperClasses/CommandDispatcher.php">CommandDispatcher.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">40</span>
+    <span class="phpdocumentor-element-found-in__line">42</span>
 
     </aside>
 
@@ -386,9 +398,9 @@
             -private
                                                                     "
 >
-    <h4 class="phpdocumentor-element__name" id="property_commandList">
-        $commandList
-        <a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#property_commandList" class="headerlink"><i class="fas fa-link"></i></a>
+    <h4 class="phpdocumentor-element__name" id="property_commandFactory">
+        $commandFactory
+        <a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#property_commandFactory" class="headerlink"><i class="fas fa-link"></i></a>
 
         <span class="phpdocumentor-element__modifiers">
                                             </span>
@@ -396,7 +408,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/HelperClasses/CommandDispatcher.php"><a href="files/console-helperclasses-commanddispatcher.html"><abbr title="Console/HelperClasses/CommandDispatcher.php">CommandDispatcher.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">42</span>
+    <span class="phpdocumentor-element-found-in__line">48</span>
 
     </aside>
 
@@ -404,46 +416,9 @@
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
         <span class="phpdocumentor-signature__visibility">private</span>
-            <span class="phpdocumentor-signature__type">array&lt;string|int, mixed&gt;</span>
-    <span class="phpdocumentor-signature__name">$commandList</span>
-     = <span class="phpdocumentor-signature__default-value">[]</span></code>
-
-    
-    
-    
-
-        
-        
-
-</article>
-                    <article
-        class="
-            phpdocumentor-element
-            -property
-            -private
-                                                                    "
->
-    <h4 class="phpdocumentor-element__name" id="property_commandModules">
-        $commandModules
-        <a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#property_commandModules" class="headerlink"><i class="fas fa-link"></i></a>
-
-        <span class="phpdocumentor-element__modifiers">
-                                            </span>
-    </h4>
-    <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="Console/HelperClasses/CommandDispatcher.php"><a href="files/console-helperclasses-commanddispatcher.html"><abbr title="Console/HelperClasses/CommandDispatcher.php">CommandDispatcher.php</abbr></a></abbr>
-    :
-    <span class="phpdocumentor-element-found-in__line">43</span>
-
-    </aside>
-
-    
-    
-    <code class="phpdocumentor-code phpdocumentor-signature ">
-        <span class="phpdocumentor-signature__visibility">private</span>
-            <span class="phpdocumentor-signature__type">array&lt;string|int, mixed&gt;</span>
-    <span class="phpdocumentor-signature__name">$commandModules</span>
-     = <span class="phpdocumentor-signature__default-value">[]</span></code>
+            <span class="phpdocumentor-signature__type"><a href="classes/SismaFramework-Console-HelperClasses-Dispatcher-CommandFactory.html"><abbr title="\SismaFramework\Console\HelperClasses\Dispatcher\CommandFactory">CommandFactory</abbr></a></span>
+    <span class="phpdocumentor-signature__name">$commandFactory</span>
+     = <span class="phpdocumentor-signature__default-value">new CommandFactory()</span></code>
 
     
     
@@ -470,7 +445,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/HelperClasses/CommandDispatcher.php"><a href="files/console-helperclasses-commanddispatcher.html"><abbr title="Console/HelperClasses/CommandDispatcher.php">CommandDispatcher.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">41</span>
+    <span class="phpdocumentor-element-found-in__line">43</span>
 
     </aside>
 
@@ -507,7 +482,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/HelperClasses/CommandDispatcher.php"><a href="files/console-helperclasses-commanddispatcher.html"><abbr title="Console/HelperClasses/CommandDispatcher.php">CommandDispatcher.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">39</span>
+    <span class="phpdocumentor-element-found-in__line">41</span>
 
     </aside>
 
@@ -544,7 +519,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/HelperClasses/CommandDispatcher.php"><a href="files/console-helperclasses-commanddispatcher.html"><abbr title="Console/HelperClasses/CommandDispatcher.php">CommandDispatcher.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">45</span>
+    <span class="phpdocumentor-element-found-in__line">46</span>
 
     </aside>
 
@@ -554,6 +529,43 @@
         <span class="phpdocumentor-signature__visibility">private</span>
             <span class="phpdocumentor-signature__type">array&lt;string|int, mixed&gt;</span>
     <span class="phpdocumentor-signature__name">$options</span>
+     = <span class="phpdocumentor-signature__default-value">[]</span></code>
+
+    
+    
+    
+
+        
+        
+
+</article>
+                    <article
+        class="
+            phpdocumentor-element
+            -property
+            -private
+                                                                    "
+>
+    <h4 class="phpdocumentor-element__name" id="property_registeredCommands">
+        $registeredCommands
+        <a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#property_registeredCommands" class="headerlink"><i class="fas fa-link"></i></a>
+
+        <span class="phpdocumentor-element__modifiers">
+                                            </span>
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Console/HelperClasses/CommandDispatcher.php"><a href="files/console-helperclasses-commanddispatcher.html"><abbr title="Console/HelperClasses/CommandDispatcher.php">CommandDispatcher.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">44</span>
+
+    </aside>
+
+    
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+        <span class="phpdocumentor-signature__visibility">private</span>
+            <span class="phpdocumentor-signature__type">array&lt;string|int, mixed&gt;</span>
+    <span class="phpdocumentor-signature__name">$registeredCommands</span>
      = <span class="phpdocumentor-signature__default-value">[]</span></code>
 
     
@@ -586,14 +598,14 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/HelperClasses/CommandDispatcher.php"><a href="files/console-helperclasses-commanddispatcher.html"><abbr title="Console/HelperClasses/CommandDispatcher.php">CommandDispatcher.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">47</span>
+    <span class="phpdocumentor-element-found-in__line">48</span>
 
     </aside>
 
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">public</span>
-                    <span class="phpdocumentor-signature__name">__construct</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$commandParts</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type"><abbr title="\SismaFramework\Core\HelperClasses\Config">Config</abbr>|null&nbsp;</span><span class="phpdocumentor-signature__argument__name">$config</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+                    <span class="phpdocumentor-signature__name">__construct</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$commandParts</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type"><abbr title="\SismaFramework\Core\HelperClasses\Config">Config</abbr>|null&nbsp;</span><span class="phpdocumentor-signature__argument__name">$config</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type"><a href="classes/SismaFramework-Console-HelperClasses-Dispatcher-CommandFactory.html"><abbr title="\SismaFramework\Console\HelperClasses\Dispatcher\CommandFactory">CommandFactory</abbr></a>&nbsp;</span><span class="phpdocumentor-signature__argument__name">$commandFactory</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">new <a href="classes/SismaFramework-Console-HelperClasses-Dispatcher-CommandFactory.html"><abbr title="\SismaFramework\Console\HelperClasses\Dispatcher\CommandFactory">CommandFactory</abbr></a>()</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
@@ -612,6 +624,13 @@
                 <span class="phpdocumentor-argument-list__argument__name">$config</span>
                 : <span class="phpdocumentor-argument-list__argument__type"><abbr title="\SismaFramework\Core\HelperClasses\Config">Config</abbr>|null</span>
                  = <span class="phpdocumentor-argument-list__argument__default-value">null</span>            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$commandFactory</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><a href="classes/SismaFramework-Console-HelperClasses-Dispatcher-CommandFactory.html"><abbr title="\SismaFramework\Console\HelperClasses\Dispatcher\CommandFactory">CommandFactory</abbr></a></span>
+                 = <span class="phpdocumentor-argument-list__argument__default-value">new <a href="classes/SismaFramework-Console-HelperClasses-Dispatcher-CommandFactory.html"><abbr title="\SismaFramework\Console\HelperClasses\Dispatcher\CommandFactory">CommandFactory</abbr></a>()</span>            </dt>
             <dd class="phpdocumentor-argument-list__definition">
                 
             </dd>
@@ -637,7 +656,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/HelperClasses/CommandDispatcher.php"><a href="files/console-helperclasses-commanddispatcher.html"><abbr title="Console/HelperClasses/CommandDispatcher.php">CommandDispatcher.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">67</span>
+    <span class="phpdocumentor-element-found-in__line">59</span>
 
     </aside>
 
@@ -688,7 +707,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/HelperClasses/CommandDispatcher.php"><a href="files/console-helperclasses-commanddispatcher.html"><abbr title="Console/HelperClasses/CommandDispatcher.php">CommandDispatcher.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">73</span>
+    <span class="phpdocumentor-element-found-in__line">64</span>
 
     </aside>
 
@@ -718,6 +737,44 @@
             -private
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_buildUsage">
+        buildUsage()
+        <a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_buildUsage" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Console/HelperClasses/CommandDispatcher.php"><a href="files/console-helperclasses-commanddispatcher.html"><abbr title="Console/HelperClasses/CommandDispatcher.php">CommandDispatcher.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">79</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">buildUsage</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+    
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_discoverCommands">
         discoverCommands()
         <a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_discoverCommands" class="headerlink"><i class="fas fa-link"></i></a>
@@ -726,20 +783,30 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/HelperClasses/CommandDispatcher.php"><a href="files/console-helperclasses-commanddispatcher.html"><abbr title="Console/HelperClasses/CommandDispatcher.php">CommandDispatcher.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">100</span>
+    <span class="phpdocumentor-element-found-in__line">107</span>
 
     </aside>
 
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">private</span>
-                    <span class="phpdocumentor-signature__name">discoverCommands</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+                    <span class="phpdocumentor-signature__name">discoverCommands</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string|null&nbsp;</span><span class="phpdocumentor-signature__argument__name">$moduleFilter</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
     
     
-    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$moduleFilter</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string|null</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
     
 
         
@@ -760,14 +827,14 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/HelperClasses/CommandDispatcher.php"><a href="files/console-helperclasses-commanddispatcher.html"><abbr title="Console/HelperClasses/CommandDispatcher.php">CommandDispatcher.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">140</span>
+    <span class="phpdocumentor-element-found-in__line">146</span>
 
     </aside>
 
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">private</span>
-                    <span class="phpdocumentor-signature__name">discoverFromDirectory</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$directory</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$namespace</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type"><a href="classes/SismaFramework-Console-HelperClasses-Dispatcher-CommandFactory.html"><abbr title="\SismaFramework\Console\HelperClasses\Dispatcher\CommandFactory">CommandFactory</abbr></a>&nbsp;</span><span class="phpdocumentor-signature__argument__name">$factory</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$module</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+                    <span class="phpdocumentor-signature__name">discoverFromDirectory</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$directory</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$namespace</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$module</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">string|null&nbsp;</span><span class="phpdocumentor-signature__argument__name">$moduleFilter</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
@@ -790,15 +857,15 @@
                 
             </dd>
                     <dt class="phpdocumentor-argument-list__entry">
-                <span class="phpdocumentor-argument-list__argument__name">$factory</span>
-                : <span class="phpdocumentor-argument-list__argument__type"><a href="classes/SismaFramework-Console-HelperClasses-Dispatcher-CommandFactory.html"><abbr title="\SismaFramework\Console\HelperClasses\Dispatcher\CommandFactory">CommandFactory</abbr></a></span>
+                <span class="phpdocumentor-argument-list__argument__name">$module</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
                 
             </dd>
                     <dt class="phpdocumentor-argument-list__entry">
-                <span class="phpdocumentor-argument-list__argument__name">$module</span>
-                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                <span class="phpdocumentor-argument-list__argument__name">$moduleFilter</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string|null</span>
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
                 
@@ -825,7 +892,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/HelperClasses/CommandDispatcher.php"><a href="files/console-helperclasses-commanddispatcher.html"><abbr title="Console/HelperClasses/CommandDispatcher.php">CommandDispatcher.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">127</span>
+    <span class="phpdocumentor-element-found-in__line">133</span>
 
     </aside>
 
@@ -863,7 +930,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/HelperClasses/CommandDispatcher.php"><a href="files/console-helperclasses-commanddispatcher.html"><abbr title="Console/HelperClasses/CommandDispatcher.php">CommandDispatcher.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">90</span>
+    <span class="phpdocumentor-element-found-in__line">97</span>
 
     </aside>
 
@@ -893,6 +960,54 @@
             -private
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_getCommandDefinition">
+        getCommandDefinition()
+        <a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_getCommandDefinition" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Console/HelperClasses/CommandDispatcher.php"><a href="files/console-helperclasses-commanddispatcher.html"><abbr title="Console/HelperClasses/CommandDispatcher.php">CommandDispatcher.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">88</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">getCommandDefinition</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type"><abbr title="\ReflectionClass">ReflectionClass</abbr>&nbsp;</span><span class="phpdocumentor-signature__argument__name">$commandReflection</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type"><a href="classes/SismaFramework-Console-Attributes-AsCommand.html"><abbr title="\SismaFramework\Console\Attributes\AsCommand">AsCommand</abbr></a></span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$commandReflection</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><abbr title="\ReflectionClass">ReflectionClass</abbr></span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type"><a href="classes/SismaFramework-Console-Attributes-AsCommand.html"><abbr title="\SismaFramework\Console\Attributes\AsCommand">AsCommand</abbr></a></span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_parseOption">
         parseOption()
         <a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_parseOption" class="headerlink"><i class="fas fa-link"></i></a>
@@ -901,7 +1016,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/HelperClasses/CommandDispatcher.php"><a href="files/console-helperclasses-commanddispatcher.html"><abbr title="Console/HelperClasses/CommandDispatcher.php">CommandDispatcher.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">170</span>
+    <span class="phpdocumentor-element-found-in__line">175</span>
 
     </aside>
 
@@ -945,7 +1060,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/HelperClasses/CommandDispatcher.php"><a href="files/console-helperclasses-commanddispatcher.html"><abbr title="Console/HelperClasses/CommandDispatcher.php">CommandDispatcher.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">157</span>
+    <span class="phpdocumentor-element-found-in__line">162</span>
 
     </aside>
 
@@ -989,11 +1104,11 @@
                     <ul class="phpdocumentor-list -clean">
                                                     <li class=""><a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#property_arguments">$arguments</a></li>
                                                     <li class=""><a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#property_command">$command</a></li>
-                                                    <li class=""><a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#property_commandList">$commandList</a></li>
-                                                    <li class=""><a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#property_commandModules">$commandModules</a></li>
+                                                    <li class=""><a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#property_commandFactory">$commandFactory</a></li>
                                                     <li class=""><a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#property_commandParts">$commandParts</a></li>
                                                     <li class=""><a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#property_config">$config</a></li>
                                                     <li class=""><a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#property_options">$options</a></li>
+                                                    <li class=""><a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#property_registeredCommands">$registeredCommands</a></li>
                                             </ul>
                 </li>
             
@@ -1003,10 +1118,12 @@
                                             <li class=""><a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method___construct">__construct()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_addCommandStrategy">addCommandStrategy()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_run">run()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_buildUsage">buildUsage()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_discoverCommands">discoverCommands()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_discoverFromDirectory">discoverFromDirectory()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_discoverUnconfiguredModules">discoverUnconfiguredModules()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_extractModuleOption">extractModuleOption()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_getCommandDefinition">getCommandDefinition()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_parseOption">parseOption()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_sortCommandParts">sortCommandParts()</a></li>
                                     </ul>

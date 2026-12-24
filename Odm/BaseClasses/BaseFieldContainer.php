@@ -26,6 +26,9 @@
 
 namespace SismaFramework\Odm\BaseClasses;
 
+use SismaFramework\Odm\Exceptions\FieldTypeException;
+use SismaFramework\Odm\HelperClasses\FieldDeclaration;
+use SismaFramework\Odm\HelperClasses\FieldDeclarationReader;
 use SismaFramework\Odm\HelperClasses\FieldTypeConverter;
 
 /**
@@ -36,34 +39,83 @@ abstract class BaseFieldContainer
     public bool $modified = false;
     private array $data = [];
     private array $removedFields = [];
-    private static array $fieldTypes = [];
+    private static array $fieldDeclarations = [];
+    private static array $propertyReleasers = [];
 
     public function __construct()
     {
-        $this->setPropertyDefaultValue();
-        $this->modified = false;
+        $this->releaseDeclaredProperties();
+        $this->data = $this->addMissingDefaultValues([]);
+    }
+
+    public function __wakeup(): void
+    {
+        $this->releaseDeclaredProperties();
+    }
+
+    private function releaseDeclaredProperties(): void
+    {
+        self::$propertyReleasers[static::class] ??= \Closure::bind(static function (BaseFieldContainer $container, array $propertyNames): void {
+            foreach ($propertyNames as $propertyName) {
+                unset($container->$propertyName);
+            }
+        }, null, static::class);
+        (self::$propertyReleasers[static::class])($this, array_keys(self::getFieldDeclarations()));
+    }
+
+    private static function getFieldDeclarations(): array
+    {
+        return self::$fieldDeclarations[static::class] ??= FieldDeclarationReader::read(static::class);
+    }
+
+    private static function getFieldDeclaration(string $name): ?FieldDeclaration
+    {
+        return self::getFieldDeclarations()[$name] ?? null;
+    }
+
+    private function addMissingDefaultValues(array $data): array
+    {
+        foreach (self::getFieldDeclarations() as $name => $fieldDeclaration) {
+            if ($fieldDeclaration->hasDefaultValue && !array_key_exists($name, $data)) {
+                $data[$name] = $this->convertToFieldType($name, $fieldDeclaration->createDefaultValue(), false);
+            }
+        }
+        return $data;
     }
 
     public function hydrate(array $data): void
     {
+        $hydratedData = [];
         foreach ($data as $name => $value) {
-            $data[$name] = $this->convertToFieldType($name, $value, false);
+            if ($value !== null || $this->isNullableField($name)) {
+                $hydratedData[$name] = $this->convertToFieldType($name, $value, false);
+            }
         }
-        $this->data = $data;
+        $this->data = $this->addMissingDefaultValues($hydratedData);
         $this->removedFields = [];
         $this->modified = false;
+    }
+
+    public function isNullableField(string $name): bool
+    {
+        return self::getFieldDeclaration($name)?->allowsNull ?? true;
     }
 
     public function __get(string $name): mixed
     {
         if (isset($this->data[$name])) {
             $this->data[$name] = $this->convertToFieldType($name, $this->data[$name], true);
+        } elseif (!$this->isNullableField($name)) {
+            throw new FieldTypeException('The field ' . $name . ' of ' . static::class . ' has no value: check it with isset(), give it a default value or declare it nullable');
         }
         return $this->data[$name] ?? null;
     }
 
     public function __set(string $name, mixed $value): void
     {
+        if ($value === null && !$this->isNullableField($name)) {
+            throw new FieldTypeException('The field ' . $name . ' of ' . static::class . ' does not accept null');
+        }
         $value = $this->convertToFieldType($name, $value, false);
         if (!array_key_exists($name, $this->data) || $this->data[$name] !== $value) {
             $this->modified = true;
@@ -138,12 +190,12 @@ abstract class BaseFieldContainer
 
     public function getFieldType(string $name): string|array|null
     {
-        return $this->getDeclaredFieldTypes()[$name] ?? null;
+        return self::getFieldDeclaration($name)?->type;
     }
 
     public function getDeclaredFieldTypes(): array
     {
-        return self::$fieldTypes[static::class] ??= $this->getFieldTypes();
+        return array_filter(array_map(fn(FieldDeclaration $fieldDeclaration): string|array|null => $fieldDeclaration->type, self::getFieldDeclarations()));
     }
 
     private function convertToFieldType(string $name, mixed $value, bool $resolveReferences): mixed
@@ -151,11 +203,4 @@ abstract class BaseFieldContainer
         $fieldType = $this->getFieldType($name);
         return $fieldType === null ? $value : FieldTypeConverter::convert($fieldType, $value, $resolveReferences);
     }
-
-    protected function getFieldTypes(): array
-    {
-        return [];
-    }
-
-    abstract protected function setPropertyDefaultValue(): void;
 }

@@ -41,10 +41,13 @@ namespace SismaFramework\Orm\BaseClasses;
 
 use SismaFramework\Core\HelperClasses\Config;
 use SismaFramework\Core\HelperClasses\Parser;
+use SismaFramework\Orm\Attributes\DefaultValue;
+use SismaFramework\Orm\Attributes\Encrypted;
 use SismaFramework\Orm\Exceptions\InvalidPropertyException;
 use SismaFramework\Orm\HelperClasses\Cache;
 use SismaFramework\Orm\HelperClasses\DataMapper;
 use SismaFramework\Orm\HelperClasses\ProcessedEntitiesCollection;
+use SismaFramework\Orm\HelperClasses\PropertyAttributeReader;
 use SismaFramework\Orm\Interfaces\CustomTypeInterface;
 
 /**
@@ -64,7 +67,8 @@ abstract class BaseEntity
     private static array $reflectionProperties = [];
     private static array $finalClassReflectionProperties = [];
     private static array $foreignKeyPropertyNames = [];
-    private array $encryptedColumns = [];
+    private static array $encryptedPropertyNames = [];
+    private static array $defaultValueAttributes = [];
     private array $foreignKeyIndexes = [];
 
     public function __construct(DataMapper $dataMapper = new DataMapper(), ?ProcessedEntitiesCollection $processedEntitesCollection = null, ?Config $config = null)
@@ -73,8 +77,8 @@ abstract class BaseEntity
         $this->config = $config ?? Config::getInstance();
         $this->primaryKeyPropertyName = $this->config->defaultPrimaryKeyPropertyName;
         $this->processedEntitesCollection = $processedEntitesCollection ?? ProcessedEntitiesCollection::getInstance();
-        $this->setPropertyDefaultValue();
-        $this->setEncryptedProperties();
+        $this->collectEncryptedPropertyNames();
+        $this->assignDefaultValues();
         $this->foreignKeys = self::getForeignKeyPropertyNames(static::class);
     }
 
@@ -261,22 +265,47 @@ abstract class BaseEntity
         return isset($this->$name);
     }
 
-    abstract protected function setEncryptedProperties(): void;
-
-    protected function addEncryptedProperty(string $columnName): self
+    private function collectEncryptedPropertyNames(): void
     {
-        $this->encryptedColumns[] = $columnName;
-        return $this;
+        if (isset(self::$encryptedPropertyNames[static::class])) {
+            return;
+        }
+        $reflectionClass = self::getReflectionClass(static::class);
+        if ($reflectionClass->hasMethod('setEncryptedProperties')) {
+            throw new InvalidPropertyException(static::class . '::setEncryptedProperties() is no longer supported, mark the encrypted properties with #[' . Encrypted::class . ']');
+        }
+        $encryptedPropertyNames = [];
+        foreach ($reflectionClass->getProperties() as $reflectionProperty) {
+            PropertyAttributeReader::checkAttributesExist($reflectionProperty);
+            if (empty($reflectionProperty->getAttributes(Encrypted::class)) === false) {
+                $this->checkInitializationVectorPropertyExists($reflectionClass, $reflectionProperty->getName());
+                $encryptedPropertyNames[] = $reflectionProperty->getName();
+            }
+        }
+        self::$encryptedPropertyNames[static::class] = $encryptedPropertyNames;
     }
 
-    public function isEncryptedProperty(string $columnName): bool
+    private function checkInitializationVectorPropertyExists(\ReflectionClass $reflectionClass, string $propertyName): void
     {
-        return ((empty($this->config->encryptionPassphrase) === false) && in_array($columnName, $this->encryptedColumns) && (property_exists($this, $this->getPropertyInitializationVectorName($columnName))));
+        if ($reflectionClass->hasProperty($this->getPropertyInitializationVectorName($propertyName)) === false) {
+            throw new InvalidPropertyException(static::class . '::$' . $propertyName . ' is encrypted but does not declare the property $' . $this->getPropertyInitializationVectorName($propertyName));
+        }
+    }
+
+    private function getEncryptedPropertyNames(): array
+    {
+        $this->collectEncryptedPropertyNames();
+        return self::$encryptedPropertyNames[static::class];
+    }
+
+    public function isEncryptedProperty(string $propertyName): bool
+    {
+        return (empty($this->config->encryptionPassphrase) === false) && in_array($propertyName, $this->getEncryptedPropertyNames(), true);
     }
 
     public function isInitializationVector(string $propertyName): bool
     {
-        return in_array($propertyName, array_map(fn(string $columnName) => $this->getPropertyInitializationVectorName($columnName), $this->encryptedColumns));
+        return in_array($propertyName, array_map(fn(string $encryptedPropertyName) => $this->getPropertyInitializationVectorName($encryptedPropertyName), $this->getEncryptedPropertyNames()), true);
     }
 
     public function getPropertyInitializationVectorName(string $propertyName): string
@@ -284,7 +313,46 @@ abstract class BaseEntity
         return $propertyName . $this->config->encryptedPropertyInitializationVectorSuffix;
     }
 
-    abstract protected function setPropertyDefaultValue(): void;
+    private function assignDefaultValues(): void
+    {
+        foreach ($this->getDefaultValueAttributes() as $propertyName => $defaultValueAttribute) {
+            $reflectionProperty = self::getReflectionProperty(static::class, $propertyName);
+            $reflectionProperty->setValue($this, $this->createDefaultValue($reflectionProperty, $defaultValueAttribute->newInstance()));
+        }
+    }
+
+    private function createDefaultValue(\ReflectionProperty $reflectionProperty, DefaultValue $defaultValue): object
+    {
+        if ($defaultValue->createsNewInstanceOfDeclaredType() === false) {
+            return $defaultValue->value;
+        }
+        $declaredClassName = PropertyAttributeReader::getDeclaredClassName($reflectionProperty);
+        if (is_a($declaredClassName, BaseEntity::class, true)) {
+            return new $declaredClassName($this->dataMapper, $this->processedEntitesCollection, $this->config);
+        }
+        return new $declaredClassName();
+    }
+
+    private function getDefaultValueAttributes(): array
+    {
+        return self::$defaultValueAttributes[static::class] ??= $this->collectDefaultValueAttributes();
+    }
+
+    private function collectDefaultValueAttributes(): array
+    {
+        $reflectionClass = self::getReflectionClass(static::class);
+        if ($reflectionClass->hasMethod('setPropertyDefaultValue')) {
+            throw new InvalidPropertyException(static::class . '::setPropertyDefaultValue() is no longer supported, declare scalar and enum defaults in the property declaration and object defaults with #[' . DefaultValue::class . ']');
+        }
+        $defaultValueAttributes = [];
+        foreach ($reflectionClass->getProperties() as $reflectionProperty) {
+            $defaultValueAttribute = PropertyAttributeReader::getDefaultValueAttribute($reflectionProperty);
+            if ($defaultValueAttribute !== null) {
+                $defaultValueAttributes[$reflectionProperty->getName()] = $defaultValueAttribute;
+            }
+        }
+        return $defaultValueAttributes;
+    }
 
     public function isPrimaryKey(string $propertyName): bool
     {

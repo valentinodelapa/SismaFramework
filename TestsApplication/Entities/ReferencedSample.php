@@ -37,14 +37,4 @@ class ReferencedSample extends ReferencedEntity
     protected string $text;
     protected ?int $nullableInteger = null;
 
-    protected function setPropertyDefaultValue(): void
-    {
-        
-    }
-
-    protected function setEncryptedProperties(): void
-    {
-        
-    }
-
 }

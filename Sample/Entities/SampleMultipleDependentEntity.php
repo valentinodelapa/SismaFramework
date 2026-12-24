@@ -39,16 +39,4 @@ class SampleMultipleDependentEntity extends BaseEntity
     protected int $id;
     protected SampleReferencedEntity $sampleReferencedEntityOne;
     protected SampleReferencedEntity $sampleReferencedEntityTwo;
-
-    #[\Override]
-    protected function setEncryptedProperties(): void
-    {
-        
-    }
-
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-        
-    }
 }

@@ -26,8 +26,10 @@
 
 namespace SismaFramework\Console\HelperClasses;
 
+use SismaFramework\Console\Attributes\AsCommand;
 use SismaFramework\Console\BaseClasses\BaseCommand;
 use SismaFramework\Console\HelperClasses\Dispatcher\CommandFactory;
+use SismaFramework\Console\HelperClasses\Dispatcher\RegisteredCommand;
 use SismaFramework\Core\HelperClasses\Config;
 
 /**
@@ -39,45 +41,32 @@ class CommandDispatcher
     private Config $config;
     private string $command;
     private array $commandParts;
-    private array $commandList = [];
-    private array $commandModules = [];
+    private array $registeredCommands = [];
     private array $arguments = [];
     private array $options = [];
 
-    public function __construct(array $commandParts, ?Config $config = null)
+    public function __construct(array $commandParts, ?Config $config = null, private CommandFactory $commandFactory = new CommandFactory())
     {
-        if (empty($commandParts)) {
-            throw new \RuntimeException(<<<ERROR
-Usage: php SismaFramework/Console/sisma <command> [arguments] [options]
-Available commands:
-  install <projectName> - Install a new project
-  scaffold <entity> <module> - Generate scaffolding for an entity
-  fixtures - Execute the fixtures of the configured modules
-  upgrade <module> --to=VERSION - Upgrade a module to a new framework major version
-  odm-indexes - Create the indexes declared by the documents of each module
-Type 'php SismaFramework/Console/sisma <command> --help' for more information about a command
-ERROR);
-        }
         $this->config = $config ?? Config::getInstance();
-        $this->command = array_shift($commandParts);
+        $this->command = array_shift($commandParts) ?? '';
         $this->commandParts = $commandParts;
-        $this->discoverCommands();
+        $this->discoverCommands($this->extractModuleOption());
+        if ($this->command === '') {
+            throw new \RuntimeException($this->buildUsage());
+        }
     }
 
     public function addCommandStrategy(BaseCommand $command, string $module = ''): void
     {
-        $this->commandList[] = $command;
-        $this->commandModules[] = $module;
+        $this->registeredCommands[] = new RegisteredCommand($this->getCommandDefinition(new \ReflectionClass($command)), $command::class, $module, $command);
     }
 
     public function run(): bool
     {
         $moduleFilter = $this->extractModuleOption();
-        foreach ($this->commandList as $index => $command) {
-            if ($command->checkCompatibility($this->command)) {
-                if ($moduleFilter !== null && $this->commandModules[$index] !== $moduleFilter) {
-                    continue;
-                }
+        foreach ($this->registeredCommands as $registeredCommand) {
+            if ($registeredCommand->matches($this->command, $moduleFilter)) {
+                $command = $registeredCommand->instance ?? $this->commandFactory->createCommand($registeredCommand->className);
                 $this->sortCommandParts();
                 $command->setArguments($this->arguments);
                 $command->setOptions($this->options);
@@ -85,6 +74,24 @@ ERROR);
             }
         }
         throw new \RuntimeException("Unknown command: " . $this->command . PHP_EOL);
+    }
+
+    private function buildUsage(): string
+    {
+        $usageLines = array_map(fn(RegisteredCommand $registeredCommand): string => $registeredCommand->getUsageLine(), $this->registeredCommands);
+        return 'Usage: php SismaFramework/Console/sisma <command> [arguments] [options]' . PHP_EOL
+                . 'Available commands:' . PHP_EOL
+                . implode(PHP_EOL, $usageLines) . PHP_EOL
+                . "Type 'php SismaFramework/Console/sisma <command> --help' for more information about a command";
+    }
+
+    private function getCommandDefinition(\ReflectionClass $commandReflection): AsCommand
+    {
+        $attributes = $commandReflection->getAttributes(AsCommand::class);
+        if (empty($attributes)) {
+            throw new \RuntimeException('Command ' . $commandReflection->getName() . ' must declare its name with the #[' . AsCommand::class . '] attribute; to convert the commands of a module run: php SismaFramework/Console/sisma upgrade <module> --to=13.0.0 --module=' . $this->config->system);
+        }
+        return $attributes[0]->newInstance();
     }
 
     private function extractModuleOption(): ?string
@@ -97,30 +104,29 @@ ERROR);
         return null;
     }
 
-    private function discoverCommands(): void
+    private function discoverCommands(?string $moduleFilter): void
     {
-        $factory = new CommandFactory();
         foreach ($this->config->moduleFolders as $moduleFolder) {
             $this->discoverFromDirectory(
                 $this->config->rootPath . $moduleFolder . DIRECTORY_SEPARATOR . 'Console' . DIRECTORY_SEPARATOR . 'Commands',
                 $moduleFolder . '\\Console\\Commands',
-                $factory,
-                $moduleFolder
+                $moduleFolder,
+                $moduleFilter
             );
         }
         foreach ($this->discoverUnconfiguredModules() as $moduleFolder) {
             $this->discoverFromDirectory(
                 $this->config->rootPath . $moduleFolder . DIRECTORY_SEPARATOR . 'Console' . DIRECTORY_SEPARATOR . 'Commands',
                 $moduleFolder . '\\Console\\Commands',
-                $factory,
-                $moduleFolder
+                $moduleFolder,
+                $moduleFilter
             );
         }
         $this->discoverFromDirectory(
             $this->config->systemPath . 'Console' . DIRECTORY_SEPARATOR . 'Commands',
             $this->config->system . '\\Console\\Commands',
-            $factory,
-            $this->config->system
+            $this->config->system,
+            $moduleFilter
         );
     }
 
@@ -137,9 +143,9 @@ ERROR);
         return $unconfigured;
     }
 
-    private function discoverFromDirectory(string $directory, string $namespace, CommandFactory $factory, string $module): void
+    private function discoverFromDirectory(string $directory, string $namespace, string $module, ?string $moduleFilter): void
     {
-        if (!is_dir($directory)) {
+        if ((($moduleFilter !== null) && ($module !== $moduleFilter)) || !is_dir($directory)) {
             return;
         }
         foreach (glob($directory . DIRECTORY_SEPARATOR . '*.php') as $file) {
@@ -147,8 +153,7 @@ ERROR);
             if (class_exists($fqcn)) {
                 $reflection = new \ReflectionClass($fqcn);
                 if (!$reflection->isAbstract() && $reflection->isSubclassOf(BaseCommand::class)) {
-                    $this->commandList[] = $factory->createCommand($fqcn);
-                    $this->commandModules[] = $module;
+                    $this->registeredCommands[] = new RegisteredCommand($this->getCommandDefinition($reflection), $fqcn, $module);
                 }
             }
         }

@@ -27,6 +27,12 @@
 namespace SismaFramework\Tests\Odm\BaseClasses;
 
 use PHPUnit\Framework\TestCase;
+use SismaFramework\Odm\BaseClasses\BaseDocument;
+use SismaFramework\Odm\Exceptions\FieldTypeException;
+use SismaFramework\Orm\Attributes\DefaultValue;
+use SismaFramework\Orm\CustomTypes\SismaDateTime;
+use SismaFramework\Orm\CustomTypes\SismaJson;
+use SismaFramework\TestsApplication\Documents\SampleAddress;
 use SismaFramework\TestsApplication\Documents\SampleDocument;
 
 /**
@@ -175,16 +181,25 @@ class BaseDocumentTest extends TestCase
 
     public function testHydrateOverwritesExistingData(): void
     {
-        $this->document->hydrate(['status' => 'active', 'count' => 5]);
+        $this->document->hydrate(['status' => 'active', 'count' => 5, 'title' => 'First']);
         $this->document->hydrate(['status' => 'archived']);
-        $this->assertEquals('archived', $this->document->status);
-        $this->assertNull($this->document->count);
+        $this->assertSame('archived', $this->document->status);
+        $this->assertNull($this->document->title);
+    }
+
+    public function testHydrateAppliesDefaultValuesToMissingFields(): void
+    {
+        $this->document->hydrate(['status' => null]);
+
+        $this->assertNull($this->document->status);
+        $this->assertSame(0, $this->document->count);
+        $this->assertFalse($this->document->isModified());
     }
 
     public function testToArrayReturnsCorrectData(): void
     {
         $this->document->hydrate(['_id' => 'abc', 'title' => 'Test', 'status' => 'active']);
-        $this->assertEquals(['_id' => 'abc', 'title' => 'Test', 'status' => 'active'], $this->document->toArray());
+        $this->assertEquals(['_id' => 'abc', 'title' => 'Test', 'status' => 'active', 'count' => 0], $this->document->toArray());
     }
 
     public function testToArrayReflectsChangesAfterSet(): void
@@ -192,5 +207,135 @@ class BaseDocumentTest extends TestCase
         $this->document->hydrate(['title' => 'Original']);
         $this->document->title = 'Modified';
         $this->assertEquals('Modified', $this->document->toArray()['title']);
+    }
+
+    public function testObjectDefaultValuesAreNotSharedBetweenDocuments(): void
+    {
+        $documentOne = $this->createDocumentWithObjectDefaultValues();
+        $documentTwo = new ($documentOne::class)();
+
+        $this->assertEquals(new SismaJson(['tags' => []]), $documentOne->metadata);
+        $this->assertInstanceOf(SismaDateTime::class, $documentOne->createdAt);
+        $this->assertSame('IT', $documentOne->address->country);
+        $this->assertNotSame($documentOne->metadata, $documentTwo->metadata);
+        $this->assertNotSame($documentOne->address, $documentTwo->address);
+        $this->assertFalse($documentOne->isModified());
+    }
+
+    private function createDocumentWithObjectDefaultValues(): BaseDocument
+    {
+        return new class extends BaseDocument {
+
+            #[DefaultValue(new SismaJson(['tags' => []]))]
+            protected SismaJson $metadata;
+            #[DefaultValue]
+            protected SismaDateTime $createdAt;
+            #[DefaultValue]
+            protected SampleAddress $address;
+
+            #[\Override]
+            public function getCollectionName(): string
+            {
+                return 'object_default_value';
+            }
+        };
+    }
+
+    public function testNotNullableFieldRejectsNull(): void
+    {
+        $document = $this->createDocumentWithNotNullableField();
+
+        $this->expectException(FieldTypeException::class);
+        $this->expectExceptionMessage('does not accept null');
+        $document->title = null;
+    }
+
+    public function testNotNullableFieldWithoutValueCannotBeRead(): void
+    {
+        $document = $this->createDocumentWithNotNullableField();
+
+        $this->assertFalse(isset($document->title));
+        $this->assertSame('missing', $document->title ?? 'missing');
+        $this->expectException(FieldTypeException::class);
+        $this->expectExceptionMessage('has no value');
+        $document->title;
+    }
+
+    public function testNullStoredInANotNullableFieldCountsAsMissing(): void
+    {
+        $document = $this->createDocumentWithNotNullableField();
+        $document->hydrate(['title' => null, 'views' => null]);
+
+        $this->assertFalse(isset($document->title));
+        $this->assertSame(1, $document->views);
+        $this->assertSame(['views' => 1], $document->toArray());
+    }
+
+    public function testFieldsUsedInsideTheDocumentAreConvertedAndTracked(): void
+    {
+        $document = $this->createDocumentWithNotNullableField();
+        $document->rename('New title');
+
+        $this->assertSame('New title', $document->title);
+        $this->assertSame(7, $document->views);
+        $this->assertSame('New title (7)', $document->describe());
+        $this->assertTrue($document->modified);
+    }
+
+    public function testFieldsMayHaveTheSameNameAsInternalProperties(): void
+    {
+        $document = $this->createDocumentWithNotNullableField();
+        $document->data = 'value';
+
+        $this->assertSame('value', $document->data);
+        $this->assertSame(['views' => 1, 'data' => 'value'], $document->toArray());
+    }
+
+    public function testCloneDoesNotShareFields(): void
+    {
+        $this->document->hydrate(['_id' => 'abc', 'status' => 'active']);
+        $clonedDocument = clone $this->document;
+        $clonedDocument->status = 'archived';
+
+        $this->assertSame('active', $this->document->status);
+        $this->assertFalse($this->document->modified);
+    }
+
+    public function testUnserializedDocumentKeepsItsFields(): void
+    {
+        $this->document->hydrate(['_id' => 'abc', 'status' => 'active', 'title' => 'Free']);
+        $unserializedDocument = unserialize(serialize($this->document));
+
+        $this->assertSame($this->document->toArray(), $unserializedDocument->toArray());
+        $unserializedDocument->status = 'archived';
+        $this->assertSame('archived', $unserializedDocument->toArray()['status']);
+        $this->assertTrue($unserializedDocument->modified);
+    }
+
+    private function createDocumentWithNotNullableField(): BaseDocument
+    {
+        return new class extends BaseDocument {
+
+            protected string $title;
+            protected int $views = 1;
+            protected ?string $data;
+
+            #[\Override]
+            public function getCollectionName(): string
+            {
+                return 'not_nullable_field';
+            }
+
+            public function rename(string $title): void
+            {
+                $this->title = $title;
+                $this->views = '7';
+            }
+
+            public function describe(): string
+            {
+                return $this->title . ' (' . $this->views . ')';
+            }
+        };
     }
 }

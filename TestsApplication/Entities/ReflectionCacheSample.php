@@ -36,16 +36,4 @@ class ReflectionCacheSample extends BaseEntity
 
     protected int $id;
     protected string $text;
-
-    #[\Override]
-    protected function setEncryptedProperties(): void
-    {
-
-    }
-
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-
-    }
 }

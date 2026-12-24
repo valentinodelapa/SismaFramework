@@ -120,6 +120,26 @@ class AdapterMongodbTest extends TestCase
         $adapter->ensureConnected();
     }
 
+    public function testFailedConnectionDoesNotExposeCredentials(): void
+    {
+        ini_set('zend.exception_ignore_args', '0');
+        $adapter = $this->createAdapterWithConnectionSettings(['odmDatabaseUri' => 'mongodb://admin:S3cr3tPassword@localhost:notaport']);
+
+        try {
+            $adapter->ensureConnected();
+            $this->fail('Expected AdapterException');
+        } catch (AdapterException $exception) {
+            $this->assertNull($exception->getPrevious());
+            $this->assertStringNotContainsString('S3cr3tPassword', $exception->getMessage());
+            $this->assertStringNotContainsString('S3cr3tPassword', $exception->getTraceAsString());
+            foreach ($exception->getTrace() as $frame) {
+                foreach (array_filter($frame['args'] ?? [], is_string(...)) as $argument) {
+                    $this->assertStringNotContainsString('S3cr3tPassword', $argument);
+                }
+            }
+        }
+    }
+
     public function testLogOperationMasksValues(): void
     {
         $debuggerMock = $this->createMock(Debugger::class);

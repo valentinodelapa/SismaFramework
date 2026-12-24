@@ -214,15 +214,15 @@ Il comando elenca al termine i file generati.
 
 ### Filtri dei documenti
 
-Il documento non ha uno schema: i filtri vengono ricavati dai campi dichiarati in `getFieldTypes()`, con la stessa corrispondenza delle entità (`'int'` → `isInteger`, `SismaDateTime::class` → `isDatetime`, enum → `isEnumeration`, entità → `isEntity`, e così via). In più:
+I filtri vengono ricavati dai campi dichiarati come proprietà del documento, con la stessa corrispondenza delle entità (`int` → `isInteger`, `SismaDateTime` → `isDatetime`, enum → `isEnumeration`, entità → `isEntity`, e così via) e, come per le entità, un campo nullable genera un filtro facoltativo (`[], true`). In più:
 
 | Tipo dichiarato | Codice generato |
 |-----------------|-----------------|
 | Documento (`BaseDocument`) | `FilterType::isDocument` in `setFilterFieldsMode()` |
-| Lista (`[Tipo::class]`, `['string']`) | `FilterType::isArray` in `setFilterFieldsMode()` |
+| Lista (`array`, con o senza `#[ListOf]`) | `FilterType::isArray` in `setFilterFieldsMode()` |
 | Sotto-documento incorporato (`BaseEmbeddedDocument`), singolo o in lista | `addDocumentFromForm()` in `setDocumentFromForm()`, con il form del sotto-documento |
 
-I campi non dichiarati in `getFieldTypes()` non sono visibili allo scaffolding: i loro filtri vanno aggiunti a mano. Poiché il documento non dice quali campi siano facoltativi, tutti i filtri vengono generati come obbligatori; per accettare un campo vuoto si aggiunge `[], true` alla chiamata.
+I campi non dichiarati, e quelli dichiarati senza tipo o come `mixed`, non sono visibili allo scaffolding: i loro filtri vanno aggiunti a mano.
 
 Il form di un sotto-documento incorporato viene generato nella stessa cartella se non esiste ancora, anche per i sotto-documenti annidati; un form già presente non viene sovrascritto, nemmeno con `--force`. Per rigenerarlo si esegue lo scaffolding del sotto-documento stesso.
 
@@ -231,24 +231,17 @@ Il form di un sotto-documento incorporato viene generato nella stessa cartella s
 ```php
 class Article extends BaseDocument
 {
+    protected string $title;
+    protected ?SismaDateTime $publishedAt;
+    protected Author $author;
+    #[ListOf('string')]
+    protected array $tags = [];
+    #[ListOf(Comment::class)]
+    protected array $comments = [];
+
     public function getCollectionName(): string
     {
         return 'article';
-    }
-
-    protected function setPropertyDefaultValue(): void
-    {
-    }
-
-    protected function getFieldTypes(): array
-    {
-        return [
-            'title' => 'string',
-            'publishedAt' => SismaDateTime::class,
-            'author' => Author::class,
-            'tags' => ['string'],
-            'comments' => [Comment::class],
-        ];
     }
 }
 ```
@@ -259,7 +252,7 @@ dove `Author` è un documento e `Comment` un sotto-documento incorporato, il for
 protected function setFilterFieldsMode(): void
 {
     $this->addFilterFieldMode("title", FilterType::isString)
-        ->addFilterFieldMode("publishedAt", FilterType::isDatetime)
+        ->addFilterFieldMode("publishedAt", FilterType::isDatetime, [], true)
         ->addFilterFieldMode("author", FilterType::isDocument)
         ->addFilterFieldMode("tags", FilterType::isArray);
 }

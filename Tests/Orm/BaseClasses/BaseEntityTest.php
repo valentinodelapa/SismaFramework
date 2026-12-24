@@ -28,6 +28,8 @@ namespace SismaFramework\Tests\Orm\BaseClasses;
 
 use PHPUnit\Framework\TestCase;
 use SismaFramework\Core\HelperClasses\Config;
+use SismaFramework\Orm\Attributes\DefaultValue;
+use SismaFramework\Orm\Attributes\Encrypted;
 use SismaFramework\Orm\BaseClasses\BaseAdapter;
 use SismaFramework\Orm\BaseClasses\BaseEntity;
 use SismaFramework\Orm\Exceptions\InvalidPropertyException;
@@ -284,30 +286,30 @@ class BaseEntityTest extends TestCase
     {
         $baseSampleOne = new BaseSample($this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub);
         $this->assertFalse($baseSampleOne->modified);
-        $baseSampleOne->dateWithoutInitialization = SismaDate::createFromFormat('Y-m-d', '2020-01-01');
+        $baseSampleOne->dateWithoutInitialization = new SismaDate('2020-01-01');
         $this->assertTrue($baseSampleOne->modified);
         $baseSampleOne->modified = false;
-        $baseSampleOne->dateWithoutInitialization = SismaDate::createFromFormat('Y-m-d', '2020-01-01');
+        $baseSampleOne->dateWithoutInitialization = new SismaDate('2020-01-01');
         $this->assertFalse($baseSampleOne->modified);
-        $baseSampleOne->dateWithoutInitialization = SismaDate::createFromFormat('Y-m-d', '2020-01-02');
+        $baseSampleOne->dateWithoutInitialization = new SismaDate('2020-01-02');
         $this->assertTrue($baseSampleOne->modified);
 
         $baseSampleTwo = new BaseSample($this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub);
         $this->assertFalse($baseSampleTwo->modified);
-        $baseSampleTwo->dateWithInitialization = SismaDate::createFromFormat('Y-m-d', '2020-01-01');
+        $baseSampleTwo->dateWithInitialization = new SismaDate('2020-01-01');
         $this->assertFalse($baseSampleTwo->modified);
-        $baseSampleTwo->dateWithInitialization = SismaDate::createFromFormat('Y-m-d', '2020-01-02');
+        $baseSampleTwo->dateWithInitialization = new SismaDate('2020-01-02');
         $this->assertTrue($baseSampleTwo->modified);
 
         $baseSampleThree = new BaseSample($this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub);
         $baseSampleThree->dateNullableWithInitialization = null;
         $this->assertFalse($baseSampleThree->modified);
-        $baseSampleThree->dateNullableWithInitialization = SismaDate::createFromFormat('Y-m-d', '2020-01-01');
+        $baseSampleThree->dateNullableWithInitialization = new SismaDate('2020-01-01');
         $this->assertTrue($baseSampleThree->modified);
         $baseSampleThree->modified = false;
-        $baseSampleThree->dateNullableWithInitialization = SismaDate::createFromFormat('Y-m-d', '2020-01-01');
+        $baseSampleThree->dateNullableWithInitialization = new SismaDate('2020-01-01');
         $this->assertFalse($baseSampleThree->modified);
-        $baseSampleThree->dateNullableWithInitialization = SismaDate::createFromFormat('Y-m-d', '2020-01-02');
+        $baseSampleThree->dateNullableWithInitialization = new SismaDate('2020-01-02');
         $this->assertTrue($baseSampleThree->modified);
     }
 
@@ -476,5 +478,213 @@ class BaseEntityTest extends TestCase
         $finalProperties = BaseEntity::getFinalClassReflectionProperties(ReflectionCacheSample::class);
         $this->assertSame($reflectionProperty, $finalProperties['text']);
         $this->assertSame($reflectionProperty, BaseEntity::getReflectionProperty(ReflectionCacheSample::class, 'text'));
+    }
+
+    public function testEncryptedAttributeMarksPropertyAsEncrypted(): void
+    {
+        $configStub = $this->createStub(Config::class);
+        $configStub->method('__get')->willReturnMap([
+            ['defaultPrimaryKeyPropertyName', 'id'],
+            ['encryptedPropertyInitializationVectorSuffix', 'InitializationVector'],
+            ['encryptionPassphrase', 'passphrase'],
+        ]);
+        $configStub->method('__isset')->willReturn(true);
+        $entity = new class($this->dataMapperMock, $this->processedEntitiesCollectionMock, $configStub) extends BaseEntity {
+
+            protected int $id;
+            #[Encrypted]
+            protected string $secret;
+            protected ?string $secretInitializationVector = null;
+            protected string $plain;
+        };
+
+        $this->assertTrue($entity->isEncryptedProperty('secret'));
+        $this->assertFalse($entity->isEncryptedProperty('plain'));
+        $this->assertTrue($entity->isInitializationVector('secretInitializationVector'));
+    }
+
+    public function testEncryptedPropertyWithoutInitializationVectorIsRejected(): void
+    {
+        $this->expectException(InvalidPropertyException::class);
+        $this->expectExceptionMessage('is encrypted but does not declare the property $secretInitializationVector');
+        new class($this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub) extends BaseEntity {
+
+            protected int $id;
+            #[Encrypted]
+            protected string $secret;
+        };
+    }
+
+    public function testUnknownPropertyAttributeIsRejected(): void
+    {
+        $this->expectException(InvalidPropertyException::class);
+        $this->expectExceptionMessage('declares the attribute #[SismaFramework\\Orm\\Attributes\\Encripted], which does not exist');
+        new class($this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub) extends BaseEntity {
+
+            protected int $id;
+            #[\SismaFramework\Orm\Attributes\Encripted]
+            protected string $secret;
+            protected ?string $secretInitializationVector = null;
+        };
+    }
+
+    public function testRemovedSetEncryptedPropertiesMethodIsRejected(): void
+    {
+        $this->expectException(InvalidPropertyException::class);
+        $this->expectExceptionMessage('setEncryptedProperties() is no longer supported, mark the encrypted properties with #[' . Encrypted::class . ']');
+        new class($this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub) extends BaseEntity {
+
+            protected int $id;
+            protected string $secret;
+
+            protected function setEncryptedProperties(): void
+            {
+                
+            }
+        };
+    }
+
+    public function testDefaultValueWithoutArgumentsCreatesInstanceOfDeclaredType(): void
+    {
+        $entity = $this->createEntityWithDefaultCreationDate();
+
+        $this->assertInstanceOf(SismaDateTime::class, $entity->createdAt);
+        $this->assertEqualsWithDelta(time(), $entity->createdAt->getTimestamp(), 5);
+        $this->assertFalse($entity->modified);
+    }
+
+    private function createEntityWithDefaultCreationDate(): BaseEntity
+    {
+        return new class($this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub) extends BaseEntity {
+
+            protected int $id;
+            #[DefaultValue]
+            protected SismaDateTime $createdAt;
+        };
+    }
+
+    public function testDefaultEntityReceivesDependenciesOfOwner(): void
+    {
+        $baseSample = new BaseSample($this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub);
+        $readDependencies = fn(): array => [$this->dataMapper, $this->processedEntitesCollection, $this->config];
+
+        $this->assertSame([$this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub], $readDependencies->call($baseSample->referencedEntityWithInitialization));
+    }
+
+    public function testDefaultValuesAreNotSharedBetweenEntities(): void
+    {
+        $baseSampleOne = new BaseSample($this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub);
+        $baseSampleTwo = new BaseSample($this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub);
+
+        $this->assertEquals($baseSampleOne->jsonWithInitialization, $baseSampleTwo->jsonWithInitialization);
+        $this->assertNotSame($baseSampleOne->jsonWithInitialization, $baseSampleTwo->jsonWithInitialization);
+        $this->assertNotSame($baseSampleOne->referencedEntityWithInitialization, $baseSampleTwo->referencedEntityWithInitialization);
+    }
+
+    public function testDefaultValueWithArgumentIsAssigned(): void
+    {
+        $baseSample = new BaseSample($this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub);
+
+        $this->assertEquals(new SismaDate('2020-01-01'), $baseSample->dateWithInitialization);
+        $this->assertEquals(new SismaJson(['name' => 'base sample', 'tags' => ['one', 'two']]), $baseSample->jsonWithInitialization);
+    }
+
+    public function testScalarDefaultValueIsRejected(): void
+    {
+        $this->expectException(InvalidPropertyException::class);
+        $this->expectExceptionMessage('declares a scalar value in #[' . DefaultValue::class . ']');
+        new class($this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub) extends BaseEntity {
+
+            protected int $id;
+            #[DefaultValue('draft')]
+            protected string $status;
+        };
+    }
+
+    public function testEnumDefaultValueIsRejected(): void
+    {
+        $this->expectException(InvalidPropertyException::class);
+        $this->expectExceptionMessage('is an enum: declare its default value in the property declaration');
+        new class($this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub) extends BaseEntity {
+
+            protected int $id;
+            #[DefaultValue(SampleType::one)]
+            protected SampleType $type;
+        };
+    }
+
+    public function testDefaultValueWithoutArgumentsOnEnumIsRejected(): void
+    {
+        $this->expectException(InvalidPropertyException::class);
+        $this->expectExceptionMessage('is an enum: declare its default value in the property declaration');
+        new class($this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub) extends BaseEntity {
+
+            protected int $id;
+            #[DefaultValue]
+            protected SampleType $type;
+        };
+    }
+
+    public function testEntityDefaultValueWithArgumentIsRejected(): void
+    {
+        $this->expectException(InvalidPropertyException::class);
+        $this->expectExceptionMessage('refers to an entity: use #[' . DefaultValue::class . '] without arguments');
+        new class($this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub) extends BaseEntity {
+
+            protected int $id;
+            #[DefaultValue(new ReferencedSample())]
+            protected ReferencedSample $referencedSample;
+        };
+    }
+
+    public function testDefaultValueWithoutArgumentsOnUnionTypeIsRejected(): void
+    {
+        $this->expectException(InvalidPropertyException::class);
+        $this->expectExceptionMessage('must declare a single class type to use #[' . DefaultValue::class . '] without arguments');
+        new class($this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub) extends BaseEntity {
+
+            protected int $id;
+            #[DefaultValue]
+            protected SismaDate|SismaDateTime $moment;
+        };
+    }
+
+    public function testDefaultValueWithoutArgumentsOnInterfaceIsRejected(): void
+    {
+        $this->expectException(InvalidPropertyException::class);
+        $this->expectExceptionMessage('declares the type DateTimeInterface, which cannot be instantiated');
+        new class($this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub) extends BaseEntity {
+
+            protected int $id;
+            #[DefaultValue]
+            protected \DateTimeInterface $moment;
+        };
+    }
+
+    public function testDefaultValueWithoutArgumentsOnClassWithRequiredConstructorArgumentsIsRejected(): void
+    {
+        $this->expectException(InvalidPropertyException::class);
+        $this->expectExceptionMessage('declares the type ReflectionClass, whose constructor requires arguments');
+        new class($this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub) extends BaseEntity {
+
+            protected int $id;
+            #[DefaultValue]
+            protected \ReflectionClass $reflectionClass;
+        };
+    }
+
+    public function testRemovedSetPropertyDefaultValueMethodIsRejected(): void
+    {
+        $this->expectException(InvalidPropertyException::class);
+        $this->expectExceptionMessage('setPropertyDefaultValue() is no longer supported');
+        new class($this->dataMapperMock, $this->processedEntitiesCollectionMock, $this->configStub) extends BaseEntity {
+
+            protected int $id;
+
+            protected function setPropertyDefaultValue(): void
+            {
+                
+            }
+        };
     }
 }

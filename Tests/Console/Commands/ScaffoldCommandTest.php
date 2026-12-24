@@ -4,6 +4,7 @@ namespace SismaFramework\Tests\Console\Commands;
 
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
+use SismaFramework\Console\Attributes\AsCommand;
 use SismaFramework\Console\Commands\ScaffoldCommand;
 use SismaFramework\Console\Services\Scaffolding\ScaffoldingManager;
 use SismaFramework\Orm\BaseClasses\BaseEntity;
@@ -23,16 +24,6 @@ class MockEntity extends BaseEntity
     {
         return 'id';
     }
-
-    protected function setEncryptedProperties(): void
-    {
-        // Non necessita di implementazione per il test
-    }
-
-    protected function setPropertyDefaultValue(): void
-    {
-        // Non necessita di implementazione per il test
-    }
 }
 
 #[AllowMockObjectsWithoutExpectations]
@@ -47,10 +38,9 @@ class ScaffoldCommandTest extends TestCase
         $this->command = new ScaffoldCommand($this->scaffoldingManagerMock);
     }
 
-    public function testCheckCompatibility(): void
+    public function testCommandNameIsDeclaredByAttribute(): void
     {
-        $this->assertTrue($this->command->checkCompatibility('scaffold'));
-        $this->assertFalse($this->command->checkCompatibility('other'));
+        $this->assertSame('scaffold', (new \ReflectionClass(ScaffoldCommand::class))->getAttributes(AsCommand::class)[0]->newInstance()->name);
     }
 
     public function testExecuteWithMissingEntity(): void

@@ -26,6 +26,7 @@
 
 namespace SismaFramework\TestsApplication\Entities;
 
+use SismaFramework\Orm\Attributes\Encrypted;
 use SismaFramework\Orm\BaseClasses\BaseEntity;
 
 /**
@@ -36,21 +37,10 @@ class EntityWithNullableEncryptedProperty extends BaseEntity
 {
 
     protected int $id;
+    #[Encrypted]
     protected ?string $nullableEncryptedProperty = null;
     protected ?string $nullableEncryptedPropertyInitializationVector = null;
+    #[Encrypted]
     protected string $encryptedProperty;
     protected ?string $encryptedPropertyInitializationVector = null;
-
-    #[\Override]
-    protected function setEncryptedProperties(): void
-    {
-        $this->addEncryptedProperty('nullableEncryptedProperty')
-                ->addEncryptedProperty('encryptedProperty');
-    }
-
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-        
-    }
 }

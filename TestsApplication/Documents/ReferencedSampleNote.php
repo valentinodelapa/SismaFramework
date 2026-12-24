@@ -34,23 +34,12 @@ use SismaFramework\TestsApplication\Entities\ReferencedSample;
  */
 class ReferencedSampleNote extends BaseDocument
 {
+    protected ReferencedSample $referencedSample;
+    protected ?self $previousNote;
+
     #[\Override]
     public function getCollectionName(): string
     {
         return 'referenced_sample_note';
-    }
-
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-    }
-
-    #[\Override]
-    protected function getFieldTypes(): array
-    {
-        return [
-            'referencedSample' => ReferencedSample::class,
-            'previousNote' => self::class,
-        ];
     }
 }

@@ -6,6 +6,9 @@ use PHPUnit\Framework\TestCase;
 use SismaFramework\Console\Services\Upgrade\Strategies\Upgrade12to13Strategy;
 use SismaFramework\Console\Services\Upgrade\Strategies\UpgradeStrategyInterface;
 use SismaFramework\Console\Services\Upgrade\Transformers\ClassRenameTransformer;
+use SismaFramework\Console\Services\Upgrade\Transformers\CommandAttributeTransformer;
+use SismaFramework\Console\Services\Upgrade\Transformers\EncryptedPropertyAttributeTransformer;
+use SismaFramework\Console\Services\Upgrade\Transformers\PropertyDefaultValueAttributeTransformer;
 use SismaFramework\Console\Services\Upgrade\Transformers\TransformerInterface;
 
 class Upgrade12to13StrategyTest extends TestCase
@@ -37,7 +40,7 @@ class Upgrade12to13StrategyTest extends TestCase
     {
         $transformers = $this->strategy->getTransformers();
 
-        $this->assertCount(1, $transformers);
+        $this->assertCount(4, $transformers);
     }
 
     public function testGetTransformersReturnsCorrectTypes(): void
@@ -45,6 +48,9 @@ class Upgrade12to13StrategyTest extends TestCase
         $transformers = $this->strategy->getTransformers();
 
         $this->assertInstanceOf(ClassRenameTransformer::class, $transformers[0]);
+        $this->assertInstanceOf(CommandAttributeTransformer::class, $transformers[1]);
+        $this->assertInstanceOf(EncryptedPropertyAttributeTransformer::class, $transformers[2]);
+        $this->assertInstanceOf(PropertyDefaultValueAttributeTransformer::class, $transformers[3]);
     }
 
     public function testGetTransformersAllImplementInterface(): void
@@ -86,7 +92,7 @@ class Upgrade12to13StrategyTest extends TestCase
         $breakingChanges = $this->strategy->getBreakingChanges();
 
         $this->assertNotEmpty($breakingChanges);
-        $this->assertCount(14, $breakingChanges);
+        $this->assertCount(17, $breakingChanges);
     }
 
     public function testGetBreakingChangesContainsExpectedItems(): void
@@ -114,6 +120,9 @@ class Upgrade12to13StrategyTest extends TestCase
         $this->assertStringContainsString('ORM_DATABASE_HOST', $joined);
         $this->assertStringContainsString('DEFAULT_ORM_ADAPTER_TYPE', $joined);
         $this->assertStringContainsString('ENTITY_REFERENCE_CACHE_PATH', $joined);
+        $this->assertStringContainsString('AsCommand', $joined);
+        $this->assertStringContainsString('Encrypted', $joined);
+        $this->assertStringContainsString('DefaultValue', $joined);
         $this->assertStringContainsString('SismaFramework\\Core\\BaseClasses', $joined);
         $this->assertStringContainsString('SismaFramework\\Orm\\BaseClasses', $joined);
     }

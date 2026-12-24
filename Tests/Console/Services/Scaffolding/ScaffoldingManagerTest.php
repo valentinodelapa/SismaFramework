@@ -60,9 +60,6 @@ class SimpleEntity extends BaseEntity
         protected int $id;
 	protected string $name;
 	protected ?int $age;
-	
-	protected function setEncryptedProperties(): void {}
-	protected function setPropertyDefaultValue(): void {}
 }
 PHP);
         require_once $entityFile;
@@ -106,9 +103,6 @@ class CategoryEntity extends SelfReferencedEntity
         protected int $id;
 	protected string $name;
 	protected ?CategoryEntity $parentCategoryEntity;
-	
-	protected function setEncryptedProperties(): void {}
-	protected function setPropertyDefaultValue(): void {}
 }
 PHP);
         require_once $entityFile;
@@ -151,9 +145,6 @@ class UserEntity extends ReferencedEntity
 {
         protected int $id;
 	protected string $name;
-	
-	protected function setEncryptedProperties(): void {}
-	protected function setPropertyDefaultValue(): void {}
 }
 PHP);
         $entityFile = $this->tempDir . '/TestModule/Application/Entities/PostEntity.php';
@@ -168,9 +159,6 @@ class PostEntity extends BaseEntity
         protected int $id;
 	protected string $title;
 	protected UserEntity $author;
-	
-	protected function setEncryptedProperties(): void {}
-	protected function setPropertyDefaultValue(): void {}
 }
 PHP);
         require_once $baseEntityFile;
@@ -216,9 +204,6 @@ class CustomEntity extends BaseEntity
         protected int $id;
 	protected string $name;
 	protected ?int $age;
-	
-	protected function setEncryptedProperties(): void {}
-	protected function setPropertyDefaultValue(): void {}
 }
 PHP);
         require_once $entityFile;
@@ -262,9 +247,6 @@ class OtherSimpleEntity extends BaseEntity
         protected int $id;
 	protected string $name;
 	protected ?int $age;
-	
-	protected function setEncryptedProperties(): void {}
-	protected function setPropertyDefaultValue(): void {}
 	public static function getTableName(): string { return 'simple_entities'; }
 	public static function getPrimaryKeyName(): string { return 'id'; }
 }
@@ -339,9 +321,6 @@ class ConfiguredEntity extends BaseEntity
 {
         protected int $id;
 	protected string $name;
-	
-	protected function setEncryptedProperties(): void {}
-	protected function setPropertyDefaultValue(): void {}
 }
 PHP);
         require_once $entityFile;
@@ -444,9 +423,6 @@ class SimpleEntityTwo extends BaseEntity
         protected int $id;
 	protected string $name;
 	protected ?int $age;
-	
-	protected function setEncryptedProperties(): void {}
-	protected function setPropertyDefaultValue(): void {}
 }
 PHP);
         require_once $entityFile;
@@ -478,9 +454,6 @@ class NoteEntity extends BaseEntity
 {
         protected int $id;
 	protected ?SampleDocument $sampleDocument;
-	
-	protected function setEncryptedProperties(): void {}
-	protected function setPropertyDefaultValue(): void {}
 }
 PHP);
         require_once $entityFile;
@@ -492,22 +465,26 @@ PHP);
     public function testGenerateDocumentScaffolding(): void
     {
         $this->createDocumentClass('ArticleComment', 'BaseEmbeddedDocument', <<<'PHP'
-            'author' => 'string',
-            'replies' => [ArticleComment::class],
+    protected string $author;
+    #[ListOf(ArticleComment::class)]
+    protected array $replies;
 PHP);
         $this->createDocumentClass('ArticleAddress', 'BaseEmbeddedDocument', <<<'PHP'
-            'city' => 'string',
+    protected string $city;
 PHP);
         $this->createDocumentClass('ArticleDocument', 'BaseDocument', <<<'PHP'
-            'title' => 'string',
-            'views' => 'int',
-            'publishedAt' => \SismaFramework\Orm\CustomTypes\SismaDateTime::class,
-            'type' => \SismaFramework\TestsApplication\Enumerations\SampleType::class,
-            'sample' => \SismaFramework\TestsApplication\Documents\SampleDocument::class,
-            'entity' => \SismaFramework\TestsApplication\Entities\BaseSample::class,
-            'tags' => ['string'],
-            'address' => ArticleAddress::class,
-            'comments' => [ArticleComment::class],
+    protected string $title;
+    protected ?int $views = 0;
+    protected \SismaFramework\Orm\CustomTypes\SismaDateTime $publishedAt;
+    protected ?\SismaFramework\TestsApplication\Enumerations\SampleType $type;
+    protected \SismaFramework\TestsApplication\Documents\SampleDocument $sample;
+    protected \SismaFramework\TestsApplication\Entities\BaseSample $entity;
+    #[ListOf('string')]
+    protected array $tags = [];
+    protected ArticleAddress $address;
+    #[ListOf(ArticleComment::class)]
+    protected array $comments = [];
+    protected mixed $notes;
 PHP);
         $result = $this->scaffoldingManager->generateDocumentScaffolding('ArticleDocument', 'TestModule');
         $this->assertTrue($result);
@@ -521,9 +498,9 @@ PHP);
             'documentModelNamespace' => 'TestModule\Application\DocumentModels',
             'documentFormNamespace' => 'TestModule\Application\DocumentForms',
             'filters' => '        $this->addFilterFieldMode("title", FilterType::isString)
-            ->addFilterFieldMode("views", FilterType::isInteger)
+            ->addFilterFieldMode("views", FilterType::isInteger, [], true)
             ->addFilterFieldMode("publishedAt", FilterType::isDatetime)
-            ->addFilterFieldMode("type", FilterType::isEnumeration)
+            ->addFilterFieldMode("type", FilterType::isEnumeration, [], true)
             ->addFilterFieldMode("sample", FilterType::isDocument)
             ->addFilterFieldMode("entity", FilterType::isEntity)
             ->addFilterFieldMode("tags", FilterType::isArray);',
@@ -553,7 +530,7 @@ PHP);
         ], $this->scaffoldingManager->getGeneratedFiles());
     }
 
-    public function testGenerateDocumentScaffoldingWithoutDeclaredFieldTypes(): void
+    public function testGenerateDocumentScaffoldingWithoutDeclaredFields(): void
     {
         $this->createDocumentClass('FreeDocument', 'BaseDocument', '');
         $this->scaffoldingManager->generateDocumentScaffolding('FreeDocument', 'TestModule');
@@ -570,7 +547,7 @@ PHP);
     public function testGenerateDocumentScaffoldingWithEmbeddedDocumentGeneratesOnlyForm(): void
     {
         $this->createDocumentClass('ProductDimensions', 'BaseEmbeddedDocument', <<<'PHP'
-            'width' => 'float',
+    protected float $width;
 PHP);
         $result = $this->scaffoldingManager->generateDocumentScaffolding('ProductDimensions', 'TestModule');
         $this->assertTrue($result);
@@ -583,10 +560,11 @@ PHP);
     public function testGenerateDocumentScaffoldingKeepsExistingEmbeddedDocumentForm(): void
     {
         $this->createDocumentClass('OrderLine', 'BaseEmbeddedDocument', <<<'PHP'
-            'quantity' => 'int',
+    protected int $quantity;
 PHP);
         $this->createDocumentClass('OrderDocument', 'BaseDocument', <<<'PHP'
-            'lines' => [OrderLine::class],
+    #[ListOf(OrderLine::class)]
+    protected array $lines;
 PHP);
         $embeddedFormPath = $this->tempDir . 'TestModule/Application/DocumentForms/OrderLineForm.php';
         mkdir(dirname($embeddedFormPath), 0777, true);
@@ -649,7 +627,7 @@ ERROR);
         $this->scaffoldingManager->generateDocumentScaffolding('FakeDocument', 'TestModule');
     }
 
-    private function createDocumentClass(string $shortName, string $parentClass, string $fieldTypes): void
+    private function createDocumentClass(string $shortName, string $parentClass, string $fieldDeclarations): void
     {
         $documentFile = $this->tempDir . 'TestModule/Application/Documents/' . $shortName . '.php';
         if (!is_dir(dirname($documentFile))) {
@@ -660,20 +638,13 @@ ERROR);
 <?php
 namespace TestModule\Application\Documents;
 
+use SismaFramework\Odm\Attributes\ListOf;
 use SismaFramework\Odm\BaseClasses\\{$parentClass};
 
 class {$shortName} extends {$parentClass}
 {
+{$fieldDeclarations}
     {$collectionName}
-
-    protected function setPropertyDefaultValue(): void {}
-
-    protected function getFieldTypes(): array
-    {
-        return [
-{$fieldTypes}
-        ];
-    }
 }
 PHP);
         require_once $documentFile;
@@ -694,9 +665,6 @@ class SimpleEntityThree extends BaseEntity
         protected int $id;
 	protected string $name;
 	protected ?int $age;
-	
-	protected function setEncryptedProperties(): void {}
-	protected function setPropertyDefaultValue(): void {}
 }
 PHP);
         require_once $entityFile;

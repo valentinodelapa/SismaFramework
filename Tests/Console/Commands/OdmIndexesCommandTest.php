@@ -27,6 +27,7 @@
 namespace SismaFramework\Tests\Console\Commands;
 
 use PHPUnit\Framework\TestCase;
+use SismaFramework\Console\Attributes\AsCommand;
 use SismaFramework\Console\Commands\OdmIndexesCommand;
 use SismaFramework\Console\Services\Indexes\IndexesManager;
 use SismaFramework\TestsApplication\Documents\SampleDocument;
@@ -44,12 +45,9 @@ class OdmIndexesCommandTest extends TestCase
         return [$result, ob_get_clean()];
     }
 
-    public function testCheckCompatibility(): void
+    public function testCommandNameIsDeclaredByAttribute(): void
     {
-        $command = new OdmIndexesCommand($this->createStub(IndexesManager::class));
-
-        $this->assertTrue($command->checkCompatibility('odm-indexes'));
-        $this->assertFalse($command->checkCompatibility('fixtures'));
+        $this->assertSame('odm-indexes', (new \ReflectionClass(OdmIndexesCommand::class))->getAttributes(AsCommand::class)[0]->newInstance()->name);
     }
 
     public function testHelp(): void

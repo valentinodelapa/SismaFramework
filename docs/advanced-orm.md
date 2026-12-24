@@ -425,8 +425,6 @@ class Post extends BaseEntity
     protected User $author;               // foreign key
     protected ?Category $category = null; // foreign key nullable
     protected PostStatus $status;         // enumerazione
-
-    // setPropertyDefaultValue() e setEncryptedProperties() omessi
 }
 
 class PostModel extends DependentModel

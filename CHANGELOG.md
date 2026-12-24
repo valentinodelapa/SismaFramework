@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-Modifiche presenti nel ramo della versione 13 e non ancora incluse in una release. Oltre a tutte le modifiche già rilasciate fino alla 12.22.6, comprende la rimozione del supporto alla chiave piatta per la localizzazione dei template in sottocartelle, deprecata in [12.4.0](#1240---2026-09-27---localizzazione-gerarchica-dei-template-e-label-common-facoltative-in-localizator), la rimozione del metodo `configure()` dei comandi console, deprecato in 12.5.0 a favore di `help()`, l'unificazione delle interfacce dei tipi custom introdotte con la 12.6.0, la rimozione del vettore d'inizializzazione condiviso delle proprietà cifrate, deprecato in 12.11.0 a favore del vettore per proprietà, la lettura di `DEVELOPMENT_ENVIRONMENT` da variabile d'ambiente con l'ambiente di produzione come default, la lettura di `HTTPS_IS_FORCED` da variabile d'ambiente, la rimozione dell'estensione `.jsm` dalle risorse statiche, deprecata in 12.15.0, la rimozione del caricamento diretto di `Config/configFramework.php` da parte del comando `sisma`, deprecato in 12.16.0 a favore di `Config/bootstrap.php`, e la rimozione degli argomenti `Language` dei trait delle enumerazioni, deprecati in [12.17.0](#12170---2026-11-22---localizator-come-api-pubblica-trait-localizableenumeration-e-label-dei-template) a favore di `Localizator`.
+Modifiche presenti nel ramo della versione 13 e non ancora incluse in una release. Oltre a tutte le modifiche già rilasciate fino alla 12.22.6, comprende la rimozione del supporto alla chiave piatta per la localizzazione dei template in sottocartelle, deprecata in [12.4.0](#1240---2026-09-27---localizzazione-gerarchica-dei-template-e-label-common-facoltative-in-localizator), la rimozione del metodo `configure()` dei comandi console, deprecato in 12.5.0 a favore di `help()`, l'unificazione delle interfacce dei tipi custom introdotte con la 12.6.0, la rimozione del vettore d'inizializzazione condiviso delle proprietà cifrate, deprecato in 12.11.0 a favore del vettore per proprietà, la lettura di `DEVELOPMENT_ENVIRONMENT` da variabile d'ambiente con l'ambiente di produzione come default, la lettura di `HTTPS_IS_FORCED` da variabile d'ambiente, la rimozione dell'estensione `.jsm` dalle risorse statiche, deprecata in 12.15.0, la rimozione del caricamento diretto di `Config/configFramework.php` da parte del comando `sisma`, deprecato in 12.16.0 a favore di `Config/bootstrap.php`, la rimozione degli argomenti `Language` dei trait delle enumerazioni, deprecati in [12.17.0](#12170---2026-11-22---localizator-come-api-pubblica-trait-localizableenumeration-e-label-dei-template) a favore di `Localizator`, la sostituzione con attributi PHP di `checkCompatibility()` dei comandi console (`#[AsCommand]`) e di `setEncryptedProperties()` delle entità (`#[Encrypted]`), e la sostituzione di `setPropertyDefaultValue()` delle entità con i default nella dichiarazione e l'attributo `#[DefaultValue]`.
 
 ### 💥 Breaking Changes
 
@@ -296,23 +296,138 @@ const ENTITY_REFERENCE_CACHE_PATH = REFERENCE_CACHE_DIRECTORY . "entityReference
 
 **Migrazione**: Rinominare la costante in `Config/configFramework.php`, aggiungere `DOCUMENT_REFERENCE_CACHE_PATH` ed eliminare il vecchio file `referenceCache.json`. Vedi [UPGRADING.md](UPGRADING.md#da-12x-a-13x).
 
+#### `Console/BaseClasses/BaseCommand` — `#[AsCommand]` al posto di `checkCompatibility()`
+
+Il nome di un comando era restituito da `checkCompatibility(string $command): bool`, per cui il dispatcher doveva istanziare ogni comando per trovare quello richiesto, e l'elenco mostrato da `sisma` senza argomenti era scritto a mano, senza i comandi dei moduli. Ora ogni comando dichiara nome, descrizione e argomenti con il nuovo attributo `#[AsCommand]`: `CommandDispatcher` legge gli attributi senza istanziare le classi, istanzia solo il comando eseguito e costruisce dagli attributi l'elenco dei comandi, compresi quelli dei moduli. `checkCompatibility()` è rimosso, e un comando senza attributo interrompe la console con una `RuntimeException`. Con `--module` vengono caricati solo i comandi del modulo indicato: `--module=SismaFramework` permette di eseguire `sisma upgrade` anche con comandi dei moduli non ancora convertiti.
+
+**Prima (12.x)**:
+```php
+#[\Override]
+public function checkCompatibility(string $command): bool
+{
+    return $command === 'report';
+}
+```
+
+**Dopo (13.x)**:
+```php
+#[AsCommand('report', 'Generate the report of a module', '<module>')]
+class ReportCommand extends BaseCommand
+```
+
+**File modificati**:
+- **`Console/Attributes/AsCommand.php`**: nuovo attributo con nome, descrizione e argomenti del comando
+- **`Console/BaseClasses/BaseCommand.php`**: rimosso `checkCompatibility()`
+- **`Console/HelperClasses/CommandDispatcher.php`**: discovery tramite attributo, istanziazione del solo comando eseguito, elenco dei comandi costruito dagli attributi, discovery limitata al modulo indicato da `--module`; nuovo parametro facoltativo `CommandFactory` del costruttore
+- **`Console/HelperClasses/Dispatcher/RegisteredCommand.php`**: nuova classe con l'attributo, la classe e il modulo di un comando trovato
+- **`Console/Commands/*Command.php`**: `checkCompatibility()` sostituito da `#[AsCommand]`
+- **`Console/Services/Upgrade/Transformers/CommandAttributeTransformer.php`**: nuovo transformer che converte i `checkCompatibility()` che confrontano il comando con un solo nome
+- **`Console/Services/Upgrade/Utils/ImportInserter.php`**: nuova classe che aggiunge uno statement `use` in ordine alfabetico, usata dai transformer
+- **`Console/Services/Upgrade/Strategies/Upgrade12to13Strategy.php`**: aggiunti il transformer e il breaking change
+- **`Tests/Console/HelperClasses/CommandDispatcherTest.php`**: comandi di test con `#[AsCommand]` invece dei mock; aggiunti `testUsageShowsArgumentsAndDescriptionOfCommands()`, `testCommandWithoutAttributeIsRejected()`, `testCommandWithAnotherNameIsNotRun()` e `testModuleOptionSkipsTheCommandsOfOtherModules()`; `testUsageListsEveryFrameworkCommand()` confronta l'elenco con gli attributi dei comandi
+- **`Tests/Console/Commands/*CommandTest.php`**: `testCommandNameIsDeclaredByAttribute()` al posto dei test di `checkCompatibility()`
+- **`Tests/Console/BaseClasses/BaseCommandTest.php`**, **`Tests/Console/HelperClasses/Dispatcher/CommandFactoryTest.php`**: rimosso `checkCompatibility()` dai comandi di test
+- **`Tests/Console/Services/Upgrade/Transformers/CommandAttributeTransformerTest.php`**, **`Tests/Console/Services/Upgrade/Utils/ImportInserterTest.php`**: nuovi test
+- **`Tests/Console/Services/Upgrade/Strategies/Upgrade12to13StrategyTest.php`**: aggiornati i transformer, il numero atteso di breaking change e le voci attese
+- **`UPGRADING.md`**: aggiunto il breaking change 12 e la voce corrispondente nella checklist della sezione "Da 12.x a 13.x"
+- **`docs/module-architecture.md`**, **`docs/upgrade.md`**: documentati `#[AsCommand]`, la discovery con `--module` e la strategia 12.x -> 13.0.0
+
+**Migrazione**: Eseguire `php SismaFramework/Console/sisma upgrade <modulo> --to=13.0.0 --module=SismaFramework` e aggiungere descrizione e argomenti agli attributi. Vedi [UPGRADING.md](UPGRADING.md#da-12x-a-13x).
+
+#### `Orm/BaseClasses/BaseEntity` — `#[Encrypted]` al posto di `setEncryptedProperties()`
+
+Le proprietà cifrate erano elencate nel metodo astratto `setEncryptedProperties()` con `addEncryptedProperty()`, che ogni entità doveva implementare anche senza proprietà cifrate. Ora si marcano con il nuovo attributo `#[Encrypted]`, accanto alla dichiarazione della proprietà, e `setEncryptedProperties()` e `addEncryptedProperty()` sono rimossi. Le proprietà cifrate di ogni classe vengono lette una volta sola, alla creazione della prima istanza, e in quel momento lanciano un'`InvalidPropertyException`, invece di lasciar salvare i dati in chiaro senza errori, un'entità che dichiara ancora `setEncryptedProperties()`, una proprietà con `#[Encrypted]` senza la proprietà del vettore d'inizializzazione e un attributo di proprietà inesistente (per esempio `#[Encripted]`).
+
+**Prima (12.x)**:
+```php
+#[\Override]
+protected function setEncryptedProperties(): void
+{
+    $this->addEncryptedProperty('privateKey');
+}
+```
+
+**Dopo (13.x)**:
+```php
+#[Encrypted]
+protected ?string $privateKey = null;
+protected ?string $privateKeyInitializationVector = null;
+```
+
+**File modificati**:
+- **`Orm/Attributes/Encrypted.php`**: nuovo attributo
+- **`Orm/BaseClasses/BaseEntity.php`**: rimossi `setEncryptedProperties()` e `addEncryptedProperty()`; proprietà cifrate lette dagli attributi e memorizzate per classe; controlli sul metodo rimosso, sul vettore d'inizializzazione e sugli attributi inesistenti
+- **`Console/Services/Upgrade/Transformers/EncryptedPropertyAttributeTransformer.php`**: nuovo transformer che sostituisce il metodo con gli attributi
+- **`Console/Services/Upgrade/Strategies/Upgrade12to13Strategy.php`**: aggiunti il transformer e il breaking change
+- **`TestsApplication/Entities/*.php`**, **`Sample/Entities/*.php`**: convertite con il transformer
+- **`Tests/Orm/BaseClasses/BaseEntityTest.php`**: aggiunti `testEncryptedAttributeMarksPropertyAsEncrypted()`, `testEncryptedPropertyWithoutInitializationVectorIsRejected()`, `testUnknownPropertyAttributeIsRejected()` e `testRemovedSetEncryptedPropertiesMethodIsRejected()`
+- **`Tests/Console/Commands/ScaffoldCommandTest.php`**, **`Tests/Console/Services/Scaffolding/ScaffoldingManagerTest.php`**: rimosso `setEncryptedProperties()` dalle entità di test
+- **`Tests/Console/Services/Upgrade/Transformers/EncryptedPropertyAttributeTransformerTest.php`**: nuovi test
+- **`UPGRADING.md`**: aggiunto il breaking change 13 e la voce corrispondente nella checklist della sezione "Da 12.x a 13.x"
+- **`docs/orm.md`**, **`docs/getting-started.md`**, **`docs/security.md`**, **`docs/advanced-orm.md`**, **`docs/odm.md`**, **`docs/upgrade.md`**: esempi e documentazione aggiornati
+
+**Migrazione**: Eseguire `sisma upgrade` e aggiungere a mano `#[Encrypted]` alle proprietà ereditate segnalate dal report. Vedi [UPGRADING.md](UPGRADING.md#da-12x-a-13x).
+
+#### `Orm/BaseClasses/BaseEntity` — `#[DefaultValue]` al posto di `setPropertyDefaultValue()`
+
+`setPropertyDefaultValue()` era un metodo astratto, che ogni entità doveva implementare anche senza valori di default. Il metodo è rimosso.
+
+Il default di una proprietà scalare o di tipo enum si scrive nella dichiarazione; per le proprietà di tipo oggetto, per le quali PHP non ammette `new` nella dichiarazione, c'è il nuovo attributo `#[DefaultValue]`. Senza argomenti crea a ogni costruzione una nuova istanza del tipo dichiarato, e un'entità viene costruita con le dipendenze dell'entità che la contiene (`DataMapper`, `ProcessedEntitiesCollection` e `Config`, mentre `new Author($this->dataMapper)` passava solo il primo); con un argomento assegna il valore indicato, che PHP valuta di nuovo a ogni costruzione. Le proprietà con l'attributo vengono lette una volta per classe, alla creazione della prima istanza, e in quel momento lanciano un'`InvalidPropertyException` un'entità che dichiara ancora `setPropertyDefaultValue()` e un attributo su una proprietà scalare o di tipo enum, con un argomento su una proprietà di tipo entità o senza argomenti su un tipo che non può istanziare (tipo unione, interfaccia, classe astratta, costruttore con parametri obbligatori).
+
+**Prima (12.x)**:
+```php
+#[\Override]
+protected function setPropertyDefaultValue(): void
+{
+    $this->status = ArticleStatus::draft;
+    $this->createdAt = new SismaDateTime();
+    $this->author = new Author($this->dataMapper);
+}
+```
+
+**Dopo (13.x)**:
+```php
+protected ArticleStatus $status = ArticleStatus::draft;
+#[DefaultValue]
+protected SismaDateTime $createdAt;
+#[DefaultValue]
+protected Author $author;
+```
+
+**File modificati**:
+- **`Orm/Attributes/DefaultValue.php`**: nuovo attributo
+- **`Orm/BaseClasses/BaseEntity.php`**: rimosso `setPropertyDefaultValue()`; default letti dagli attributi e memorizzati per classe, entità costruite con le dipendenze dell'entità che le contiene; controllo sul metodo rimosso
+- **`Orm/HelperClasses/PropertyAttributeReader.php`**: nuova classe interna con i controlli sugli attributi delle proprietà, condivisa con i documenti dell'ODM
+- **`Console/Services/Upgrade/Utils/PropertyDefaultValueMethodParser.php`**: nuovo parser delle assegnazioni di `setPropertyDefaultValue()`, basato sui token PHP
+- **`Console/Services/Upgrade/Transformers/PropertyDefaultValueAttributeTransformer.php`**: nuovo transformer che sposta i default delle entità nelle dichiarazioni e in `#[DefaultValue]`
+- **`Console/Services/Upgrade/Strategies/Upgrade12to13Strategy.php`**: aggiunti il transformer e il breaking change
+- **`TestsApplication/Entities/*.php`**, **`Sample/Entities/*.php`**: convertite con il transformer; in `TestsApplication/Entities/BaseSample.php` le factory statiche di `SismaDateTime`, `SismaDate` e `SismaTime` sono state sostituite a mano con i costruttori
+- **`Tests/Orm/BaseClasses/BaseEntityTest.php`**: aggiunti i test dell'attributo, delle dipendenze delle entità di default, dei valori non condivisi e dei casi rifiutati; in `testEntityWithSismaDateProperty()` le date sono costruite con `new SismaDate()`
+- **`Tests/Console/Commands/ScaffoldCommandTest.php`**, **`Tests/Console/Services/Scaffolding/ScaffoldingManagerTest.php`**: rimosso `setPropertyDefaultValue()` dalle entità di test
+- **`Tests/Console/Services/Upgrade/Transformers/PropertyDefaultValueAttributeTransformerTest.php`**, **`Tests/Console/Services/Upgrade/Utils/PropertyDefaultValueMethodParserTest.php`**: nuovi test
+- **`UPGRADING.md`**: aggiunto il breaking change 14 e la voce corrispondente nella checklist della sezione "Da 12.x a 13.x"
+- **`docs/orm.md`**: nuova sezione "Valori di Default"
+- **`docs/getting-started.md`**, **`docs/security.md`**, **`docs/advanced-orm.md`**, **`docs/scaffolding.md`**, **`docs/upgrade.md`**, **`Sample/README.md`**: esempi e documentazione aggiornati
+
+**Migrazione**: Eseguire `sisma upgrade` e convertire a mano i default segnalati dal report, come le factory statiche (`new SismaDate('2020-01-01')` al posto di `SismaDate::createFromFormat('Y-m-d', '2020-01-01')`). Vedi [UPGRADING.md](UPGRADING.md#da-12x-a-13x).
+
 ### ✨ Nuove Funzionalità
 
 #### `Odm` — Object Document Mapper per i database documentali
 
-Nuovo modulo `Odm`, parallelo e indipendente dall'ORM, per lavorare con database documentali tramite oggetti PHP. Il primo adapter è MongoDB. Un documento estende `BaseDocument`, con campi a schema libero gestiti da un array interno e il tracciamento delle modifiche, e dichiara la propria collezione in `getCollectionName()`; il relativo modello estende `Odm\BaseClasses\BaseModel`, con `getDocumentCollection()`, `getDocumentById()`, `getDocumentCollectionWithReferences()`, `getDocumentByIdWithReferences()`, `countDocumentCollection()`, `save()`, `saveCollection()`, `updateDocumentCollection()`, `updateArray()`, `getDistinctValues()`, `aggregate()`, `deleteDocumentById()` e i metodi dinamici `findBy…`, `countBy…` e `deleteBy…`. Le query si costruiscono con `DocumentQuery` (filtri in AND e OR, gruppi di condizioni annidabili con `whereGroup()`, `andWhereGroup()` e `orWhereGroup()`, ricerca testuale, ordinamento, limite e offset), che ogni adapter compila nel proprio formato; i metodi di lettura non modificano la query ricevuta.
+Nuovo modulo `Odm`, parallelo e indipendente dall'ORM, per lavorare con database documentali tramite oggetti PHP. Il primo adapter è MongoDB. Un documento estende `BaseDocument`, con i campi noti dichiarati come proprietà tipizzate, gli altri liberi e il tracciamento delle modifiche su tutti, e dichiara la propria collezione in `getCollectionName()`; il relativo modello estende `Odm\BaseClasses\BaseModel`, con `getDocumentCollection()`, `getDocumentById()`, `getDocumentCollectionWithReferences()`, `getDocumentByIdWithReferences()`, `countDocumentCollection()`, `save()`, `saveCollection()`, `updateDocumentCollection()`, `updateArray()`, `getDistinctValues()`, `aggregate()`, `deleteDocumentById()` e i metodi dinamici `findBy…`, `countBy…` e `deleteBy…`. Le query si costruiscono con `DocumentQuery` (filtri in AND e OR, gruppi di condizioni annidabili con `whereGroup()`, `andWhereGroup()` e `orWhereGroup()`, ricerca testuale, ordinamento, limite e offset), che ogni adapter compila nel proprio formato; i metodi di lettura non modificano la query ricevuta.
 
 `FilterOperator::like` e `notLike` usano la sintassi dell'ORM, con i caratteri jolly `%` e `_` e `\` per i caratteri letterali: il pattern deve corrispondere all'intero valore e ogni altro carattere vale per sé stesso, per cui il testo inserito dall'utente si può usare senza precauzioni. Per le espressioni regolari ci sono `FilterOperator::regex` e `notRegex`, come `ComparisonOperator::regex` dell'ORM dalla 12.21.0. Entrambi non distinguono maiuscole e minuscole.
 
-I valori vengono salvati nei tipi nativi del database: le date (`SismaDate`, `SismaDateTime` e qualsiasi `DateTimeInterface`) come `UTCDateTime` di MongoDB, rilette come `SismaDateTime` nel fuso orario predefinito, e i booleani come booleani. Le entità vengono salvate come identificativo, i riferimenti a documenti come `ObjectId`, gli enum come valore, `SismaTime` come stringa e `SismaJson` come documento annidato; la stessa conversione si applica ai valori dei filtri, per cui `findByStato(Stato::attivo)` e `findByAutore($autore)` funzionano come nell'ORM. Un valore è un riferimento a un documento quando è un oggetto `BaseDocument` o quando il campo è dichiarato come tale in `getFieldTypes()`: in quel caso basta anche l'identificativo come stringa, sia nel documento sia nei filtri, compresi quelli sui campi dei sotto-documenti (`comments.author`). Il riferimento arriva all'adapter come `DocumentReference`, che l'adapter MongoDB converte in `ObjectId`; nel codice l'identificativo resta una stringa. Un campo rimosso con `unset()` viene eliminato dal documento salvato.
+I valori vengono salvati nei tipi nativi del database: le date (`SismaDate`, `SismaDateTime` e qualsiasi `DateTimeInterface`) come `UTCDateTime` di MongoDB, rilette come `SismaDateTime` nel fuso orario predefinito, e i booleani come booleani. Le entità vengono salvate come identificativo, i riferimenti a documenti come `ObjectId`, gli enum come valore, `SismaTime` come stringa e `SismaJson` come documento annidato; la stessa conversione si applica ai valori dei filtri, per cui `findByStato(Stato::attivo)` e `findByAutore($autore)` funzionano come nell'ORM. Un valore è un riferimento a un documento quando è un oggetto `BaseDocument` o quando il campo è dichiarato come tale: in quel caso basta anche l'identificativo come stringa, sia nel documento sia nei filtri, compresi quelli sui campi dei sotto-documenti (`comments.author`). Il riferimento arriva all'adapter come `DocumentReference`, che l'adapter MongoDB converte in `ObjectId`; nel codice l'identificativo resta una stringa. Un campo rimosso con `unset()` viene eliminato dal documento salvato.
 
-Il documento può dichiarare in `getFieldTypes()` il tipo dei campi da ricostruire in lettura: i tipi scalari `int`, `float`, `bool` e `string`, enum, `SismaDate`, `SismaDateTime`, `SismaTime`, `SismaJson`, sotto-documenti incorporati, documenti ed entità, anche come liste. La dichiarazione è facoltativa e parziale: i campi non dichiarati restano liberi. Il valore assegnato a un campo dichiarato viene convertito subito, e un valore non valido lancia `FieldTypeException`.
+I campi noti si dichiarano come proprietà `protected` tipizzate, come nelle entità: `int`, `float`, `bool`, `string`, `array`, enum, `SismaDate`, `SismaDateTime`, `SismaTime`, `SismaJson`, sotto-documenti incorporati, documenti ed entità; il tipo degli elementi di un `array` si indica con il nuovo attributo `#[ListOf]`. La dichiarazione è facoltativa e parziale: i campi non dichiarati restano liberi. Il valore assegnato a un campo dichiarato viene convertito subito, anche dai metodi del documento, e un valore non valido lancia `FieldTypeException`, come `null` in un campo non nullable e la lettura di un campo non nullable senza valore. I default si scrivono come nelle entità, nella dichiarazione o con `#[DefaultValue]`, e valgono anche per i campi che mancano in un documento letto dal database. Le dichiarazioni vengono lette una volta per classe, e quelle non gestibili (tipi unione, classi non supportate, campi `readonly`, `#[Encrypted]`, default sui riferimenti, attributi inesistenti) lanciano un'eccezione alla prima costruzione.
 
 Un sotto-documento incorporato estende `BaseEmbeddedDocument`: ha campi, valori predefiniti e tipi dichiarati come un documento, ma non ha collezione né `_id`, e viene salvato come documento annidato. Le modifiche al suo interno rendono modificato il documento che lo contiene: `isModified()` controlla il documento e i suoi sotto-documenti, anche in lista, e `save()` riscrive quelli modificati. `BaseDocument` e `BaseEmbeddedDocument` estendono la classe astratta comune `BaseFieldContainer`.
 
 I riferimenti a documenti ed entità vengono caricati in modo lazy al primo accesso. I riferimenti a documenti si possono anche caricare in anticipo, con `getDocumentCollectionWithReferences()` e `getDocumentByIdWithReferences()` o con il terzo parametro di `DocumentMapper::find()` e `findFirst()`: per ogni campo indicato i documenti riferiti vengono letti con una sola query, invece di una per documento. Con `ODM_CACHE` attiva ogni documento letto o salvato viene conservato per la durata della richiesta, come le entità con `ORM_CACHE`: leggere due volte lo stesso documento restituisce la stessa istanza.
 
-Un documento a cui puntano altri documenti o entità non può essere eliminato: `DocumentMapper::delete()` lancia `ReferencedDocumentDeletionException`, come `DataMapper::delete()` fa per le entità che estendono `ReferencedEntity`. Il controllo, svolto da `ReferencedDocumentDeletionPermission`, considera i riferimenti dichiarati in `getFieldTypes()` dei documenti, anche in liste e sotto-documenti, e le proprietà delle entità tipizzate con la classe del documento. Allo stesso modo `ReferencedEntityDeletionPermission` impedisce di eliminare un'entità che estende `ReferencedEntity` se un documento la dichiara come riferimento. La mappa dei riferimenti viene ricavata dai documenti e dalle entità dei moduli e salvata nel file indicato dalla nuova costante `DOCUMENT_REFERENCE_CACHE_PATH`. Come i metodi di cancellazione dei modelli dell'ORM dalla 12.22.2, i metodi magici `deleteBy…()` e il nuovo metodo protetto `deleteDocumentCollectionByQuery()` del modello controllano l'intero insieme dei documenti eliminati, con un conteggio `$in` per ogni campo referenziante, escludendo i riferimenti interni all'insieme; le entità che li referenziano vengono contate con `IN`, a blocchi della dimensione indicata dalla nuova costante `REFERENCE_CHECK_CHUNK_SIZE`. Allo stesso modo le cancellazioni dei modelli dell'ORM controllano anche i documenti che referenziano le entità eliminate, leggendone gli identificativi con il nuovo metodo `DataMapper::findColumnValues()` solo se qualche documento dichiara un riferimento alla classe. `DocumentMapper::deleteBatch()`, come `DataMapper::deleteBatch()`, resta senza controlli.
+Un documento a cui puntano altri documenti o entità non può essere eliminato: `DocumentMapper::delete()` lancia `ReferencedDocumentDeletionException`, come `DataMapper::delete()` fa per le entità che estendono `ReferencedEntity`. Il controllo, svolto da `ReferencedDocumentDeletionPermission`, considera i riferimenti dichiarati dai documenti, anche in liste e sotto-documenti, e le proprietà delle entità tipizzate con la classe del documento. Allo stesso modo `ReferencedEntityDeletionPermission` impedisce di eliminare un'entità che estende `ReferencedEntity` se un documento la dichiara come riferimento. La mappa dei riferimenti viene ricavata dai documenti e dalle entità dei moduli e salvata nel file indicato dalla nuova costante `DOCUMENT_REFERENCE_CACHE_PATH`. Come i metodi di cancellazione dei modelli dell'ORM dalla 12.22.2, i metodi magici `deleteBy…()` e il nuovo metodo protetto `deleteDocumentCollectionByQuery()` del modello controllano l'intero insieme dei documenti eliminati, con un conteggio `$in` per ogni campo referenziante, escludendo i riferimenti interni all'insieme; le entità che li referenziano vengono contate con `IN`, a blocchi della dimensione indicata dalla nuova costante `REFERENCE_CHECK_CHUNK_SIZE`. Allo stesso modo le cancellazioni dei modelli dell'ORM controllano anche i documenti che referenziano le entità eliminate, leggendone gli identificativi con il nuovo metodo `DataMapper::findColumnValues()` solo se qualche documento dichiara un riferimento alla classe. `DocumentMapper::deleteBatch()`, come `DataMapper::deleteBatch()`, resta senza controlli.
 
 `updateArray()` aggiunge o rimuove elementi di un campo array direttamente nel database (`ArrayOperation::push`, `pull`, `addToSet`), senza riscrivere il documento. `DocumentMapper` gestisce le transazioni con `startTransaction()`, `commitTransaction()` e `rollbackTransaction()`, come il `DataMapper` dell'ORM; su MongoDB richiedono un replica set.
 
@@ -324,14 +439,30 @@ L'ODM è integrato nel framework: le action ricevono i documenti come argomenti,
 
 La connessione si configura con host, porta, nome del database e, se il server richiede l'autenticazione, username e password; in alternativa `ODM_DATABASE_URI` accetta un URI completo, usato così com'è, per i servizi gestiti (`mongodb+srv://`) e per le opzioni di connessione. In ambiente di sviluppo ogni operazione compare tra le query della debug bar, nella sintassi della shell di MongoDB e con i valori sostituiti da `?`.
 
-I documenti hanno un proprio form, `Odm\BaseClasses\BaseForm`, con la stessa struttura di quello dell'ORM: `getDocumentName()`, `setFilterFieldsMode()`, `setDocumentFromForm()`, `isValid()`, `resolveDocument()` e `getDocumentDataToStandardEntity()`. Poiché il documento non ha uno schema, il form gestisce i campi per cui è dichiarato un filtro, convertendo ogni valore nel tipo dichiarato in `getFieldTypes()` prima di applicarlo; un valore non convertibile, come un riferimento a un documento inesistente, è un errore del campo. `addDocumentFromForm()` collega il form di un sotto-documento incorporato, singolo o in lista. Il nuovo `FilterType::isDocument` verifica che il valore sia un documento.
+I documenti hanno un proprio form, `Odm\BaseClasses\BaseForm`, con la stessa struttura di quello dell'ORM: `getDocumentName()`, `setFilterFieldsMode()`, `setDocumentFromForm()`, `isValid()`, `resolveDocument()` e `getDocumentDataToStandardEntity()`. Il form gestisce i campi per cui è dichiarato un filtro, anche liberi, convertendo ogni valore nel tipo dichiarato dal documento prima di applicarlo; un valore non convertibile, come un riferimento a un documento inesistente, è un errore del campo. `addDocumentFromForm()` collega il form di un sotto-documento incorporato, singolo o in lista. Il nuovo `FilterType::isDocument` verifica che il valore sia un documento.
 
-Lo scaffolding del form ricava i filtri dai campi dichiarati in `getFieldTypes()`, con la corrispondenza tra tipi e filtri dell'ORM, ora esposta dal nuovo `FilterType::fromTypeName()`, a cui `fromPhpType()` delega: le liste ricevono `isArray` e i riferimenti a documenti `isDocument`, anche nelle proprietà delle entità, per cui lo scaffolding di un'entità con una proprietà tipizzata come documento genera il filtro corretto. I sotto-documenti incorporati, singoli o in lista, vengono collegati con `addDocumentFromForm()`, e il loro form viene generato se manca; un form esistente non viene sovrascritto. Per un sotto-documento incorporato viene generato solo il form. I campi non dichiarati non sono visibili allo scaffolding e i filtri vengono generati come obbligatori. `--template` vale anche per i documenti, mentre `--type` con `--document` è un errore; se il documento non esiste, il comando termina con `DocumentPathException`.
+Lo scaffolding del form ricava i filtri dai campi dichiarati, con la corrispondenza tra tipi e filtri dell'ORM, ora esposta dal nuovo `FilterType::fromTypeName()`, a cui `fromPhpType()` delega: le liste ricevono `isArray` e i riferimenti a documenti `isDocument`, anche nelle proprietà delle entità, per cui lo scaffolding di un'entità con una proprietà tipizzata come documento genera il filtro corretto. I sotto-documenti incorporati, singoli o in lista, vengono collegati con `addDocumentFromForm()`, e il loro form viene generato se manca; un form esistente non viene sovrascritto. Per un sotto-documento incorporato viene generato solo il form. I campi non dichiarati non sono visibili allo scaffolding, e i campi nullable generano filtri facoltativi. `--template` vale anche per i documenti, mentre `--type` con `--document` è un errore; se il documento non esiste, il comando termina con `DocumentPathException`.
 
 L'adapter MongoDB richiede l'estensione PHP `ext-mongodb` e la libreria `mongodb/mongodb`, indicate tra i pacchetti suggeriti di `composer.json`.
 
 **Esempio**:
 ```php
+class ArticleDocument extends BaseDocument
+{
+    protected string $title;
+    protected ArticleStatus $status = ArticleStatus::draft;
+    protected ?SismaDateTime $publishedAt;
+    protected AuthorDocument $author;
+    #[ListOf(CommentDocument::class)]
+    protected array $comments = [];
+
+    #[\Override]
+    public function getCollectionName(): string
+    {
+        return 'articles';
+    }
+}
+
 $article = new ArticleDocument();
 $article->title = 'Titolo';
 $article->publishedAt = new SismaDateTime();
@@ -345,7 +476,8 @@ $articles = $model->getDocumentCollection($query);
 ```
 
 **File modificati**:
-- **`Odm/`**: nuovo modulo con `BaseFieldContainer`, `BaseDocument`, `BaseEmbeddedDocument`, `BaseModel`, `BaseForm`, `BaseAdapter`, `BaseResultSet`, `DocumentMapper`, `DocumentQuery`, `Index`, `FieldTypeConverter`, `ValueNormalizer`, `DocumentReference`, `ReferenceMap`, `ReferenceChecker`, `Cache`, `AdapterMongodb`, `ResultSetMongodb`, `ReferencedDocumentDeletionPermission`, `ReferencedDocumentDeletionVoter`, le enumerazioni `AdapterCapability`, `AdapterType`, `ArrayOperation`, `FilterOperator`, `LogicalOperator` e `Indexing`, il trait `OdmKeyword` e le eccezioni `AdapterException`, `DocumentMapperException`, `FieldTypeException`, `IndexException`, `ReferencedDocumentDeletionException` e `UnsupportedOperationException`
+- **`Odm/`**: nuovo modulo con `BaseFieldContainer`, `BaseDocument`, `BaseEmbeddedDocument`, `BaseModel`, `BaseForm`, `BaseAdapter`, `BaseResultSet`, `DocumentMapper`, `DocumentQuery`, `Index`, `FieldDeclaration`, `FieldDeclarationReader`, `FieldTypeConverter`, `ValueNormalizer`, `DocumentReference`, `ReferenceMap`, `ReferenceChecker`, `Cache`, `AdapterMongodb`, `ResultSetMongodb`, `ReferencedDocumentDeletionPermission`, `ReferencedDocumentDeletionVoter`, le enumerazioni `AdapterCapability`, `AdapterType`, `ArrayOperation`, `FilterOperator`, `LogicalOperator` e `Indexing`, l'attributo `ListOf`, il trait `OdmKeyword` e le eccezioni `AdapterException`, `DocumentMapperException`, `FieldTypeException`, `IndexException`, `ReferencedDocumentDeletionException` e `UnsupportedOperationException`
+- **`Odm/Adapters/AdapterMongodb.php`**: una connessione fallita lancia un'`AdapterException` senza l'eccezione del driver come precedente, perché gli argomenti nello stack trace di quest'ultima, verificati con `ext-mongodb` 2.x e `mongodb/mongodb` 2.6.0, contengono l'URI con le credenziali; l'URI è marcato con `#[\SensitiveParameter]`
 - **`Orm/Voters/ReferencedEntityDeletionVoter.php`**: considera anche i documenti che dichiarano un riferimento all'entità
 - **`Orm/HelperClasses/ReferencedEntitiesDeletionChecker.php`**: controlla anche i documenti che referenziano le entità eliminate
 - **`Orm/HelperClasses/DataMapper.php`**, **`Orm/HelperClasses/DataMapper/QueryExecutor.php`**: nuovo metodo `findColumnValues()`
@@ -410,7 +542,9 @@ Lo spostamento di `Filter` dal modulo `Core` al modulo `Orm` non aveva aggiornat
 - **Breaking change per i file di localizzazione esistenti**: le label definite con la chiave piatta smettono di raggiungere il template, senza errori; i file che usano già la forma gerarchica, e i template al primo livello (nome senza `/`), non sono interessati.
 - **Breaking change per i comandi console dei moduli**: un comando che non implementa `help(): string` provoca un fatal error al caricamento, che blocca l'intera console.
 - **Breaking change per i tipi custom di data e ora applicativi**: una classe che implementa `CustomDateTimeInterface` dichiarando `equals(CustomDateTimeInterface $other)` provoca un fatal error al caricamento; il codice che usa soltanto `SismaDate`, `SismaDateTime` e `SismaTime` non è interessato.
-- **Breaking change per le entità con proprietà cifrate**: le entità che dichiarano solo `initializationVector` salvano le proprietà cifrate in chiaro, e i valori cifrati con il vettore condiviso vengono letti come testo cifrato, senza errori; i dati vanno migrati sulla 12.11.x prima dell'aggiornamento.
+- **Breaking change per le entità con proprietà cifrate**: le entità che dichiarano solo `initializationVector` non si istanziano, e i valori cifrati con il vettore condiviso vengono letti come testo cifrato, senza errori; i dati vanno migrati sulla 12.11.x prima dell'aggiornamento. `setEncryptedProperties()` va sostituito con `#[Encrypted]`, con `sisma upgrade`.
+- **Breaking change per i comandi console dei moduli**: i comandi senza `#[AsCommand]` interrompono la console; `sisma upgrade --module=SismaFramework` li converte.
+- **Breaking change per tutte le entità**: quelle che dichiarano ancora `setPropertyDefaultValue()` non si istanziano, e con `#[\Override]` provocano un fatal error al caricamento; `sisma upgrade` le converte.
 - **Breaking change per le nuove installazioni**: senza la variabile d'ambiente `DEVELOPMENT_ENVIRONMENT` l'applicazione gira in modalità produzione; i `Config/configFramework.php` dei progetti esistenti non sono interessati.
 - **`HTTPS_IS_FORCED`**: con la variabile d'ambiente assente la costante vale `false`, come il default precedente; i `Config/configFramework.php` dei progetti esistenti non sono interessati.
 - **Breaking change per i moduli che servono file `.jsm`**: le richieste di questi file non vengono più servite come risorse statiche; i file `.js` e `.mjs` non sono interessati.

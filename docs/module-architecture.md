@@ -62,6 +62,34 @@ L'autoloader del framework userà questo array per trovare e caricare automatica
 
 Se il modulo ha un proprio file di configurazione, includilo in `Config/bootstrap.php` del progetto: così le sue costanti sono disponibili sia nelle richieste web sia nei comandi `sisma`. Vedi [Bootstrap del Progetto e Configurazioni dei Moduli](configuration-reference.md#bootstrap-del-progetto-e-configurazioni-dei-moduli).
 
+### Comandi Console dei Moduli
+
+Un modulo espone i propri comandi con le classi di `<Modulo>/Console/Commands/` che estendono `BaseCommand`. Ogni comando dichiara nome, descrizione e argomenti con l'attributo `#[AsCommand]`, letto dal dispatcher senza istanziare la classe: viene istanziato solo il comando eseguito, e `sisma` senza argomenti elenca tutti i comandi trovati con la loro descrizione.
+
+```php
+use SismaFramework\Console\Attributes\AsCommand;
+use SismaFramework\Console\BaseClasses\BaseCommand;
+
+#[AsCommand('report', 'Generate the report of a module', '<module>')]
+class ReportCommand extends BaseCommand
+{
+
+    #[\Override]
+    protected function help(): string
+    {
+        return 'Usage: php SismaFramework/Console/sisma report <module>';
+    }
+
+    #[\Override]
+    protected function execute(): bool
+    {
+        return true;
+    }
+}
+```
+
+Un comando senza `#[AsCommand]` interrompe la console con una `RuntimeException`.
+
 ### Comandi Console e Moduli (`--module`)
 
 Quando più moduli registrano un comando console con lo stesso nome (ad esempio un comando `install` proprio di un modulo), puoi selezionare esplicitamente quale modulo deve gestirlo con l'opzione globale `--module=NomeModulo`:
@@ -70,7 +98,7 @@ Quando più moduli registrano un comando console con lo stesso nome (ad esempio 
 php SismaFramework/Console/sisma install --module=MyBlog
 ```
 
-Senza `--module` il dispatcher esegue il primo comando compatibile trovato, seguendo l'ordine di discovery (moduli configurati in `MODULE_FOLDERS`, poi moduli non configurati, poi framework). Se nessun comando del modulo indicato risulta compatibile, viene lanciata una `RuntimeException` come per un comando inesistente.
+Senza `--module` il dispatcher esegue il primo comando con il nome richiesto, seguendo l'ordine di discovery (moduli configurati in `MODULE_FOLDERS`, poi moduli non configurati, poi framework). Con `--module` vengono caricati solo i comandi del modulo indicato (`--module=SismaFramework` per i comandi del framework), e se nessuno ha il nome richiesto viene lanciata una `RuntimeException` come per un comando inesistente.
 
 #### Discovery dei Moduli Non Configurati
 

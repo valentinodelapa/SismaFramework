@@ -40,14 +40,4 @@ class SelfReferencedSample extends SelfReferencedEntity
     protected string $text;
     protected ?string $nullableText = null;
 
-    protected function setPropertyDefaultValue(): void
-    {
-        
-    }
-
-    protected function setEncryptedProperties(): void
-    {
-        
-    }
-
 }

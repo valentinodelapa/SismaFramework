@@ -38,11 +38,6 @@ class BaseCommandTest extends TestCase
 
             public bool $executed = false;
 
-            public function checkCompatibility(string $command): bool
-            {
-                return true;
-            }
-
             protected function help(): string
             {
                 return 'Usage: php SismaFramework/Console/sisma test';
@@ -68,11 +63,6 @@ class BaseCommandTest extends TestCase
     public function testFailedExecutionPrintsHelpHint(): void
     {
         $command = new class extends BaseCommand {
-
-            public function checkCompatibility(string $command): bool
-            {
-                return true;
-            }
 
             protected function help(): string
             {

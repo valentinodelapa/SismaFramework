@@ -61,9 +61,6 @@ class User extends ReferencedEntity
     protected int $id;
     protected string $username;
     protected string $email;
-
-    protected function setEncryptedProperties(): void {}
-    protected function setPropertyDefaultValue(): void {}
 }
 ```
 
@@ -83,9 +80,6 @@ class Post extends BaseEntity
     protected string $content;
     protected SismaDateTime $publicationDate;
     protected User $author; // Relazione con l'entità User
-
-    protected function setEncryptedProperties(): void {}
-    protected function setPropertyDefaultValue(): void {}
 }
 ```
 

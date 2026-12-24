@@ -43,14 +43,41 @@ class Post extends BaseEntity
     protected ?string $content = null;
     protected SismaDateTime $publicationDate;
     protected User $author; // Relazione con l'entità User
-
-    protected function setEncryptedProperties(): void { }
-    protected function setPropertyDefaultValue(): void { }
 }
 
 // Questa entità mappa automaticamente alla tabella 'post' (singolare)
 // SismaFramework utilizza convenzioni con nomi di tabelle al singolare
 ```
+
+### Valori di Default
+
+Il valore di default di una proprietà scalare o di tipo enum si scrive nella dichiarazione. PHP non ammette `new` nel default di una proprietà, quindi per le proprietà di tipo oggetto si usa l'attributo `#[DefaultValue]` (`SismaFramework\Orm\Attributes\DefaultValue`):
+
+```php
+use SismaFramework\Orm\Attributes\DefaultValue;
+use SismaFramework\Orm\CustomTypes\SismaDate;
+use SismaFramework\Orm\CustomTypes\SismaDateTime;
+use SismaFramework\Orm\CustomTypes\SismaJson;
+
+class Post extends BaseEntity
+{
+    protected int $id;
+    protected PostStatus $status = PostStatus::draft;
+    protected int $views = 0;
+    #[DefaultValue]
+    protected SismaDateTime $createdAt;
+    #[DefaultValue]
+    protected Category $category;
+    #[DefaultValue(new SismaDate('2020-01-01'))]
+    protected SismaDate $validFrom;
+    #[DefaultValue(new SismaJson(['tags' => []]))]
+    protected SismaJson $metadata;
+}
+```
+
+- **Senza argomenti** il default è una nuova istanza del tipo dichiarato, creata a ogni costruzione dell'entità: `SismaDateTime` vale il momento della creazione. Se il tipo è un'entità, viene costruita con le stesse dipendenze dell'entità che la contiene (`DataMapper`, `ProcessedEntitiesCollection` e `Config`), compresi i mock nei test.
+- **Con un argomento** il default è il valore indicato, che PHP valuta di nuovo a ogni costruzione: due entità non condividono mai la stessa istanza. Gli argomenti degli attributi ammettono solo espressioni costanti e `new`, non chiamate di metodi: per una data fissa si usa il costruttore (`new SismaDate('2020-01-01')`) invece di `SismaDate::createFromFormat()`.
+- **Errori invece di default ignorati**: lanciano `InvalidPropertyException` alla creazione dell'entità l'attributo su una proprietà scalare o di tipo enum, l'attributo con un argomento su una proprietà di tipo entità (che non riceverebbe le dipendenze dell'entità che la contiene), l'attributo senza argomenti su un tipo unione, un'interfaccia, una classe astratta o una classe il cui costruttore ha parametri obbligatori, e il metodo `setPropertyDefaultValue()`, rimosso nella 13.0.0, ancora dichiarato dall'entità.
 
 ### Colonne JSON
 
@@ -87,31 +114,28 @@ Il confronto usato dal tracciamento delle modifiche (`equals()`) ignora l'ordine
 Limitazioni:
 - sono supportati solo oggetti e array JSON: un JSON scalare (`"testo"`, `5`) solleva una `JsonException` in `fromJson()` e una `InvalidArgumentException` durante l'idratazione dell'entità e il parsing di form e argomenti delle action. Fa eccezione il letterale JSON `null`, che su una proprietà nullable (`?SismaJson`) diventa `null`, come il `NULL` SQL; un successivo salvataggio della colonna scrive quindi `NULL` SQL al posto del letterale JSON;
 - poiché la decodifica produce array PHP, un oggetto vuoto `{}` viene riscritto come `[]`, e un oggetto con chiavi numeriche consecutive a partire da `0` viene riscritto come lista;
-- una proprietà `SismaJson` cifrata con `addEncryptedProperty()` viene salvata come stringa cifrata, che non è JSON valido: la colonna deve essere di tipo testuale e non `JSON`;
+- una proprietà `SismaJson` cifrata con `#[Encrypted]` viene salvata come stringa cifrata, che non è JSON valido: la colonna deve essere di tipo testuale e non `JSON`;
 - le query sul contenuto del documento sono supportate dalla 12.7.0: vedi [Query su Colonne JSON](advanced-orm.md#query-su-colonne-json).
 
 ### Proprietà Cifrate
 
-Le proprietà dichiarate in `setEncryptedProperties()` con `addEncryptedProperty()` vengono cifrate con `Encryptor::encryptString()` al salvataggio e decifrate alla lettura, in modo trasparente per il codice che usa l'entità.
+Le proprietà marcate con l'attributo `#[Encrypted]` (`SismaFramework\Orm\Attributes\Encrypted`) vengono cifrate con `Encryptor::encryptString()` al salvataggio e decifrate alla lettura, in modo trasparente per il codice che usa l'entità.
 
 ```php
+use SismaFramework\Orm\Attributes\Encrypted;
+
 class Certificate extends BaseEntity
 {
     protected int $id;
     protected string $certificate;
+    #[Encrypted]
     protected ?string $privateKey = null;
     protected ?string $privateKeyInitializationVector = null;
-
-    protected function setEncryptedProperties(): void
-    {
-        $this->addEncryptedProperty('privateKey');
-    }
-
-    protected function setPropertyDefaultValue(): void { }
 }
 ```
 
-- **Vettore d'inizializzazione obbligatorio**: per ogni proprietà cifrata l'entità dichiara una proprietà con lo stesso nome seguito dal suffisso `InitializationVector` (configurabile con `ENCRYPTED_PROPERTY_INITIALIZATION_VECTOR_SUFFIX`), e la tabella la colonna corrispondente, binaria e nullable (`private_key_initialization_vector`). L'ORM genera un nuovo IV a ogni salvataggio della proprietà e lo scrive insieme al valore cifrato: proprietà diverse e versioni successive della stessa proprietà non condividono mai l'IV, e un'entità caricata solo in parte può essere salvata senza effetti sulle proprietà cifrate non caricate. **Senza vettore d'inizializzazione la cifratura non avviene**: le proprietà dichiarate cifrate vengono salvate in chiaro, senza errori né avvisi.
+- **Vettore d'inizializzazione obbligatorio**: per ogni proprietà cifrata l'entità dichiara una proprietà con lo stesso nome seguito dal suffisso `InitializationVector` (configurabile con `ENCRYPTED_PROPERTY_INITIALIZATION_VECTOR_SUFFIX`), e la tabella la colonna corrispondente, binaria e nullable (`private_key_initialization_vector`). L'ORM genera un nuovo IV a ogni salvataggio della proprietà e lo scrive insieme al valore cifrato: proprietà diverse e versioni successive della stessa proprietà non condividono mai l'IV, e un'entità caricata solo in parte può essere salvata senza effetti sulle proprietà cifrate non caricate. **Senza vettore d'inizializzazione l'entità non si istanzia**: una proprietà con `#[Encrypted]` senza la proprietà del vettore provoca un'`InvalidPropertyException` alla creazione dell'entità, invece di essere salvata in chiaro.
+- **Errori invece di dati in chiaro**: lanciano `InvalidPropertyException` alla creazione dell'entità anche un attributo di proprietà che non esiste (per esempio `#[Encripted]`, che PHP altrimenti ignora) e il metodo `setEncryptedProperties()`, rimosso nella 13.0.0, ancora dichiarato dall'entità.
 - **Vettore condiviso** (rimosso nella 13.0.0): la proprietà `initializationVector`, condivisa da tutte le proprietà cifrate dell'entità e deprecata nella 12.11.0, non è più usata, né in scrittura né in lettura. I dati cifrati con il vettore condiviso vanno migrati sulla 12.11.x prima dell'aggiornamento: vedi [UPGRADING.md](../UPGRADING.md#5-rimosso-il-vettore-dinizializzazione-condiviso-delle-proprietà-cifrate).
 - **Query sulle colonne cifrate**: `Query::appendConditionOnEncryptedColumn()` riceve il nome della colonna del vettore d'inizializzazione della proprietà (`private_key_initialization_vector`).
 - **Passphrase**: la cifratura usa `ENCRYPTION_PASSPHRASE`; con la passphrase vuota le proprietà vengono salvate in chiaro.

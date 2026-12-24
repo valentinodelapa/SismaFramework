@@ -37,16 +37,4 @@ class EntityWithOneCollectionOne extends ReferencedEntity
 {
     protected int $id;
     protected string $string;
-    
-    #[\Override]
-    protected function setEncryptedProperties(): void
-    {
-        
-    }
-
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-        
-    }
 }

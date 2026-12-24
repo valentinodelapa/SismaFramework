@@ -36,16 +36,4 @@ use SismaFramework\Security\Interfaces\Entities\MultiFactorRecoveryInterface;
  */
 class MultiFactorRecovery extends BaseEntity implements MultiFactorRecoveryInterface
 {
-    
-    #[\Override]
-    protected function setEncryptedProperties(): void
-    {
-        
-    }
-
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-        
-    }
 }

@@ -26,6 +26,7 @@
 
 namespace SismaFramework\TestsApplication\Entities;
 
+use SismaFramework\Orm\Attributes\DefaultValue;
 use SismaFramework\Orm\BaseClasses\BaseEntity;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
 use SismaFramework\Orm\CustomTypes\SismaDate;
@@ -42,19 +43,24 @@ class BaseSample extends BaseEntity
 
     protected int $id;
     protected ReferencedSample $referencedEntityWithoutInitialization;
+    #[DefaultValue]
     protected ReferencedSample $referencedEntityWithInitialization;
     protected ?ReferencedSample $nullableReferencedEntityWithInitialization = null;
     protected OtherReferencedSample $otherReferencedSample;
     protected SismaDateTime $datetimeWithoutInitialization;
     protected SismaDate $dateWithoutInitialization;
     protected SismaTime $timeWithoutInitialization;
+    #[DefaultValue(new SismaDateTime('2020-01-01 00:00:00'))]
     protected SismaDateTime $datetimeWithInitialization;
+    #[DefaultValue(new SismaDate('2020-01-01'))]
     protected SismaDate $dateWithInitialization;
+    #[DefaultValue(new SismaTime('1970-01-01 10:31:25'))]
     protected SismaTime $timeWithInitialization;
     protected ?SismaDateTime $datetimeNullableWithInitialization = null;
     protected ?SismaDate $dateNullableWithInitialization = null;
     protected ?SismaTime $timeNullableWithInitialization = null;
     protected SismaJson $jsonWithoutInitialization;
+    #[DefaultValue(new SismaJson(['name' => 'base sample', 'tags' => ['one', 'two']]))]
     protected SismaJson $jsonWithInitialization;
     protected ?SismaJson $jsonNullableWithInitialization = null;
     protected SampleType $enumWithoutInitialization;
@@ -65,19 +71,5 @@ class BaseSample extends BaseEntity
     protected ?string $nullableStringWithInitialization = null;
     protected ?string $nullableSecureString = null;
     protected bool $boolean;
-
-    protected function setPropertyDefaultValue(): void
-    {
-        $this->referencedEntityWithInitialization = new ReferencedSample($this->dataMapper);
-        $this->datetimeWithInitialization = SismaDateTime::createFromFormat('Y-m-d H:i:s', '2020-01-01 00:00:00');
-        $this->dateWithInitialization = SismaDate::createFromFormat('Y-m-d', '2020-01-01');
-        $this->timeWithInitialization = SismaTime::createFromStandardTimeFormat('10:31:25');
-        $this->jsonWithInitialization = new SismaJson(['name' => 'base sample', 'tags' => ['one', 'two']]);
-    }
-
-    protected function setEncryptedProperties(): void
-    {
-        
-    }
 
 }

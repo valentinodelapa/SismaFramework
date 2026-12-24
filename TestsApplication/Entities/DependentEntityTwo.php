@@ -35,16 +35,4 @@ class DependentEntityTwo extends ReferencedEntity
 {
     protected int $id;
     protected EntityWithTwoCollection $entityWithTwoCollection;
-    
-    #[\Override]
-    protected function setEncryptedProperties(): void
-    {
-        
-    }
-
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-        
-    }
 }

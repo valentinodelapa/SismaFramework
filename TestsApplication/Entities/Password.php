@@ -36,16 +36,4 @@ use SismaFramework\Security\Interfaces\Entities\PasswordInterface;
  */
 class Password extends BaseEntity implements PasswordInterface
 {
-    
-    #[\Override]
-    protected function setEncryptedProperties(): void
-    {
-        
-    }
-
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-        
-    }
 }

@@ -36,12 +36,6 @@ class NoConstructorCommand extends BaseCommand
 {
 
     #[\Override]
-    public function checkCompatibility(string $command): bool
-    {
-        return $command === 'no-constructor';
-    }
-
-    #[\Override]
     protected function help(): string
     {
         return '';
@@ -59,12 +53,6 @@ class AllDefaultsCommand extends BaseCommand
 
     public function __construct(private string $label = 'default')
     {
-    }
-
-    #[\Override]
-    public function checkCompatibility(string $command): bool
-    {
-        return $command === 'all-defaults';
     }
 
     #[\Override]

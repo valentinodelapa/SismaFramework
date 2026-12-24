@@ -35,15 +35,5 @@ class FakeBaseSample extends BaseEntity
 {
     protected int $id;
     protected FakeReferencedSample $fakeReferencedSample;
-    
-    protected function setEncryptedProperties(): void
-    {
-        
-    }
-
-    protected function setPropertyDefaultValue(): void
-    {
-        
-    }
 
 }

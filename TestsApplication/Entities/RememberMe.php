@@ -62,16 +62,4 @@ class RememberMe extends BaseEntity implements RememberMeInterface
     {
         return $this->expirationDate;
     }
-
-    #[\Override]
-    protected function setEncryptedProperties(): void
-    {
-        
-    }
-
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-        
-    }
 }

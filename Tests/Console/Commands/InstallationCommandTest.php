@@ -4,6 +4,7 @@ namespace SismaFramework\Tests\Console\Commands;
 
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
+use SismaFramework\Console\Attributes\AsCommand;
 use SismaFramework\Console\Commands\InstallationCommand;
 use SismaFramework\Console\Services\Installation\InstallationManager;
 use SismaFramework\Console\Traits\InteractiveInputTrait;
@@ -20,11 +21,9 @@ class InstallationCommandTest extends TestCase
         $this->command = new InstallationCommand($this->installationManagerMock);
     }
 
-    public function testCheckCompatibility(): void
+    public function testCommandNameIsDeclaredByAttribute(): void
     {
-        $this->assertTrue($this->command->checkCompatibility('install'));
-        $this->assertFalse($this->command->checkCompatibility('other'));
-        $this->assertFalse($this->command->checkCompatibility('scaffold'));
+        $this->assertSame('install', (new \ReflectionClass(InstallationCommand::class))->getAttributes(AsCommand::class)[0]->newInstance()->name);
     }
 
     public function testHelpOptionShowsHelpMessage(): void
@@ -515,18 +514,6 @@ class InstallationCommandTest extends TestCase
         } finally {
             ob_end_clean();
         }
-    }
-
-    public function testCheckCompatibilityReturnsTrueForInstallCommand(): void
-    {
-        $this->assertTrue($this->command->checkCompatibility('install'));
-    }
-
-    public function testCheckCompatibilityReturnsFalseForOtherCommands(): void
-    {
-        $this->assertFalse($this->command->checkCompatibility('uninstall'));
-        $this->assertFalse($this->command->checkCompatibility('update'));
-        $this->assertFalse($this->command->checkCompatibility(''));
     }
 
     public function testCommandUsesInteractiveInputTrait(): void

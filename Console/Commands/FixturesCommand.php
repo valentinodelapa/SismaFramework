@@ -26,24 +26,20 @@
 
 namespace SismaFramework\Console\Commands;
 
+use SismaFramework\Console\Attributes\AsCommand;
 use SismaFramework\Console\BaseClasses\BaseCommand;
 use SismaFramework\Console\Services\Fixtures\FixturesManager;
 
 /**
  * @author Valentino de Lapa <valentino.delapa@gmail.com>
  */
+#[AsCommand('fixtures', 'Execute the fixtures of the configured modules')]
 class FixturesCommand extends BaseCommand
 {
 
     public function __construct(private FixturesManager $fixturesManager = new FixturesManager())
     {
         
-    }
-
-    #[\Override]
-    public function checkCompatibility(string $command): bool
-    {
-        return $command === 'fixtures';
     }
 
     #[\Override]

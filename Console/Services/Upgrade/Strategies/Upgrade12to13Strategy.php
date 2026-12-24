@@ -27,6 +27,9 @@
 namespace SismaFramework\Console\Services\Upgrade\Strategies;
 
 use SismaFramework\Console\Services\Upgrade\Transformers\ClassRenameTransformer;
+use SismaFramework\Console\Services\Upgrade\Transformers\CommandAttributeTransformer;
+use SismaFramework\Console\Services\Upgrade\Transformers\EncryptedPropertyAttributeTransformer;
+use SismaFramework\Console\Services\Upgrade\Transformers\PropertyDefaultValueAttributeTransformer;
 
 /**
  * Upgrade strategy for version 12.x to 13.0.0
@@ -54,6 +57,9 @@ class Upgrade12to13Strategy implements UpgradeStrategyInterface
                 'SismaFramework\Core\HelperClasses\Filter' => 'SismaFramework\Orm\HelperClasses\Filter',
                 'SismaFramework\Core\Enumerations\FilterType' => 'SismaFramework\Orm\Enumerations\FilterType',
             ]),
+            new CommandAttributeTransformer(),
+            new EncryptedPropertyAttributeTransformer(),
+            new PropertyDefaultValueAttributeTransformer(),
         ];
     }
 
@@ -73,6 +79,9 @@ class Upgrade12to13Strategy implements UpgradeStrategyInterface
             'Console/sisma: direct loading of Config/configFramework.php, deprecated in 12.16.0, removed; projects must provide Config/bootstrap.php, otherwise the console loads the SismaFramework module configuration instead of the project one (manual, before upgrading)',
             'LocalizableEnumeration, SelectableEnumeration, ReferencedSelectableEnumeration, MultipleSelfReferencedEnumeration: Language arguments, deprecated in 12.17.0, removed; getFriendlyLabel() and getChoiceFromEnumerations() take a locale path and a Localizator, {method}ChoiceBy() and getChoiceByMultipleParent() take a Localizator: replace getFriendlyLabel($language) with getFriendlyLabel([], new Localizator($language)), or set the request language with Localizator::setLanguage() and omit the argument (manual: application methods with the same names and their own signatures must not be changed)',
             'Config: DATABASE_HOST, DATABASE_NAME, DATABASE_PASSWORD, DATABASE_PORT, DATABASE_USERNAME and DEFAULT_ADAPTER_TYPE renamed to ORM_DATABASE_HOST, ORM_DATABASE_NAME, ORM_DATABASE_PASSWORD, ORM_DATABASE_PORT, ORM_DATABASE_USERNAME and DEFAULT_ORM_ADAPTER_TYPE, together with the environment variables read by Config/config.php and the Config properties (databaseHost becomes ormDatabaseHost, defaultAdapterType becomes defaultOrmAdapterType); rename them in Config/configFramework.php and in the deployment environment (manual: constants with the old names are ignored without errors and the ORM connects with empty credentials)',
+            'BaseCommand: checkCompatibility() removed; every command declares its name, description and arguments with the #[SismaFramework\\Console\\Attributes\\AsCommand] attribute, and a command without it stops the console with an error (automatic for methods that compare the command with a single name; descriptions, shown in the command list, are added manually)',
+            'BaseEntity: setEncryptedProperties() and addEncryptedProperty() removed; encrypted properties are marked with the #[SismaFramework\\Orm\\Attributes\\Encrypted] attribute, and an entity that still declares setEncryptedProperties(), an encrypted property without its <property>InitializationVector property or a property attribute that does not exist throws InvalidPropertyException (automatic for methods that only call addEncryptedProperty(); properties inherited from a parent entity are marked manually)',
+            'BaseEntity: setPropertyDefaultValue() removed; scalar and enum defaults are declared in the property declarations, object defaults with the #[SismaFramework\\Orm\\Attributes\\DefaultValue] attribute, which without arguments creates a new instance of the declared type (entities receive the dependencies of the owner entity) and with an argument assigns a new copy of the given value, and an entity that still declares setPropertyDefaultValue() or uses #[DefaultValue] on a scalar, an enum or a type it cannot instantiate throws InvalidPropertyException (automatic for constant values and for instantiations with constant arguments or $this->dataMapper; static factories such as SismaDate::createFromFormat() are converted manually, for example with new SismaDate(\'2020-01-01\'))',
             'Config: REFERENCE_CACHE_PATH renamed to ENTITY_REFERENCE_CACHE_PATH, with the default file referenceCache.json renamed to entityReferenceCache.json and the Config property referenceCachePath renamed to entityReferenceCachePath; rename the constant in Config/configFramework.php (manual: a constant with the old name is ignored without errors and the cache file is written to the SismaFramework module cache folder; the old file can be deleted and is regenerated automatically)',
         ];
     }

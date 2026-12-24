@@ -39,16 +39,4 @@ class EntityWithExternalIdentifiers extends BaseEntity
     protected ?string $externalCode = null;
     protected int $externalCodeId;
     protected ReflectionCacheSample $reflectionCacheSample;
-
-    #[\Override]
-    protected function setEncryptedProperties(): void
-    {
-
-    }
-
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-
-    }
 }

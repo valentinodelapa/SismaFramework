@@ -51,16 +51,4 @@ class NotDependentEntity extends BaseEntity
     protected ?string $nullableString;
     protected ?int $nullableInt;
 
-
-    #[\Override]
-    protected function setEncryptedProperties(): void
-    {
-        
-    }
-
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-        
-    }
 }

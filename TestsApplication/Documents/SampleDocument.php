@@ -35,16 +35,12 @@ use SismaFramework\Odm\BaseClasses\BaseDocument;
  */
 class SampleDocument extends BaseDocument
 {
+    protected ?string $status = 'draft';
+    protected ?int $count = 0;
+
     #[\Override]
     public function getCollectionName(): string
     {
         return 'sample_document';
-    }
-
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-        $this->status = 'draft';
-        $this->count = 0;
     }
 }

@@ -159,13 +159,14 @@ class ScaffoldingManager
     private function generateDocumentForm(string $documentClass, string $applicationPath): bool
     {
         $documentReflection = new \ReflectionClass($documentClass);
-        $fieldTypes = (new $documentClass())->getDeclaredFieldTypes();
+        $document = new $documentClass();
+        $fieldTypes = $document->getDeclaredFieldTypes();
         $embeddedDocumentClasses = $this->getEmbeddedDocumentClasses($fieldTypes);
         $success = $this->writeTemplate('DocumentForm', $this->getDocumentFormPath($applicationPath, $documentReflection->getShortName()), [
             'documentFormNamespace' => $this->getDocumentFormNamespace(),
             'documentNamespace' => $documentReflection->getNamespaceName(),
             'documentShortName' => $documentReflection->getShortName(),
-            'filters' => $this->generateDocumentFiltersCode(array_diff_key($fieldTypes, $embeddedDocumentClasses)),
+            'filters' => $this->generateDocumentFiltersCode($document, array_diff_key($fieldTypes, $embeddedDocumentClasses)),
             'embeddedDocumentForms' => $this->generateEmbeddedDocumentFormsCode($embeddedDocumentClasses),
         ]);
         foreach (array_unique($embeddedDocumentClasses) as $embeddedDocumentClass) {
@@ -185,14 +186,14 @@ class ScaffoldingManager
         return array_filter($elementTypes, fn(string $elementType): bool => is_subclass_of($elementType, BaseEmbeddedDocument::class));
     }
 
-    private function generateDocumentFiltersCode(array $fieldTypes): string
+    private function generateDocumentFiltersCode(BaseFieldContainer $document, array $fieldTypes): string
     {
         $instructionsPlaceholders = [];
         foreach ($fieldTypes as $fieldName => $fieldType) {
             $instructionsPlaceholders[$fieldName] = [
                 'propertyName' => $fieldName,
                 'filterType' => FilterType::fromTypeName(is_array($fieldType) ? 'array' : $fieldType)->name,
-                'additionalInformation' => '',
+                'additionalInformation' => $document->isNullableField($fieldName) ? ', [], true' : '',
             ];
         }
         return $this->generateChainedInstructions('propertyFilter', $instructionsPlaceholders);

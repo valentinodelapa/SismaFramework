@@ -26,6 +26,7 @@
 
 namespace SismaFramework\TestsApplication\Documents;
 
+use SismaFramework\Odm\Attributes\ListOf;
 use SismaFramework\Odm\BaseClasses\BaseDocument;
 use SismaFramework\Odm\Enumerations\Indexing;
 use SismaFramework\Odm\HelperClasses\Index;
@@ -41,37 +42,29 @@ use SismaFramework\TestsApplication\Enumerations\SampleType;
  */
 class TypedDocument extends BaseDocument
 {
+    protected ?SampleType $type;
+    #[ListOf(SampleType::class)]
+    protected ?array $types;
+    protected ?SismaDate $publishedOn;
+    protected ?SismaDateTime $publishedAt;
+    protected ?SismaTime $startTime;
+    protected ?SismaJson $metadata;
+    protected ?SampleDocument $sample;
+    #[ListOf(SampleDocument::class)]
+    protected ?array $samples;
+    protected ?BaseSample $entity;
+    protected ?int $views;
+    protected ?float $rating;
+    protected ?bool $published;
+    protected ?string $code;
+    protected ?SampleAddress $address;
+    #[ListOf(SampleComment::class)]
+    protected ?array $comments;
+
     #[\Override]
     public function getCollectionName(): string
     {
         return 'typed_document';
-    }
-
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-    }
-
-    #[\Override]
-    protected function getFieldTypes(): array
-    {
-        return [
-            'type' => SampleType::class,
-            'types' => [SampleType::class],
-            'publishedOn' => SismaDate::class,
-            'publishedAt' => SismaDateTime::class,
-            'startTime' => SismaTime::class,
-            'metadata' => SismaJson::class,
-            'sample' => SampleDocument::class,
-            'samples' => [SampleDocument::class],
-            'entity' => BaseSample::class,
-            'views' => 'int',
-            'rating' => 'float',
-            'published' => 'bool',
-            'code' => 'string',
-            'address' => SampleAddress::class,
-            'comments' => [SampleComment::class],
-        ];
     }
 
     #[\Override]

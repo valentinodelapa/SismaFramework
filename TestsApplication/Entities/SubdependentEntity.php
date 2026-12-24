@@ -39,16 +39,4 @@ class SubdependentEntity extends BaseEntity
     protected int $id;
     protected DependentEntityTwo $dependentEntityTwo;
     protected string $string;
-
-    #[\Override]
-    protected function setEncryptedProperties(): void
-    {
-        
-    }
-
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-        
-    }
 }

@@ -1,15 +1,35 @@
 Search.appendIndex(
     [
                 {
+            "fqsen": "\\SismaFramework\\Console\\Attributes\\AsCommand",
+            "name": "AsCommand",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Attributes-AsCommand.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Attributes\\AsCommand\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Attributes-AsCommand.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Attributes\\AsCommand\u003A\u003A\u0024name",
+            "name": "name",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Attributes-AsCommand.html#property_name"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Attributes\\AsCommand\u003A\u003A\u0024description",
+            "name": "description",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Attributes-AsCommand.html#property_description"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Attributes\\AsCommand\u003A\u003A\u0024arguments",
+            "name": "arguments",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Attributes-AsCommand.html#property_arguments"
+        },                {
             "fqsen": "\\SismaFramework\\Console\\BaseClasses\\BaseCommand",
             "name": "BaseCommand",
             "summary": "",
             "url": "classes/SismaFramework-Console-BaseClasses-BaseCommand.html"
-        },                {
-            "fqsen": "\\SismaFramework\\Console\\BaseClasses\\BaseCommand\u003A\u003AcheckCompatibility\u0028\u0029",
-            "name": "checkCompatibility",
-            "summary": "",
-            "url": "classes/SismaFramework-Console-BaseClasses-BaseCommand.html#method_checkCompatibility"
         },                {
             "fqsen": "\\SismaFramework\\Console\\BaseClasses\\BaseCommand\u003A\u003Ahelp\u0028\u0029",
             "name": "help",
@@ -71,11 +91,6 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-Commands-FixturesCommand.html#method___construct"
         },                {
-            "fqsen": "\\SismaFramework\\Console\\Commands\\FixturesCommand\u003A\u003AcheckCompatibility\u0028\u0029",
-            "name": "checkCompatibility",
-            "summary": "",
-            "url": "classes/SismaFramework-Console-Commands-FixturesCommand.html#method_checkCompatibility"
-        },                {
             "fqsen": "\\SismaFramework\\Console\\Commands\\FixturesCommand\u003A\u003Ahelp\u0028\u0029",
             "name": "help",
             "summary": "",
@@ -100,11 +115,6 @@ Search.appendIndex(
             "name": "__construct",
             "summary": "",
             "url": "classes/SismaFramework-Console-Commands-InstallationCommand.html#method___construct"
-        },                {
-            "fqsen": "\\SismaFramework\\Console\\Commands\\InstallationCommand\u003A\u003AcheckCompatibility\u0028\u0029",
-            "name": "checkCompatibility",
-            "summary": "",
-            "url": "classes/SismaFramework-Console-Commands-InstallationCommand.html#method_checkCompatibility"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Commands\\InstallationCommand\u003A\u003Ahelp\u0028\u0029",
             "name": "help",
@@ -166,11 +176,6 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-Commands-OdmIndexesCommand.html#method___construct"
         },                {
-            "fqsen": "\\SismaFramework\\Console\\Commands\\OdmIndexesCommand\u003A\u003AcheckCompatibility\u0028\u0029",
-            "name": "checkCompatibility",
-            "summary": "",
-            "url": "classes/SismaFramework-Console-Commands-OdmIndexesCommand.html#method_checkCompatibility"
-        },                {
             "fqsen": "\\SismaFramework\\Console\\Commands\\OdmIndexesCommand\u003A\u003Ahelp\u0028\u0029",
             "name": "help",
             "summary": "",
@@ -200,11 +205,6 @@ Search.appendIndex(
             "name": "__construct",
             "summary": "",
             "url": "classes/SismaFramework-Console-Commands-ScaffoldCommand.html#method___construct"
-        },                {
-            "fqsen": "\\SismaFramework\\Console\\Commands\\ScaffoldCommand\u003A\u003AcheckCompatibility\u0028\u0029",
-            "name": "checkCompatibility",
-            "summary": "",
-            "url": "classes/SismaFramework-Console-Commands-ScaffoldCommand.html#method_checkCompatibility"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Commands\\ScaffoldCommand\u003A\u003Ahelp\u0028\u0029",
             "name": "help",
@@ -240,11 +240,6 @@ Search.appendIndex(
             "name": "__construct",
             "summary": "",
             "url": "classes/SismaFramework-Console-Commands-UpgradeCommand.html#method___construct"
-        },                {
-            "fqsen": "\\SismaFramework\\Console\\Commands\\UpgradeCommand\u003A\u003AcheckCompatibility\u0028\u0029",
-            "name": "checkCompatibility",
-            "summary": "",
-            "url": "classes/SismaFramework-Console-Commands-UpgradeCommand.html#method_checkCompatibility"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Commands\\UpgradeCommand\u003A\u003Ahelp\u0028\u0029",
             "name": "help",
@@ -311,6 +306,16 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-Exceptions-BackupFailedException.html#method___construct"
         },                {
+            "fqsen": "\\SismaFramework\\Console\\Exceptions\\DocumentPathException",
+            "name": "DocumentPathException",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Exceptions-DocumentPathException.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Exceptions\\DocumentPathException\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Exceptions-DocumentPathException.html#method___construct"
+        },                {
             "fqsen": "\\SismaFramework\\Console\\Exceptions\\EntityPathException",
             "name": "EntityPathException",
             "summary": "Description\u0020of\u0020EntityPathException",
@@ -371,6 +376,16 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_run"
         },                {
+            "fqsen": "\\SismaFramework\\Console\\HelperClasses\\CommandDispatcher\u003A\u003AbuildUsage\u0028\u0029",
+            "name": "buildUsage",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_buildUsage"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\HelperClasses\\CommandDispatcher\u003A\u003AgetCommandDefinition\u0028\u0029",
+            "name": "getCommandDefinition",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_getCommandDefinition"
+        },                {
             "fqsen": "\\SismaFramework\\Console\\HelperClasses\\CommandDispatcher\u003A\u003AextractModuleOption\u0028\u0029",
             "name": "extractModuleOption",
             "summary": "",
@@ -416,15 +431,10 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#property_commandParts"
         },                {
-            "fqsen": "\\SismaFramework\\Console\\HelperClasses\\CommandDispatcher\u003A\u003A\u0024commandList",
-            "name": "commandList",
+            "fqsen": "\\SismaFramework\\Console\\HelperClasses\\CommandDispatcher\u003A\u003A\u0024registeredCommands",
+            "name": "registeredCommands",
             "summary": "",
-            "url": "classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#property_commandList"
-        },                {
-            "fqsen": "\\SismaFramework\\Console\\HelperClasses\\CommandDispatcher\u003A\u003A\u0024commandModules",
-            "name": "commandModules",
-            "summary": "",
-            "url": "classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#property_commandModules"
+            "url": "classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#property_registeredCommands"
         },                {
             "fqsen": "\\SismaFramework\\Console\\HelperClasses\\CommandDispatcher\u003A\u003A\u0024arguments",
             "name": "arguments",
@@ -435,6 +445,11 @@ Search.appendIndex(
             "name": "options",
             "summary": "",
             "url": "classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#property_options"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\HelperClasses\\CommandDispatcher\u003A\u003A\u0024commandFactory",
+            "name": "commandFactory",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#property_commandFactory"
         },                {
             "fqsen": "\\SismaFramework\\Console\\HelperClasses\\CommandLineInterfaceSettingsChecker",
             "name": "CommandLineInterfaceSettingsChecker",
@@ -470,6 +485,46 @@ Search.appendIndex(
             "name": "resolveConstructorArguments",
             "summary": "",
             "url": "classes/SismaFramework-Console-HelperClasses-Dispatcher-CommandFactory.html#method_resolveConstructorArguments"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\HelperClasses\\Dispatcher\\RegisteredCommand",
+            "name": "RegisteredCommand",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-HelperClasses-Dispatcher-RegisteredCommand.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\HelperClasses\\Dispatcher\\RegisteredCommand\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-HelperClasses-Dispatcher-RegisteredCommand.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\HelperClasses\\Dispatcher\\RegisteredCommand\u003A\u003Amatches\u0028\u0029",
+            "name": "matches",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-HelperClasses-Dispatcher-RegisteredCommand.html#method_matches"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\HelperClasses\\Dispatcher\\RegisteredCommand\u003A\u003AgetUsageLine\u0028\u0029",
+            "name": "getUsageLine",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-HelperClasses-Dispatcher-RegisteredCommand.html#method_getUsageLine"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\HelperClasses\\Dispatcher\\RegisteredCommand\u003A\u003A\u0024definition",
+            "name": "definition",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-HelperClasses-Dispatcher-RegisteredCommand.html#property_definition"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\HelperClasses\\Dispatcher\\RegisteredCommand\u003A\u003A\u0024className",
+            "name": "className",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-HelperClasses-Dispatcher-RegisteredCommand.html#property_className"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\HelperClasses\\Dispatcher\\RegisteredCommand\u003A\u003A\u0024module",
+            "name": "module",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-HelperClasses-Dispatcher-RegisteredCommand.html#property_module"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\HelperClasses\\Dispatcher\\RegisteredCommand\u003A\u003A\u0024instance",
+            "name": "instance",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-HelperClasses-Dispatcher-RegisteredCommand.html#property_instance"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Fixtures\\FixturesManager",
             "name": "FixturesManager",
@@ -681,25 +736,65 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-Services-Scaffolding-ScaffoldingManager.html#method_generateScaffolding"
         },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Scaffolding\\ScaffoldingManager\u003A\u003AgetGeneratedFiles\u0028\u0029",
+            "name": "getGeneratedFiles",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Scaffolding-ScaffoldingManager.html#method_getGeneratedFiles"
+        },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Scaffolding\\ScaffoldingManager\u003A\u003AgenerateDocumentScaffolding\u0028\u0029",
             "name": "generateDocumentScaffolding",
             "summary": "",
             "url": "classes/SismaFramework-Console-Services-Scaffolding-ScaffoldingManager.html#method_generateDocumentScaffolding"
         },                {
-            "fqsen": "\\SismaFramework\\Console\\Services\\Scaffolding\\ScaffoldingManager\u003A\u003AcheckRequiredDocumentDirectoriesExists\u0028\u0029",
-            "name": "checkRequiredDocumentDirectoriesExists",
+            "fqsen": "\\SismaFramework\\Console\\Services\\Scaffolding\\ScaffoldingManager\u003A\u003AgetDocumentModelPath\u0028\u0029",
+            "name": "getDocumentModelPath",
             "summary": "",
-            "url": "classes/SismaFramework-Console-Services-Scaffolding-ScaffoldingManager.html#method_checkRequiredDocumentDirectoriesExists"
+            "url": "classes/SismaFramework-Console-Services-Scaffolding-ScaffoldingManager.html#method_getDocumentModelPath"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Scaffolding\\ScaffoldingManager\u003A\u003AgetDocumentClass\u0028\u0029",
+            "name": "getDocumentClass",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Scaffolding-ScaffoldingManager.html#method_getDocumentClass"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Scaffolding\\ScaffoldingManager\u003A\u003AsetDocumentPlaceholders\u0028\u0029",
             "name": "setDocumentPlaceholders",
             "summary": "",
             "url": "classes/SismaFramework-Console-Services-Scaffolding-ScaffoldingManager.html#method_setDocumentPlaceholders"
         },                {
-            "fqsen": "\\SismaFramework\\Console\\Services\\Scaffolding\\ScaffoldingManager\u003A\u003AgetGeneratedFiles\u0028\u0029",
-            "name": "getGeneratedFiles",
+            "fqsen": "\\SismaFramework\\Console\\Services\\Scaffolding\\ScaffoldingManager\u003A\u003AgetDocumentFormNamespace\u0028\u0029",
+            "name": "getDocumentFormNamespace",
             "summary": "",
-            "url": "classes/SismaFramework-Console-Services-Scaffolding-ScaffoldingManager.html#method_getGeneratedFiles"
+            "url": "classes/SismaFramework-Console-Services-Scaffolding-ScaffoldingManager.html#method_getDocumentFormNamespace"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Scaffolding\\ScaffoldingManager\u003A\u003AgenerateDocumentForm\u0028\u0029",
+            "name": "generateDocumentForm",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Scaffolding-ScaffoldingManager.html#method_generateDocumentForm"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Scaffolding\\ScaffoldingManager\u003A\u003AgetDocumentFormPath\u0028\u0029",
+            "name": "getDocumentFormPath",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Scaffolding-ScaffoldingManager.html#method_getDocumentFormPath"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Scaffolding\\ScaffoldingManager\u003A\u003AgetEmbeddedDocumentClasses\u0028\u0029",
+            "name": "getEmbeddedDocumentClasses",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Scaffolding-ScaffoldingManager.html#method_getEmbeddedDocumentClasses"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Scaffolding\\ScaffoldingManager\u003A\u003AgenerateDocumentFiltersCode\u0028\u0029",
+            "name": "generateDocumentFiltersCode",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Scaffolding-ScaffoldingManager.html#method_generateDocumentFiltersCode"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Scaffolding\\ScaffoldingManager\u003A\u003AgenerateEmbeddedDocumentFormsCode\u0028\u0029",
+            "name": "generateEmbeddedDocumentFormsCode",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Scaffolding-ScaffoldingManager.html#method_generateEmbeddedDocumentFormsCode"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Scaffolding\\ScaffoldingManager\u003A\u003AgenerateMissingEmbeddedDocumentForm\u0028\u0029",
+            "name": "generateMissingEmbeddedDocumentForm",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Scaffolding-ScaffoldingManager.html#method_generateMissingEmbeddedDocumentForm"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Scaffolding\\ScaffoldingManager\u003A\u003AgetModulePath\u0028\u0029",
             "name": "getModulePath",
@@ -751,6 +846,11 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-Services-Scaffolding-ScaffoldingManager.html#method_generate"
         },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Scaffolding\\ScaffoldingManager\u003A\u003AwriteTemplate\u0028\u0029",
+            "name": "writeTemplate",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Scaffolding-ScaffoldingManager.html#method_writeTemplate"
+        },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Scaffolding\\ScaffoldingManager\u003A\u003AgetTemplatePath\u0028\u0029",
             "name": "getTemplatePath",
             "summary": "",
@@ -770,6 +870,11 @@ Search.appendIndex(
             "name": "generateFiltersCode",
             "summary": "",
             "url": "classes/SismaFramework-Console-Services-Scaffolding-ScaffoldingManager.html#method_generateFiltersCode"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Scaffolding\\ScaffoldingManager\u003A\u003AgenerateChainedInstructions\u0028\u0029",
+            "name": "generateChainedInstructions",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Scaffolding-ScaffoldingManager.html#method_generateChainedInstructions"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Scaffolding\\ScaffoldingManager\u003A\u003AgenerateController\u0028\u0029",
             "name": "generateController",
@@ -1086,6 +1191,61 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-ClassRenameTransformer.html#property_renames"
         },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\CommandAttributeTransformer",
+            "name": "CommandAttributeTransformer",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-CommandAttributeTransformer.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\CommandAttributeTransformer\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-CommandAttributeTransformer.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\CommandAttributeTransformer\u003A\u003AcanTransform\u0028\u0029",
+            "name": "canTransform",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-CommandAttributeTransformer.html#method_canTransform"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\CommandAttributeTransformer\u003A\u003Atransform\u0028\u0029",
+            "name": "transform",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-CommandAttributeTransformer.html#method_transform"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\CommandAttributeTransformer\u003A\u003AextractCommandName\u0028\u0029",
+            "name": "extractCommandName",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-CommandAttributeTransformer.html#method_extractCommandName"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\CommandAttributeTransformer\u003A\u003AmanualReviewResult\u0028\u0029",
+            "name": "manualReviewResult",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-CommandAttributeTransformer.html#method_manualReviewResult"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\CommandAttributeTransformer\u003A\u003AgetConfidence\u0028\u0029",
+            "name": "getConfidence",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-CommandAttributeTransformer.html#method_getConfidence"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\CommandAttributeTransformer\u003A\u003AgetDescription\u0028\u0029",
+            "name": "getDescription",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-CommandAttributeTransformer.html#method_getDescription"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\CommandAttributeTransformer\u003A\u003ACHECK_COMPATIBILITY_METHOD_PATTERN",
+            "name": "CHECK_COMPATIBILITY_METHOD_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-CommandAttributeTransformer.html#constant_CHECK_COMPATIBILITY_METHOD_PATTERN"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\CommandAttributeTransformer\u003A\u003ACLASS_DECLARATION_PATTERN",
+            "name": "CLASS_DECLARATION_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-CommandAttributeTransformer.html#constant_CLASS_DECLARATION_PATTERN"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\CommandAttributeTransformer\u003A\u003A\u0024importInserter",
+            "name": "importInserter",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-CommandAttributeTransformer.html#property_importInserter"
+        },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\DeprecatedMethodUsageTransformer",
             "name": "DeprecatedMethodUsageTransformer",
             "summary": "Detects\u0020calls\u0020to\u0020methods\u0020removed\u0020by\u0020an\u0020upgrade\u0020strategy\u0020and\u0020flags\u0020them\u0020for\nmanual\u0020review.\u0020Unlike\u0020MethodRenameTransformer,\u0020the\u0020replacement\u0020is\u0020not\u0020a\nfixed\u0020identifier\u0020\u0028it\u0020depends\u0020on\u0020call\u002Dsite\u0020context,\u0020e.g.\u0020the\u0020property\u0020name\nused\u0020to\u0020build\u0020a\u0020magic\u0020method\u0020name\u0029,\u0020so\u0020no\u0020content\u0020is\u0020modified.",
@@ -1120,6 +1280,76 @@ Search.appendIndex(
             "name": "deprecations",
             "summary": "",
             "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-DeprecatedMethodUsageTransformer.html#property_deprecations"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\EncryptedPropertyAttributeTransformer",
+            "name": "EncryptedPropertyAttributeTransformer",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-EncryptedPropertyAttributeTransformer.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\EncryptedPropertyAttributeTransformer\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-EncryptedPropertyAttributeTransformer.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\EncryptedPropertyAttributeTransformer\u003A\u003AcanTransform\u0028\u0029",
+            "name": "canTransform",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-EncryptedPropertyAttributeTransformer.html#method_canTransform"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\EncryptedPropertyAttributeTransformer\u003A\u003Atransform\u0028\u0029",
+            "name": "transform",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-EncryptedPropertyAttributeTransformer.html#method_transform"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\EncryptedPropertyAttributeTransformer\u003A\u003AcontainsOtherStatements\u0028\u0029",
+            "name": "containsOtherStatements",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-EncryptedPropertyAttributeTransformer.html#method_containsOtherStatements"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\EncryptedPropertyAttributeTransformer\u003A\u003AmarkPropertyAsEncrypted\u0028\u0029",
+            "name": "markPropertyAsEncrypted",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-EncryptedPropertyAttributeTransformer.html#method_markPropertyAsEncrypted"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\EncryptedPropertyAttributeTransformer\u003A\u003AmanualReviewResult\u0028\u0029",
+            "name": "manualReviewResult",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-EncryptedPropertyAttributeTransformer.html#method_manualReviewResult"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\EncryptedPropertyAttributeTransformer\u003A\u003AgetConfidence\u0028\u0029",
+            "name": "getConfidence",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-EncryptedPropertyAttributeTransformer.html#method_getConfidence"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\EncryptedPropertyAttributeTransformer\u003A\u003AgetDescription\u0028\u0029",
+            "name": "getDescription",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-EncryptedPropertyAttributeTransformer.html#method_getDescription"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\EncryptedPropertyAttributeTransformer\u003A\u003ASET_ENCRYPTED_PROPERTIES_METHOD_PATTERN",
+            "name": "SET_ENCRYPTED_PROPERTIES_METHOD_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-EncryptedPropertyAttributeTransformer.html#constant_SET_ENCRYPTED_PROPERTIES_METHOD_PATTERN"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\EncryptedPropertyAttributeTransformer\u003A\u003AADD_ENCRYPTED_PROPERTY_CALL_PATTERN",
+            "name": "ADD_ENCRYPTED_PROPERTY_CALL_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-EncryptedPropertyAttributeTransformer.html#constant_ADD_ENCRYPTED_PROPERTY_CALL_PATTERN"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\EncryptedPropertyAttributeTransformer\u003A\u003ACOMMENT_PATTERN",
+            "name": "COMMENT_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-EncryptedPropertyAttributeTransformer.html#constant_COMMENT_PATTERN"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\EncryptedPropertyAttributeTransformer\u003A\u003APARENT_CALL_PATTERN",
+            "name": "PARENT_CALL_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-EncryptedPropertyAttributeTransformer.html#constant_PARENT_CALL_PATTERN"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\EncryptedPropertyAttributeTransformer\u003A\u003A\u0024importInserter",
+            "name": "importInserter",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-EncryptedPropertyAttributeTransformer.html#property_importInserter"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\ExceptionBaseClassTransformer",
             "name": "ExceptionBaseClassTransformer",
@@ -1230,6 +1460,91 @@ Search.appendIndex(
             "name": "renames",
             "summary": "",
             "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-MethodRenameTransformer.html#property_renames"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\PropertyDefaultValueAttributeTransformer",
+            "name": "PropertyDefaultValueAttributeTransformer",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-PropertyDefaultValueAttributeTransformer.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\PropertyDefaultValueAttributeTransformer\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-PropertyDefaultValueAttributeTransformer.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\PropertyDefaultValueAttributeTransformer\u003A\u003AcanTransform\u0028\u0029",
+            "name": "canTransform",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-PropertyDefaultValueAttributeTransformer.html#method_canTransform"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\PropertyDefaultValueAttributeTransformer\u003A\u003Atransform\u0028\u0029",
+            "name": "transform",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-PropertyDefaultValueAttributeTransformer.html#method_transform"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\PropertyDefaultValueAttributeTransformer\u003A\u003AfindPropertyDeclaration\u0028\u0029",
+            "name": "findPropertyDeclaration",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-PropertyDefaultValueAttributeTransformer.html#method_findPropertyDeclaration"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\PropertyDefaultValueAttributeTransformer\u003A\u003AconvertAssignment\u0028\u0029",
+            "name": "convertAssignment",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-PropertyDefaultValueAttributeTransformer.html#method_convertAssignment"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\PropertyDefaultValueAttributeTransformer\u003A\u003AdeclaresDefaultValueAttribute\u0028\u0029",
+            "name": "declaresDefaultValueAttribute",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-PropertyDefaultValueAttributeTransformer.html#method_declaresDefaultValueAttribute"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\PropertyDefaultValueAttributeTransformer\u003A\u003AinstantiatesDeclaredType\u0028\u0029",
+            "name": "instantiatesDeclaredType",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-PropertyDefaultValueAttributeTransformer.html#method_instantiatesDeclaredType"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\PropertyDefaultValueAttributeTransformer\u003A\u003AgetShortClassName\u0028\u0029",
+            "name": "getShortClassName",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-PropertyDefaultValueAttributeTransformer.html#method_getShortClassName"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\PropertyDefaultValueAttributeTransformer\u003A\u003AreplaceDeclaration\u0028\u0029",
+            "name": "replaceDeclaration",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-PropertyDefaultValueAttributeTransformer.html#method_replaceDeclaration"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\PropertyDefaultValueAttributeTransformer\u003A\u003AbuildRemainingMethod\u0028\u0029",
+            "name": "buildRemainingMethod",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-PropertyDefaultValueAttributeTransformer.html#method_buildRemainingMethod"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\PropertyDefaultValueAttributeTransformer\u003A\u003AmanualReviewResult\u0028\u0029",
+            "name": "manualReviewResult",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-PropertyDefaultValueAttributeTransformer.html#method_manualReviewResult"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\PropertyDefaultValueAttributeTransformer\u003A\u003AgetConfidence\u0028\u0029",
+            "name": "getConfidence",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-PropertyDefaultValueAttributeTransformer.html#method_getConfidence"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\PropertyDefaultValueAttributeTransformer\u003A\u003AgetDescription\u0028\u0029",
+            "name": "getDescription",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-PropertyDefaultValueAttributeTransformer.html#method_getDescription"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\PropertyDefaultValueAttributeTransformer\u003A\u003ADEPENDENCY_ARGUMENT_PATTERN",
+            "name": "DEPENDENCY_ARGUMENT_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-PropertyDefaultValueAttributeTransformer.html#constant_DEPENDENCY_ARGUMENT_PATTERN"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\PropertyDefaultValueAttributeTransformer\u003A\u003A\u0024methodParser",
+            "name": "methodParser",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-PropertyDefaultValueAttributeTransformer.html#property_methodParser"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\PropertyDefaultValueAttributeTransformer\u003A\u003A\u0024importInserter",
+            "name": "importInserter",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-PropertyDefaultValueAttributeTransformer.html#property_importInserter"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\ResponseConstructorTransformer",
             "name": "ResponseConstructorTransformer",
@@ -1505,6 +1820,106 @@ Search.appendIndex(
             "name": "shouldProcessFile",
             "summary": "Check\u0020if\u0020a\u0020file\u0020should\u0020be\u0020processed\u0020based\u0020on\u0020its\u0020category",
             "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-FileScanner.html#method_shouldProcessFile"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\ImportInserter",
+            "name": "ImportInserter",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-ImportInserter.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\ImportInserter\u003A\u003AaddImport\u0028\u0029",
+            "name": "addImport",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-ImportInserter.html#method_addImport"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\ImportInserter\u003A\u003AextractHeader\u0028\u0029",
+            "name": "extractHeader",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-ImportInserter.html#method_extractHeader"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\PropertyDefaultValueMethodParser",
+            "name": "PropertyDefaultValueMethodParser",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-PropertyDefaultValueMethodParser.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\PropertyDefaultValueMethodParser\u003A\u003AcontainsMethod\u0028\u0029",
+            "name": "containsMethod",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-PropertyDefaultValueMethodParser.html#method_containsMethod"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\PropertyDefaultValueMethodParser\u003A\u003AfindMethod\u0028\u0029",
+            "name": "findMethod",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-PropertyDefaultValueMethodParser.html#method_findMethod"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\PropertyDefaultValueMethodParser\u003A\u003AextractAssignments\u0028\u0029",
+            "name": "extractAssignments",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-PropertyDefaultValueMethodParser.html#method_extractAssignments"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\PropertyDefaultValueMethodParser\u003A\u003AsplitStatements\u0028\u0029",
+            "name": "splitStatements",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-PropertyDefaultValueMethodParser.html#method_splitStatements"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\PropertyDefaultValueMethodParser\u003A\u003AgetDepthChange\u0028\u0029",
+            "name": "getDepthChange",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-PropertyDefaultValueMethodParser.html#method_getDepthChange"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\PropertyDefaultValueMethodParser\u003A\u003AisConstantExpression\u0028\u0029",
+            "name": "isConstantExpression",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-PropertyDefaultValueMethodParser.html#method_isConstantExpression"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\PropertyDefaultValueMethodParser\u003A\u003AparseNewExpression\u0028\u0029",
+            "name": "parseNewExpression",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-PropertyDefaultValueMethodParser.html#method_parseNewExpression"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\PropertyDefaultValueMethodParser\u003A\u003AisConstantArgumentList\u0028\u0029",
+            "name": "isConstantArgumentList",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-PropertyDefaultValueMethodParser.html#method_isConstantArgumentList"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\PropertyDefaultValueMethodParser\u003A\u003AisCall\u0028\u0029",
+            "name": "isCall",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-PropertyDefaultValueMethodParser.html#method_isCall"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\PropertyDefaultValueMethodParser\u003A\u003AisInstantiation\u0028\u0029",
+            "name": "isInstantiation",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-PropertyDefaultValueMethodParser.html#method_isInstantiation"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\PropertyDefaultValueMethodParser\u003A\u003AhasBalancedParentheses\u0028\u0029",
+            "name": "hasBalancedParentheses",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-PropertyDefaultValueMethodParser.html#method_hasBalancedParentheses"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\PropertyDefaultValueMethodParser\u003A\u003AgetSignificantTokens\u0028\u0029",
+            "name": "getSignificantTokens",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-PropertyDefaultValueMethodParser.html#method_getSignificantTokens"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\PropertyDefaultValueMethodParser\u003A\u003Atokenize\u0028\u0029",
+            "name": "tokenize",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-PropertyDefaultValueMethodParser.html#method_tokenize"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\PropertyDefaultValueMethodParser\u003A\u003AMETHOD_PATTERN",
+            "name": "METHOD_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-PropertyDefaultValueMethodParser.html#constant_METHOD_PATTERN"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\PropertyDefaultValueMethodParser\u003A\u003AASSIGNMENT_PATTERN",
+            "name": "ASSIGNMENT_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-PropertyDefaultValueMethodParser.html#constant_ASSIGNMENT_PATTERN"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\PropertyDefaultValueMethodParser\u003A\u003APARENT_CALL_PATTERN",
+            "name": "PARENT_CALL_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-PropertyDefaultValueMethodParser.html#constant_PARENT_CALL_PATTERN"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\ReportGenerator",
             "name": "ReportGenerator",
@@ -4071,6 +4486,11 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Odm-Adapters-AdapterMongodb.html#method_connect"
         },                {
+            "fqsen": "\\SismaFramework\\Odm\\Adapters\\AdapterMongodb\u003A\u003AcreateClient\u0028\u0029",
+            "name": "createClient",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Adapters-AdapterMongodb.html#method_createClient"
+        },                {
             "fqsen": "\\SismaFramework\\Odm\\Adapters\\AdapterMongodb\u003A\u003AbuildConnectionUri\u0028\u0029",
             "name": "buildConnectionUri",
             "summary": "",
@@ -4376,6 +4796,21 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Odm-Adapters-AdapterMongodb.html#property_debugger"
         },                {
+            "fqsen": "\\SismaFramework\\Odm\\Attributes\\ListOf",
+            "name": "ListOf",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Attributes-ListOf.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Attributes\\ListOf\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Attributes-ListOf.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Attributes\\ListOf\u003A\u003A\u0024elementType",
+            "name": "elementType",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Attributes-ListOf.html#property_elementType"
+        },                {
             "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseAdapter",
             "name": "BaseAdapter",
             "summary": "",
@@ -4646,6 +5081,11 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_getCollectionName"
         },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseDocument\u003A\u003A\u0024_id",
+            "name": "_id",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#property__id"
+        },                {
             "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseEmbeddedDocument",
             "name": "BaseEmbeddedDocument",
             "summary": "",
@@ -4661,10 +5101,40 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method___construct"
         },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003A__wakeup\u0028\u0029",
+            "name": "__wakeup",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method___wakeup"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003AreleaseDeclaredProperties\u0028\u0029",
+            "name": "releaseDeclaredProperties",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_releaseDeclaredProperties"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003AgetFieldDeclarations\u0028\u0029",
+            "name": "getFieldDeclarations",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_getFieldDeclarations"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003AgetFieldDeclaration\u0028\u0029",
+            "name": "getFieldDeclaration",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_getFieldDeclaration"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003AaddMissingDefaultValues\u0028\u0029",
+            "name": "addMissingDefaultValues",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_addMissingDefaultValues"
+        },                {
             "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003Ahydrate\u0028\u0029",
             "name": "hydrate",
             "summary": "",
             "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_hydrate"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003AisNullableField\u0028\u0029",
+            "name": "isNullableField",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_isNullableField"
         },                {
             "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003A__get\u0028\u0029",
             "name": "__get",
@@ -4736,16 +5206,6 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_convertToFieldType"
         },                {
-            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003AgetFieldTypes\u0028\u0029",
-            "name": "getFieldTypes",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_getFieldTypes"
-        },                {
-            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003AsetPropertyDefaultValue\u0028\u0029",
-            "name": "setPropertyDefaultValue",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#method_setPropertyDefaultValue"
-        },                {
             "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003A\u0024modified",
             "name": "modified",
             "summary": "",
@@ -4761,10 +5221,15 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#property_removedFields"
         },                {
-            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003A\u0024fieldTypes",
-            "name": "fieldTypes",
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003A\u0024fieldDeclarations",
+            "name": "fieldDeclarations",
             "summary": "",
-            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#property_fieldTypes"
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#property_fieldDeclarations"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseFieldContainer\u003A\u003A\u0024propertyReleasers",
+            "name": "propertyReleasers",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-BaseClasses-BaseFieldContainer.html#property_propertyReleasers"
         },                {
             "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseForm",
             "name": "BaseForm",
@@ -5876,6 +6341,31 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Odm-Voters-ReferencedDocumentDeletionVoter.html#method_isInstancePermitted"
         },                {
+            "fqsen": "\\SismaFramework\\Orm\\Attributes\\DefaultValue",
+            "name": "DefaultValue",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Attributes-DefaultValue.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Attributes\\DefaultValue\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Attributes-DefaultValue.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Attributes\\DefaultValue\u003A\u003AcreatesNewInstanceOfDeclaredType\u0028\u0029",
+            "name": "createsNewInstanceOfDeclaredType",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Attributes-DefaultValue.html#method_createsNewInstanceOfDeclaredType"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Attributes\\DefaultValue\u003A\u003A\u0024value",
+            "name": "value",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Attributes-DefaultValue.html#property_value"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Attributes\\Encrypted",
+            "name": "Encrypted",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Attributes-Encrypted.html"
+        },                {
             "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity",
             "name": "BaseEntity",
             "summary": "",
@@ -5986,15 +6476,20 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#method___isset"
         },                {
-            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003AsetEncryptedProperties\u0028\u0029",
-            "name": "setEncryptedProperties",
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003AcollectEncryptedPropertyNames\u0028\u0029",
+            "name": "collectEncryptedPropertyNames",
             "summary": "",
-            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#method_setEncryptedProperties"
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#method_collectEncryptedPropertyNames"
         },                {
-            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003AaddEncryptedProperty\u0028\u0029",
-            "name": "addEncryptedProperty",
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003AcheckInitializationVectorPropertyExists\u0028\u0029",
+            "name": "checkInitializationVectorPropertyExists",
             "summary": "",
-            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#method_addEncryptedProperty"
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#method_checkInitializationVectorPropertyExists"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003AgetEncryptedPropertyNames\u0028\u0029",
+            "name": "getEncryptedPropertyNames",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#method_getEncryptedPropertyNames"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003AisEncryptedProperty\u0028\u0029",
             "name": "isEncryptedProperty",
@@ -6011,10 +6506,25 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#method_getPropertyInitializationVectorName"
         },                {
-            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003AsetPropertyDefaultValue\u0028\u0029",
-            "name": "setPropertyDefaultValue",
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003AassignDefaultValues\u0028\u0029",
+            "name": "assignDefaultValues",
             "summary": "",
-            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#method_setPropertyDefaultValue"
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#method_assignDefaultValues"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003AcreateDefaultValue\u0028\u0029",
+            "name": "createDefaultValue",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#method_createDefaultValue"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003AgetDefaultValueAttributes\u0028\u0029",
+            "name": "getDefaultValueAttributes",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#method_getDefaultValueAttributes"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003AcollectDefaultValueAttributes\u0028\u0029",
+            "name": "collectDefaultValueAttributes",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#method_collectDefaultValueAttributes"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003AisPrimaryKey\u0028\u0029",
             "name": "isPrimaryKey",
@@ -6101,10 +6611,15 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#property_foreignKeyPropertyNames"
         },                {
-            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003A\u0024encryptedColumns",
-            "name": "encryptedColumns",
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003A\u0024encryptedPropertyNames",
+            "name": "encryptedPropertyNames",
             "summary": "",
-            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#property_encryptedColumns"
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#property_encryptedPropertyNames"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003A\u0024defaultValueAttributes",
+            "name": "defaultValueAttributes",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-BaseClasses-BaseEntity.html#property_defaultValueAttributes"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity\u003A\u003A\u0024foreignKeyIndexes",
             "name": "foreignKeyIndexes",
@@ -7085,6 +7600,11 @@ Search.appendIndex(
             "name": "fromPhpType",
             "summary": "",
             "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#method_fromPhpType"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AfromTypeName\u0028\u0029",
+            "name": "fromTypeName",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#method_fromTypeName"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\Enumerations\\FilterType\u003A\u003AnoFilter",
             "name": "noFilter",
@@ -9491,15 +10011,20 @@ Search.appendIndex(
             "summary": "",
             "url": "namespaces/sismaframework.html"
         },                {
-            "fqsen": "\\SismaFramework\\Console\\BaseClasses",
-            "name": "BaseClasses",
+            "fqsen": "\\SismaFramework\\Console\\Attributes",
+            "name": "Attributes",
             "summary": "",
-            "url": "namespaces/sismaframework-console-baseclasses.html"
+            "url": "namespaces/sismaframework-console-attributes.html"
         },                {
             "fqsen": "\\SismaFramework\\Console",
             "name": "Console",
             "summary": "",
             "url": "namespaces/sismaframework-console.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\BaseClasses",
+            "name": "BaseClasses",
+            "summary": "",
+            "url": "namespaces/sismaframework-console-baseclasses.html"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Commands",
             "name": "Commands",
@@ -9656,6 +10181,11 @@ Search.appendIndex(
             "summary": "",
             "url": "namespaces/sismaframework-odm.html"
         },                {
+            "fqsen": "\\SismaFramework\\Odm\\Attributes",
+            "name": "Attributes",
+            "summary": "",
+            "url": "namespaces/sismaframework-odm-attributes.html"
+        },                {
             "fqsen": "\\SismaFramework\\Odm\\BaseClasses",
             "name": "BaseClasses",
             "summary": "",
@@ -9700,6 +10230,11 @@ Search.appendIndex(
             "name": "Orm",
             "summary": "",
             "url": "namespaces/sismaframework-orm.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Attributes",
+            "name": "Attributes",
+            "summary": "",
+            "url": "namespaces/sismaframework-orm-attributes.html"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\BaseClasses",
             "name": "BaseClasses",

@@ -26,6 +26,8 @@
 
 namespace SismaFramework\Sample\Entities;
 
+use SismaFramework\Orm\Attributes\DefaultValue;
+use SismaFramework\Orm\Attributes\Encrypted;
 use SismaFramework\Orm\BaseClasses\BaseEntity;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
 use SismaFramework\Sample\Enumerations\ArticleStatus;
@@ -60,37 +62,14 @@ class SampleBaseEntity extends BaseEntity
     protected bool $featured = false;
 
     /** Data di pubblicazione (custom type) */
+    #[DefaultValue]
     protected SismaDateTime $publishedAt;
 
     /** Stato dell'articolo (BackedEnum) */
-    protected ArticleStatus $status;
+    protected ArticleStatus $status = ArticleStatus::DRAFT;
 
     /** Note interne sensibili (verranno crittografate) */
+    #[Encrypted]
     protected ?string $internalNotes = null;
     protected ?string $internalNotesInitializationVector = null;
-
-    /**
-     * Definisce quali proprietà devono essere crittografate nel database
-     * Le proprietà crittografate sono protette con AES-256
-     */
-    #[\Override]
-    protected function setEncryptedProperties(): void
-    {
-        // Le note interne contengono informazioni sensibili, quindi le crittografiamo
-        $this->addEncryptedProperty('internalNotes');
-    }
-
-    /**
-     * Definisce i valori di default per le proprietà
-     * Questi valori vengono impostati quando si crea una nuova entity
-     */
-    #[\Override]
-    protected function setPropertyDefaultValue(): void
-    {
-        // Imposta lo stato di default a DRAFT per i nuovi articoli
-        $this->status = ArticleStatus::DRAFT;
-
-        // Imposta la data di pubblicazione a "ora"
-        $this->publishedAt = new SismaDateTime();
-    }
 }
