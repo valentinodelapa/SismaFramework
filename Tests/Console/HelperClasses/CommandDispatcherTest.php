@@ -74,7 +74,7 @@ class CommandDispatcherTest extends TestCase
             $commandReflection = new \ReflectionClass('SismaFramework\\Console\\Commands\\' . basename($commandFile, '.php'));
             $declaredCommandNames[] = $commandReflection->getAttributes(AsCommand::class)[0]->newInstance()->name;
         }
-        $this->assertCount(5, $declaredCommandNames);
+        $this->assertCount(6, $declaredCommandNames);
         $this->assertEqualsCanonicalizing($declaredCommandNames, $matches[1]);
     }
 

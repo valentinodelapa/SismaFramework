@@ -50,73 +50,23 @@ Sample/
 
 ### 1. **Configurazione Database**
 
-Prima di utilizzare gli esempi, crea le tabelle nel database:
+Prima di utilizzare gli esempi, crea le tabelle nel database configurato in `ORM_DATABASE_*`. Dalla cartella del framework:
 
-```sql
--- Tabella autori (ReferencedEntity)
-CREATE TABLE `sample_referenced_entity` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `full_name` varchar(255) NOT NULL,
-  `email` text NOT NULL,  -- Crittografata dall'ORM
-  `email_initialization_vector` varbinary(16) DEFAULT NULL,
-  `bio` text DEFAULT NULL,
-  `verified` tinyint(1) DEFAULT 0,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- Tabella articoli base (BaseEntity)
-CREATE TABLE `sample_base_entity` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `title` varchar(255) NOT NULL,
-  `content` text DEFAULT NULL,
-  `rating` decimal(3,2) DEFAULT 0.00,
-  `featured` tinyint(1) DEFAULT 0,
-  `published_at` datetime NOT NULL,
-  `status` char(1) NOT NULL,  -- Enum: D, P, A
-  `internal_notes` text DEFAULT NULL,  -- Crittografata dall'ORM
-  `internal_notes_initialization_vector` varbinary(16) DEFAULT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- Tabella articoli con relazione (DependentEntity)
-CREATE TABLE `sample_dependent_entity` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `title` varchar(255) NOT NULL,
-  `content` text NOT NULL,
-  `created_at` datetime NOT NULL,
-  `status` char(1) NOT NULL,  -- Enum: D, P, A
-  `views` int(11) DEFAULT 0,
-  `sample_referenced_entity_id` int(11) NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `sample_referenced_entity_id` (`sample_referenced_entity_id`),
-  CONSTRAINT `sample_dependent_entity_ibfk_1`
-    FOREIGN KEY (`sample_referenced_entity_id`)
-    REFERENCES `sample_referenced_entity` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+```bash
+php Console/sisma orm-schema SismaFramework
 ```
+
+Il comando crea le tabelle delle entità del Sample, con indici e chiavi esterne, a partire dagli attributi `#[Column]` e `#[Index]` delle entità (vedi [Generazione dello Schema del Database](../docs/orm-schema.md)). Con `--dry-run` stampa lo script SQL senza eseguirlo.
 
 ### 2. **Popola il Database (Opzionale)**
 
-Puoi inserire dati di esempio manualmente o creare delle Fixtures seguendo la documentazione.
+`database_setup.sql` svuota le tabelle e le popola con autori, articoli e categorie di esempio:
 
-Esempio di inserimento manuale:
-
-```sql
--- Inserisci un autore
-INSERT INTO sample_referenced_entity (full_name, email, bio, verified)
-VALUES ('Mario Rossi', 'mario@example.com', 'Sviluppatore PHP esperto', 1);
-
--- Inserisci articoli
-INSERT INTO sample_base_entity (title, content, rating, featured, published_at, status)
-VALUES
-('Primo Articolo', 'Contenuto del primo articolo...', 4.5, 1, NOW(), 'P'),
-('Secondo Articolo', 'Contenuto del secondo articolo...', 3.8, 0, NOW(), 'P');
-
--- Inserisci articoli con relazione
-INSERT INTO sample_dependent_entity (title, content, created_at, status, views, sample_referenced_entity_id)
-VALUES
-('Articolo con Autore', 'Questo articolo ha un autore...', NOW(), 'P', 150, 1);
+```bash
+mysql -u <utente> -p <database> < Sample/database_setup.sql
 ```
+
+In alternativa puoi inserire i dati a mano o creare delle Fixtures seguendo la documentazione.
 
 ### 3. **Naviga gli Esempi**
 

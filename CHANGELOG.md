@@ -500,6 +500,45 @@ $articles = $model->getDocumentCollection($query);
 - **`docs/odm.md`**: nuova guida; **`docs/index.md`**, **`docs/configuration-reference.md`**, **`docs/enumerations.md`**, **`docs/forms.md`**, **`docs/scaffolding.md`** (nuova sezione "Scaffolding dei documenti"), **`docs/installation.md`**, **`docs/testing.md`** (esecuzione dei test di integrazione con Docker), **`docs/troubleshooting.md`**: aggiornati
 - **`docs-phpdoc/`**: rigenerata tramite `composer phpdoc` per il modulo `Odm` e per le nuove firme dei costruttori
 
+#### `orm-schema` — Generazione del database dalle entità
+
+Il nuovo comando `sisma orm-schema` crea le tabelle del database a partire dalle entità dei moduli configurati in `MODULE_FOLDERS`, con chiavi primarie, chiavi esterne e indici. Crea solo le tabelle mancanti e lascia intatte quelle esistenti; con `--dry-run` stampa lo script SQL di tutte le tabelle senza collegarsi al database, con `--output=<file>` lo scrive in un file, e con il nome di un modulo come argomento (`sisma orm-schema Blog`) limita l'operazione alle sue entità. Le chiavi esterne vengono aggiunte dopo aver creato tutte le tabelle, per cui l'ordine delle entità e i riferimenti circolari non sono un problema.
+
+Le colonne si ricavano dai tipi delle proprietà, con i nomi delle convenzioni del `DataMapper`: `int`, `float`, `bool` e `string` diventano `INT`, `DOUBLE`, `TINYINT(1)` e `VARCHAR`, gli enum con valori stringa `ENUM` e quelli con valori interi `INT`, `SismaDate`, `SismaDateTime`, `SismaTime` e `SismaJson` le colonne native corrispondenti, le chiavi primarie `INT UNSIGNED AUTO_INCREMENT`, le entità `INT UNSIGNED` con chiave esterna `ON DELETE RESTRICT ON UPDATE CASCADE`, i documenti dell'ODM una colonna stringa senza vincolo, le proprietà `#[Encrypted]` `TEXT` e i loro vettori di inizializzazione `VARBINARY`. La nullabilità segue il tipo dichiarato e i valori iniziali scalari ed enum delle proprietà diventano il `DEFAULT` della colonna.
+
+Il nuovo attributo `#[Column]` aggiunge alle proprietà `int`, `string` e `float` le informazioni che il tipo PHP non esprime: gli interi senza segno, la lunghezza del `VARCHAR`, il tipo `TEXT` per i testi lunghi e la precisione dei `DECIMAL`. Il nuovo attributo ripetibile `#[Index]`, dichiarato sulla classe come l'omonimo dell'ODM, definisce indici semplici, unici e `FULLTEXT` sulle proprietà dell'entità, ereditati dalle sottoclassi. Le dichiarazioni non valide, come un indice su una proprietà inesistente o una lunghezza su un intero, fermano il comando con `SchemaException` prima di qualsiasi modifica al database. La lunghezza predefinita delle stringhe, il charset e la collation delle tabelle si impostano con le nuove costanti `ORM_SCHEMA_DEFAULT_STRING_LENGTH`, `ORM_SCHEMA_CHARACTER_SET` e `ORM_SCHEMA_COLLATION`.
+
+La ricerca delle classi nelle cartelle dei moduli, finora ripetuta in `IndexesManager` e `ReferenceMap`, è stata spostata nel nuovo metodo `ModuleManager::getModuleClassNames()`, usato anche dal nuovo comando.
+
+**File modificati**:
+- **`Orm/Attributes/Column.php`**, **`Orm/Attributes/Index.php`**: nuovi attributi
+- **`Orm/Enumerations/ColumnType.php`**: nuova enumerazione dei tipi di colonna, indipendente dal database
+- **`Orm/Exceptions/SchemaException.php`**: nuova eccezione per le dichiarazioni non valide
+- **`Orm/HelperClasses/Schema/`**: nuovo `SchemaBuilder`, che ricava la descrizione della tabella da un'entità, e le classi `TableDefinition`, `ColumnDefinition`, `ForeignKeyDefinition` e `IndexDefinition`
+- **`Orm/BaseClasses/BaseAdapter.php`**: nuovi metodi astratti `parseCreateTable()`, `parseAddForeignKey()` e `tableExists()`
+- **`Orm/Adapters/AdapterMysql.php`**: implementazione dei nuovi metodi, con tabelle InnoDB e nomi di indici e chiavi esterne accorciati con un hash oltre i 64 caratteri
+- **`Console/Commands/OrmSchemaCommand.php`**, **`Console/Services/Schema/SchemaManager.php`**: comando `orm-schema`
+- **`Core/HelperClasses/ModuleManager.php`**: nuovo metodo `getModuleClassNames()`; **`Console/Services/Indexes/IndexesManager.php`**, **`Odm/HelperClasses/ReferenceMap.php`**: usano il nuovo metodo
+- **`Config/config.php`**, **`Core/HelperClasses/Config.php`**: nuove costanti `ORM_SCHEMA_DEFAULT_STRING_LENGTH`, `ORM_SCHEMA_CHARACTER_SET` e `ORM_SCHEMA_COLLATION`
+- **`TestsApplication/Entities/IndexedSample.php`**, **`TestsApplication/Enumerations/SamplePriority.php`**: nuova entità con `#[Column]` e `#[Index]` e nuovo enum con valori interi
+- **`Sample/Entities/*.php`**: attributi `#[Column]` e `#[Index]` che riproducono lo schema del Sample; `SampleSelfReferencedEntity` e `SampleMultipleDependentEntity` dichiarano la proprietà `name`, presente nelle tabelle ma non nelle entità
+- **`Sample/database_setup.sql`**: contiene solo i dati di esempio, perché le tabelle si creano con `php Console/sisma orm-schema SismaFramework`; **`Sample/README.md`**: istruzioni aggiornate; **`Sample/module.json`**: versione 2.0.0, che richiede SismaFramework 13.0.0
+- **`Tests/Orm/HelperClasses/Schema/SchemaBuilderTest.php`**, **`Tests/Orm/Attributes/IndexTest.php`**, **`Tests/Console/Services/Schema/SchemaManagerTest.php`**, **`Tests/Console/Commands/OrmSchemaCommandTest.php`**: nuovi test; **`Tests/Orm/Adapters/AdapterMysqlTest.php`**, **`Tests/Core/HelperClasses/ModuleManagerTest.php`**: test dei nuovi metodi; **`Tests/Console/HelperClasses/CommandDispatcherTest.php`**, **`Tests/Orm/HelperClasses/ReferencedEntitiesDeletionCheckerTest.php`**: aggiornati per il nuovo comando e per la chiave esterna di `IndexedSample`
+- **`Tests/Orm/Integration/SchemaIntegrationTest.php`**: nuovo test di integrazione su MySQL, saltato se `ORM_TEST_DATABASE_HOST` non è impostata, che crea le tabelle generate, vi salva e rilegge entità con il `DataMapper`, anche con proprietà cifrate, e verifica indici unici e chiavi esterne, compresi `ON DELETE RESTRICT` e `ON UPDATE CASCADE`
+- **`docs/orm-schema.md`**: nuova guida; **`docs/index.md`**, **`docs/configuration-reference.md`**, **`docs/testing.md`** (esecuzione dei test di integrazione su MySQL)
+
+**Database del Sample già creati**: le tabelle generate coincidono con quelle di `Sample/database_setup.sql` tranne che per `status`, ora `ENUM` invece di `CHAR(1)`, per le chiavi esterne di `sample_dependent_entity` e `sample_self_referenced_entity`, ora `ON DELETE RESTRICT` invece di `CASCADE`, e per i nomi degli indici. Il modo più semplice è eliminare le tabelle e ricrearle con `php Console/sisma orm-schema SismaFramework` e `Sample/database_setup.sql`; per conservare i dati:
+
+```sql
+ALTER TABLE `sample_base_entity` MODIFY `status` ENUM('D', 'P', 'A') NOT NULL DEFAULT 'D';
+ALTER TABLE `sample_dependent_entity` MODIFY `status` ENUM('D', 'P', 'A') NOT NULL DEFAULT 'D';
+ALTER TABLE `sample_dependent_entity` DROP FOREIGN KEY `fk_dependent_referenced`;
+ALTER TABLE `sample_dependent_entity` ADD CONSTRAINT `fk_dependent_referenced` FOREIGN KEY (`sample_referenced_entity_id`) REFERENCES `sample_referenced_entity` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `sample_self_referenced_entity` DROP FOREIGN KEY `fk_self_referenced_parent`;
+ALTER TABLE `sample_self_referenced_entity` ADD CONSTRAINT `fk_self_referenced_parent` FOREIGN KEY (`parent_sample_self_referenced_entity_id`) REFERENCES `sample_self_referenced_entity` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+```
+
+
 #### `Config/config.php` — `HTTPS_IS_FORCED` letta dalla variabile d'ambiente
 
 Come `DEVELOPMENT_ENVIRONMENT`, anche `HTTPS_IS_FORCED` dipende dall'infrastruttura su cui gira l'applicazione e non dal codice: vale `false` in sviluppo e su un server che serve direttamente HTTPS, e `true` dietro un reverse proxy, un load balancer o una CDN che terminano il TLS. La costante è ora risolta tramite `getenv()`, con la stessa conversione `FILTER_VALIDATE_BOOLEAN` di `DEVELOPMENT_ENVIRONMENT`. Il default resta `false`: senza la costante il protocollo viene rilevato dalla richiesta, mentre un default `true` renderebbe `Secure` il cookie di sessione, che il browser scarta, su qualsiasi ambiente servito in HTTP.

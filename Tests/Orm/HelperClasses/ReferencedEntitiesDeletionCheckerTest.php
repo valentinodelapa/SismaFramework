@@ -136,7 +136,8 @@ class ReferencedEntitiesDeletionCheckerTest extends TestCase
         $checker->check(ExtendedReferencedSample::class, $this->buildDeletionQuery(ExtendedReferencedSample::class, 'text'), ['value'], [DataType::typeString]);
 
         $countedCommands = array_column($this->countedQueries, 0);
-        $this->assertCount(4, $countedCommands);
+        $this->assertCount(5, $countedCommands);
+        $this->assertContains('SELECT COUNT(*) as _numrows FROM `indexed_sample` WHERE `indexed_sample`.`referenced_sample_id` IN (SELECT `id` FROM `extended_referenced_sample` WHERE `extended_referenced_sample`.`text` = ?)', $countedCommands);
         $this->assertContains('SELECT COUNT(*) as _numrows FROM `other_base_sample` WHERE `other_base_sample`.`extended_referenced_sample_id` IN (SELECT `id` FROM `extended_referenced_sample` WHERE `extended_referenced_sample`.`text` = ?)', $countedCommands);
         $this->assertContains('SELECT COUNT(*) as _numrows FROM `base_sample` WHERE `base_sample`.`referenced_entity_with_initialization_id` IN (SELECT `id` FROM `extended_referenced_sample` WHERE `extended_referenced_sample`.`text` = ?)', $countedCommands);
     }

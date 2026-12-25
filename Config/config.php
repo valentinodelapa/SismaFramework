@@ -73,6 +73,11 @@ const ORM_CACHE = true;
 const REFERENCE_CACHE_DIRECTORY = SYSTEM_PATH . APPLICATION_PATH . CACHE . DIRECTORY_SEPARATOR;
 const ENTITY_REFERENCE_CACHE_PATH = REFERENCE_CACHE_DIRECTORY . "entityReferenceCache.json";
 
+/* Orm Schema Constant */
+const ORM_SCHEMA_DEFAULT_STRING_LENGTH = 255;
+const ORM_SCHEMA_CHARACTER_SET = "utf8mb4";
+const ORM_SCHEMA_COLLATION = "utf8mb4_unicode_ci";
+
 /* Orm Adapter Constant */
 const DEFAULT_ORM_ADAPTER_TYPE = "mysql";
 

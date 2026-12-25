@@ -80,6 +80,8 @@ use SismaFramework\Orm\Enumerations\TextSearchMode;
 use SismaFramework\Orm\BaseClasses\BaseResultSet;
 use SismaFramework\Orm\Exceptions\AdapterException;
 use SismaFramework\Orm\HelperClasses\Query;
+use SismaFramework\Orm\HelperClasses\Schema\ForeignKeyDefinition;
+use SismaFramework\Orm\HelperClasses\Schema\TableDefinition;
 
 /**
  * @internal
@@ -503,4 +505,10 @@ abstract class BaseAdapter
     abstract public function getLastErrorMsg(): string;
 
     abstract public function getLastErrorCode(): string;
+
+    abstract public function parseCreateTable(TableDefinition $table): string;
+
+    abstract public function parseAddForeignKey(TableDefinition $table, ForeignKeyDefinition $foreignKey): string;
+
+    abstract public function tableExists(string $table): bool;
 }

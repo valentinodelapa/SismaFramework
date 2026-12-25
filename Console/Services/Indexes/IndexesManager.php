@@ -56,12 +56,7 @@ class IndexesManager
     {
         $documentClasses = [];
         foreach (ModuleManager::getModuleList($this->config) as $module) {
-            $documentDirectory = $this->config->rootPath . $module . DIRECTORY_SEPARATOR . $this->config->documentPath;
-            if (!is_dir($documentDirectory)) {
-                continue;
-            }
-            foreach (glob(rtrim($documentDirectory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . '*.php') as $file) {
-                $documentClass = $module . '\\' . $this->config->documentNamespace . basename($file, '.php');
+            foreach (ModuleManager::getModuleClassNames($module, $this->config->documentPath, $this->config->documentNamespace, $this->config) as $documentClass) {
                 if ($this->isConcreteDocument($documentClass)) {
                     $documentClasses[] = $documentClass;
                 }

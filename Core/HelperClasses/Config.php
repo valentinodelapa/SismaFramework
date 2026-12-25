@@ -78,6 +78,11 @@ class Config
     protected readonly string $referenceCacheDirectory;
     protected readonly string $entityReferenceCachePath;
 
+    /* Orm Schema Constant */
+    protected readonly int $ormSchemaDefaultStringLength;
+    protected readonly string $ormSchemaCharacterSet;
+    protected readonly string $ormSchemaCollation;
+
     /* Orm Adapter Constant */
     protected readonly AdapterType $defaultOrmAdapterType;
 

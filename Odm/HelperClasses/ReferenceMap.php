@@ -73,23 +73,15 @@ class ReferenceMap
     {
         self::$references = [];
         foreach (ModuleManager::getModuleList($config) as $module) {
-            foreach (self::findClasses($config->rootPath . $module . DIRECTORY_SEPARATOR . $config->documentPath, $module . '\\' . $config->documentNamespace) as $documentClass) {
+            foreach (ModuleManager::getModuleClassNames($module, $config->documentPath, $config->documentNamespace, $config) as $documentClass) {
                 self::registerDocument($documentClass);
             }
-            foreach (self::findClasses($config->rootPath . $module . DIRECTORY_SEPARATOR . $config->entityPath, $module . '\\' . $config->entityNamespace) as $entityClass) {
+            foreach (ModuleManager::getModuleClassNames($module, $config->entityPath, $config->entityNamespace, $config) as $entityClass) {
                 self::registerEntity($entityClass);
             }
         }
         self::$modulesScanned = true;
         self::saveCacheFile($config, $locker);
-    }
-
-    private static function findClasses(string $directory, string $namespace): array
-    {
-        if (!is_dir($directory)) {
-            return [];
-        }
-        return array_map(fn(string $fileName): string => $namespace . basename($fileName, '.php'), glob($directory . '*.php'));
     }
 
     private static function registerDocument(string $documentClass): void

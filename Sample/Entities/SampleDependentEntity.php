@@ -26,9 +26,12 @@
 
 namespace SismaFramework\Sample\Entities;
 
+use SismaFramework\Orm\Attributes\Column;
 use SismaFramework\Orm\Attributes\DefaultValue;
+use SismaFramework\Orm\Attributes\Index;
 use SismaFramework\Orm\BaseClasses\BaseEntity;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
+use SismaFramework\Orm\Enumerations\ColumnType;
 use SismaFramework\Sample\Enumerations\ArticleStatus;
 
 /**
@@ -45,6 +48,10 @@ use SismaFramework\Sample\Enumerations\ArticleStatus;
  *
  * @author Valentino de Lapa
  */
+#[Index(['status'])]
+#[Index(['views'])]
+#[Index(['createdAt'])]
+#[Index(['title', 'content'], text: true)]
 class SampleDependentEntity extends BaseEntity
 {
     protected int $id;
@@ -53,6 +60,7 @@ class SampleDependentEntity extends BaseEntity
     protected string $title;
 
     /** Contenuto dell'articolo */
+    #[Column(type: ColumnType::text)]
     protected string $content;
 
     /** Data di creazione */
@@ -63,6 +71,7 @@ class SampleDependentEntity extends BaseEntity
     protected ArticleStatus $status = ArticleStatus::DRAFT;
 
     /** Numero di visualizzazioni */
+    #[Column(unsigned: true)]
     protected int $views = 0;
 
     /**

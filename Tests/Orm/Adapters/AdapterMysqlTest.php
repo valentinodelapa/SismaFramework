@@ -32,6 +32,7 @@ use SismaFramework\Orm\Adapters\AdapterMysql;
 use SismaFramework\Orm\BaseClasses\BaseAdapter;
 use SismaFramework\Orm\Enumerations\AdapterType;
 use SismaFramework\Orm\Enumerations\AggregationFunction;
+use SismaFramework\Orm\Enumerations\ColumnType;
 use SismaFramework\Orm\Enumerations\ComparisonOperator;
 use SismaFramework\Orm\Enumerations\DataType;
 use SismaFramework\Orm\Enumerations\Indexing;
@@ -42,6 +43,10 @@ use SismaFramework\Orm\Enumerations\TextSearchMode;
 use SismaFramework\Orm\Exceptions\AdapterException;
 use SismaFramework\Orm\HelperClasses\DataMapper;
 use SismaFramework\Orm\HelperClasses\Query;
+use SismaFramework\Orm\HelperClasses\Schema\ColumnDefinition;
+use SismaFramework\Orm\HelperClasses\Schema\ForeignKeyDefinition;
+use SismaFramework\Orm\HelperClasses\Schema\IndexDefinition;
+use SismaFramework\Orm\HelperClasses\Schema\TableDefinition;
 use SismaFramework\Orm\ResultSets\ResultSetMysql;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
 use SismaFramework\Orm\CustomTypes\SismaJson;
@@ -1126,6 +1131,89 @@ class AdapterMysqlTest extends TestCase
         $extractDriverOptions = new \ReflectionMethod(AdapterMysql::class, 'extractDriverOptions');
         $options = ['hostname' => 'localhost', 'password' => 'database-password', \PDO::ATTR_TIMEOUT => 5];
         $this->assertSame([\PDO::ATTR_TIMEOUT => 5], $extractDriverOptions->invoke(new AdapterMysql(), $options));
+    }
+
+    public function testParseCreateTable(): void
+    {
+        $table = new TableDefinition('sample', 'id', [
+            new ColumnDefinition('id', ColumnType::integer, autoIncrement: true, unsigned: true),
+            new ColumnDefinition('views', ColumnType::integer, hasDefault: true, default: 0),
+            new ColumnDefinition('title', ColumnType::string, length: 100, hasDefault: true, default: "It's a \\sample"),
+            new ColumnDefinition('body', ColumnType::text, true, hasDefault: true, default: 'empty'),
+            new ColumnDefinition('price', ColumnType::decimal, precision: 10, scale: 2, hasDefault: true, default: 9.99),
+            new ColumnDefinition('rating', ColumnType::double),
+            new ColumnDefinition('published', ColumnType::boolean, hasDefault: true, default: false),
+            new ColumnDefinition('sample_type', ColumnType::enumeration, enumerationValues: ['O', 'T'], hasDefault: true, default: 'O'),
+            new ColumnDefinition('published_on', ColumnType::date, true),
+            new ColumnDefinition('published_at', ColumnType::datetime, true),
+            new ColumnDefinition('start_time', ColumnType::time, true),
+            new ColumnDefinition('metadata', ColumnType::json, true),
+            new ColumnDefinition('secret_initialization_vector', ColumnType::binary, true, length: 16),
+                ], [], [
+            new IndexDefinition('sample_title_unique', ['title' => Indexing::asc], unique: true),
+            new IndexDefinition('sample_sample_type_published_at_index', ['sample_type' => Indexing::asc, 'published_at' => Indexing::desc]),
+            new IndexDefinition('sample_title_body_text', ['title' => Indexing::asc, 'body' => Indexing::asc], text: true),
+                ], 'utf8mb4', 'utf8mb4_unicode_ci');
+
+        $this->assertSame("CREATE TABLE IF NOT EXISTS `sample` (\n" .
+                "    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,\n" .
+                "    `views` INT NOT NULL DEFAULT 0,\n" .
+                "    `title` VARCHAR(100) NOT NULL DEFAULT 'It''s a \\\\sample',\n" .
+                "    `body` TEXT NULL DEFAULT ('empty'),\n" .
+                "    `price` DECIMAL(10,2) NOT NULL DEFAULT 9.99,\n" .
+                "    `rating` DOUBLE NOT NULL,\n" .
+                "    `published` TINYINT(1) NOT NULL DEFAULT 0,\n" .
+                "    `sample_type` ENUM('O', 'T') NOT NULL DEFAULT 'O',\n" .
+                "    `published_on` DATE NULL,\n" .
+                "    `published_at` DATETIME NULL,\n" .
+                "    `start_time` TIME NULL,\n" .
+                "    `metadata` JSON NULL,\n" .
+                "    `secret_initialization_vector` VARBINARY(16) NULL,\n" .
+                "    PRIMARY KEY (`id`),\n" .
+                "    UNIQUE INDEX `sample_title_unique` (`title` ASC),\n" .
+                "    INDEX `sample_sample_type_published_at_index` (`sample_type` ASC, `published_at` DESC),\n" .
+                "    FULLTEXT INDEX `sample_title_body_text` (`title`, `body`)\n" .
+                ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", (new AdapterMysql())->parseCreateTable($table));
+    }
+
+    public function testParseCreateTableShortensIndexNamesLongerThanMysqlLimit(): void
+    {
+        $longIndexName = str_repeat('long_index_name_', 5);
+        $table = new TableDefinition('sample', 'id', [
+            new ColumnDefinition('id', ColumnType::integer, autoIncrement: true),
+            new ColumnDefinition('title', ColumnType::string, length: 255),
+                ], [], [new IndexDefinition($longIndexName, ['title' => Indexing::asc])], 'utf8mb4', 'utf8mb4_unicode_ci');
+
+        $shortenedIndexName = substr($longIndexName, 0, 55) . '_' . substr(md5($longIndexName), 0, 8);
+
+        $this->assertSame(64, strlen($shortenedIndexName));
+        $this->assertStringContainsString('INDEX `' . $shortenedIndexName . '` (`title` ASC)', (new AdapterMysql())->parseCreateTable($table));
+    }
+
+    public function testParseAddForeignKey(): void
+    {
+        $table = new TableDefinition('base_sample', 'id', [], [], [], 'utf8mb4', 'utf8mb4_unicode_ci');
+        $foreignKey = new ForeignKeyDefinition('fk_base_sample_referenced_sample_id', 'referenced_sample_id', 'referenced_sample', 'id');
+
+        $this->assertSame('ALTER TABLE `base_sample` ADD CONSTRAINT `fk_base_sample_referenced_sample_id` FOREIGN KEY (`referenced_sample_id`) REFERENCES `referenced_sample` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE', (new AdapterMysql())->parseAddForeignKey($table, $foreignKey));
+    }
+
+    public function testTableExistsQueriesInformationSchema(): void
+    {
+        $statementMock = $this->createMock(\PDOStatement::class);
+        $statementMock->expects($this->exactly(2))
+                ->method('bindParam')
+                ->with(1, 'base_sample', \PDO::PARAM_STR);
+        $statementMock->method('rowCount')->willReturnOnConsecutiveCalls(1, 1, 0, 0);
+        $connectionMock = $this->createMock(\PDO::class);
+        $connectionMock->expects($this->exactly(2))
+                ->method('prepare')
+                ->with('SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?')
+                ->willReturn($statementMock);
+        $adapter = $this->createAdapterConnectingTo($connectionMock);
+
+        $this->assertTrue($adapter->tableExists('base_sample'));
+        $this->assertFalse($adapter->tableExists('base_sample'));
     }
 
     private function createAdapterWithUnavailableConnection(): AdapterMysql

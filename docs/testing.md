@@ -433,6 +433,24 @@ docker network rm sisma-odm-test
 
 Se `rs.initiate` fallisce perché il server non è ancora pronto, ripetilo dopo qualche secondo. La cartella superiore a `SismaFramework` va montata per intero, perché il bootstrap dei test risolve il namespace del framework a partire da lì.
 
+### Test dello Schema su MySQL
+
+I test di integrazione in `Tests/Orm/Integration` creano con `SchemaBuilder` le tabelle di alcune entità di `TestsApplication`, salvano e rileggono le entità con il `DataMapper` e verificano indici unici e chiavi esterne. Richiedono l'estensione `pdo_mysql` e vengono saltati se la variabile d'ambiente `ORM_TEST_DATABASE_HOST` non è impostata. Usano il database `sisma_framework_test`, o quello indicato da `ORM_TEST_DATABASE_NAME`, con le credenziali di `ORM_TEST_DATABASE_USERNAME` (default `root`), `ORM_TEST_DATABASE_PASSWORD` e `ORM_TEST_DATABASE_PORT`, ed eliminano le tabelle che creano prima e dopo ogni test.
+
+```bash
+docker network create sisma-orm-test
+docker run -d --rm --name sisma-orm-mysql --network sisma-orm-test \
+  -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=sisma_framework_test mysql:8
+docker run --rm --network sisma-orm-test \
+  -e ORM_TEST_DATABASE_HOST=sisma-orm-mysql -e ORM_TEST_DATABASE_PASSWORD=root \
+  -v "$(pwd)/..:/app" -w /app/SismaFramework php:8.5-cli \
+  bash -c "docker-php-ext-install pdo_mysql && php vendor/bin/phpunit Tests/Orm/Integration"
+docker stop sisma-orm-mysql
+docker network rm sisma-orm-test
+```
+
+Se il test fallisce per connessione rifiutata, MySQL non è ancora pronto: ripeti il comando dopo qualche secondo.
+
 ---
 
 ## Test con Fixtures

@@ -48,11 +48,17 @@ namespace SismaFramework\Orm\Adapters;
 
 use SismaFramework\Orm\BaseClasses\BasePdoAdapter;
 use SismaFramework\Orm\Enumerations\AdapterType;
+use SismaFramework\Orm\Enumerations\ColumnType;
 use SismaFramework\Orm\Enumerations\ComparisonOperator;
+use SismaFramework\Orm\Enumerations\DataType;
 use SismaFramework\Orm\Enumerations\JsonValueType;
 use SismaFramework\Orm\Enumerations\Keyword;
 use SismaFramework\Orm\Enumerations\Placeholder;
 use SismaFramework\Orm\Enumerations\TextSearchMode;
+use SismaFramework\Orm\HelperClasses\Schema\ColumnDefinition;
+use SismaFramework\Orm\HelperClasses\Schema\ForeignKeyDefinition;
+use SismaFramework\Orm\HelperClasses\Schema\IndexDefinition;
+use SismaFramework\Orm\HelperClasses\Schema\TableDefinition;
 use SismaFramework\Orm\ResultSets\ResultSetMysql;
 
 /**
@@ -61,6 +67,8 @@ use SismaFramework\Orm\ResultSets\ResultSetMysql;
  */
 class AdapterMysql extends BasePdoAdapter
 {
+
+    private const int MAXIMUM_IDENTIFIER_LENGTH = 64;
 
     protected static mixed $connection = null;
     protected string $backtick = "`";
@@ -196,5 +204,103 @@ class AdapterMysql extends BasePdoAdapter
     public function opJsonIsNull(string $column, Placeholder|string $path): string
     {
         return 'CAST' . $this->openBlock() . 'JSON_TYPE' . $this->openBlock() . $this->opJsonExtractFunction($column, $path) . $this->closeBlock() . ' AS BINARY' . $this->closeBlock() . " = 'NULL'";
+    }
+
+    #[\Override]
+    public function parseCreateTable(TableDefinition $table): string
+    {
+        $definitions = array_map(fn(ColumnDefinition $column): string => $this->parseColumnDefinition($column), $table->columns);
+        $definitions[] = 'PRIMARY KEY (' . $this->escapeIdentifier($table->primaryKeyColumn) . ')';
+        foreach ($table->indexes as $index) {
+            $definitions[] = $this->parseIndexDefinition($index);
+        }
+        return 'CREATE TABLE IF NOT EXISTS ' . $this->escapeIdentifier($table->name) . ' ' . "(\n    " . implode(",\n    ", $definitions) . "\n)" .
+                ' ENGINE=InnoDB DEFAULT CHARSET=' . parent::escapeIdentifier($table->characterSet) . ' COLLATE=' . parent::escapeIdentifier($table->collation);
+    }
+
+    private function parseColumnDefinition(ColumnDefinition $column): string
+    {
+        $definition = $this->escapeIdentifier($column->name) . ' ' . $this->parseColumnType($column) . ($column->nullable ? ' NULL' : ' NOT NULL');
+        if ($column->autoIncrement) {
+            $definition .= ' AUTO_INCREMENT';
+        }
+        if ($column->hasDefault) {
+            $definition .= ' DEFAULT ' . $this->parseDefaultValue($column);
+        }
+        return $definition;
+    }
+
+    private function parseColumnType(ColumnDefinition $column): string
+    {
+        return match ($column->type) {
+            ColumnType::binary => 'VARBINARY(' . $column->length . ')',
+            ColumnType::boolean => 'TINYINT(1)',
+            ColumnType::date => 'DATE',
+            ColumnType::datetime => 'DATETIME',
+            ColumnType::decimal => 'DECIMAL(' . $column->precision . ',' . ($column->scale ?? 0) . ')',
+            ColumnType::double => 'DOUBLE',
+            ColumnType::enumeration => 'ENUM(' . implode(', ', array_map(fn(string $value): string => $this->quoteLiteral($value), $column->enumerationValues)) . ')',
+            ColumnType::integer => $column->unsigned ? 'INT UNSIGNED' : 'INT',
+            ColumnType::json => 'JSON',
+            ColumnType::string => 'VARCHAR(' . $column->length . ')',
+            ColumnType::text => 'TEXT',
+            ColumnType::time => 'TIME',
+        };
+    }
+
+    private function parseDefaultValue(ColumnDefinition $column): string
+    {
+        $literal = match (true) {
+            is_bool($column->default) => $column->default ? '1' : '0',
+            is_string($column->default) => $this->quoteLiteral($column->default),
+            default => (string) $column->default,
+        };
+        $requiresExpression = in_array($column->type, [ColumnType::text, ColumnType::json], true);
+        return $requiresExpression ? '(' . $literal . ')' : $literal;
+    }
+
+    private function quoteLiteral(string $value): string
+    {
+        return "'" . str_replace(['\\', "'"], ['\\\\', "''"], $value) . "'";
+    }
+
+    private function parseIndexDefinition(IndexDefinition $index): string
+    {
+        $indexKeyword = match (true) {
+            $index->unique => 'UNIQUE INDEX',
+            $index->text => 'FULLTEXT INDEX',
+            default => 'INDEX',
+        };
+        $indexColumns = [];
+        foreach ($index->columns as $columnName => $direction) {
+            $indexColumns[] = $this->escapeIdentifier($columnName) . ($index->text ? '' : ' ' . $direction->getAdapterVersion($this->adapterType));
+        }
+        return $indexKeyword . ' ' . $this->escapeIdentifier($this->limitIdentifierLength($index->name)) . ' (' . implode(', ', $indexColumns) . ')';
+    }
+
+    private function limitIdentifierLength(string $identifier): string
+    {
+        if (strlen($identifier) <= self::MAXIMUM_IDENTIFIER_LENGTH) {
+            return $identifier;
+        }
+        $hash = substr(md5($identifier), 0, 8);
+        return substr($identifier, 0, self::MAXIMUM_IDENTIFIER_LENGTH - strlen($hash) - 1) . '_' . $hash;
+    }
+
+    #[\Override]
+    public function parseAddForeignKey(TableDefinition $table, ForeignKeyDefinition $foreignKey): string
+    {
+        return 'ALTER TABLE ' . $this->escapeIdentifier($table->name) .
+                ' ADD CONSTRAINT ' . $this->escapeIdentifier($this->limitIdentifierLength($foreignKey->name)) .
+                ' FOREIGN KEY (' . $this->escapeIdentifier($foreignKey->column) . ')' .
+                ' REFERENCES ' . $this->escapeIdentifier($foreignKey->referencedTable) . ' (' . $this->escapeIdentifier($foreignKey->referencedColumn) . ')' .
+                ' ON DELETE RESTRICT ON UPDATE CASCADE';
+    }
+
+    #[\Override]
+    public function tableExists(string $table): bool
+    {
+        $resultSet = $this->select('SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ' . Placeholder::placeholder->getAdapterVersion($this->adapterType), [$table], [DataType::typeString]);
+        return ($resultSet !== null) && ($resultSet->numRows() > 0);
     }
 }

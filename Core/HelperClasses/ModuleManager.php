@@ -47,6 +47,16 @@ class ModuleManager
         return $config->moduleFolders;
     }
 
+    public static function getModuleClassNames(string $module, string $classPath, string $classNamespace, ?Config $customConfig = null): array
+    {
+        $config = $customConfig ?? Config::getInstance();
+        $directory = rtrim($config->rootPath . $module . DIRECTORY_SEPARATOR . $classPath, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        if (is_dir($directory) === false) {
+            return [];
+        }
+        return array_map(fn(string $fileName): string => $module . '\\' . $classNamespace . basename($fileName, '.php'), glob($directory . '*.php'));
+    }
+
     public static function initializeApplicationModule(): void
     {
         self::$applicationModule = "";

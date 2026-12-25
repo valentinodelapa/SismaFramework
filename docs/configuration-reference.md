@@ -248,6 +248,27 @@ const ENTITY_REFERENCE_CACHE_PATH = 'path/to/cache/entityReferenceCache.json';
 - **Descrizione**: Abilita la cache delle query e metadata ORM
 - **Performance**: Migliora significativamente le prestazioni in produzione
 
+### Schema del Database
+
+```php
+// Lunghezza delle colonne VARCHAR create da sisma orm-schema
+const ORM_SCHEMA_DEFAULT_STRING_LENGTH = 255;
+
+// Charset e collation delle tabelle create da sisma orm-schema
+const ORM_SCHEMA_CHARACTER_SET = "utf8mb4";
+const ORM_SCHEMA_COLLATION = "utf8mb4_unicode_ci";
+```
+
+#### ORM_SCHEMA_DEFAULT_STRING_LENGTH
+- **Tipo**: `int`
+- **Default**: `255`
+- **Descrizione**: Lunghezza del `VARCHAR` creato da `sisma orm-schema` per le proprietà `string` senza `#[Column(length: ...)]` e per i riferimenti ai documenti dell'ODM. Con `utf8mb4`, 255 caratteri restano entro il limite di InnoDB per gli indici
+
+#### ORM_SCHEMA_CHARACTER_SET / ORM_SCHEMA_COLLATION
+- **Tipo**: `string`
+- **Default**: `"utf8mb4"` / `"utf8mb4_unicode_ci"`
+- **Descrizione**: Charset e collation delle tabelle create da `sisma orm-schema`. Vedi [Generazione dello Schema del Database](orm-schema.md)
+
 ### Configurazione Entità
 
 ```php

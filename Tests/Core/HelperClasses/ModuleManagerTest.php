@@ -64,6 +64,19 @@ class ModuleManagerTest extends TestCase
         $this->assertContains('SismaFramework', ModuleManager::getModuleList());
     }
 
+    public function testGetModuleClassNames(): void
+    {
+        $entityClassNames = ModuleManager::getModuleClassNames('SismaFramework', 'TestsApplication' . DIRECTORY_SEPARATOR . 'Entities' . DIRECTORY_SEPARATOR, 'TestsApplication\\Entities\\');
+
+        $this->assertContains(\SismaFramework\TestsApplication\Entities\BaseSample::class, $entityClassNames);
+        $this->assertContains(\SismaFramework\TestsApplication\Entities\IndexedSample::class, $entityClassNames);
+    }
+
+    public function testGetModuleClassNamesOfMissingDirectory(): void
+    {
+        $this->assertSame([], ModuleManager::getModuleClassNames('SismaFramework', 'Missing' . DIRECTORY_SEPARATOR, 'Missing\\'));
+    }
+
     public function testInizializeApplication()
     {
         ModuleManager::initializeApplicationModule();

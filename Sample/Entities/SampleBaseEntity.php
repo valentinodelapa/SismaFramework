@@ -26,10 +26,13 @@
 
 namespace SismaFramework\Sample\Entities;
 
+use SismaFramework\Orm\Attributes\Column;
 use SismaFramework\Orm\Attributes\DefaultValue;
 use SismaFramework\Orm\Attributes\Encrypted;
+use SismaFramework\Orm\Attributes\Index;
 use SismaFramework\Orm\BaseClasses\BaseEntity;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
+use SismaFramework\Orm\Enumerations\ColumnType;
 use SismaFramework\Sample\Enumerations\ArticleStatus;
 
 /**
@@ -45,6 +48,10 @@ use SismaFramework\Sample\Enumerations\ArticleStatus;
  *
  * @author Valentino de Lapa
  */
+#[Index(['status'])]
+#[Index(['featured'])]
+#[Index(['publishedAt'])]
+#[Index(['title', 'content'], text: true)]
 class SampleBaseEntity extends BaseEntity
 {
     protected int $id;
@@ -53,9 +60,11 @@ class SampleBaseEntity extends BaseEntity
     protected string $title;
 
     /** Contenuto dell'articolo (nullable) */
+    #[Column(type: ColumnType::text)]
     protected ?string $content = null;
 
     /** Punteggio/rating dell'articolo (esempio di float) */
+    #[Column(precision: 3, scale: 2)]
     protected float $rating = 0.0;
 
     /** Flag per articolo in evidenza */

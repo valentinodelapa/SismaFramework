@@ -26,7 +26,10 @@
 
 namespace SismaFramework\Sample\Entities;
 
+use SismaFramework\Orm\Attributes\Column;
 use SismaFramework\Orm\Attributes\Encrypted;
+use SismaFramework\Orm\Attributes\Index;
+use SismaFramework\Orm\Enumerations\ColumnType;
 use SismaFramework\Orm\ExtendedClasses\ReferencedEntity;
 
 /**
@@ -42,6 +45,8 @@ use SismaFramework\Orm\ExtendedClasses\ReferencedEntity;
  *
  * @author Valentino de Lapa
  */
+#[Index(['fullName'])]
+#[Index(['verified'])]
 class SampleReferencedEntity extends ReferencedEntity
 {
     protected int $id;
@@ -55,6 +60,7 @@ class SampleReferencedEntity extends ReferencedEntity
     protected ?string $emailInitializationVector = null;
 
     /** Biografia dell'autore */
+    #[Column(type: ColumnType::text)]
     protected ?string $bio = null;
 
     /** Flag per autore verificato */
