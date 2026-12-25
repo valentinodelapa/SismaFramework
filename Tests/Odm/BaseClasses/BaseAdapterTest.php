@@ -28,6 +28,7 @@ namespace SismaFramework\Tests\Odm\BaseClasses;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use SismaFramework\Odm\Attributes\Index;
 use SismaFramework\Odm\BaseClasses\BaseAdapter;
 use SismaFramework\Odm\BaseClasses\BaseResultSet;
 use SismaFramework\Odm\Enumerations\AdapterCapability;
@@ -36,7 +37,6 @@ use SismaFramework\Odm\Enumerations\ArrayOperation;
 use SismaFramework\Odm\Enumerations\FilterOperator;
 use SismaFramework\Odm\Exceptions\UnsupportedOperationException;
 use SismaFramework\Odm\HelperClasses\DocumentQuery;
-use SismaFramework\Odm\HelperClasses\Index;
 use SismaFramework\Odm\ResultSets\ResultSetMongodb;
 
 /**

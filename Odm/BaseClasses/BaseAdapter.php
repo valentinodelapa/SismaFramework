@@ -27,13 +27,13 @@
 namespace SismaFramework\Odm\BaseClasses;
 
 use SismaFramework\Core\HelperClasses\Config;
+use SismaFramework\Odm\Attributes\Index;
 use SismaFramework\Odm\Enumerations\AdapterCapability;
 use SismaFramework\Odm\Enumerations\AdapterType;
 use SismaFramework\Odm\Enumerations\ArrayOperation;
 use SismaFramework\Odm\Enumerations\FilterOperator;
 use SismaFramework\Odm\Exceptions\UnsupportedOperationException;
 use SismaFramework\Odm\HelperClasses\DocumentQuery;
-use SismaFramework\Odm\HelperClasses\Index;
 
 /**
  * @author Valentino de Lapa

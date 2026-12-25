@@ -30,17 +30,18 @@ use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use SismaFramework\Core\HelperClasses\Config;
+use SismaFramework\Odm\Attributes\Index;
 use SismaFramework\Odm\BaseClasses\BaseAdapter;
 use SismaFramework\Odm\BaseClasses\BaseDocument;
 use SismaFramework\Odm\Enumerations\AdapterCapability;
 use SismaFramework\Odm\Enumerations\ArrayOperation;
 use SismaFramework\Odm\Enumerations\FilterOperator;
 use SismaFramework\Odm\Exceptions\DocumentMapperException;
+use SismaFramework\Odm\Exceptions\IndexException;
 use SismaFramework\Odm\HelperClasses\Cache;
 use SismaFramework\Odm\HelperClasses\DocumentMapper;
 use SismaFramework\Odm\HelperClasses\DocumentQuery;
 use SismaFramework\Odm\HelperClasses\DocumentReference;
-use SismaFramework\Odm\HelperClasses\Index;
 use SismaFramework\Odm\ResultSets\ResultSetMongodb;
 use SismaFramework\Orm\CustomTypes\SismaJson;
 use SismaFramework\TestsApplication\Documents\SampleComment;
@@ -571,24 +572,41 @@ class DocumentMapperOperationsTest extends TestCase
         $this->assertSame([], $result['undeclared']);
     }
 
+    public function testSynchronizeIndexesWithoutDeclaredIndexesCreatesNothing(): void
+    {
+        $this->adapterMock->method('listIndexes')->willReturn([]);
+        $this->adapterMock->expects($this->never())->method('createIndex');
+
+        $result = $this->mapper->synchronizeIndexes(SampleDocument::class);
+
+        $this->assertSame(['created' => [], 'dropped' => [], 'undeclared' => []], $result);
+    }
+
+    public function testSynchronizeIndexesIncludesIndexesDeclaredByParentClasses(): void
+    {
+        $this->adapterMock->method('listIndexes')->willReturn([]);
+        $this->adapterMock->method('createIndex')
+                ->willReturnCallback(fn(string $collection, Index $index): string => $index->name);
+        $document = new #[Index(['views'])] class extends TypedDocument {
+        };
+
+        $result = $this->mapper->synchronizeIndexes($document::class);
+
+        $this->assertSame(['views_1', 'code_1', 'title_text_body_text', 'type_1_publishedAt_-1'], $result['created']);
+    }
+
     public function testSynchronizeIndexesRejectsInvalidDeclarations(): void
     {
         $this->adapterMock->method('listIndexes')->willReturn([]);
-        $document = new class extends BaseDocument {
+        $document = new #[Index(['email' => 1])] class extends BaseDocument {
             #[\Override]
             public function getCollectionName(): string
             {
                 return 'invalid_indexes';
             }
-
-            #[\Override]
-            public function getIndexes(): array
-            {
-                return [['email' => 1]];
-            }
         };
 
-        $this->expectException(DocumentMapperException::class);
+        $this->expectException(IndexException::class);
         $this->mapper->synchronizeIndexes($document::class);
     }
 }

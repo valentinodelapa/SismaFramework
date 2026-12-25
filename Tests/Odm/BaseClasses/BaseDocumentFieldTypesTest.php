@@ -254,10 +254,4 @@ class BaseDocumentFieldTypesTest extends TestCase
         $this->expectException(FieldTypeException::class);
         $document->address = new SampleComment();
     }
-
-    public function testIndexesAreEmptyByDefault(): void
-    {
-        $this->assertSame([], (new SampleDocument())->getIndexes());
-        $this->assertCount(3, (new TypedDocument())->getIndexes());
-    }
 }

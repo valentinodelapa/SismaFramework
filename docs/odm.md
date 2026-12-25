@@ -524,24 +524,18 @@ Il form gestisce **solo i campi per cui è dichiarato un filtro**: gli altri val
 
 ## Indici
 
-Un indice permette al database di trovare i documenti in base a un campo senza leggere l'intera collezione; un indice unico garantisce inoltre che due documenti non abbiano lo stesso valore. MongoDB crea automaticamente solo l'indice su `_id`: gli altri si dichiarano nel documento con `getIndexes()`.
+Un indice permette al database di trovare i documenti in base a un campo senza leggere l'intera collezione; un indice unico garantisce inoltre che due documenti non abbiano lo stesso valore. MongoDB crea automaticamente solo l'indice su `_id`: gli altri si dichiarano sulla classe del documento con l'attributo ripetibile `#[Index]`, uno per indice. Gli indici dichiarati dalle classi genitrici valgono anche per le sottoclassi.
 
 ```php
+use SismaFramework\Odm\Attributes\Index;
 use SismaFramework\Odm\Enumerations\Indexing;
-use SismaFramework\Odm\HelperClasses\Index;
 
+#[Index(['slug'], unique: true)]
+#[Index(['status' => Indexing::asc, 'publishedAt' => Indexing::desc])]
+#[Index(['title', 'content'], text: true)]
+#[Index(['expiresAt'], expireAfterSeconds: 0)]
 class ArticleDocument extends BaseDocument
 {
-    #[\Override]
-    public function getIndexes(): array
-    {
-        return [
-            new Index(['slug'], unique: true),
-            new Index(['status' => Indexing::asc, 'publishedAt' => Indexing::desc]),
-            new Index(['title', 'content'], text: true),
-            new Index(['expiresAt'], expireAfterSeconds: 0),
-        ];
-    }
 }
 ```
 
@@ -554,7 +548,7 @@ class ArticleDocument extends BaseDocument
 | `expireAfterSeconds` | indice TTL: MongoDB elimina il documento quando la data del campo è più vecchia del numero di secondi indicato |
 | `name` | nome dell'indice; per default è costruito dai campi, come fa MongoDB (`slug_1`, `title_text_content_text`) |
 
-> **Indici unici su campi facoltativi:** per un indice unico, un documento privo del campo vale come se il campo fosse `null`. Il secondo documento salvato senza quel campo viene quindi rifiutato come duplicato. Se il campo è facoltativo, dichiara l'indice anche `sparse`: `new Index(['code'], unique: true, sparse: true)`.
+> **Indici unici su campi facoltativi:** per un indice unico, un documento privo del campo vale come se il campo fosse `null`. Il secondo documento salvato senza quel campo viene quindi rifiutato come duplicato. Se il campo è facoltativo, dichiara l'indice anche `sparse`: `#[Index(['code'], unique: true, sparse: true)]`.
 
 Gli indici dichiarati si creano con il comando:
 
@@ -667,7 +661,7 @@ Non tutti i database documentali offrono le stesse funzionalità: molti non hann
 | `aggregation` | `aggregate()` |
 | `arrayOperations` | `updateArray()` |
 | `distinct` | `getDistinctValues()` |
-| `indexes` | `getIndexes()`, `sisma odm-indexes` |
+| `indexes` | `#[Index]`, `sisma odm-indexes` |
 | `offset` | `DocumentQuery::offset()` |
 | `patternMatching` | operatori `like` e `notLike` |
 | `regex` | operatori `regex` e `notRegex` |
@@ -729,7 +723,7 @@ Odm/
 | Relazioni | FK tipizzate, lazy loading, collezioni inverse ed eager loading con join | Sotto-documenti incorporati o riferimenti dichiarati, con lazy loading o caricamento anticipato; nessuna collezione inversa |
 | Query builder | `Query` (frammenti SQL) | `DocumentQuery` (AST neutro) |
 | Tipi custom | Ricostruiti dal tipo delle proprietà | Ricostruiti dal tipo delle proprietà dichiarate (vedi [Dichiarare i tipi dei campi](#dichiarare-i-tipi-dei-campi)) |
-| Indici | Nello schema SQL | Dichiarati in `getIndexes()` e creati con `sisma odm-indexes` |
+| Indici | Nello schema SQL | Dichiarati con `#[Index]` e creati con `sisma odm-indexes` |
 | Transazioni | ACID via PDO | Su replica set o cluster sharded |
 | Change tracking | Via `__set` su proprietà dichiarate | Via `__set` su tutti i campi, dichiarati e liberi, esteso ai sotto-documenti con `isModified()` |
 | Form | `Orm\BaseClasses\BaseForm` | `Odm\BaseClasses\BaseForm` (vedi [Form dei documenti](#form-dei-documenti)) |

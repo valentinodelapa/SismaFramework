@@ -48,7 +48,7 @@ class OdmIndexesCommand extends BaseCommand
         return <<<OUTPUT
 Usage: php SismaFramework/Console/sisma odm-indexes [options]
 
-Creates the indexes declared by the documents of each module (BaseDocument::getIndexes())
+Creates the indexes declared by the documents of each module (#[Index] attributes)
 that do not exist yet in the document database. Existing indexes are left untouched.
 
 Options:

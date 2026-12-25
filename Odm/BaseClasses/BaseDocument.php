@@ -33,10 +33,5 @@ abstract class BaseDocument extends BaseFieldContainer
 {
     protected mixed $_id;
 
-    public function getIndexes(): array
-    {
-        return [];
-    }
-
     abstract public function getCollectionName(): string;
 }

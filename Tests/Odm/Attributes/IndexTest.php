@@ -24,12 +24,12 @@
  * THE SOFTWARE.
  */
 
-namespace SismaFramework\Tests\Odm\HelperClasses;
+namespace SismaFramework\Tests\Odm\Attributes;
 
 use PHPUnit\Framework\TestCase;
+use SismaFramework\Odm\Attributes\Index;
 use SismaFramework\Odm\Enumerations\Indexing;
 use SismaFramework\Odm\Exceptions\IndexException;
-use SismaFramework\Odm\HelperClasses\Index;
 
 /**
  * @author Valentino de Lapa

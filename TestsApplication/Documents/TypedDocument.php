@@ -26,10 +26,10 @@
 
 namespace SismaFramework\TestsApplication\Documents;
 
+use SismaFramework\Odm\Attributes\Index;
 use SismaFramework\Odm\Attributes\ListOf;
 use SismaFramework\Odm\BaseClasses\BaseDocument;
 use SismaFramework\Odm\Enumerations\Indexing;
-use SismaFramework\Odm\HelperClasses\Index;
 use SismaFramework\Orm\CustomTypes\SismaDate;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
 use SismaFramework\Orm\CustomTypes\SismaJson;
@@ -40,6 +40,9 @@ use SismaFramework\TestsApplication\Enumerations\SampleType;
 /**
  * @author Valentino de Lapa
  */
+#[Index(['code'], unique: true, sparse: true)]
+#[Index(['title', 'body'], text: true)]
+#[Index(['type' => Indexing::asc, 'publishedAt' => Indexing::desc])]
 class TypedDocument extends BaseDocument
 {
     protected ?SampleType $type;
@@ -65,15 +68,5 @@ class TypedDocument extends BaseDocument
     public function getCollectionName(): string
     {
         return 'typed_document';
-    }
-
-    #[\Override]
-    public function getIndexes(): array
-    {
-        return [
-            new Index(['code'], unique: true, sparse: true),
-            new Index(['title', 'body'], text: true),
-            new Index(['type' => Indexing::asc, 'publishedAt' => Indexing::desc]),
-        ];
     }
 }

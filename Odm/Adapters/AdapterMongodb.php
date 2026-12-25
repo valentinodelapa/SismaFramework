@@ -33,6 +33,7 @@ use MongoDB\Collection;
 use MongoDB\Driver\Session;
 use SismaFramework\Core\HelperClasses\Config;
 use SismaFramework\Core\HelperClasses\Debugger;
+use SismaFramework\Odm\Attributes\Index;
 use SismaFramework\Odm\BaseClasses\BaseAdapter;
 use SismaFramework\Odm\BaseClasses\BaseResultSet;
 use SismaFramework\Odm\Enumerations\AdapterCapability;
@@ -43,7 +44,6 @@ use SismaFramework\Odm\Enumerations\LogicalOperator;
 use SismaFramework\Odm\Exceptions\AdapterException;
 use SismaFramework\Odm\HelperClasses\DocumentQuery;
 use SismaFramework\Odm\HelperClasses\DocumentReference;
-use SismaFramework\Odm\HelperClasses\Index;
 use SismaFramework\Odm\ResultSets\ResultSetMongodb;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
 

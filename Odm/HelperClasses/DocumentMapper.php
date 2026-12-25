@@ -27,6 +27,7 @@
 namespace SismaFramework\Odm\HelperClasses;
 
 use SismaFramework\Core\HelperClasses\Config;
+use SismaFramework\Odm\Attributes\Index;
 use SismaFramework\Odm\BaseClasses\BaseAdapter;
 use SismaFramework\Odm\BaseClasses\BaseDocument;
 use SismaFramework\Odm\Enumerations\AdapterCapability;
@@ -325,10 +326,7 @@ class DocumentMapper
         $existingIndexNames = $this->getAdapter()->listIndexes($collection);
         $declaredIndexNames = [];
         $result = ['created' => [], 'dropped' => [], 'undeclared' => []];
-        foreach ($prototype->getIndexes() as $index) {
-            if (!($index instanceof Index)) {
-                throw new DocumentMapperException('The indexes of ' . $documentClass . ' must be instances of ' . Index::class);
-            }
+        foreach ($this->getDeclaredIndexes($documentClass) as $index) {
             $declaredIndexNames[] = $index->name;
             if (!in_array($index->name, $existingIndexNames, true)) {
                 $result['created'][] = $this->getAdapter()->createIndex($collection, $index);
@@ -343,6 +341,17 @@ class DocumentMapper
             }
         }
         return $result;
+    }
+
+    private function getDeclaredIndexes(string $documentClass): array
+    {
+        $declaredIndexes = [];
+        for ($reflectionClass = new \ReflectionClass($documentClass); $reflectionClass !== false; $reflectionClass = $reflectionClass->getParentClass()) {
+            foreach ($reflectionClass->getAttributes(Index::class) as $indexAttribute) {
+                $declaredIndexes[] = $indexAttribute->newInstance();
+            }
+        }
+        return $declaredIndexes;
     }
 
     public function startTransaction(): bool

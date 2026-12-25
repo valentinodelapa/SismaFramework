@@ -24,7 +24,7 @@
  * THE SOFTWARE.
  */
 
-namespace SismaFramework\Odm\HelperClasses;
+namespace SismaFramework\Odm\Attributes;
 
 use SismaFramework\Odm\Enumerations\Indexing;
 use SismaFramework\Odm\Exceptions\IndexException;
@@ -32,6 +32,7 @@ use SismaFramework\Odm\Exceptions\IndexException;
 /**
  * @author Valentino de Lapa
  */
+#[\Attribute(\Attribute::TARGET_CLASS | \Attribute::IS_REPEATABLE)]
 final readonly class Index
 {
     public array $fields;
