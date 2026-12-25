@@ -150,7 +150,7 @@ class SchemaIntegrationTest extends TestCase
         }
         foreach ($tables as $table) {
             foreach ($table->foreignKeys as $foreignKey) {
-                $this->assertTrue($this->adapter->execute($this->adapter->parseAddForeignKey($table, $foreignKey)));
+                $this->assertTrue($this->adapter->execute($this->adapter->parseAddForeignKey($table->name, $foreignKey)));
             }
         }
     }

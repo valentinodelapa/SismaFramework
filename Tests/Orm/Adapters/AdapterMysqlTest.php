@@ -35,6 +35,7 @@ use SismaFramework\Orm\Enumerations\AggregationFunction;
 use SismaFramework\Orm\Enumerations\ColumnType;
 use SismaFramework\Orm\Enumerations\ComparisonOperator;
 use SismaFramework\Orm\Enumerations\DataType;
+use SismaFramework\Orm\Enumerations\ForeignKeyAction;
 use SismaFramework\Orm\Enumerations\Indexing;
 use SismaFramework\Orm\Enumerations\JoinType;
 use SismaFramework\Orm\Enumerations\JsonValueType;
@@ -1195,7 +1196,38 @@ class AdapterMysqlTest extends TestCase
         $table = new TableDefinition('base_sample', 'id', [], [], [], 'utf8mb4', 'utf8mb4_unicode_ci');
         $foreignKey = new ForeignKeyDefinition('fk_base_sample_referenced_sample_id', 'referenced_sample_id', 'referenced_sample', 'id');
 
-        $this->assertSame('ALTER TABLE `base_sample` ADD CONSTRAINT `fk_base_sample_referenced_sample_id` FOREIGN KEY (`referenced_sample_id`) REFERENCES `referenced_sample` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE', (new AdapterMysql())->parseAddForeignKey($table, $foreignKey));
+        $this->assertSame('ALTER TABLE `base_sample` ADD CONSTRAINT `fk_base_sample_referenced_sample_id` FOREIGN KEY (`referenced_sample_id`) REFERENCES `referenced_sample` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE', (new AdapterMysql())->parseAddForeignKey($table->name, $foreignKey));
+    }
+
+    public function testParseAddForeignKeyWithCustomRules(): void
+    {
+        $foreignKey = new ForeignKeyDefinition('legacy_parent', 'parent_id', 'parent', 'id', ForeignKeyAction::setNull, ForeignKeyAction::noAction);
+
+        $this->assertSame('ALTER TABLE `child` ADD CONSTRAINT `legacy_parent` FOREIGN KEY (`parent_id`) REFERENCES `parent` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION', (new AdapterMysql())->parseAddForeignKey('child', $foreignKey));
+    }
+
+    public function testParseAlterTableStatements(): void
+    {
+        $adapter = new AdapterMysql();
+        $column = new ColumnDefinition('title', ColumnType::string, true, length: 100, hasDefault: true, default: 'x');
+
+        $this->assertSame('ALTER TABLE `sample` DROP FOREIGN KEY `legacy_parent`', $adapter->parseDropForeignKey('sample', 'legacy_parent'));
+        $this->assertSame("ALTER TABLE `sample` ADD COLUMN `title` VARCHAR(100) NULL DEFAULT 'x' AFTER `id`", $adapter->parseAddColumn('sample', $column, 'id'));
+        $this->assertSame("ALTER TABLE `sample` ADD COLUMN `title` VARCHAR(100) NULL DEFAULT 'x' FIRST", $adapter->parseAddColumn('sample', $column, null));
+        $this->assertSame("ALTER TABLE `sample` MODIFY COLUMN `title` VARCHAR(100) NULL DEFAULT 'x'", $adapter->parseModifyColumn('sample', $column));
+        $this->assertSame('ALTER TABLE `sample` DROP COLUMN `legacy`', $adapter->parseDropColumn('sample', 'legacy'));
+        $this->assertSame('ALTER TABLE `sample` ADD UNIQUE INDEX `sample_title_unique` (`title` ASC)', $adapter->parseAddIndex('sample', new IndexDefinition('sample_title_unique', ['title' => Indexing::asc], unique: true)));
+        $this->assertSame('ALTER TABLE `sample` DROP INDEX `idx_title`', $adapter->parseDropIndex('sample', 'idx_title'));
+    }
+
+    public function testShortenIdentifierKeepsShortNames(): void
+    {
+        $adapter = new AdapterMysql();
+        $longName = str_repeat('a', 70);
+
+        $this->assertSame('short_name', $adapter->shortenIdentifier('short_name'));
+        $this->assertSame(64, strlen($adapter->shortenIdentifier($longName)));
+        $this->assertSame($adapter->shortenIdentifier($longName), $adapter->shortenIdentifier($adapter->shortenIdentifier($longName)));
     }
 
     public function testTableExistsQueriesInformationSchema(): void

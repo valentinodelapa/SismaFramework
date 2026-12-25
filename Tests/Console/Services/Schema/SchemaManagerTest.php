@@ -79,7 +79,7 @@ class SchemaManagerTest extends TestCase
         $adapterStub->method('parseCreateTable')
                 ->willReturnCallback(fn(TableDefinition $table): string => 'CREATE ' . $table->name);
         $adapterStub->method('parseAddForeignKey')
-                ->willReturnCallback(fn(TableDefinition $table, ForeignKeyDefinition $foreignKey): string => 'FOREIGN KEY ' . $foreignKey->name);
+                ->willReturnCallback(fn(string $tableName, ForeignKeyDefinition $foreignKey): string => 'FOREIGN KEY ' . $foreignKey->name);
         $adapterStub->method('tableExists')
                 ->willReturnCallback(fn(string $table): bool => in_array($table, $existingTables, true));
         return $adapterStub;
@@ -104,7 +104,7 @@ class SchemaManagerTest extends TestCase
         $adapterStub->method('parseCreateTable')
                 ->willReturnCallback(fn(TableDefinition $table): string => 'CREATE ' . $table->name);
         $adapterStub->method('parseAddForeignKey')
-                ->willReturnCallback(fn(TableDefinition $table, ForeignKeyDefinition $foreignKey): string => 'FOREIGN KEY ' . $foreignKey->name);
+                ->willReturnCallback(fn(string $tableName, ForeignKeyDefinition $foreignKey): string => 'FOREIGN KEY ' . $foreignKey->name);
         $adapterStub->method('tableExists')
                 ->willReturnCallback(fn(string $table): bool => $table !== 'base_sample');
         $schemaManager = new SchemaManager($this->createSchemaBuilderStub(), $adapterStub, $this->createConfigStub());
@@ -134,6 +134,21 @@ class SchemaManagerTest extends TestCase
         $this->assertSame(['CREATE a', 'FOREIGN KEY b'], $executedStatements);
     }
 
+    public function testPlanSynchronizationComparesExistingTablesAndCreatesMissingOnes(): void
+    {
+        $adapterStub = $this->createAdapterStub();
+        $adapterStub->method('shortenIdentifier')->willReturnArgument(0);
+        $adapterStub->method('readTable')->willReturnCallback(fn(string $table): ?TableDefinition => ($table === 'base_sample') ? null : $this->createTable('SismaFramework\\TestsApplication\\Entities\\' . NotationManager::convertToStudlyCaps($table)));
+        $schemaManager = new SchemaManager($this->createSchemaBuilderStub(), $adapterStub, $this->createConfigStub());
+
+        $plan = $schemaManager->planSynchronization();
+
+        $this->assertSame(['CREATE base_sample', 'FOREIGN KEY fk_base_sample_referenced_sample_id'], $plan->statements);
+        $this->assertSame(['base_sample'], $plan->createdTableNames);
+        $this->assertContains('referenced_sample', $plan->existingTableNames);
+        $this->assertSame([], $plan->alteredTableNames);
+    }
+
     public function testFailedStatementIsReported(): void
     {
         $adapterStub = $this->createAdapterStub();
@@ -142,7 +157,7 @@ class SchemaManagerTest extends TestCase
         $schemaManager = new SchemaManager($this->createSchemaBuilderStub(), $adapterStub, $this->createConfigStub());
 
         $this->expectException(SchemaException::class);
-        $this->expectExceptionMessage('access denied');
+        $this->expectExceptionMessage('access denied (statements already executed: 0)');
         $schemaManager->apply(new SchemaPlan(['CREATE a'], ['a'], []));
     }
 

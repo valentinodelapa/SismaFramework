@@ -80,7 +80,9 @@ use SismaFramework\Orm\Enumerations\TextSearchMode;
 use SismaFramework\Orm\BaseClasses\BaseResultSet;
 use SismaFramework\Orm\Exceptions\AdapterException;
 use SismaFramework\Orm\HelperClasses\Query;
+use SismaFramework\Orm\HelperClasses\Schema\ColumnDefinition;
 use SismaFramework\Orm\HelperClasses\Schema\ForeignKeyDefinition;
+use SismaFramework\Orm\HelperClasses\Schema\IndexDefinition;
 use SismaFramework\Orm\HelperClasses\Schema\TableDefinition;
 
 /**
@@ -508,7 +510,25 @@ abstract class BaseAdapter
 
     abstract public function parseCreateTable(TableDefinition $table): string;
 
-    abstract public function parseAddForeignKey(TableDefinition $table, ForeignKeyDefinition $foreignKey): string;
+    abstract public function parseAddForeignKey(string $tableName, ForeignKeyDefinition $foreignKey): string;
+
+    abstract public function parseDropForeignKey(string $tableName, string $foreignKeyName): string;
+
+    abstract public function parseAddColumn(string $tableName, ColumnDefinition $column, ?string $previousColumnName): string;
+
+    abstract public function parseModifyColumn(string $tableName, ColumnDefinition $column): string;
+
+    abstract public function parseDropColumn(string $tableName, string $columnName): string;
+
+    abstract public function parseAddIndex(string $tableName, IndexDefinition $index): string;
+
+    abstract public function parseDropIndex(string $tableName, string $indexName): string;
+
+    abstract public function shortenIdentifier(string $identifier): string;
 
     abstract public function tableExists(string $table): bool;
+
+    abstract public function readTable(string $table): ?TableDefinition;
+
+    abstract public function tableHasRows(string $table): bool;
 }

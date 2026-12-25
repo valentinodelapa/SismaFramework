@@ -534,6 +534,29 @@ ALTER TABLE `sample_self_referenced_entity` ADD CONSTRAINT `fk_self_referenced_p
 ```
 
 
+#### `orm-schema --sync` — Allineamento delle tabelle esistenti
+
+Con la nuova opzione `--sync` il comando `orm-schema` allinea anche le tabelle esistenti alle entità. Legge lo schema reale da `information_schema`, lo confronta con quello generato dalle entità e applica le modifiche che non perdono dati: colonne mancanti, tipi più ampi (`VARCHAR` più lunghi, `VARCHAR` → `TEXT`, nuovi valori degli `ENUM`, `DECIMAL` più ampi, interi più piccoli → `INT`), colonne che diventano nullable, default, indici e chiavi esterne mancanti o da ricreare. Le modifiche che possono perdere dati (colonne, indici e chiavi esterne non dichiarati, tipi più stretti, colonne che diventano `NOT NULL`, cambi di segno degli interi) vengono elencate e saltate, e si applicano solo con `--destructive`. Senza `--sync` il comportamento del comando non cambia.
+
+Le tabelle senza entità sono ignorate; indici e chiavi esterne con lo stesso contenuto ma un altro nome sono considerati presenti; i tipi più ampi di quelli generati (`BIGINT`, `MEDIUMTEXT`, `TIMESTAMP`...) restano com'erano; chiave primaria, charset e collation diversi vengono solo segnalati. Le chiavi esterne che coinvolgono una colonna da modificare vengono sospese e ricreate dopo la modifica, e una chiave esterna che dipende da una modifica saltata non viene toccata. Una colonna `DATE` o `DATETIME` obbligatoria e senza default non viene aggiunta a una tabella che contiene righe, perché MySQL non ha un valore da assegnarle. Le istruzioni vengono eseguite una alla volta, con l'ordine che garantisce le dipendenze; al primo errore il comando si ferma indicando quante ne ha eseguite.
+
+**Esempio**:
+```bash
+php SismaFramework/Console/sisma orm-schema --sync --dry-run
+php SismaFramework/Console/sisma orm-schema --sync
+php SismaFramework/Console/sisma orm-schema --sync --destructive
+```
+
+**File modificati**:
+- **`Orm/HelperClasses/Schema/SchemaComparator.php`**, **`Orm/HelperClasses/Schema/SchemaChange.php`**, **`Orm/HelperClasses/Schema/TableDifference.php`**, **`Orm/Enumerations/SchemaChangeType.php`**: confronto tra schema atteso e reale, indipendente dal database, con la classificazione delle modifiche
+- **`Orm/Enumerations/ForeignKeyAction.php`**, **`Orm/HelperClasses/Schema/ForeignKeyDefinition.php`**: regole `ON DELETE` e `ON UPDATE` delle chiavi esterne; **`Orm/HelperClasses/Schema/ColumnDefinition.php`**: tipo nativo delle colonne lette dal database
+- **`Orm/BaseClasses/BaseAdapter.php`**, **`Orm/Adapters/AdapterMysql.php`**: lettura dello schema (`readTable()`, `tableHasRows()`), istruzioni `ALTER TABLE` per colonne, indici e chiavi esterne, `shortenIdentifier()` pubblico; `parseAddForeignKey()` riceve il nome della tabella
+- **`Console/Services/Schema/SchemaSynchronizationPlanner.php`**: ordine delle istruzioni, sospensione delle chiavi esterne e modifiche non applicabili; **`Console/Services/Schema/SchemaManager.php`**, **`Console/Services/Schema/SchemaPlan.php`**: `planSynchronization()` e piano con tabelle modificate, modifiche saltate e segnalazioni
+- **`Console/Commands/OrmSchemaCommand.php`**: opzioni `--sync` e `--destructive`
+- **`Tests/Orm/HelperClasses/Schema/SchemaComparatorTest.php`**, **`Tests/Console/Services/Schema/SchemaSynchronizationPlannerTest.php`**: nuovi test; **`Tests/Orm/Adapters/AdapterMysqlTest.php`**, **`Tests/Console/Services/Schema/SchemaManagerTest.php`**, **`Tests/Console/Commands/OrmSchemaCommandTest.php`**: test delle nuove istruzioni e opzioni
+- **`Tests/Orm/Integration/SchemaSynchronizationIntegrationTest.php`**: nuovo test di integrazione su MySQL, che verifica che le tabelle generate da tutte le entità di test e del Sample vengano rilette senza differenze, e allinea tabelle esistenti con dati, chiavi esterne e colonne obbligatorie
+- **`docs/orm-schema.md`**: nuova sezione "Allineamento delle Tabelle Esistenti"
+
 #### `Config/config.php` — `HTTPS_IS_FORCED` letta dalla variabile d'ambiente
 
 Come `DEVELOPMENT_ENVIRONMENT`, anche `HTTPS_IS_FORCED` dipende dall'infrastruttura su cui gira l'applicazione e non dal codice: vale `false` in sviluppo e su un server che serve direttamente HTTPS, e `true` dietro un reverse proxy, un load balancer o una CDN che terminano il TLS. La costante è ora risolta tramite `getenv()`, con la stessa conversione `FILTER_VALIDATE_BOOLEAN` di `DEVELOPMENT_ENVIRONMENT`. Il default resta `false`: senza la costante il protocollo viene rilevato dalla richiesta, mentre un default `true` renderebbe `Secure` il cookie di sessione, che il browser scarta, su qualsiasi ambiente servito in HTTP.

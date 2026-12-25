@@ -35,7 +35,10 @@ final readonly class SchemaPlan
     public function __construct(
             public array $statements,
             public array $createdTableNames,
-            public array $existingTableNames)
+            public array $existingTableNames,
+            public array $alteredTableNames = [],
+            public array $skippedChanges = [],
+            public array $notices = [])
     {
         
     }

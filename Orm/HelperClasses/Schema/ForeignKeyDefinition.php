@@ -26,6 +26,8 @@
 
 namespace SismaFramework\Orm\HelperClasses\Schema;
 
+use SismaFramework\Orm\Enumerations\ForeignKeyAction;
+
 /**
  * @author Valentino de Lapa
  */
@@ -36,7 +38,9 @@ final readonly class ForeignKeyDefinition
             public string $name,
             public string $column,
             public string $referencedTable,
-            public string $referencedColumn)
+            public string $referencedColumn,
+            public ForeignKeyAction $onDelete = ForeignKeyAction::restrict,
+            public ForeignKeyAction $onUpdate = ForeignKeyAction::cascade)
     {
         
     }

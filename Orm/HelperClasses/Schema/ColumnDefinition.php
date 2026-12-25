@@ -36,7 +36,7 @@ final readonly class ColumnDefinition
 
     public function __construct(
             public string $name,
-            public ColumnType $type,
+            public ?ColumnType $type,
             public bool $nullable = false,
             public bool $autoIncrement = false,
             public bool $unsigned = false,
@@ -45,7 +45,8 @@ final readonly class ColumnDefinition
             public ?int $scale = null,
             public array $enumerationValues = [],
             public bool $hasDefault = false,
-            public bool|int|float|string|null $default = null)
+            public bool|int|float|string|null $default = null,
+            public ?string $nativeType = null)
     {
         
     }

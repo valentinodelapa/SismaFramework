@@ -2,7 +2,7 @@
 
 Il comando `sisma orm-schema` crea le tabelle del database a partire dalle entità dei moduli configurati in `MODULE_FOLDERS`. Le colonne si ricavano dai tipi delle proprietà, le chiavi esterne dalle proprietà che puntano ad altre entità e gli indici dall'attributo `#[Index]`. Le informazioni che il tipo PHP non esprime, come la lunghezza di una stringa o la precisione di un decimale, si aggiungono con l'attributo `#[Column]`.
 
-Il comando crea solo le tabelle che non esistono ancora e lascia intatte quelle esistenti: non modifica colonne, indici o chiavi esterne di una tabella già creata. Per allineare un database esistente a entità modificate servono ancora istruzioni SQL scritte a mano.
+Senza opzioni il comando crea solo le tabelle che non esistono ancora e lascia intatte quelle esistenti. Con `--sync` allinea anche le tabelle esistenti alle entità modificate (vedi [Allineamento delle Tabelle Esistenti](#allineamento-delle-tabelle-esistenti)).
 
 ## Uso del Comando
 
@@ -14,6 +14,8 @@ Con il nome di un modulo, che deve essere presente in `MODULE_FOLDERS`, l'operaz
 
 | Opzione | Effetto |
 |---|---|
+| `--sync` | Allinea anche le tabelle esistenti, applicando solo le modifiche che non perdono dati |
+| `--destructive` | Con `--sync`, applica anche le modifiche che possono perdere dati |
 | `--dry-run` | Stampa le istruzioni SQL che verrebbero eseguite sul database, senza eseguirle |
 | `--output=<file>` | Scrive nel file indicato le istruzioni SQL che verrebbero eseguite sul database, senza eseguirle |
 | `--empty-database` | Genera lo script SQL di tutte le tabelle per un database vuoto, senza collegarsi al database; lo stampa, o lo scrive nel file indicato con `--output` |
@@ -122,3 +124,40 @@ class Article extends BaseEntity
 L'indice si dichiara con i nomi delle proprietà, anche per le chiavi esterne (`author` diventa la colonna `author_id`). Una proprietà che non esiste o che non è salvata in una colonna fa fallire la generazione, così un indice non resta indietro quando si rinomina una proprietà. Le colonne `TEXT` e `JSON` possono far parte solo di un indice testuale, e un indice testuale accetta solo colonne di testo.
 
 I nomi di indici e chiavi esterne più lunghi di 64 caratteri, il limite di MySQL, vengono accorciati e completati con un hash del nome originale, così restano unici.
+
+## Allineamento delle Tabelle Esistenti
+
+Con `--sync` il comando legge lo schema reale delle tabelle delle entità e lo confronta con quello che genererebbe, poi crea le tabelle mancanti e modifica quelle esistenti. Le modifiche sono di due tipi:
+
+| Applicate con `--sync` | Applicate solo con `--sync --destructive` |
+|---|---|
+| colonna mancante | colonna non dichiarata da nessuna proprietà (`DROP COLUMN`) |
+| `VARCHAR` più lungo, `VARCHAR` → `TEXT`, `VARBINARY` più lungo | `VARCHAR` più corto, `TEXT` → `VARCHAR` |
+| valori aggiunti a un `ENUM`, `ENUM` → `VARCHAR` abbastanza lungo | valori tolti da un `ENUM`, `VARCHAR` → `ENUM` |
+| `DECIMAL` con più cifre intere e decimali | `DECIMAL` con meno cifre, `DOUBLE` ↔ `DECIMAL` |
+| `TINYINT`, `SMALLINT`, `MEDIUMINT`, `TINYINT(1)` → `INT` | `INT` → `INT UNSIGNED` e viceversa |
+| `DATE` → `DATETIME` | ogni altro cambio di tipo |
+| colonna che diventa nullable | colonna che diventa `NOT NULL` |
+| default aggiunto, cambiato o tolto, `AUTO_INCREMENT` | indice o chiave esterna non dichiarati |
+| indice o chiave esterna mancanti, o da ricreare perché diversi | |
+
+```bash
+php SismaFramework/Console/sisma orm-schema --sync --dry-run
+php SismaFramework/Console/sisma orm-schema --sync
+php SismaFramework/Console/sisma orm-schema --sync --destructive
+```
+
+Senza `--destructive` le modifiche che possono perdere dati vengono elencate e saltate. Conviene sempre eseguire prima il comando con `--dry-run`, che mostra le istruzioni senza eseguirle insieme alle modifiche saltate.
+
+Il confronto segue queste regole:
+
+- **Tabelle senza entità**: sono ignorate. Il database può contenere tabelle che l'ORM non gestisce, e il comando non le modifica né le elimina mai.
+- **Tipi più ampi**: una colonna `BIGINT`, `MEDIUMTEXT`, `LONGTEXT`, `TIMESTAMP` o `FLOAT` è considerata compatibile con il tipo generato e lasciata com'è, perché restringerla potrebbe perdere dati.
+- **Nomi diversi**: un indice o una chiave esterna con lo stesso contenuto ma un altro nome, come quelli creati a mano, sono considerati presenti e non vengono rinominati.
+- **Indici delle chiavi esterne**: gli indici non dichiarati che servono a una chiave esterna, come quelli creati da InnoDB, non vengono eliminati.
+- **Rinomini**: una proprietà rinominata compare come colonna mancante più colonna non dichiarata: senza `--destructive` viene aggiunta la nuova colonna e la vecchia resta. Per conservare i dati la colonna va rinominata a mano prima di eseguire il comando: `ALTER TABLE articolo RENAME COLUMN vecchio_nome TO nuovo_nome`.
+- **Chiave primaria, charset e collation**: le differenze vengono solo segnalate, senza modifiche.
+- **Colonne `DATE` e `DATETIME` obbligatorie**: una colonna `NOT NULL` senza default di questi tipi non può essere aggiunta a una tabella che contiene già righe, perché MySQL non ha un valore valido da assegnare. Viene segnalata e saltata, insieme agli indici che la usano: va aggiunta a mano, oppure la proprietà va resa nullable.
+- **Chiavi esterne sulle colonne modificate**: MySQL non permette di modificare una colonna che fa parte di una chiave esterna. Le chiavi esterne coinvolte vengono eliminate prima della modifica e ricreate subito dopo. Una chiave esterna che dipende da una modifica di colonna saltata non viene né ricreata né aggiunta. Le chiavi esterne di tabelle senza entità che referenziano una colonna da modificare fanno invece fallire la modifica.
+
+In MySQL le istruzioni che modificano lo schema non si possono annullare con una transazione. Il comando le esegue una alla volta e si ferma al primo errore, indicando quante ne ha già eseguite. Una modifica può fallire per i dati presenti: un indice unico su valori duplicati, una chiave esterna con righe che referenziano righe inesistenti, una colonna che diventa `NOT NULL` ma contiene valori nulli. In questi casi i dati vanno corretti prima di eseguire di nuovo il comando, che riprende da dove si era fermato.

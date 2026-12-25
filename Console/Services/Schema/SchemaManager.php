@@ -32,6 +32,7 @@ use SismaFramework\Orm\BaseClasses\BaseAdapter;
 use SismaFramework\Orm\BaseClasses\BaseEntity;
 use SismaFramework\Orm\Exceptions\SchemaException;
 use SismaFramework\Orm\HelperClasses\Schema\SchemaBuilder;
+use SismaFramework\Orm\HelperClasses\Schema\SchemaComparator;
 use SismaFramework\Orm\HelperClasses\Schema\TableDefinition;
 
 /**
@@ -66,10 +67,24 @@ class SchemaManager
                 array_values(array_diff($this->getTableNames($tables), $missingTableNames)));
     }
 
+    public function planSynchronization(?string $module = null, bool $includeDestructiveChanges = false): SchemaPlan
+    {
+        $tables = $this->buildTables($module);
+        $actualTables = [];
+        foreach ($tables as $table) {
+            $actualTable = $this->getAdapter()->readTable($table->name);
+            if ($actualTable !== null) {
+                $actualTables[$table->name] = $actualTable;
+            }
+        }
+        $schemaComparator = new SchemaComparator($this->getAdapter()->shortenIdentifier(...));
+        return (new SchemaSynchronizationPlanner($this->getAdapter(), $schemaComparator))->plan($tables, $actualTables, $includeDestructiveChanges);
+    }
+
     public function apply(SchemaPlan $plan): void
     {
-        foreach ($plan->statements as $statement) {
-            $this->executeStatement($statement);
+        foreach ($plan->statements as $executedStatementsCount => $statement) {
+            $this->executeStatement($statement, $executedStatementsCount);
         }
     }
 
@@ -128,16 +143,16 @@ class SchemaManager
         $foreignKeyStatements = [];
         foreach ($tables as $table) {
             foreach ($table->foreignKeys as $foreignKey) {
-                $foreignKeyStatements[] = $this->getAdapter()->parseAddForeignKey($table, $foreignKey);
+                $foreignKeyStatements[] = $this->getAdapter()->parseAddForeignKey($table->name, $foreignKey);
             }
         }
         return [...$createTableStatements, ...$foreignKeyStatements];
     }
 
-    private function executeStatement(string $statement): void
+    private function executeStatement(string $statement, int $executedStatementsCount): void
     {
         if ($this->getAdapter()->execute($statement) === false) {
-            throw new SchemaException('Unable to execute the statement ' . $statement . ': ' . $this->getAdapter()->getLastErrorMsg());
+            throw new SchemaException('Unable to execute the statement ' . $statement . ': ' . $this->getAdapter()->getLastErrorMsg() . ' (statements already executed: ' . $executedStatementsCount . ')');
         }
     }
 

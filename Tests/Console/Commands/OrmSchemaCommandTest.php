@@ -61,6 +61,8 @@ class OrmSchemaCommandTest extends TestCase
         $this->assertStringContainsString('--dry-run', $output);
         $this->assertStringContainsString('--output=<file>', $output);
         $this->assertStringContainsString('--empty-database', $output);
+        $this->assertStringContainsString('--sync', $output);
+        $this->assertStringContainsString('--destructive', $output);
         $this->assertStringContainsString('orm-schema [<module>]', $output);
     }
 
@@ -184,5 +186,68 @@ class OrmSchemaCommandTest extends TestCase
 
         $this->assertTrue($result);
         $this->assertStringContainsString('No entities found.', $output);
+    }
+
+    public function testSyncAppliesSynchronizationPlanAndReportsSkippedChangesAndNotices(): void
+    {
+        $plan = new SchemaPlan(['ALTER TABLE a'], ['new_table'], ['same_table'], ['a'], ['drop the undeclared column a.legacy'], ['the table a uses latin1']);
+        $schemaManagerMock = $this->createMock(SchemaManager::class);
+        $schemaManagerMock->expects($this->once())->method('planSynchronization')->with('SismaFramework', false)->willReturn($plan);
+        $schemaManagerMock->expects($this->never())->method('plan');
+        $schemaManagerMock->expects($this->once())->method('apply')->with($plan);
+        $command = new OrmSchemaCommand($schemaManagerMock);
+        $command->setArguments(['0' => 'SismaFramework']);
+        $command->setOptions(['sync' => true]);
+
+        [$result, $output] = $this->runCommand($command);
+
+        $this->assertTrue($result);
+        $this->assertStringContainsString('created: new_table', $output);
+        $this->assertStringContainsString('altered: a', $output);
+        $this->assertStringContainsString('already up to date: same_table', $output);
+        $this->assertStringContainsString("use --destructive to apply them):" . PHP_EOL . "  - drop the undeclared column a.legacy", $output);
+        $this->assertStringContainsString("Differences that are not modified:" . PHP_EOL . "  - the table a uses latin1", $output);
+        $this->assertStringContainsString('Schema synchronized successfully.', $output);
+    }
+
+    public function testSyncWithDestructiveIncludesDestructiveChanges(): void
+    {
+        $schemaManagerMock = $this->createMock(SchemaManager::class);
+        $schemaManagerMock->expects($this->once())->method('planSynchronization')->with(null, true)->willReturn(new SchemaPlan([], [], ['a']));
+        $command = new OrmSchemaCommand($schemaManagerMock);
+        $command->setOptions(['sync' => true, 'destructive' => true]);
+
+        [$result] = $this->runCommand($command);
+
+        $this->assertTrue($result);
+    }
+
+    public function testSyncDryRunPrintsStatementsAndSkippedChangesWithoutApplying(): void
+    {
+        $schemaManagerMock = $this->createMock(SchemaManager::class);
+        $schemaManagerMock->method('planSynchronization')->willReturn(new SchemaPlan(['ALTER TABLE a'], [], [], ['a'], ['drop the undeclared column a.legacy']));
+        $schemaManagerMock->expects($this->never())->method('apply');
+        $command = new OrmSchemaCommand($schemaManagerMock);
+        $command->setOptions(['sync' => true, 'dry-run' => true]);
+
+        [$result, $output] = $this->runCommand($command);
+
+        $this->assertTrue($result);
+        $this->assertStringContainsString("ALTER TABLE a;\n", $output);
+        $this->assertStringContainsString('drop the undeclared column a.legacy', $output);
+    }
+
+    public function testDestructiveRequiresSync(): void
+    {
+        $schemaManagerMock = $this->createMock(SchemaManager::class);
+        $schemaManagerMock->expects($this->never())->method('plan');
+        $schemaManagerMock->expects($this->never())->method('planSynchronization');
+        $command = new OrmSchemaCommand($schemaManagerMock);
+        $command->setOptions(['destructive' => true]);
+
+        [$result, $output] = $this->runCommand($command);
+
+        $this->assertFalse($result);
+        $this->assertStringContainsString('only together with --sync', $output);
     }
 }

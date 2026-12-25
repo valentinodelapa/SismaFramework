@@ -50,12 +50,17 @@ class OrmSchemaCommand extends BaseCommand
 Usage: php SismaFramework/Console/sisma orm-schema [<module>] [options]
 
 Creates the tables of the entities of each module that do not exist yet in the database,
-with their indexes (#[Index] attributes) and foreign keys. Existing tables are left untouched.
+with their indexes (#[Index] attributes) and foreign keys. Existing tables are left untouched,
+unless --sync is given.
 
 Arguments:
   module             Limit the operation to the entities of the given module
 
 Options:
+  --sync             Also align the existing tables to the entities, applying only the changes that do not lose data
+                     (new columns, wider types, new indexes and foreign keys); the other changes are listed and skipped
+  --destructive      With --sync, also apply the changes that can lose data
+                     (undeclared columns, indexes and foreign keys are dropped, narrower types are applied)
   --dry-run          Print the SQL statements that would be executed on the database, without executing them
   --output=<file>    Write the SQL statements that would be executed on the database to the given file, without executing them
   --empty-database   Generate the SQL script of every table for an empty database, without connecting to the database;
@@ -67,14 +72,20 @@ OUTPUT;
     protected function execute(): bool
     {
         $module = $this->getArgument('0');
+        $synchronize = $this->getOption('sync') !== null;
         if ($this->getOption('empty-database') !== null) {
             return $this->deliverStatements($this->schemaManager->generateEmptyDatabaseStatements($module));
+        } elseif (($this->getOption('destructive') !== null) && ($synchronize === false)) {
+            $this->output('The --destructive option can be used only together with --sync.');
+            return false;
         }
-        $plan = $this->schemaManager->plan($module);
+        $plan = $synchronize ? $this->schemaManager->planSynchronization($module, $this->getOption('destructive') !== null) : $this->schemaManager->plan($module);
         if (($this->getOption('output') !== null) || ($this->getOption('dry-run') !== null)) {
-            return $this->deliverStatements($plan->statements);
+            $delivered = $this->deliverStatements($plan->statements);
+            $this->outputSkippedChangesAndNotices($plan);
+            return $delivered;
         }
-        return $this->applyPlan($plan);
+        return $this->applyPlan($plan, $synchronize);
     }
 
     private function deliverStatements(array $statements): bool
@@ -92,16 +103,18 @@ OUTPUT;
         return true;
     }
 
-    private function applyPlan(SchemaPlan $plan): bool
+    private function applyPlan(SchemaPlan $plan, bool $synchronize): bool
     {
-        $this->output('Creating the tables of the entities...');
+        $this->output($synchronize ? 'Synchronizing the tables of the entities...' : 'Creating the tables of the entities...');
         $this->schemaManager->apply($plan);
-        if (empty($plan->createdTableNames) && empty($plan->existingTableNames)) {
+        if (empty($plan->createdTableNames) && empty($plan->existingTableNames) && empty($plan->alteredTableNames)) {
             $this->output('No entities found.');
         }
         $this->outputTableNames('created', $plan->createdTableNames);
-        $this->outputTableNames('already existing (left untouched)', $plan->existingTableNames);
-        $this->output('Schema created successfully.');
+        $this->outputTableNames('altered', $plan->alteredTableNames);
+        $this->outputTableNames($synchronize ? 'already up to date' : 'already existing (left untouched)', $plan->existingTableNames);
+        $this->outputSkippedChangesAndNotices($plan);
+        $this->output($synchronize ? 'Schema synchronized successfully.' : 'Schema created successfully.');
         return true;
     }
 
@@ -109,6 +122,22 @@ OUTPUT;
     {
         if (empty($tableNames) === false) {
             $this->output($label . ': ' . implode(', ', $tableNames));
+        }
+    }
+
+    private function outputSkippedChangesAndNotices(SchemaPlan $plan): void
+    {
+        $this->outputList('Changes that can lose data, skipped (use --destructive to apply them):', $plan->skippedChanges);
+        $this->outputList('Differences that are not modified:', $plan->notices);
+    }
+
+    private function outputList(string $title, array $items): void
+    {
+        if (empty($items) === false) {
+            $this->output($title);
+            foreach ($items as $item) {
+                $this->output('  - ' . $item);
+            }
         }
     }
 }
