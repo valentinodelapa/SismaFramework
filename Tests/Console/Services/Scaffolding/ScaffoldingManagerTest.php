@@ -633,7 +633,6 @@ ERROR);
         if (!is_dir(dirname($documentFile))) {
             mkdir(dirname($documentFile), 0777, true);
         }
-        $collectionName = ($parentClass === 'BaseDocument') ? "public function getCollectionName(): string { return 'collection'; }" : '';
         file_put_contents($documentFile, <<<PHP
 <?php
 namespace TestModule\Application\Documents;
@@ -644,7 +643,6 @@ use SismaFramework\Odm\BaseClasses\\{$parentClass};
 class {$shortName} extends {$parentClass}
 {
 {$fieldDeclarations}
-    {$collectionName}
 }
 PHP);
         require_once $documentFile;

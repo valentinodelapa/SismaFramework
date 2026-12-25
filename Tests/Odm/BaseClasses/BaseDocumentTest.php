@@ -59,11 +59,6 @@ class BaseDocumentTest extends TestCase
         $this->assertFalse($this->document->modified);
     }
 
-    public function testGetCollectionName(): void
-    {
-        $this->assertEquals('sample_document', $this->document->getCollectionName());
-    }
-
     public function testSetNewPropertyMarksAsModified(): void
     {
         $this->document->title = 'Hello';
@@ -232,12 +227,6 @@ class BaseDocumentTest extends TestCase
             protected SismaDateTime $createdAt;
             #[DefaultValue]
             protected SampleAddress $address;
-
-            #[\Override]
-            public function getCollectionName(): string
-            {
-                return 'object_default_value';
-            }
         };
     }
 
@@ -319,12 +308,6 @@ class BaseDocumentTest extends TestCase
             protected string $title;
             protected int $views = 1;
             protected ?string $data;
-
-            #[\Override]
-            public function getCollectionName(): string
-            {
-                return 'not_nullable_field';
-            }
 
             public function rename(string $title): void
             {

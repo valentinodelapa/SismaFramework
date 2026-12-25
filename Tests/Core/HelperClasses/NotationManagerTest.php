@@ -32,6 +32,7 @@ use SismaFramework\Core\HelperClasses\NotationManager;
 use SismaFramework\Orm\BaseClasses\BaseAdapter;
 use SismaFramework\Orm\HelperClasses\DataMapper;
 use SismaFramework\Orm\HelperClasses\ProcessedEntitiesCollection;
+use SismaFramework\TestsApplication\Documents\TypedDocument;
 use SismaFramework\TestsApplication\Entities\BaseSample;
 
 /**
@@ -108,6 +109,12 @@ class NotationManagerTest extends TestCase
         $result = NotationManager::convertEntityNameToTableName(BaseSample::class);
         $this->assertEquals('base_sample', $result);
         $this->assertEquals('oauth2_client', NotationManager::convertEntityNameToTableName('Module\\Entities\\Oauth2Client'));
+    }
+
+    public function testConvertDocumentNameToCollectionName()
+    {
+        $this->assertEquals('typed_document', NotationManager::convertDocumentNameToCollectionName(TypedDocument::class));
+        $this->assertEquals('oauth2_token', NotationManager::convertDocumentNameToCollectionName('Module\\Documents\\Oauth2Token'));
     }
 
     public function testConvertColumnNameToPropertyName()

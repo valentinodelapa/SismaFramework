@@ -32,6 +32,4 @@ namespace SismaFramework\Odm\BaseClasses;
 abstract class BaseDocument extends BaseFieldContainer
 {
     protected mixed $_id;
-
-    abstract public function getCollectionName(): string;
 }

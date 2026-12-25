@@ -27,6 +27,7 @@
 namespace SismaFramework\Odm\HelperClasses;
 
 use SismaFramework\Core\HelperClasses\Config;
+use SismaFramework\Core\HelperClasses\NotationManager;
 use SismaFramework\Odm\BaseClasses\BaseDocument;
 use SismaFramework\Odm\Enumerations\FilterOperator;
 use SismaFramework\Orm\BaseClasses\BaseEntity;
@@ -72,7 +73,7 @@ class ReferenceChecker
         if ($documentIds === []) {
             return false;
         }
-        return $this->isSetReferencedByDocuments($documentReferences, $documentIds, $this->getCollectionName($documentClass)) ||
+        return $this->isSetReferencedByDocuments($documentReferences, $documentIds, NotationManager::convertDocumentNameToCollectionName($documentClass)) ||
                 $this->isSetReferencedByEntities($entityReferences, $documentIds);
     }
 
@@ -91,7 +92,7 @@ class ReferenceChecker
         foreach ($documentReferences as $documentClass => $fields) {
             foreach ($fields as $field) {
                 $query = (new DocumentQuery())->where($field, FilterOperator::in, $referencedIds);
-                if ($deletedCollectionName === $this->getCollectionName($documentClass)) {
+                if ($deletedCollectionName === NotationManager::convertDocumentNameToCollectionName($documentClass)) {
                     $query->andWhere('_id', FilterOperator::notIn, $referencedIds);
                 }
                 if ($this->getDocumentMapper()->getCount($documentClass, $query) > 0) {
@@ -123,11 +124,6 @@ class ReferenceChecker
         $query->appendCondition($property, ComparisonOperator::in, array_fill(0, count($documentIds), Placeholder::placeholder));
         $query->close();
         return $this->getDataMapper()->getCount($query, array_values($documentIds), array_fill(0, count($documentIds), DataType::typeString));
-    }
-
-    private function getCollectionName(string $documentClass): string
-    {
-        return (new $documentClass())->getCollectionName();
     }
 
     private function getConfig(): Config

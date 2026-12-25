@@ -599,11 +599,6 @@ class DocumentMapperOperationsTest extends TestCase
     {
         $this->adapterMock->method('listIndexes')->willReturn([]);
         $document = new #[Index(['email' => 1])] class extends BaseDocument {
-            #[\Override]
-            public function getCollectionName(): string
-            {
-                return 'invalid_indexes';
-            }
         };
 
         $this->expectException(IndexException::class);
