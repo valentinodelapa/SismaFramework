@@ -415,7 +415,7 @@ protected Author $author;
 
 #### `Odm` — Object Document Mapper per i database documentali
 
-Nuovo modulo `Odm`, parallelo e indipendente dall'ORM, per lavorare con database documentali tramite oggetti PHP. Il primo adapter è MongoDB. Un documento estende `BaseDocument`, con i campi noti dichiarati come proprietà tipizzate, gli altri liberi e il tracciamento delle modifiche su tutti, e dichiara la propria collezione in `getCollectionName()`; il relativo modello estende `Odm\BaseClasses\BaseModel`, con `getDocumentCollection()`, `getDocumentById()`, `getDocumentCollectionWithReferences()`, `getDocumentByIdWithReferences()`, `countDocumentCollection()`, `save()`, `saveCollection()`, `updateDocumentCollection()`, `updateArray()`, `getDistinctValues()`, `aggregate()`, `deleteDocumentById()` e i metodi dinamici `findBy…`, `countBy…` e `deleteBy…`. Le query si costruiscono con `DocumentQuery` (filtri in AND e OR, gruppi di condizioni annidabili con `whereGroup()`, `andWhereGroup()` e `orWhereGroup()`, ricerca testuale, ordinamento, limite e offset), che ogni adapter compila nel proprio formato; i metodi di lettura non modificano la query ricevuta.
+Nuovo modulo `Odm`, parallelo e indipendente dall'ORM, per lavorare con database documentali tramite oggetti PHP. Il primo adapter è MongoDB. Un documento estende `BaseDocument`, con i campi noti dichiarati come proprietà tipizzate, gli altri liberi e il tracciamento delle modifiche su tutti, e viene salvato nella collezione con il nome breve della classe in snake_case, come le tabelle dell'ORM (`ArticleDocument` in `article_document`); il relativo modello estende `Odm\BaseClasses\BaseModel`, con `getDocumentCollection()`, `getDocumentById()`, `getDocumentCollectionWithReferences()`, `getDocumentByIdWithReferences()`, `countDocumentCollection()`, `save()`, `saveCollection()`, `updateDocumentCollection()`, `updateArray()`, `getDistinctValues()`, `aggregate()`, `deleteDocumentById()` e i metodi dinamici `findBy…`, `countBy…` e `deleteBy…`. Le query si costruiscono con `DocumentQuery` (filtri in AND e OR, gruppi di condizioni annidabili con `whereGroup()`, `andWhereGroup()` e `orWhereGroup()`, ricerca testuale, ordinamento, limite e offset), che ogni adapter compila nel proprio formato; i metodi di lettura non modificano la query ricevuta.
 
 `FilterOperator::like` e `notLike` usano la sintassi dell'ORM, con i caratteri jolly `%` e `_` e `\` per i caratteri letterali: il pattern deve corrispondere all'intero valore e ogni altro carattere vale per sé stesso, per cui il testo inserito dall'utente si può usare senza precauzioni. Per le espressioni regolari ci sono `FilterOperator::regex` e `notRegex`, come `ComparisonOperator::regex` dell'ORM dalla 12.21.0. Entrambi non distinguono maiuscole e minuscole.
 
@@ -455,12 +455,6 @@ class ArticleDocument extends BaseDocument
     protected AuthorDocument $author;
     #[ListOf(CommentDocument::class)]
     protected array $comments = [];
-
-    #[\Override]
-    public function getCollectionName(): string
-    {
-        return 'articles';
-    }
 }
 
 $article = new ArticleDocument();
@@ -484,6 +478,7 @@ $articles = $model->getDocumentCollection($query);
 - **`Config/config.php`**, **`Core/HelperClasses/Config.php`**: costanti e proprietà `ODM_DATABASE_*` (compresa `ODM_DATABASE_URI`), `DEFAULT_ODM_ADAPTER_TYPE`, `ODM_CACHE`, `DOCUMENT_PATH`, `DOCUMENT_NAMESPACE`, `DOCUMENT_MODEL_NAMESPACE`, `DOCUMENT_FORMS`, `DOCUMENT_REFERENCE_CACHE_PATH` e `REFERENCE_CHECK_CHUNK_SIZE`
 - **`Console/Commands/OdmIndexesCommand.php`**, **`Console/Services/Indexes/IndexesManager.php`**: comando `odm-indexes`
 - **`Console/HelperClasses/CommandDispatcher.php`**: `odm-indexes` aggiunto all'elenco dei comandi mostrato da `sisma` senza argomenti
+- **`Core/HelperClasses/NotationManager.php`**: `convertDocumentNameToCollectionName()`, che ricava il nome della collezione dalla classe del documento
 - **`Core/HelperClasses/Parser.php`**: `parseDocument()`; `unparseValue()` converte un documento nel suo `_id`
 - **`Core/HelperClasses/Dispatcher.php`**, **`Core/HelperClasses/Dispatcher/ActionArgumentsParser.php`**, **`Core/HelperClasses/Dispatcher/ControllerFactory.php`**: risoluzione dei documenti negli argomenti delle action
 - **`Core/BaseClasses/BaseController.php`**, **`Orm/BaseClasses/BaseForm.php`**, **`Orm/BaseClasses/BaseForm/FormValidator.php`**: accettano un `DocumentMapper`, nei costruttori pubblici come ultimo parametro

@@ -238,11 +238,6 @@ class Article extends BaseDocument
     protected array $tags = [];
     #[ListOf(Comment::class)]
     protected array $comments = [];
-
-    public function getCollectionName(): string
-    {
-        return 'article';
-    }
 }
 ```
 

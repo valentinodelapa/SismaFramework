@@ -27,6 +27,7 @@
 namespace SismaFramework\Odm\HelperClasses;
 
 use SismaFramework\Core\HelperClasses\Config;
+use SismaFramework\Core\HelperClasses\NotationManager;
 use SismaFramework\Odm\Attributes\Index;
 use SismaFramework\Odm\BaseClasses\BaseAdapter;
 use SismaFramework\Odm\BaseClasses\BaseDocument;
@@ -72,9 +73,9 @@ class DocumentMapper
         $this->getAdapter()->ensureConnected();
         $data = $this->extractData($document);
         if ($this->hasId($document)) {
-            $this->getAdapter()->update($document->getCollectionName(), (string) $document->_id, $data, $document->getRemovedFields());
+            $this->getAdapter()->update(NotationManager::convertDocumentNameToCollectionName($document::class), (string) $document->_id, $data, $document->getRemovedFields());
         } else {
-            $document->_id = $this->getAdapter()->insert($document->getCollectionName(), $data);
+            $document->_id = $this->getAdapter()->insert(NotationManager::convertDocumentNameToCollectionName($document::class), $data);
         }
         $this->markAsPersisted($document);
     }
@@ -86,7 +87,7 @@ class DocumentMapper
             if ($this->hasId($document)) {
                 $this->save($document);
             } elseif ($document->isModified()) {
-                $newDocumentsByCollection[$document->getCollectionName()][] = $document;
+                $newDocumentsByCollection[NotationManager::convertDocumentNameToCollectionName($document::class)][] = $document;
             }
         }
         foreach ($newDocumentsByCollection as $collection => $newDocuments) {
@@ -127,7 +128,7 @@ class DocumentMapper
         }
         $this->getAdapter()->ensureConnected();
         $elementType = $this->getElementFieldType($document, $field);
-        $this->getAdapter()->updateArray($document->getCollectionName(), (string) $document->_id, $operation, $field, ValueNormalizer::normalize($value, $elementType));
+        $this->getAdapter()->updateArray(NotationManager::convertDocumentNameToCollectionName($document::class), (string) $document->_id, $operation, $field, ValueNormalizer::normalize($value, $elementType));
         $wasModified = $document->modified;
         $currentItems = $document->toArray()[$field] ?? null;
         $document->$field = $this->applyArrayOperation(is_array($currentItems) ? $currentItems : [], $operation, $value, $elementType);
@@ -162,8 +163,7 @@ class DocumentMapper
     public function updateBatch(string $documentClass, DocumentQuery $query, array $values, array $removedFields = []): int
     {
         $this->getAdapter()->ensureConnected();
-        $prototype = new $documentClass();
-        $modifiedCount = $this->getAdapter()->updateMany($prototype->getCollectionName(), $this->applyFieldTypes($documentClass, $query), ValueNormalizer::normalizeFieldValues($documentClass, $values), $removedFields);
+        $modifiedCount = $this->getAdapter()->updateMany(NotationManager::convertDocumentNameToCollectionName($documentClass), $this->applyFieldTypes($documentClass, $query), ValueNormalizer::normalizeFieldValues($documentClass, $values), $removedFields);
         $this->clearCache();
         return $modifiedCount;
     }
@@ -175,7 +175,7 @@ class DocumentMapper
         }
         ReferencedDocumentDeletionPermission::isAllowed($document, AccessControlEntry::allow);
         $this->getAdapter()->ensureConnected();
-        $this->getAdapter()->delete($document->getCollectionName(), (string) $document->_id);
+        $this->getAdapter()->delete(NotationManager::convertDocumentNameToCollectionName($document::class), (string) $document->_id);
         $document->_id = null;
         $document->modified = false;
         $this->clearCache();
@@ -184,8 +184,7 @@ class DocumentMapper
     public function deleteBatch(string $documentClass, DocumentQuery $query): int
     {
         $this->getAdapter()->ensureConnected();
-        $prototype = new $documentClass();
-        $deletedCount = $this->getAdapter()->deleteMany($prototype->getCollectionName(), $this->applyFieldTypes($documentClass, $query));
+        $deletedCount = $this->getAdapter()->deleteMany(NotationManager::convertDocumentNameToCollectionName($documentClass), $this->applyFieldTypes($documentClass, $query));
         $this->clearCache();
         return $deletedCount;
     }
@@ -193,8 +192,7 @@ class DocumentMapper
     public function find(string $documentClass, DocumentQuery $query, array $references = []): SismaCollection
     {
         $this->getAdapter()->ensureConnected();
-        $prototype = new $documentClass();
-        $resultSet = $this->getAdapter()->find($prototype->getCollectionName(), $this->applyFieldTypes($documentClass, $query));
+        $resultSet = $this->getAdapter()->find(NotationManager::convertDocumentNameToCollectionName($documentClass), $this->applyFieldTypes($documentClass, $query));
         $resultSet->setReturnType($documentClass);
 
         $collection = new SismaCollection($documentClass);
@@ -281,8 +279,7 @@ class DocumentMapper
     public function getCount(string $documentClass, DocumentQuery $query): int
     {
         $this->getAdapter()->ensureConnected();
-        $prototype = new $documentClass();
-        return $this->getAdapter()->count($prototype->getCollectionName(), $this->applyFieldTypes($documentClass, $query));
+        return $this->getAdapter()->count(NotationManager::convertDocumentNameToCollectionName($documentClass), $this->applyFieldTypes($documentClass, $query));
     }
 
     private function applyFieldTypes(string $documentClass, DocumentQuery $query): DocumentQuery
@@ -302,7 +299,7 @@ class DocumentMapper
     {
         $this->getAdapter()->ensureConnected();
         $prototype = new $documentClass();
-        $values = $this->getAdapter()->distinct($prototype->getCollectionName(), $field, $this->applyFieldTypes($documentClass, $query));
+        $values = $this->getAdapter()->distinct(NotationManager::convertDocumentNameToCollectionName($documentClass), $field, $this->applyFieldTypes($documentClass, $query));
         $fieldType = $prototype->getFieldType($field);
         if ($fieldType === null || $fieldType === FieldTypeConverter::ARRAY_TYPE) {
             return $values;
@@ -314,15 +311,13 @@ class DocumentMapper
     public function aggregate(string $documentClass, array $pipeline): array
     {
         $this->getAdapter()->ensureConnected();
-        $prototype = new $documentClass();
-        return $this->getAdapter()->aggregate($prototype->getCollectionName(), ValueNormalizer::normalize($pipeline));
+        return $this->getAdapter()->aggregate(NotationManager::convertDocumentNameToCollectionName($documentClass), ValueNormalizer::normalize($pipeline));
     }
 
     public function synchronizeIndexes(string $documentClass, bool $dropUndeclared = false): array
     {
         $this->getAdapter()->ensureConnected();
-        $prototype = new $documentClass();
-        $collection = $prototype->getCollectionName();
+        $collection = NotationManager::convertDocumentNameToCollectionName($documentClass);
         $existingIndexNames = $this->getAdapter()->listIndexes($collection);
         $declaredIndexNames = [];
         $result = ['created' => [], 'dropped' => [], 'undeclared' => []];

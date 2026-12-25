@@ -36,10 +36,4 @@ class ReferencedSampleNote extends BaseDocument
 {
     protected ReferencedSample $referencedSample;
     protected ?self $previousNote;
-
-    #[\Override]
-    public function getCollectionName(): string
-    {
-        return 'referenced_sample_note';
-    }
 }

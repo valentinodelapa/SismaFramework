@@ -67,7 +67,7 @@ Se non viene configurato nulla, le costanti restano stringhe vuote e l'adapter M
 
 ## Creare un Documento
 
-Crea una classe che estende `BaseDocument`. Dichiara i campi come proprietà `protected` tipizzate e restituisci il nome della collezione MongoDB in `getCollectionName()`.
+Crea una classe che estende `BaseDocument`. Dichiara i campi come proprietà `protected` tipizzate. Il nome della collezione MongoDB si ricava dal nome breve della classe in snake_case, come quello delle tabelle dell'ORM: `ArticleDocument` viene salvato nella collezione `article_document`.
 
 ```php
 namespace MyModule\App\Documents;
@@ -87,12 +87,6 @@ class ArticleDocument extends BaseDocument
     protected array $tags = [];
     #[DefaultValue]
     protected SismaDateTime $createdAt;
-
-    #[\Override]
-    public function getCollectionName(): string
-    {
-        return 'articles'; // nome della collezione MongoDB
-    }
 }
 ```
 

@@ -67,8 +67,18 @@ class NotationManager
 
     public static function convertEntityNameToTableName(string $entityName): string
     {
-        $entityNameParts = explode('\\', $entityName);
-        return self::convertToSnakeCase(array_pop($entityNameParts));
+        return self::convertClassNameToSnakeCaseShortName($entityName);
+    }
+
+    public static function convertDocumentNameToCollectionName(string $documentName): string
+    {
+        return self::convertClassNameToSnakeCaseShortName($documentName);
+    }
+
+    private static function convertClassNameToSnakeCaseShortName(string $className): string
+    {
+        $classNameParts = explode('\\', $className);
+        return self::convertToSnakeCase(array_pop($classNameParts));
     }
     
     public static function convertColumnNameToPropertyName(string $columnName):string

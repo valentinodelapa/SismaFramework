@@ -63,10 +63,4 @@ class TypedDocument extends BaseDocument
     protected ?SampleAddress $address;
     #[ListOf(SampleComment::class)]
     protected ?array $comments;
-
-    #[\Override]
-    public function getCollectionName(): string
-    {
-        return 'typed_document';
-    }
 }

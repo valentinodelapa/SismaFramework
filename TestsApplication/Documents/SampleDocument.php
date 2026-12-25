@@ -37,10 +37,4 @@ class SampleDocument extends BaseDocument
 {
     protected ?string $status = 'draft';
     protected ?int $count = 0;
-
-    #[\Override]
-    public function getCollectionName(): string
-    {
-        return 'sample_document';
-    }
 }
