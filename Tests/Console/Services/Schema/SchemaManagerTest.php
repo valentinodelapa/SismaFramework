@@ -28,6 +28,7 @@ namespace SismaFramework\Tests\Console\Services\Schema;
 
 use PHPUnit\Framework\TestCase;
 use SismaFramework\Console\Services\Schema\SchemaManager;
+use SismaFramework\Console\Services\Schema\SchemaPlan;
 use SismaFramework\Core\HelperClasses\Config;
 use SismaFramework\Core\HelperClasses\NotationManager;
 use SismaFramework\Orm\BaseClasses\BaseAdapter;
@@ -84,11 +85,11 @@ class SchemaManagerTest extends TestCase
         return $adapterStub;
     }
 
-    public function testGenerateStatementsCreatesEveryTableBeforeForeignKeys(): void
+    public function testEmptyDatabaseStatementsCreateEveryTableBeforeForeignKeys(): void
     {
         $schemaManager = new SchemaManager($this->createSchemaBuilderStub(), $this->createAdapterStub(), $this->createConfigStub());
 
-        $statements = $schemaManager->generateStatements();
+        $statements = $schemaManager->generateEmptyDatabaseStatements();
 
         $this->assertContains('CREATE base_sample', $statements);
         $this->assertContains('CREATE referenced_sample', $statements);
@@ -97,15 +98,28 @@ class SchemaManagerTest extends TestCase
         $this->assertCount(1, array_filter($statements, fn(string $statement): bool => str_starts_with($statement, 'FOREIGN KEY')));
     }
 
-    public function testCreateMissingTablesExecutesOnlyStatementsOfMissingTables(): void
+    public function testPlanContainsOnlyStatementsOfMissingTables(): void
+    {
+        $adapterStub = $this->createStub(BaseAdapter::class);
+        $adapterStub->method('parseCreateTable')
+                ->willReturnCallback(fn(TableDefinition $table): string => 'CREATE ' . $table->name);
+        $adapterStub->method('parseAddForeignKey')
+                ->willReturnCallback(fn(TableDefinition $table, ForeignKeyDefinition $foreignKey): string => 'FOREIGN KEY ' . $foreignKey->name);
+        $adapterStub->method('tableExists')
+                ->willReturnCallback(fn(string $table): bool => $table !== 'base_sample');
+        $schemaManager = new SchemaManager($this->createSchemaBuilderStub(), $adapterStub, $this->createConfigStub());
+
+        $plan = $schemaManager->plan();
+
+        $this->assertSame(['CREATE base_sample', 'FOREIGN KEY fk_base_sample_referenced_sample_id'], $plan->statements);
+        $this->assertSame(['base_sample'], $plan->createdTableNames);
+        $this->assertContains('referenced_sample', $plan->existingTableNames);
+        $this->assertNotContains('base_sample', $plan->existingTableNames);
+    }
+
+    public function testApplyExecutesThePlannedStatementsInOrder(): void
     {
         $adapterMock = $this->createMock(BaseAdapter::class);
-        $adapterMock->method('parseCreateTable')
-                ->willReturnCallback(fn(TableDefinition $table): string => 'CREATE ' . $table->name);
-        $adapterMock->method('parseAddForeignKey')
-                ->willReturnCallback(fn(TableDefinition $table, ForeignKeyDefinition $foreignKey): string => 'FOREIGN KEY ' . $foreignKey->name);
-        $adapterMock->method('tableExists')
-                ->willReturnCallback(fn(string $table): bool => $table !== 'base_sample');
         $executedStatements = [];
         $adapterMock->expects($this->exactly(2))
                 ->method('execute')
@@ -115,12 +129,9 @@ class SchemaManagerTest extends TestCase
                 });
         $schemaManager = new SchemaManager($this->createSchemaBuilderStub(), $adapterMock, $this->createConfigStub());
 
-        $report = $schemaManager->createMissingTables();
+        $schemaManager->apply(new SchemaPlan(['CREATE a', 'FOREIGN KEY b'], ['a'], []));
 
-        $this->assertSame(['CREATE base_sample', 'FOREIGN KEY fk_base_sample_referenced_sample_id'], $executedStatements);
-        $this->assertSame(['base_sample'], $report['created']);
-        $this->assertContains('referenced_sample', $report['existing']);
-        $this->assertNotContains('base_sample', $report['existing']);
+        $this->assertSame(['CREATE a', 'FOREIGN KEY b'], $executedStatements);
     }
 
     public function testFailedStatementIsReported(): void
@@ -132,24 +143,24 @@ class SchemaManagerTest extends TestCase
 
         $this->expectException(SchemaException::class);
         $this->expectExceptionMessage('access denied');
-        $schemaManager->createMissingTables();
+        $schemaManager->apply(new SchemaPlan(['CREATE a'], ['a'], []));
     }
 
     public function testModuleFilterAcceptsOnlyConfiguredModules(): void
     {
         $schemaManager = new SchemaManager($this->createSchemaBuilderStub(), $this->createAdapterStub(), $this->createConfigStub());
 
-        $this->assertNotEmpty($schemaManager->generateStatements('SismaFramework'));
+        $this->assertNotEmpty($schemaManager->generateEmptyDatabaseStatements('SismaFramework'));
         $this->expectException(SchemaException::class);
-        $schemaManager->generateStatements('MissingModule');
+        $schemaManager->generateEmptyDatabaseStatements('MissingModule');
     }
 
     public function testModulesWithoutEntityDirectoryAreSkipped(): void
     {
         $schemaManager = new SchemaManager($this->createSchemaBuilderStub(), $this->createAdapterStub(), $this->createConfigStub('Missing' . DIRECTORY_SEPARATOR . 'Entities' . DIRECTORY_SEPARATOR));
 
-        $this->assertSame([], $schemaManager->generateStatements());
-        $this->assertSame(['created' => [], 'existing' => []], $schemaManager->createMissingTables());
+        $this->assertSame([], $schemaManager->generateEmptyDatabaseStatements());
+        $this->assertTrue($schemaManager->plan()->isEmpty());
     }
 
     public function testEntitiesSharingTheSameTableAreRejected(): void
@@ -161,6 +172,6 @@ class SchemaManagerTest extends TestCase
 
         $this->expectException(SchemaException::class);
         $this->expectExceptionMessage('already used by another entity');
-        $schemaManager->generateStatements();
+        $schemaManager->generateEmptyDatabaseStatements();
     }
 }

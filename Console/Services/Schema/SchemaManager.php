@@ -50,23 +50,27 @@ class SchemaManager
         $this->config = $customConfig ?? Config::getInstance();
     }
 
-    public function generateStatements(?string $module = null): array
+    public function generateEmptyDatabaseStatements(?string $module = null): array
     {
         return $this->buildStatements($this->buildTables($module));
     }
 
-    public function createMissingTables(?string $module = null): array
+    public function plan(?string $module = null): SchemaPlan
     {
         $tables = $this->buildTables($module);
         $missingTables = array_values(array_filter($tables, fn(TableDefinition $table): bool => $this->getAdapter()->tableExists($table->name) === false));
-        foreach ($this->buildStatements($missingTables) as $statement) {
+        $missingTableNames = $this->getTableNames($missingTables);
+        return new SchemaPlan(
+                $this->buildStatements($missingTables),
+                $missingTableNames,
+                array_values(array_diff($this->getTableNames($tables), $missingTableNames)));
+    }
+
+    public function apply(SchemaPlan $plan): void
+    {
+        foreach ($plan->statements as $statement) {
             $this->executeStatement($statement);
         }
-        $missingTableNames = $this->getTableNames($missingTables);
-        return [
-            'created' => $missingTableNames,
-            'existing' => array_values(array_diff($this->getTableNames($tables), $missingTableNames)),
-        ];
     }
 
     private function buildTables(?string $module): array

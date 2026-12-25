@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 use SismaFramework\Console\Attributes\AsCommand;
 use SismaFramework\Console\Commands\OrmSchemaCommand;
 use SismaFramework\Console\Services\Schema\SchemaManager;
+use SismaFramework\Console\Services\Schema\SchemaPlan;
 
 /**
  * @author Valentino de Lapa
@@ -59,17 +60,18 @@ class OrmSchemaCommandTest extends TestCase
         $this->assertTrue($result);
         $this->assertStringContainsString('--dry-run', $output);
         $this->assertStringContainsString('--output=<file>', $output);
+        $this->assertStringContainsString('--empty-database', $output);
         $this->assertStringContainsString('orm-schema [<module>]', $output);
     }
 
-    public function testDryRunPrintsScriptWithoutCreatingTables(): void
+    public function testDryRunPrintsPlannedStatementsWithoutExecutingThem(): void
     {
         $schemaManagerMock = $this->createMock(SchemaManager::class);
         $schemaManagerMock->expects($this->once())
-                ->method('generateStatements')
+                ->method('plan')
                 ->with('SismaFramework')
-                ->willReturn(['CREATE TABLE a', 'ALTER TABLE a']);
-        $schemaManagerMock->expects($this->never())->method('createMissingTables');
+                ->willReturn(new SchemaPlan(['CREATE TABLE a', 'ALTER TABLE a'], ['a'], []));
+        $schemaManagerMock->expects($this->never())->method('apply');
         $command = new OrmSchemaCommand($schemaManagerMock);
         $command->setArguments(['0' => 'SismaFramework']);
         $command->setOptions(['dry-run' => true]);
@@ -80,12 +82,26 @@ class OrmSchemaCommandTest extends TestCase
         $this->assertStringContainsString("CREATE TABLE a;\n\nALTER TABLE a;\n", $output);
     }
 
-    public function testOutputWritesScriptToFile(): void
+    public function testDryRunOnUpToDateDatabase(): void
+    {
+        $schemaManagerStub = $this->createStub(SchemaManager::class);
+        $schemaManagerStub->method('plan')->willReturn(new SchemaPlan([], [], ['a']));
+        $command = new OrmSchemaCommand($schemaManagerStub);
+        $command->setOptions(['dry-run' => true]);
+
+        [$result, $output] = $this->runCommand($command);
+
+        $this->assertTrue($result);
+        $this->assertStringContainsString('The database is up to date', $output);
+    }
+
+    public function testOutputWritesPlannedStatementsToFile(): void
     {
         $outputFile = sys_get_temp_dir() . DIRECTORY_SEPARATOR . uniqid('schema_', true) . '.sql';
-        $schemaManagerStub = $this->createStub(SchemaManager::class);
-        $schemaManagerStub->method('generateStatements')->willReturn(['CREATE TABLE a']);
-        $command = new OrmSchemaCommand($schemaManagerStub);
+        $schemaManagerMock = $this->createMock(SchemaManager::class);
+        $schemaManagerMock->method('plan')->willReturn(new SchemaPlan(['CREATE TABLE a'], ['a'], []));
+        $schemaManagerMock->expects($this->never())->method('apply');
+        $command = new OrmSchemaCommand($schemaManagerMock);
         $command->setOptions(['output' => $outputFile]);
 
         [$result, $output] = $this->runCommand($command);
@@ -96,10 +112,43 @@ class OrmSchemaCommandTest extends TestCase
         unlink($outputFile);
     }
 
+    public function testEmptyDatabasePrintsScriptOfEveryTableWithoutPlanning(): void
+    {
+        $schemaManagerMock = $this->createMock(SchemaManager::class);
+        $schemaManagerMock->expects($this->once())
+                ->method('generateEmptyDatabaseStatements')
+                ->with('SismaFramework')
+                ->willReturn(['CREATE TABLE a', 'CREATE TABLE b']);
+        $schemaManagerMock->expects($this->never())->method('plan');
+        $command = new OrmSchemaCommand($schemaManagerMock);
+        $command->setArguments(['0' => 'SismaFramework']);
+        $command->setOptions(['empty-database' => true]);
+
+        [$result, $output] = $this->runCommand($command);
+
+        $this->assertTrue($result);
+        $this->assertStringContainsString("CREATE TABLE a;\n\nCREATE TABLE b;\n", $output);
+    }
+
+    public function testEmptyDatabaseWritesScriptToFile(): void
+    {
+        $outputFile = sys_get_temp_dir() . DIRECTORY_SEPARATOR . uniqid('schema_', true) . '.sql';
+        $schemaManagerStub = $this->createStub(SchemaManager::class);
+        $schemaManagerStub->method('generateEmptyDatabaseStatements')->willReturn(['CREATE TABLE a']);
+        $command = new OrmSchemaCommand($schemaManagerStub);
+        $command->setOptions(['empty-database' => true, 'output' => $outputFile]);
+
+        [$result, $output] = $this->runCommand($command);
+
+        $this->assertTrue($result);
+        $this->assertSame("CREATE TABLE a;\n", file_get_contents($outputFile));
+        unlink($outputFile);
+    }
+
     public function testOutputToUnwritableFileFails(): void
     {
         $schemaManagerStub = $this->createStub(SchemaManager::class);
-        $schemaManagerStub->method('generateStatements')->willReturn(['CREATE TABLE a']);
+        $schemaManagerStub->method('plan')->willReturn(new SchemaPlan(['CREATE TABLE a'], ['a'], []));
         $command = new OrmSchemaCommand($schemaManagerStub);
         $command->setOptions(['output' => sys_get_temp_dir() . DIRECTORY_SEPARATOR . uniqid('missing_', true) . DIRECTORY_SEPARATOR . 'schema.sql']);
 
@@ -109,13 +158,12 @@ class OrmSchemaCommandTest extends TestCase
         $this->assertStringContainsString('Unable to write the SQL script', $output);
     }
 
-    public function testExecutionReportsCreatedAndExistingTables(): void
+    public function testExecutionAppliesPlanAndReportsCreatedAndExistingTables(): void
     {
+        $plan = new SchemaPlan(['CREATE TABLE base_sample'], ['base_sample', 'referenced_sample'], ['other_sample']);
         $schemaManagerMock = $this->createMock(SchemaManager::class);
-        $schemaManagerMock->expects($this->once())
-                ->method('createMissingTables')
-                ->with(null)
-                ->willReturn(['created' => ['base_sample', 'referenced_sample'], 'existing' => ['other_sample']]);
+        $schemaManagerMock->expects($this->once())->method('plan')->with(null)->willReturn($plan);
+        $schemaManagerMock->expects($this->once())->method('apply')->with($plan);
         $command = new OrmSchemaCommand($schemaManagerMock);
 
         [$result, $output] = $this->runCommand($command);
@@ -129,7 +177,7 @@ class OrmSchemaCommandTest extends TestCase
     public function testExecutionWithoutEntities(): void
     {
         $schemaManagerStub = $this->createStub(SchemaManager::class);
-        $schemaManagerStub->method('createMissingTables')->willReturn(['created' => [], 'existing' => []]);
+        $schemaManagerStub->method('plan')->willReturn(new SchemaPlan([], [], []));
         $command = new OrmSchemaCommand($schemaManagerStub);
 
         [$result, $output] = $this->runCommand($command);

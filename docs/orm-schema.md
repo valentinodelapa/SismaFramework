@@ -14,12 +14,17 @@ Con il nome di un modulo, che deve essere presente in `MODULE_FOLDERS`, l'operaz
 
 | Opzione | Effetto |
 |---|---|
-| `--dry-run` | Stampa lo script SQL di tutte le tabelle senza collegarsi al database |
-| `--output=<file>` | Scrive lo script SQL di tutte le tabelle nel file indicato, senza collegarsi al database |
+| `--dry-run` | Stampa le istruzioni SQL che verrebbero eseguite sul database, senza eseguirle |
+| `--output=<file>` | Scrive nel file indicato le istruzioni SQL che verrebbero eseguite sul database, senza eseguirle |
+| `--empty-database` | Genera lo script SQL di tutte le tabelle per un database vuoto, senza collegarsi al database; lo stampa, o lo scrive nel file indicato con `--output` |
 
 Senza opzioni il comando si collega al database configurato in `ORM_DATABASE_*`, crea le tabelle mancanti con i loro indici, poi aggiunge le chiavi esterne delle tabelle appena create, e infine elenca le tabelle create e quelle già esistenti. Le chiavi esterne si aggiungono dopo aver creato tutte le tabelle, per cui l'ordine delle entità e i riferimenti circolari non sono un problema. Indicando un modulo, le tabelle referenziate da entità di altri moduli devono già esistere.
 
-Con `--dry-run` e `--output` lo script contiene tutte le tabelle, esistenti o no: serve a creare un database vuoto o a rivedere l'SQL prima di eseguirlo.
+`--dry-run` e `--output` si collegano al database come l'esecuzione normale e mostrano esattamente le istruzioni che questa eseguirebbe, cioè quelle delle sole tabelle mancanti: servono a rivedere l'SQL prima di eseguirlo. Con `--empty-database` lo script contiene invece tutte le tabelle e non serve un database: è utile per preparare l'SQL di un'installazione nuova.
+
+```bash
+php SismaFramework/Console/sisma orm-schema --empty-database --output=schema.sql
+```
 
 Vengono considerate le classi concrete che estendono `BaseEntity` nella cartella `ENTITY_PATH` di ogni modulo. Due entità che darebbero lo stesso nome di tabella, perché hanno lo stesso nome di classe in moduli diversi, fanno fallire il comando prima di qualsiasi modifica.
 

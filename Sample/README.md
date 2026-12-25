@@ -56,7 +56,7 @@ Prima di utilizzare gli esempi, crea le tabelle nel database configurato in `ORM
 php Console/sisma orm-schema SismaFramework
 ```
 
-Il comando crea le tabelle delle entità del Sample, con indici e chiavi esterne, a partire dagli attributi `#[Column]` e `#[Index]` delle entità (vedi [Generazione dello Schema del Database](../docs/orm-schema.md)). Con `--dry-run` stampa lo script SQL senza eseguirlo.
+Il comando crea le tabelle delle entità del Sample, con indici e chiavi esterne, a partire dagli attributi `#[Column]` e `#[Index]` delle entità (vedi [Generazione dello Schema del Database](../docs/orm-schema.md)). Con `--dry-run` stampa le istruzioni SQL senza eseguirle, e con `--empty-database` genera lo script completo senza bisogno di un database.
 
 ### 2. **Popola il Database (Opzionale)**
 
