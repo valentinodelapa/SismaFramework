@@ -175,8 +175,7 @@ class UpgradeManager
     
     private function getModulePath(string $moduleName): string
     {
-        $systemPath = $this->config->systemPath;
-        $modulePath = $systemPath . DIRECTORY_SEPARATOR . $moduleName;
+        $modulePath = $this->config->rootPath . $moduleName;
         if (!is_dir($modulePath)) {
             throw new UpgradeException("Module not found: {$moduleName} at {$modulePath}");
         }
