@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file.
 
+## [11.9.27] - 2026-12-26 - Percorso del Modulo in `sisma upgrade`
+
+Patch che fa cercare a `sisma upgrade` il modulo da aggiornare nella cartella del progetto.
+
+### 🐛 Bug Fix
+
+#### `Console/Services/Upgrade/UpgradeManager` — modulo cercato nella cartella del framework
+
+`getModulePath()` costruiva il percorso del modulo a partire dalla cartella del framework (`systemPath`) invece che dalla cartella del progetto: in un progetto reale, dove i moduli stanno accanto a `SismaFramework`, il comando non trovava mai il modulo e terminava con `Module not found: <Modulo> at <progetto>/SismaFramework//<Modulo>`. Il percorso viene ora costruito a partire da `rootPath`, come fa lo scaffolding.
+
+**File modificati**:
+- **`Console/Services/Upgrade/UpgradeManager.php`**: `getModulePath()` usa `rootPath`
+- **`Tests/Console/Services/Upgrade/UpgradeManagerTest.php`**: cartella del progetto e del framework distinte nella configurazione di test; aggiunto `testUpgradeDoesNotLookForTheModuleInsideTheFrameworkFolder()`
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change**: cambia solo la cartella in cui viene cercato il modulo.
+
+---
+
 ## [11.9.26] - 2026-12-23 - Date Create con `SismaDate::createFromFormat()`
 
 Patch che riporta a mezzanotte le date create con `SismaDate::createFromFormat()` e fa confrontare a `SismaDate::equals()` solo la data.
