@@ -29,7 +29,8 @@ class UpgradeManagerTest extends TestCase
         $configStub = $this->createStub(Config::class);
         $configStub->method('__get')
                 ->willReturnMap([
-                    ['systemPath', $this->tempDir],
+                    ['rootPath', $this->tempDir],
+                    ['systemPath', $this->tempDir . 'SismaFramework' . DIRECTORY_SEPARATOR],
                 ]);
 
         $this->versionDetectorStub = $this->createStub(VersionDetector::class);
@@ -83,6 +84,16 @@ class UpgradeManagerTest extends TestCase
         $this->expectExceptionMessage('Module not found');
 
         $this->manager->upgrade('NonExistentModuleXyz', '11.0.0', '10.1.7');
+    }
+
+    public function testUpgradeDoesNotLookForTheModuleInsideTheFrameworkFolder(): void
+    {
+        mkdir($this->tempDir . 'SismaFramework' . DIRECTORY_SEPARATOR . 'TestUpgradeModule', 0755, true);
+
+        $this->expectException(UpgradeException::class);
+        $this->expectExceptionMessage('Module not found: TestUpgradeModule at ' . $this->tempDir . 'TestUpgradeModule');
+
+        $this->manager->upgrade('TestUpgradeModule', '11.0.0', '10.1.7');
     }
 
     public function testUpgradeThrowsExceptionForInvalidTargetVersion(): void
