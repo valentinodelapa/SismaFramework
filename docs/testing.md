@@ -433,9 +433,9 @@ docker network rm sisma-odm-test
 
 Se `rs.initiate` fallisce perché il server non è ancora pronto, ripetilo dopo qualche secondo. La cartella superiore a `SismaFramework` va montata per intero, perché il bootstrap dei test risolve il namespace del framework a partire da lì.
 
-### Test dello Schema su MySQL
+### Test dello Schema su MySQL e MariaDB
 
-I test di integrazione in `Tests/Orm/Integration` creano con `SchemaBuilder` le tabelle di alcune entità di `TestsApplication`, salvano e rileggono le entità con il `DataMapper` e verificano indici unici e chiavi esterne. Richiedono l'estensione `pdo_mysql` e vengono saltati se la variabile d'ambiente `ORM_TEST_DATABASE_HOST` non è impostata. Usano il database `sisma_framework_test`, o quello indicato da `ORM_TEST_DATABASE_NAME`, con le credenziali di `ORM_TEST_DATABASE_USERNAME` (default `root`), `ORM_TEST_DATABASE_PASSWORD` e `ORM_TEST_DATABASE_PORT`, ed eliminano le tabelle che creano prima e dopo ogni test.
+I test di integrazione in `Tests/Orm/Integration` creano con `SchemaBuilder` le tabelle di alcune entità di `TestsApplication`, salvano e rileggono le entità con il `DataMapper` e verificano indici unici e chiavi esterne. Richiedono l'estensione `pdo_mysql` e vengono saltati se la variabile d'ambiente `ORM_TEST_DATABASE_HOST` non è impostata. Usano il database `sisma_framework_test`, o quello indicato da `ORM_TEST_DATABASE_NAME`, con le credenziali di `ORM_TEST_DATABASE_USERNAME` (default `root`), `ORM_TEST_DATABASE_PASSWORD` e `ORM_TEST_DATABASE_PORT`, ed eliminano le tabelle che creano prima e dopo ogni test. Vanno eseguiti su entrambi i server, perché MySQL e MariaDB descrivono lo schema in modo diverso: per MariaDB basta sostituire il primo container con `mariadb:latest` e le variabili `MARIADB_ROOT_PASSWORD=root` e `MARIADB_DATABASE=sisma_framework_test`.
 
 ```bash
 docker network create sisma-orm-test
@@ -449,7 +449,7 @@ docker stop sisma-orm-mysql
 docker network rm sisma-orm-test
 ```
 
-Se il test fallisce per connessione rifiutata, MySQL non è ancora pronto: ripeti il comando dopo qualche secondo.
+Se il test fallisce per connessione rifiutata, il server non è ancora pronto: ripeti il comando dopo qualche secondo.
 
 ---
 

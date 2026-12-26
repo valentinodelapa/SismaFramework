@@ -155,6 +155,7 @@ Il confronto segue queste regole:
 - **Tipi più ampi**: una colonna `BIGINT`, `MEDIUMTEXT`, `LONGTEXT`, `TIMESTAMP` o `FLOAT` è considerata compatibile con il tipo generato e lasciata com'è, perché restringerla potrebbe perdere dati.
 - **Nomi diversi**: un indice o una chiave esterna con lo stesso contenuto ma un altro nome, come quelli creati a mano, sono considerati presenti e non vengono rinominati.
 - **Indici delle chiavi esterne**: gli indici non dichiarati che servono a una chiave esterna, come quelli creati da InnoDB, non vengono eliminati.
+- **MySQL e MariaDB**: lo schema viene letto da entrambi, che lo descrivono in modo diverso in `information_schema`. Su MariaDB, dove `JSON` è un alias di `LONGTEXT` con un vincolo `CHECK (json_valid(...))`, le colonne con quel vincolo sono riconosciute come `JSON`.
 - **Rinomini**: una proprietà rinominata compare come colonna mancante più colonna non dichiarata: senza `--destructive` viene aggiunta la nuova colonna e la vecchia resta. Per conservare i dati la colonna va rinominata a mano prima di eseguire il comando: `ALTER TABLE articolo RENAME COLUMN vecchio_nome TO nuovo_nome`.
 - **Chiave primaria, charset e collation**: le differenze vengono solo segnalate, senza modifiche.
 - **Colonne `DATE` e `DATETIME` obbligatorie**: una colonna `NOT NULL` senza default di questi tipi non può essere aggiunta a una tabella che contiene già righe, perché MySQL non ha un valore valido da assegnare. Viene segnalata e saltata, insieme agli indici che la usano: va aggiunta a mano, oppure la proprietà va resa nullable.

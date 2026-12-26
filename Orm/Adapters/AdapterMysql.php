@@ -75,6 +75,7 @@ class AdapterMysql extends BasePdoAdapter
 
     protected static mixed $connection = null;
     protected string $backtick = "`";
+    private ?bool $serverIsMariaDb = null;
 
     #[\Override]
     protected function createConnection(#[\SensitiveParameter] array $options): \PDO
@@ -398,15 +399,41 @@ class AdapterMysql extends BasePdoAdapter
 
     private function readColumns(string $table): array
     {
+        $jsonColumnNames = $this->readJsonValidatedColumnNames($table);
         $columnRows = $this->selectInformationSchema('SELECT COLUMN_NAME AS column_name, DATA_TYPE AS data_type, COLUMN_TYPE AS column_type, IS_NULLABLE AS is_nullable, COLUMN_DEFAULT AS column_default, EXTRA AS extra, CHARACTER_MAXIMUM_LENGTH AS character_maximum_length, NUMERIC_PRECISION AS numeric_precision, NUMERIC_SCALE AS numeric_scale FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ', $table, ' ORDER BY ORDINAL_POSITION');
-        return array_map(fn(StandardEntity $columnRow): ColumnDefinition => $this->buildColumn($columnRow), $columnRows);
+        return array_map(fn(StandardEntity $columnRow): ColumnDefinition => $this->buildColumn($columnRow, in_array($columnRow->column_name, $jsonColumnNames, true)), $columnRows);
     }
 
-    private function buildColumn(StandardEntity $columnRow): ColumnDefinition
+    private function readJsonValidatedColumnNames(string $table): array
+    {
+        if ($this->serverIsMariaDb() === false) {
+            return [];
+        }
+        $checkRows = $this->selectInformationSchema('SELECT c.CHECK_CLAUSE AS check_clause FROM information_schema.TABLE_CONSTRAINTS t JOIN information_schema.CHECK_CONSTRAINTS c ON c.CONSTRAINT_SCHEMA = t.CONSTRAINT_SCHEMA AND c.CONSTRAINT_NAME = t.CONSTRAINT_NAME AND c.TABLE_NAME = t.TABLE_NAME WHERE t.CONSTRAINT_TYPE = \'CHECK\' AND t.TABLE_SCHEMA = DATABASE() AND t.TABLE_NAME = ', $table);
+        $jsonColumnNames = [];
+        foreach ($checkRows as $checkRow) {
+            if (preg_match('/^json_valid\(`((?:[^`]|``)+)`\)$/i', trim($checkRow->check_clause), $matches) === 1) {
+                $jsonColumnNames[] = str_replace('``', '`', $matches[1]);
+            }
+        }
+        return $jsonColumnNames;
+    }
+
+    private function serverIsMariaDb(): bool
+    {
+        if ($this->serverIsMariaDb === null) {
+            $resultSet = $this->select('SELECT VERSION() AS version');
+            $versionRow = ($resultSet !== null) ? $resultSet->fetch() : null;
+            $this->serverIsMariaDb = ($versionRow !== null) && str_contains(strtolower((string) $versionRow->version), 'mariadb');
+        }
+        return $this->serverIsMariaDb;
+    }
+
+    private function buildColumn(StandardEntity $columnRow, bool $jsonValidated): ColumnDefinition
     {
         $dataType = strtolower($columnRow->data_type);
         $columnType = strtolower($columnRow->column_type);
-        $type = $this->convertToColumnType($dataType, $columnType);
+        $type = $jsonValidated ? ColumnType::json : $this->convertToColumnType($dataType, $columnType);
         $default = $this->parseColumnDefault($columnRow, $type);
         return new ColumnDefinition(
                 $columnRow->column_name,
@@ -466,10 +493,12 @@ class AdapterMysql extends BasePdoAdapter
     private function parseColumnDefault(StandardEntity $columnRow, ?ColumnType $type): bool|int|float|string|null
     {
         $default = $columnRow->column_default;
-        if ($default === null) {
+        if (($default === null) || ($this->serverIsMariaDb() && ($default === 'NULL'))) {
             return null;
+        } elseif ($this->serverIsMariaDb()) {
+            $default = $this->parseQuotedLiteral($default);
         } elseif (str_contains(strtolower((string) $columnRow->extra), 'default_generated')) {
-            $default = $this->parseDefaultExpression($default);
+            $default = $this->parseQuotedLiteral(stripslashes($default));
         }
         return match ($type) {
             ColumnType::boolean => (bool) (int) $default,
@@ -479,9 +508,9 @@ class AdapterMysql extends BasePdoAdapter
         };
     }
 
-    private function parseDefaultExpression(string $expression): string
+    private function parseQuotedLiteral(string $expression): string
     {
-        if (preg_match("/^(?:_[a-z0-9]+)?'(.*)'$/s", stripslashes($expression), $matches) === 1) {
+        if (preg_match("/^(?:_[a-z0-9]+)?'(.*)'$/s", $expression, $matches) === 1) {
             return preg_replace_callback("/\\\\(.)|''/s", fn(array $escape): string => ($escape[0] === "''") ? "'" : $escape[1], $matches[1]);
         }
         return $expression;

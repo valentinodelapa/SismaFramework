@@ -51,6 +51,8 @@ class AdapterMysqlSchemaReadingTest extends TestCase
     private array $indexRows;
     private array $columnRows;
     private array $foreignKeyRows;
+    private array $checkRows;
+    private string $serverVersion;
     private array $selectedQueries;
 
     #[\Override]
@@ -78,6 +80,8 @@ class AdapterMysqlSchemaReadingTest extends TestCase
         $this->indexRows = [$this->buildIndexRow('PRIMARY', 'id', nonUnique: 0)];
         $this->columnRows = [$this->buildColumnRow('id', 'int', 'int unsigned', extra: 'auto_increment')];
         $this->foreignKeyRows = [];
+        $this->checkRows = [];
+        $this->serverVersion = '8.4.11';
         $this->selectedQueries = [];
     }
 
@@ -90,9 +94,11 @@ class AdapterMysqlSchemaReadingTest extends TestCase
 
     public function testReadTableBindsTheTableNameToEveryInformationSchemaQuery(): void
     {
+        $this->serverVersion = '12.2.2-MariaDB-ubu2404';
         $this->readTable();
-        $this->assertCount(4, $this->selectedQueries);
-        foreach ($this->selectedQueries as $selectedQuery) {
+        $informationSchemaQueries = array_filter($this->selectedQueries, fn(array $selectedQuery): bool => str_contains($selectedQuery['query'], 'information_schema'));
+        $this->assertCount(5, $informationSchemaQueries);
+        foreach ($informationSchemaQueries as $selectedQuery) {
             $this->assertStringContainsString('TABLE_SCHEMA = DATABASE()', $selectedQuery['query']);
             $this->assertStringEndsNotWith('= ', $selectedQuery['query']);
             $this->assertSame(['sample_table'], $selectedQuery['bindValues']);
@@ -239,6 +245,85 @@ class AdapterMysqlSchemaReadingTest extends TestCase
         ];
     }
 
+    #[DataProvider('mariaDbColumnDefaultProvider')]
+    public function testReadTableConvertsTheMariaDbColumnDefault(string $dataType, string $columnType, string $columnDefault, bool|int|float|string $expectedDefault): void
+    {
+        $this->serverVersion = '12.2.2-MariaDB-ubu2404';
+        $this->columnRows = [$this->buildColumnRow('sample_column', $dataType, $columnType, columnDefault: $columnDefault)];
+        $column = $this->readTable()->columns[0];
+        $this->assertTrue($column->hasDefault);
+        $this->assertSame($expectedDefault, $column->default);
+    }
+
+    public static function mariaDbColumnDefaultProvider(): array
+    {
+        return [
+            'integer' => ['int', 'int(11)', '5', 5],
+            'boolean' => ['tinyint', 'tinyint(1)', '1', true],
+            'decimal' => ['decimal', 'decimal(10,2)', '0.00', 0.0],
+            'double' => ['double', 'double', '1.5', 1.5],
+            'string with doubled quote' => ['varchar', 'varchar(255)', <<<'DEFAULT'
+                    'It''s a \\sample'
+                    DEFAULT, 'It\'s a \sample'],
+            'text with escaped quote' => ['text', 'text', <<<'DEFAULT'
+                    'It\'s a \\sample'
+                    DEFAULT, 'It\'s a \sample'],
+            'string null' => ['varchar', 'varchar(10)', "'NULL'", 'NULL'],
+            'enumeration' => ['enum', "enum('O','T')", "'O'", 'O'],
+            'function expression' => ['datetime', 'datetime', 'current_timestamp()', 'current_timestamp()'],
+        ];
+    }
+
+    public function testReadTableReadsTheMariaDbNullDefaultAsMissing(): void
+    {
+        $this->serverVersion = '12.2.2-MariaDB-ubu2404';
+        $this->columnRows = [$this->buildColumnRow('description', 'varchar', 'varchar(255)', isNullable: 'YES', columnDefault: 'NULL', characterMaximumLength: 255)];
+        $column = $this->readTable()->columns[0];
+        $this->assertFalse($column->hasDefault);
+        $this->assertNull($column->default);
+    }
+
+    public function testReadTableKeepsTheMySqlNullStringDefault(): void
+    {
+        $this->columnRows = [$this->buildColumnRow('code', 'varchar', 'varchar(10)', columnDefault: 'NULL', characterMaximumLength: 10)];
+        $this->assertSame('NULL', $this->readTable()->columns[0]->default);
+    }
+
+    public function testReadTableReadsMariaDbJsonValidatedColumnsAsJson(): void
+    {
+        $this->serverVersion = '12.2.2-MariaDB-ubu2404';
+        $this->columnRows = [
+            $this->buildColumnRow('payload', 'longtext', 'longtext', characterMaximumLength: 4294967295),
+            $this->buildColumnRow('notes', 'longtext', 'longtext', characterMaximumLength: 4294967295),
+            $this->buildColumnRow('quoted`name', 'longtext', 'longtext', characterMaximumLength: 4294967295),
+        ];
+        $this->checkRows = [
+            ['check_clause' => 'json_valid(`payload`)'],
+            ['check_clause' => '`notes` <> \'\''],
+            ['check_clause' => 'json_valid(`quoted``name`)'],
+        ];
+        $columns = $this->readTable()->columns;
+        $this->assertSame(ColumnType::json, $columns[0]->type);
+        $this->assertSame(ColumnType::text, $columns[1]->type);
+        $this->assertSame(ColumnType::json, $columns[2]->type);
+    }
+
+    public function testReadTableDoesNotReadCheckConstraintsOnMySql(): void
+    {
+        $this->checkRows = [['check_clause' => 'json_valid(`id`)']];
+        $this->assertSame(ColumnType::integer, $this->readTable()->columns[0]->type);
+        $this->assertSame([], array_filter($this->selectedQueries, fn(array $selectedQuery): bool => str_contains($selectedQuery['query'], 'CHECK_CONSTRAINTS')));
+    }
+
+    public function testReadTableQueriesTheServerVersionOnce(): void
+    {
+        $this->serverVersion = '12.2.2-MariaDB-ubu2404';
+        $this->columnRows[] = $this->buildColumnRow('title', 'varchar', 'varchar(255)', columnDefault: "'title'", characterMaximumLength: 255);
+        $this->columnRows[] = $this->buildColumnRow('views', 'int', 'int(11)', columnDefault: '0');
+        $this->readTable();
+        $this->assertCount(1, array_filter($this->selectedQueries, fn(array $selectedQuery): bool => str_contains($selectedQuery['query'], 'VERSION()')));
+    }
+
     public function testReadTableReadsAMissingDefault(): void
     {
         $this->columnRows = [$this->buildColumnRow('title', 'varchar', 'varchar(255)', characterMaximumLength: 255)];
@@ -363,6 +448,8 @@ class AdapterMysqlSchemaReadingTest extends TestCase
     private function getInformationSchemaRows(string $query): array
     {
         return match (true) {
+            str_contains($query, 'VERSION()') => [['version' => $this->serverVersion]],
+            str_contains($query, 'information_schema.CHECK_CONSTRAINTS') => $this->checkRows,
             str_contains($query, 'information_schema.KEY_COLUMN_USAGE') => $this->foreignKeyRows,
             str_contains($query, 'information_schema.STATISTICS') => $this->indexRows,
             str_contains($query, 'information_schema.COLUMNS') => $this->columnRows,
