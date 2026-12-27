@@ -215,6 +215,34 @@ class FileScannerTest extends TestCase
         $this->assertSame(['configFramework.php'], array_map('basename', $files));
     }
 
+    public function testScanModuleLocaleFilesFindsOnlyTheJsonFilesOfTheLocalesFolders(): void
+    {
+        mkdir($this->testDir . '/Locales', 0755, true);
+        mkdir($this->testDir . '/Application/Locales', 0755, true);
+        file_put_contents($this->testDir . '/Locales/it_IT.json', '{}');
+        file_put_contents($this->testDir . '/Application/Locales/en_US.json', '{}');
+        file_put_contents($this->testDir . '/composer.json', '{}');
+
+        $files = $this->scanner->scanModuleLocaleFiles($this->testDir, 'Locales');
+
+        $this->assertEqualsCanonicalizing(['it_IT.json', 'en_US.json'], array_map('basename', $files));
+    }
+
+    public function testScanAllModuleFilesFindsFilesOfEveryExtension(): void
+    {
+        mkdir($this->testDir . '/Assets/js', 0755, true);
+        mkdir($this->testDir . '/vendor', 0755, true);
+        file_put_contents($this->testDir . '/Assets/js/module.jsm', 'export {}');
+        file_put_contents($this->testDir . '/vendor/library.jsm', 'export {}');
+        $this->createModuleStructure();
+
+        $fileNames = array_map('basename', $this->scanner->scanAllModuleFiles($this->testDir));
+
+        $this->assertContains('module.jsm', $fileNames);
+        $this->assertContains('SampleController.php', $fileNames);
+        $this->assertNotContains('library.jsm', $fileNames);
+    }
+
     private function createModuleStructure(): void
     {
         $dirs = [

@@ -63,33 +63,58 @@ class CommandDispatcher
 
     public function run(): bool
     {
-        $moduleFilter = $this->extractModuleOption();
-        foreach ($this->registeredCommands as $registeredCommand) {
-            if ($registeredCommand->matches($this->command, $moduleFilter)) {
-                $command = $registeredCommand->instance ?? $this->commandFactory->createCommand($registeredCommand->className);
-                $this->sortCommandParts();
-                $command->setArguments($this->arguments);
-                $command->setOptions($this->options);
-                return $command->run();
+        $registeredCommand = $this->findCommand($this->command, $this->extractModuleOption());
+        if ($registeredCommand === null) {
+            throw new \RuntimeException("Unknown command: " . $this->command . PHP_EOL);
+        }
+        $command = $registeredCommand->instance ?? $this->commandFactory->createCommand($registeredCommand->className);
+        $this->sortCommandParts();
+        $command->setArguments($this->arguments);
+        $command->setOptions($this->options);
+        return $command->run();
+    }
+
+    private function findCommand(string $commandName, ?string $moduleFilter): ?RegisteredCommand
+    {
+        $matchingCommands = array_values(array_filter($this->registeredCommands, fn(RegisteredCommand $registeredCommand): bool => $registeredCommand->matches($commandName, $moduleFilter)));
+        foreach ($matchingCommands as $matchingCommand) {
+            if ($matchingCommand->definition->overridable === false) {
+                return $matchingCommand;
             }
         }
-        throw new \RuntimeException("Unknown command: " . $this->command . PHP_EOL);
+        return $matchingCommands[0] ?? null;
     }
 
     private function buildUsage(): string
     {
-        $usageLines = array_map(fn(RegisteredCommand $registeredCommand): string => $registeredCommand->getUsageLine(), $this->registeredCommands);
+        $usageLines = [];
+        $currentModule = null;
+        foreach ($this->registeredCommands as $registeredCommand) {
+            if (($registeredCommand->module !== $currentModule) && ($registeredCommand->module !== '')) {
+                $usageLines[] = $registeredCommand->module;
+            }
+            $currentModule = $registeredCommand->module;
+            $usageLines[] = $registeredCommand->getUsageLine() . $this->buildModuleOptionHint($registeredCommand);
+        }
         return 'Usage: php SismaFramework/Console/sisma <command> [arguments] [options]' . PHP_EOL
                 . 'Available commands:' . PHP_EOL
                 . implode(PHP_EOL, $usageLines) . PHP_EOL
                 . "Type 'php SismaFramework/Console/sisma <command> --help' for more information about a command";
     }
 
+    private function buildModuleOptionHint(RegisteredCommand $registeredCommand): string
+    {
+        if ($this->findCommand($registeredCommand->definition->name, null) === $registeredCommand) {
+            return '';
+        }
+        return ' (--module=' . $registeredCommand->module . ')';
+    }
+
     private function getCommandDefinition(\ReflectionClass $commandReflection): AsCommand
     {
         $attributes = $commandReflection->getAttributes(AsCommand::class);
         if (empty($attributes)) {
-            throw new \RuntimeException('Command ' . $commandReflection->getName() . ' must declare its name with the #[' . AsCommand::class . '] attribute; to convert the commands of a module run: php SismaFramework/Console/sisma upgrade <module> --to=13.0.0 --module=' . $this->config->system);
+            throw new \RuntimeException('Command ' . $commandReflection->getName() . ' must declare its name with the #[' . AsCommand::class . '] attribute; to convert the commands of a module run: php SismaFramework/Console/sisma upgrade <module> --to=13.0.0');
         }
         return $attributes[0]->newInstance();
     }
@@ -106,33 +131,38 @@ class CommandDispatcher
 
     private function discoverCommands(?string $moduleFilter): void
     {
-        foreach ($this->getModuleFoldersWithoutSystem() as $moduleFolder) {
-            $this->discoverFromDirectory(
-                $this->config->rootPath . $moduleFolder . DIRECTORY_SEPARATOR . 'Console' . DIRECTORY_SEPARATOR . 'Commands',
-                $moduleFolder . '\\Console\\Commands',
-                $moduleFolder,
-                $moduleFilter
-            );
+        $systemCommands = $this->discoverFromDirectory($this->config->systemPath . 'Console' . DIRECTORY_SEPARATOR . 'Commands', $this->config->system . '\\Console\\Commands', $this->config->system, $moduleFilter);
+        if (($moduleFilter === null) && $this->containsNotOverridableCommand($systemCommands)) {
+            $this->registeredCommands = $systemCommands;
+            return;
         }
-        foreach ($this->discoverUnconfiguredModules() as $moduleFolder) {
-            $this->discoverFromDirectory(
-                $this->config->rootPath . $moduleFolder . DIRECTORY_SEPARATOR . 'Console' . DIRECTORY_SEPARATOR . 'Commands',
-                $moduleFolder . '\\Console\\Commands',
-                $moduleFolder,
-                $moduleFilter
-            );
+        foreach ($this->getModuleFoldersByPriority() as $moduleFolder) {
+            if ($moduleFolder === $this->config->system) {
+                array_push($this->registeredCommands, ...$systemCommands);
+            } else {
+                array_push($this->registeredCommands, ...$this->discoverFromDirectory(
+                                $this->config->rootPath . $moduleFolder . DIRECTORY_SEPARATOR . 'Console' . DIRECTORY_SEPARATOR . 'Commands',
+                                $moduleFolder . '\\Console\\Commands',
+                                $moduleFolder,
+                                $moduleFilter
+                ));
+            }
         }
-        $this->discoverFromDirectory(
-            $this->config->systemPath . 'Console' . DIRECTORY_SEPARATOR . 'Commands',
-            $this->config->system . '\\Console\\Commands',
-            $this->config->system,
-            $moduleFilter
-        );
     }
 
-    private function getModuleFoldersWithoutSystem(): array
+    private function containsNotOverridableCommand(array $registeredCommands): bool
     {
-        return array_filter($this->config->moduleFolders, fn(string $moduleFolder): bool => $moduleFolder !== $this->config->system);
+        foreach ($registeredCommands as $registeredCommand) {
+            if (($registeredCommand->definition->name === $this->command) && ($registeredCommand->definition->overridable === false)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private function getModuleFoldersByPriority(): array
+    {
+        return array_values(array_unique(array_merge($this->config->moduleFolders, $this->discoverUnconfiguredModules(), [$this->config->system])));
     }
 
     private function discoverUnconfiguredModules(): array
@@ -148,20 +178,22 @@ class CommandDispatcher
         return $unconfigured;
     }
 
-    private function discoverFromDirectory(string $directory, string $namespace, string $module, ?string $moduleFilter): void
+    private function discoverFromDirectory(string $directory, string $namespace, string $module, ?string $moduleFilter): array
     {
+        $registeredCommands = [];
         if ((($moduleFilter !== null) && ($module !== $moduleFilter)) || !is_dir($directory)) {
-            return;
+            return $registeredCommands;
         }
         foreach (glob($directory . DIRECTORY_SEPARATOR . '*.php') as $file) {
             $fqcn = $namespace . '\\' . basename($file, '.php');
             if (class_exists($fqcn)) {
                 $reflection = new \ReflectionClass($fqcn);
                 if (!$reflection->isAbstract() && $reflection->isSubclassOf(BaseCommand::class)) {
-                    $this->registeredCommands[] = new RegisteredCommand($this->getCommandDefinition($reflection), $fqcn, $module);
+                    $registeredCommands[] = new RegisteredCommand($this->getCommandDefinition($reflection), $fqcn, $module);
                 }
             }
         }
+        return $registeredCommands;
     }
 
     private function sortCommandParts(): void

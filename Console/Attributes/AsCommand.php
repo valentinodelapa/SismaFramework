@@ -36,7 +36,8 @@ final readonly class AsCommand
     public function __construct(
             public string $name,
             public string $description = '',
-            public string $arguments = '')
+            public string $arguments = '',
+            public bool $overridable = true)
     {
         
     }

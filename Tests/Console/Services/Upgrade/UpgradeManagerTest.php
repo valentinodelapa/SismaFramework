@@ -31,6 +31,7 @@ class UpgradeManagerTest extends TestCase
                 ->willReturnMap([
                     ['rootPath', $this->tempDir],
                     ['systemPath', $this->tempDir . 'SismaFramework' . DIRECTORY_SEPARATOR],
+                    ['locales', 'Locales'],
                 ]);
 
         $this->versionDetectorStub = $this->createStub(VersionDetector::class);
@@ -329,6 +330,57 @@ class UpgradeManagerTest extends TestCase
         $this->assertStringContainsString('Config/config.php', implode(' ', $report->manualActions));
     }
 
+    public function testUpgradeTo13ListsOnlyTheBreakingChangesFoundInTheModuleAndInTheProject(): void
+    {
+        $this->createModuleFile('Application/Views/role/index.php', '<td><?php echo $role->getFriendlyLabel($interfaceLanguage); ?></td>');
+        $this->createProjectBootstrap();
+
+        $report = $this->createManagerWithRealCollaborators()->setDryRun(true)->upgrade('TestUpgradeModule', '13.0.0', '12.22.8');
+
+        $manualActions = implode(' ', $report->manualActions);
+        $this->assertStringContainsString('Language arguments', $manualActions);
+        $this->assertStringNotContainsString('BaseForm: Moved', $manualActions);
+        $this->assertStringNotContainsString('REFERENCE_CACHE_PATH', $manualActions);
+        $this->assertStringNotContainsString('Config/bootstrap.php', $manualActions);
+        $this->assertCount(1, $report->projectChecks);
+        $this->assertStringStartsWith('DEVELOPMENT_ENVIRONMENT', $report->projectChecks[0]);
+    }
+
+    public function testUpgradeTo13LooksForBreakingChangesInTheLocaleFiles(): void
+    {
+        $this->createModuleFile('Locales/it_IT.json', '{"templates": {"emails/welcome": {"title": "Benvenuto"}}}');
+        $this->createProjectBootstrap();
+
+        $report = $this->createManagerWithRealCollaborators()->setDryRun(true)->upgrade('TestUpgradeModule', '13.0.0', '12.22.8');
+
+        $this->assertStringContainsString('Localizator: Flat', implode(' ', $report->manualActions));
+    }
+
+    public function testUpgradeTo13LooksForBreakingChangesInTheFileNames(): void
+    {
+        $this->createModuleFile('Application/Assets/javascript/module.jsm', 'export {}');
+        $this->createProjectBootstrap();
+
+        $report = $this->createManagerWithRealCollaborators()->setDryRun(true)->upgrade('TestUpgradeModule', '13.0.0', '12.22.8');
+
+        $this->assertStringContainsString('jsm extension', implode(' ', $report->manualActions));
+    }
+
+    public function testUpgradeTo13ReportsTheMissingProjectBootstrap(): void
+    {
+        $this->createModuleFile('Application/Models/CategoryModel.php', '<?php class CategoryModel {}');
+
+        $report = $this->createManagerWithRealCollaborators()->setDryRun(true)->upgrade('TestUpgradeModule', '13.0.0', '12.22.8');
+
+        $this->assertStringContainsString('Config/bootstrap.php', implode(' ', $report->manualActions));
+    }
+
+    private function createProjectBootstrap(): void
+    {
+        mkdir($this->tempDir . 'Config', 0755, true);
+        file_put_contents($this->tempDir . 'Config' . DIRECTORY_SEPARATOR . 'bootstrap.php', '<?php');
+    }
+
     private function createManagerWithRealCollaborators(): UpgradeManager
     {
         $configStub = $this->createStub(Config::class);
@@ -336,6 +388,7 @@ class UpgradeManagerTest extends TestCase
                 ->willReturnMap([
                     ['rootPath', $this->tempDir],
                     ['systemPath', $this->tempDir . 'SismaFramework' . DIRECTORY_SEPARATOR],
+                    ['locales', 'Locales'],
                 ]);
         return new UpgradeManager($configStub, new VersionDetector(), new FileScanner(), new BackupManager());
     }
