@@ -421,7 +421,7 @@ Questa modifica non è gestita da `sisma upgrade`, che elabora i file dei moduli
 **Impatto**: Basso
 **Componenti interessati**: Comandi console dei moduli che estendono `BaseCommand`
 
-> **Importante**: sulla 13 la console carica i comandi di tutti i moduli, e un comando non convertito ne blocca l'avvio: con `#[\Override]` su `checkCompatibility()` provoca un fatal error, senza attributo una `RuntimeException`. Eseguire quindi `sisma upgrade` con `--module=SismaFramework`, che carica solo i comandi del framework.
+> **Importante**: sulla 13 la console carica i comandi di tutti i moduli, e un comando non convertito ne blocca l'avvio: con `#[\Override]` su `checkCompatibility()` provoca un fatal error, senza attributo una `RuntimeException`. `sisma upgrade` fa eccezione: carica solo i comandi del framework, e funziona quindi anche con i comandi dei moduli non ancora convertiti.
 
 Il nome di un comando era restituito da `checkCompatibility(string $command): bool`, e l'elenco mostrato da `sisma` senza argomenti era scritto a mano in `CommandDispatcher`, senza i comandi dei moduli. Ora ogni comando dichiara nome, descrizione e argomenti con l'attributo `SismaFramework\Console\Attributes\AsCommand`: il dispatcher legge gli attributi senza istanziare le classi, istanzia solo il comando eseguito e costruisce dagli attributi l'elenco dei comandi, compresi quelli dei moduli. `checkCompatibility()` è rimosso da `BaseCommand`, e un comando senza attributo interrompe la console con una `RuntimeException`.
 
@@ -449,7 +449,7 @@ class ReportCommand extends BaseCommand
 ```
 
 **Azione richiesta**:
-- Eseguire `php SismaFramework/Console/sisma upgrade <modulo> --to=13.0.0 --module=SismaFramework`, che converte i `checkCompatibility()` che confrontano il comando con un solo nome
+- Eseguire `php SismaFramework/Console/sisma upgrade <modulo> --to=13.0.0`, che converte i `checkCompatibility()` che confrontano il comando con un solo nome
 - Aggiungere a ogni `#[AsCommand]` la descrizione e, se servono, gli argomenti, mostrati nell'elenco dei comandi
 - Convertire a mano i `checkCompatibility()` segnalati dal report, che contengono altra logica (per esempio più nomi per lo stesso comando)
 
@@ -585,7 +585,7 @@ class Article extends BaseEntity
   - [ ] Rinominata in `Config/configFramework.php` la costante `REFERENCE_CACHE_PATH` in `ENTITY_REFERENCE_CACHE_PATH` e aggiunta `DOCUMENT_REFERENCE_CACHE_PATH`
   - [ ] Eliminato il vecchio file `referenceCache.json`
 - [ ] **Nomi dei comandi console**
-  - [ ] Eseguito `sisma upgrade <modulo> --to=13.0.0 --module=SismaFramework`
+  - [ ] Eseguito `sisma upgrade <modulo> --to=13.0.0`
   - [ ] Aggiunte descrizione e argomenti a ogni `#[AsCommand]` e convertiti a mano i `checkCompatibility()` segnalati
 - [ ] **Proprietà cifrate**
   - [ ] Sostituito `setEncryptedProperties()` con `#[Encrypted]` sulle proprietà, comprese quelle ereditate segnalate dal report

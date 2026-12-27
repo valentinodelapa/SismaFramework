@@ -58,7 +58,18 @@ class FileScanner
         return $this->scanDirectory($projectConfigurationPath);
     }
 
-    private function scanDirectory(string $directory): array
+    public function scanModuleLocaleFiles(string $modulePath, string $localesFolder): array
+    {
+        $localeFolderSegment = '/' . $localesFolder . '/';
+        return array_values(array_filter($this->scanDirectory($modulePath, 'json'), fn(string $filePath): bool => str_contains(str_replace('\\', '/', $filePath), $localeFolderSegment)));
+    }
+
+    public function scanAllModuleFiles(string $modulePath): array
+    {
+        return $this->scanDirectory($modulePath, null);
+    }
+
+    private function scanDirectory(string $directory, ?string $extension = 'php'): array
     {
         $files = [];
         if (!is_dir($directory)) {
@@ -67,7 +78,7 @@ class FileScanner
         $directoryIterator = new \RecursiveDirectoryIterator($directory, \RecursiveDirectoryIterator::SKIP_DOTS);
         $filterIterator = new \RecursiveCallbackFilterIterator($directoryIterator, fn(\SplFileInfo $file): bool => !($file->isDir() && in_array($file->getFilename(), self::EXCLUDED_DIRECTORIES, true)));
         foreach (new \RecursiveIteratorIterator($filterIterator, \RecursiveIteratorIterator::LEAVES_ONLY) as $file) {
-            if ($file->isFile() && $file->getExtension() === 'php') {
+            if ($file->isFile() && (($extension === null) || ($file->getExtension() === $extension))) {
                 $files[] = $file->getRealPath();
             }
         }

@@ -33,20 +33,47 @@ class BreakingChange
 {
 
     public function __construct(public readonly string $description,
-            public readonly array $indicators = [])
+            public readonly array $indicators = [],
+            public readonly array $fileNameIndicators = [],
+            public readonly array $requiredProjectFiles = [])
     {
         
     }
 
     public function concernsTheWholeProject(): bool
     {
-        return $this->indicators === [];
+        return ($this->indicators === []) && ($this->fileNameIndicators === []) && ($this->requiredProjectFiles === []);
     }
 
     public function isFoundIn(string $content): bool
     {
-        foreach ($this->indicators as $indicator) {
-            if (preg_match($indicator, $content) === 1) {
+        return $this->matchesAny($this->indicators, $content);
+    }
+
+    public function isFoundInFileNames(array $fileNames): bool
+    {
+        foreach ($fileNames as $fileName) {
+            if ($this->matchesAny($this->fileNameIndicators, $fileName)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public function isMissingFrom(string $projectPath): bool
+    {
+        foreach ($this->requiredProjectFiles as $requiredProjectFile) {
+            if (!file_exists($projectPath . DIRECTORY_SEPARATOR . $requiredProjectFile)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private function matchesAny(array $patterns, string $subject): bool
+    {
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $subject) === 1) {
                 return true;
             }
         }

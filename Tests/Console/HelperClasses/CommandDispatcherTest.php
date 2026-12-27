@@ -475,7 +475,7 @@ PHP);
             $dispatcher->addCommandStrategy($this->createRecordingCommand(), 'SismaFakeSystem');
             $this->assertTrue($dispatcher->run());
             $this->expectException(\RuntimeException::class);
-            $this->expectExceptionMessage('upgrade <module> --to=13.0.0 --module=SismaFakeSystem');
+            $this->expectExceptionMessage('upgrade <module> --to=13.0.0');
             new CommandDispatcher(['cmd'], $configStub);
         } finally {
             spl_autoload_unregister($autoloader);
@@ -566,5 +566,192 @@ PHP);
             'framework folder not configured' => [[]],
             'framework folder configured' => [['{system}']],
         ];
+    }
+
+    #[DataProvider('moduleFoldersPriorityProvider')]
+    public function testCommandOfTheHighestModuleInModuleFoldersIsRun(array $moduleFolders, string $expectedModule): void
+    {
+        $suffix = uniqid();
+        $project = $this->createProject($suffix, [
+            'System' => ['SameCommand' => "#[AsCommand('same-command')]"],
+            'First' => ['SameCommand' => "#[AsCommand('same-command')]"],
+            'Second' => ['SameCommand' => "#[AsCommand('same-command')]"],
+        ]);
+
+        try {
+            $dispatcher = new CommandDispatcher(['same-command'], $this->createProjectConfig($project, array_map(fn(string $moduleFolder): string => $moduleFolder . $suffix, $moduleFolders)));
+            ob_start();
+            $dispatcher->run();
+            $output = ob_get_clean();
+        } finally {
+            $this->removeProject($project);
+        }
+
+        $this->assertSame($expectedModule . $suffix, $output);
+    }
+
+    public static function moduleFoldersPriorityProvider(): array
+    {
+        return [
+            'first configured module' => [['First', 'Second'], 'First'],
+            'order of the configuration' => [['Second', 'First'], 'Second'],
+            'framework after the configured modules' => [['First'], 'First'],
+            'framework configured before the modules' => [['System', 'First'], 'System'],
+        ];
+    }
+
+    public function testModuleOptionRunsTheCommandOfTheGivenModule(): void
+    {
+        $suffix = uniqid();
+        $project = $this->createProject($suffix, [
+            'System' => ['SameCommand' => "#[AsCommand('same-command')]"],
+            'First' => ['SameCommand' => "#[AsCommand('same-command')]"],
+        ]);
+
+        try {
+            $dispatcher = new CommandDispatcher(['same-command', '--module=System' . $suffix], $this->createProjectConfig($project, ['First' . $suffix]));
+            ob_start();
+            $dispatcher->run();
+            $output = ob_get_clean();
+        } finally {
+            $this->removeProject($project);
+        }
+
+        $this->assertSame('System' . $suffix, $output);
+    }
+
+    public function testUsageGroupsTheCommandsByModuleAndShowsTheModuleOptionOfTheOverriddenOnes(): void
+    {
+        $suffix = uniqid();
+        $project = $this->createProject($suffix, [
+            'System' => ['SameCommand' => "#[AsCommand('same-command', 'Framework command')]", 'OtherCommand' => "#[AsCommand('other-command', 'Other command')]"],
+            'First' => ['SameCommand' => "#[AsCommand('same-command', 'Module command')]"],
+        ]);
+
+        try {
+            new CommandDispatcher([], $this->createProjectConfig($project, ['First' . $suffix]));
+            $usage = '';
+        } catch (\RuntimeException $exception) {
+            $usage = $exception->getMessage();
+        } finally {
+            $this->removeProject($project);
+        }
+
+        $this->assertStringContainsString('Available commands:' . PHP_EOL
+                . 'First' . $suffix . PHP_EOL
+                . '  same-command - Module command' . PHP_EOL
+                . 'System' . $suffix . PHP_EOL
+                . '  other-command - Other command' . PHP_EOL
+                . '  same-command - Framework command (--module=System' . $suffix . ')' . PHP_EOL, $usage);
+    }
+
+    public function testNotOverridableFrameworkCommandIsRunWithoutLoadingTheModuleCommands(): void
+    {
+        $suffix = uniqid();
+        $project = $this->createProject($suffix, [
+            'System' => ['GuardedCommand' => "#[AsCommand('guarded-command', overridable: false)]"],
+            'First' => ['GuardedCommand' => "#[AsCommand('guarded-command')]", 'BrokenCommand' => ''],
+        ]);
+
+        try {
+            $dispatcher = new CommandDispatcher(['guarded-command'], $this->createProjectConfig($project, ['First' . $suffix]));
+            ob_start();
+            $dispatcher->run();
+            $output = ob_get_clean();
+            $brokenCommandLoaded = class_exists('First' . $suffix . '\\Console\\Commands\\BrokenCommand', false);
+        } finally {
+            $this->removeProject($project);
+        }
+
+        $this->assertSame('System' . $suffix, $output);
+        $this->assertFalse($brokenCommandLoaded);
+    }
+
+    public function testNotOverridableCommandWinsOverTheCommandsOfTheModulesWhenListed(): void
+    {
+        $suffix = uniqid();
+        $project = $this->createProject($suffix, [
+            'System' => ['GuardedCommand' => "#[AsCommand('guarded-command', 'Framework command', overridable: false)]"],
+            'First' => ['GuardedCommand' => "#[AsCommand('guarded-command', 'Module command')]"],
+        ]);
+
+        try {
+            new CommandDispatcher([], $this->createProjectConfig($project, ['First' . $suffix]));
+            $usage = '';
+        } catch (\RuntimeException $exception) {
+            $usage = $exception->getMessage();
+        } finally {
+            $this->removeProject($project);
+        }
+
+        $this->assertStringContainsString('  guarded-command - Module command (--module=First' . $suffix . ')', $usage);
+        $this->assertStringContainsString('  guarded-command - Framework command' . PHP_EOL, $usage);
+    }
+
+    public function testUpgradeCommandIsNotOverridable(): void
+    {
+        $upgradeCommandReflection = new \ReflectionClass(\SismaFramework\Console\Commands\UpgradeCommand::class);
+
+        $this->assertFalse($upgradeCommandReflection->getAttributes(AsCommand::class)[0]->newInstance()->overridable);
+    }
+
+    private function createProject(string $suffix, array $commandsByModule): array
+    {
+        $root = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'sisma_project_' . $suffix;
+        $commandFiles = [];
+        foreach ($commandsByModule as $module => $commands) {
+            $moduleFolder = $module . $suffix;
+            $commandsDirectory = $root . DIRECTORY_SEPARATOR . $moduleFolder . DIRECTORY_SEPARATOR . 'Console' . DIRECTORY_SEPARATOR . 'Commands';
+            mkdir($commandsDirectory, 0755, true);
+            foreach ($commands as $className => $attribute) {
+                $commandFile = $commandsDirectory . DIRECTORY_SEPARATOR . $className . '.php';
+                file_put_contents($commandFile, <<<PHP
+<?php
+namespace {$moduleFolder}\\Console\\Commands;
+use SismaFramework\\Console\\Attributes\\AsCommand;
+use SismaFramework\\Console\\BaseClasses\\BaseCommand;
+{$attribute}
+class {$className} extends BaseCommand {
+    protected function help(): string { return ''; }
+    protected function execute(): bool { echo '{$moduleFolder}'; return true; }
+}
+PHP);
+                $commandFiles[$moduleFolder . '\\Console\\Commands\\' . $className] = $commandFile;
+            }
+        }
+        $autoloader = function (string $className) use ($commandFiles): void {
+            if (isset($commandFiles[$className])) {
+                require_once $commandFiles[$className];
+            }
+        };
+        spl_autoload_register($autoloader, true, true);
+        return ['root' => $root, 'system' => 'System' . $suffix, 'autoloader' => $autoloader];
+    }
+
+    private function createProjectConfig(array $project, array $moduleFolders): Config
+    {
+        $configStub = $this->createStub(Config::class);
+        $configStub->method('__get')->willReturnMap([
+            ['systemPath', $project['root'] . DIRECTORY_SEPARATOR . $project['system'] . DIRECTORY_SEPARATOR],
+            ['system', $project['system']],
+            ['rootPath', $project['root'] . DIRECTORY_SEPARATOR],
+            ['moduleFolders', $moduleFolders],
+        ]);
+        return $configStub;
+    }
+
+    private function removeProject(array $project): void
+    {
+        spl_autoload_unregister($project['autoloader']);
+        $this->removeDirectory($project['root']);
+    }
+
+    private function removeDirectory(string $directory): void
+    {
+        foreach (array_diff(scandir($directory), ['.', '..']) as $entry) {
+            $path = $directory . DIRECTORY_SEPARATOR . $entry;
+            is_dir($path) ? $this->removeDirectory($path) : unlink($path);
+        }
+        rmdir($directory);
     }
 }
