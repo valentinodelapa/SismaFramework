@@ -2,7 +2,9 @@
 
 namespace SismaFramework\Tests\Console\Services\Upgrade\Strategies;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use SismaFramework\Console\Services\Upgrade\DTO\BreakingChange;
 use SismaFramework\Console\Services\Upgrade\Strategies\Upgrade10to11Strategy;
 use SismaFramework\Console\Services\Upgrade\Strategies\UpgradeStrategyInterface;
 use SismaFramework\Console\Services\Upgrade\Transformers\MethodRenameTransformer;
@@ -73,7 +75,7 @@ class Upgrade10to11StrategyTest extends TestCase
     {
         $breakingChanges = $this->strategy->getBreakingChanges();
 
-        $joined = implode(' ', $breakingChanges);
+        $joined = implode(' ', array_map(fn(BreakingChange $breakingChange): string => $breakingChange->description, $breakingChanges));
         $this->assertStringContainsString('ErrorHandler', $joined);
         $this->assertStringContainsString('customFilter', $joined);
         $this->assertStringContainsString('setResponseType', $joined);
@@ -84,5 +86,35 @@ class Upgrade10to11StrategyTest extends TestCase
     public function testRequiresManualIntervention(): void
     {
         $this->assertTrue($this->strategy->requiresManualIntervention());
+    }
+
+    #[DataProvider('outdatedCodeProvider')]
+    public function testBreakingChangeIsFoundInOutdatedCode(string $outdatedCode, string $expectedDescription): void
+    {
+        $foundDescriptions = [];
+        foreach ($this->strategy->getBreakingChanges() as $breakingChange) {
+            if ($breakingChange->isFoundIn('<?php ' . $outdatedCode)) {
+                $foundDescriptions[] = $breakingChange->description;
+            }
+        }
+
+        $this->assertStringContainsString($expectedDescription, implode(' ', $foundDescriptions));
+    }
+
+    public static function outdatedCodeProvider(): array
+    {
+        return [
+            'static ErrorHandler call' => ['ErrorHandler::disableErrorDisplay();', 'ErrorHandler and Debugger'],
+            'void customFilter' => ['protected function customFilter(): void', 'customFilter'],
+            'setResponseType' => ['$response->setResponseType(ResponseType::httpOk);', 'setResponseType'],
+            'handleNonThrowableError' => ['$errorHandler->handleNonThrowableError();', 'handleNonThrowableError'],
+        ];
+    }
+
+    public function testBreakingChangesAreNotFoundInUpgradedCode(): void
+    {
+        foreach ($this->strategy->getBreakingChanges() as $breakingChange) {
+            $this->assertFalse($breakingChange->isFoundIn('<?php $errorHandler = new ErrorHandler(); $errorHandler->disableErrorDisplay(); protected function customFilter(): bool'), $breakingChange->description);
+        }
     }
 }

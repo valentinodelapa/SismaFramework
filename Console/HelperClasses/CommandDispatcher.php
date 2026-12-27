@@ -99,7 +99,7 @@ ERROR);
     private function discoverCommands(): void
     {
         $factory = new CommandFactory();
-        foreach ($this->config->moduleFolders as $moduleFolder) {
+        foreach ($this->getModuleFoldersWithoutSystem() as $moduleFolder) {
             $this->discoverFromDirectory(
                 $this->config->rootPath . $moduleFolder . DIRECTORY_SEPARATOR . 'Console' . DIRECTORY_SEPARATOR . 'Commands',
                 $moduleFolder . '\\Console\\Commands',
@@ -123,13 +123,18 @@ ERROR);
         );
     }
 
+    private function getModuleFoldersWithoutSystem(): array
+    {
+        return array_filter($this->config->moduleFolders, fn(string $moduleFolder): bool => $moduleFolder !== $this->config->system);
+    }
+
     private function discoverUnconfiguredModules(): array
     {
         $unconfigured = [];
         $pattern = $this->config->rootPath . '*' . DIRECTORY_SEPARATOR . 'Console' . DIRECTORY_SEPARATOR . 'Commands';
         foreach (glob($pattern, GLOB_ONLYDIR) as $commandsDir) {
             $moduleFolder = basename(dirname($commandsDir, 2));
-            if (!in_array($moduleFolder, $this->config->moduleFolders, true)) {
+            if (!in_array($moduleFolder, $this->config->moduleFolders, true) && ($moduleFolder !== $this->config->system)) {
                 $unconfigured[] = $moduleFolder;
             }
         }

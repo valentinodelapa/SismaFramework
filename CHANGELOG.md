@@ -2,6 +2,56 @@
 
 All notable changes to this project will be documented in this file.
 
+## [11.9.28] - 2026-12-27 - Correzioni di `sisma upgrade`
+
+Patch che corregge il ripristino del backup, il controllo di `module.json`, la scansione dei file e il report di `sisma upgrade`, che non esegue più commit Git, e che fa registrare una sola volta i comandi del framework nella console.
+
+### 🐛 Bug Fix
+
+#### `Console/Services/Upgrade/Utils/BackupManager` — ripristino del backup fuori dal modulo
+
+Il backup ZIP contiene i file con i percorsi relativi alla cartella del modulo, ma `rollback()` lo estraeva nella cartella che contiene il modulo, cioè nella root del progetto: dopo un upgrade fallito la cartella del modulo spariva e i suoi file finivano nel progetto, sovrascrivendo file come `composer.json` e `.htaccess`. Il backup viene ora estratto nella cartella del modulo, ricreata vuota.
+
+#### `Console/Services/Upgrade/Utils/BackupManager` — commit Git automatico
+
+`createBackup()` eseguiva `git add -A` e `git commit` nel primo repository Git trovato risalendo dalla cartella del modulo, registrando anche le modifiche in corso dello sviluppatore, senza chiederlo. Il commit è stato rimosso: il backup è l'archivio ZIP, e le modifiche dell'upgrade restano nel working tree da rivedere.
+
+#### `Console/Services/Upgrade/UpgradeManager` — `module.json` controllato dopo la modifica dei file
+
+Con `--from`, l'assenza o l'invalidità di `module.json` veniva scoperta solo alla fine, nell'aggiornamento della versione, dopo aver modificato i file, e faceva partire il rollback. `module.json`, se presente, viene ora controllato prima di modificare qualunque file; se manca, la versione indicata con `--from` basta, e il report chiede di creare il file.
+
+#### `Console/Services/Upgrade/Utils/FileScanner` — file fuori dalle cartelle standard ignorati
+
+Venivano elaborati solo i file di `Application/Forms`, `Controllers`, `Models` ed `Entities` e i file critici: le trasformazioni non arrivavano a viste, classi estese, comandi e test del modulo. Vengono ora elaborati tutti i file PHP del modulo, escluse le cartelle `vendor`, `node_modules` e `.git`; i transformer intervengono solo sui file che contengono il codice da trasformare. Tra i file critici, saltati con `--skip-critical`, `index.php` conta solo in `Public/`, non tra le viste.
+
+#### `Console/Services/Upgrade/UpgradeManager` — azioni manuali non filtrate
+
+Il report elencava tra le azioni manuali tutte le breaking change della versione, anche quelle che non riguardavano il modulo o che le trasformazioni automatiche avevano già risolto. Ogni breaking change dichiara ora i pattern che la rivelano (`BreakingChange`), e compare tra le azioni manuali solo se il modulo, dopo le trasformazioni, o la configurazione del progetto (`Config/`) contengono ancora il codice interessato; le breaking change che non si riconoscono dai file sono elencate a parte, tra le verifiche del progetto. Nel report i file sono indicati con il percorso relativo al modulo.
+
+#### `Console/HelperClasses/CommandDispatcher` — comandi del framework registrati più volte
+
+La cartella del framework, che sta nella root del progetto come i moduli, veniva scansionata anche come modulo non configurato, o come modulo configurato se presente in `MODULE_FOLDERS`, oltre che come cartella di sistema: ogni comando del framework era registrato due volte. Viene ora scansionata solo come cartella di sistema.
+
+**File modificati**:
+- **`Console/Services/Upgrade/DTO/BreakingChange.php`** (nuovo): descrizione della breaking change e pattern che la rivelano
+- **`Console/Services/Upgrade/DTO/UpgradeReport.php`**: proprietà `projectChecks`
+- **`Console/Services/Upgrade/Strategies/UpgradeStrategyInterface.php`**, **`Upgrade10to11Strategy.php`**: `getBreakingChanges()` restituisce oggetti `BreakingChange`
+- **`Console/Services/Upgrade/UpgradeManager.php`**: controllo di `module.json` prima della modifica dei file, breaking change filtrate, percorsi relativi al modulo
+- **`Console/Services/Upgrade/Utils/BackupManager.php`**: rollback nella cartella del modulo, rimosso il commit Git
+- **`Console/Services/Upgrade/Utils/FileScanner.php`**: scansione di tutto il modulo, `scanProjectConfigurationFiles()`
+- **`Console/Services/Upgrade/Utils/VersionDetector.php`**: `hasVersionFile()` e `checkVersionFile()`
+- **`Console/Services/Upgrade/Utils/ReportGenerator.php`**: sezione delle verifiche del progetto
+- **`Console/HelperClasses/CommandDispatcher.php`**: cartella del framework esclusa dalla scansione dei moduli
+- **`docs/upgrade.md`**: file elaborati, `module.json` facoltativo con `--from`, backup senza commit, report
+- **Test**: `BackupManagerTest`, `FileScannerTest`, `VersionDetectorTest`, `ReportGeneratorTest`, `UpgradeManagerTest`, `Upgrade10to11StrategyTest`, `CommandDispatcherTest`
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change per i moduli**: `UpgradeStrategyInterface::getBreakingChanges()` restituisce oggetti `BreakingChange` invece di stringhe, ma le strategie sono usate solo da `UpgradeManager`, che le istanzia direttamente.
+- **Upgrade più esteso**: le trasformazioni vengono applicate anche ai file fuori dalle cartelle standard; conviene eseguire prima `--dry-run`.
+
+---
+
 ## [11.9.27] - 2026-12-26 - Percorso del Modulo in `sisma upgrade`
 
 Patch che fa cercare a `sisma upgrade` il modulo da aggiornare nella cartella del progetto.

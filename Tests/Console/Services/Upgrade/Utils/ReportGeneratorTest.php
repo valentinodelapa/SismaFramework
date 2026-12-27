@@ -187,6 +187,44 @@ class ReportGeneratorTest extends TestCase
         $this->assertStringContainsString('Review index.php changes', $output);
     }
 
+    public function testGenerateDetailedReportWithProjectChecks(): void
+    {
+        $report = new UpgradeReport(
+            moduleName: 'Blog',
+            fromVersion: '10.1.7',
+            toVersion: '11.0.0',
+            status: 'DRY-RUN',
+            filesModified: 0,
+            filesSkipped: 0,
+            warningsCount: 0,
+            projectChecks: ['Public/index.php: Requires update']
+        );
+
+        $output = $this->generator->generate($report, false);
+
+        $this->assertStringContainsString('PROJECT CHECKS', $output);
+        $this->assertStringContainsString('Public/index.php: Requires update', $output);
+        $this->assertStringNotContainsString('MANUAL ACTIONS REQUIRED', $output);
+    }
+
+    public function testGenerateDetailedReportShowsThePathRelativeToTheModule(): void
+    {
+        $report = new UpgradeReport(
+            moduleName: 'Blog',
+            fromVersion: '11.0.0',
+            toVersion: '12.0.0',
+            status: 'DRY-RUN',
+            filesModified: 1,
+            filesSkipped: 0,
+            warningsCount: 0,
+            fileResults: [(object) ['filePath' => '/var/www/Blog/Tests/Models/PostModelTest.php', 'relativePath' => 'Tests/Models/PostModelTest.php', 'changesCount' => 1, 'confidence' => 95, 'warnings' => [], 'transformations' => []]]
+        );
+
+        $output = $this->generator->generate($report, false);
+
+        $this->assertStringContainsString('Tests/Models/PostModelTest.php', $output);
+    }
+
     public function testGenerateDetailedReportWithBackupPath(): void
     {
         $report = new UpgradeReport(

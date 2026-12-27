@@ -240,7 +240,7 @@ class UpgradeManagerTest extends TestCase
         $this->assertNotEmpty($report->fileResults[0]->warnings);
     }
 
-    public function testUpgradeIncludesManualActionsForBreakingChanges(): void
+    public function testUpgradeListsTheBreakingChangesNotDetectableFromFilesAsProjectChecks(): void
     {
         mkdir($this->tempDir . 'TestUpgradeModule', 0755, true);
 
@@ -252,7 +252,101 @@ class UpgradeManagerTest extends TestCase
 
         $report = $this->manager->upgrade('TestUpgradeModule', '11.0.0', '10.1.7');
 
-        $this->assertNotEmpty($report->manualActions);
+        $this->assertStringContainsString('Public/index.php', implode(' ', $report->projectChecks));
+        $this->assertStringNotContainsString('setResponseType', implode(' ', $report->manualActions));
+    }
+
+    public function testUpgradeChecksModuleJsonBeforeModifyingFiles(): void
+    {
+        $filePath = $this->createModuleFile('Application/Controllers/SampleController.php', '<?php $errorHandler->handleNonThrowableError();');
+        file_put_contents($this->tempDir . 'TestUpgradeModule' . DIRECTORY_SEPARATOR . 'module.json', '{invalid');
+
+        try {
+            $this->createManagerWithRealCollaborators()->setSkipBackup(true)->upgrade('TestUpgradeModule', '11.0.0', '10.1.7');
+            $this->fail('An invalid module.json must stop the upgrade');
+        } catch (VersionMismatchException $exception) {
+            $this->assertStringContainsString('Invalid JSON in module.json', $exception->getMessage());
+        }
+        $this->assertStringEqualsFile($filePath, '<?php $errorHandler->handleNonThrowableError();');
+    }
+
+    public function testUpgradeWithoutModuleJsonUsesTheSourceVersionGivenWithFrom(): void
+    {
+        $filePath = $this->createModuleFile('Application/Controllers/SampleController.php', '<?php $errorHandler->handleNonThrowableError();');
+
+        $report = $this->createManagerWithRealCollaborators()->setSkipBackup(true)->upgrade('TestUpgradeModule', '11.0.0', '10.1.7');
+
+        $this->assertSame('SUCCESS', $report->status);
+        $this->assertStringEqualsFile($filePath, '<?php $errorHandler->registerNonThrowableErrorHandler();');
+        $this->assertFileDoesNotExist($this->tempDir . 'TestUpgradeModule' . DIRECTORY_SEPARATOR . 'module.json');
+        $this->assertStringContainsString('module.json not found', implode(' ', $report->manualActions));
+    }
+
+    public function testUpgradeUpdatesTheVersionInModuleJson(): void
+    {
+        $this->createModuleFile('module.json', '{"name": "TestUpgradeModule", "framework_version": "10.1.7"}');
+
+        $this->createManagerWithRealCollaborators()->setSkipBackup(true)->upgrade('TestUpgradeModule', '11.0.0');
+
+        $moduleData = json_decode(file_get_contents($this->tempDir . 'TestUpgradeModule' . DIRECTORY_SEPARATOR . 'module.json'), true);
+        $this->assertSame('11.0.0', $moduleData['framework_version']);
+    }
+
+    public function testUpgradeTransformsFilesOutsideTheStandardFolders(): void
+    {
+        $extendedClassPath = $this->createModuleFile('Application/ExtendedClasses/BaseController.php', '<?php $errorHandler->handleNonThrowableError();');
+        $testPath = $this->createModuleFile('Tests/Application/Controllers/SampleControllerTest.php', '<?php $errorHandler->handleNonThrowableError();');
+
+        $report = $this->createManagerWithRealCollaborators()->setSkipBackup(true)->upgrade('TestUpgradeModule', '11.0.0', '10.1.7');
+
+        $this->assertSame(2, $report->filesModified);
+        $this->assertStringEqualsFile($extendedClassPath, '<?php $errorHandler->registerNonThrowableErrorHandler();');
+        $this->assertStringEqualsFile($testPath, '<?php $errorHandler->registerNonThrowableErrorHandler();');
+        $this->assertContains('Tests/Application/Controllers/SampleControllerTest.php', array_map(fn(object $fileResult): string => $fileResult->relativePath, $report->fileResults));
+    }
+
+    public function testUpgradeListsOnlyTheBreakingChangesStillFoundInTheModule(): void
+    {
+        $this->createModuleFile('Application/ExtendedClasses/BaseForm.php', '<?php abstract class BaseForm { protected function customFilter(): void {} public function handle() { $this->errorHandler->handleNonThrowableError(); } }');
+
+        $report = $this->createManagerWithRealCollaborators()->setDryRun(true)->upgrade('TestUpgradeModule', '11.0.0', '10.1.7');
+
+        $manualActions = implode(' ', $report->manualActions);
+        $this->assertStringContainsString('BaseForm::customFilter()', $manualActions);
+        $this->assertStringNotContainsString('handleNonThrowableError', $manualActions);
+        $this->assertStringNotContainsString('setResponseType', $manualActions);
+    }
+
+    public function testUpgradeLooksForBreakingChangesInTheProjectConfiguration(): void
+    {
+        $this->createModuleFile('Application/Controllers/SampleController.php', '<?php class SampleController {}');
+        mkdir($this->tempDir . 'Config', 0755, true);
+        file_put_contents($this->tempDir . 'Config' . DIRECTORY_SEPARATOR . 'configFramework.php', '<?php \\SismaFramework\\Core\\HelperClasses\\ErrorHandler::disableErrorDisplay();');
+
+        $report = $this->createManagerWithRealCollaborators()->setDryRun(true)->upgrade('TestUpgradeModule', '11.0.0', '10.1.7');
+
+        $this->assertStringContainsString('ErrorHandler and Debugger', implode(' ', $report->manualActions));
+    }
+
+    private function createManagerWithRealCollaborators(): UpgradeManager
+    {
+        $configStub = $this->createStub(Config::class);
+        $configStub->method('__get')
+                ->willReturnMap([
+                    ['rootPath', $this->tempDir],
+                    ['systemPath', $this->tempDir . 'SismaFramework' . DIRECTORY_SEPARATOR],
+                ]);
+        return new UpgradeManager($configStub, new VersionDetector(), new FileScanner(), new BackupManager());
+    }
+
+    private function createModuleFile(string $relativePath, string $content): string
+    {
+        $filePath = $this->tempDir . 'TestUpgradeModule' . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativePath);
+        if (!is_dir(dirname($filePath))) {
+            mkdir(dirname($filePath), 0755, true);
+        }
+        file_put_contents($filePath, $content);
+        return $filePath;
     }
 
     private function removeDirectory(string $dir): void

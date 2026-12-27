@@ -6,20 +6,19 @@ Quando il framework rilascia una nuova versione major, i moduli esistenti posson
 
 Il sistema di upgrade si basa su una pipeline di **strategy** e **transformer**:
 
-1. **Rilevamento della versione**: la versione corrente del modulo viene letta automaticamente dal file `module.json` presente nella root del modulo.
+1. **Rilevamento della versione**: la versione corrente del modulo viene letta automaticamente dal file `module.json` presente nella root del modulo, oppure indicata con l'opzione `--from`.
 2. **Selezione della strategia**: in base alla versione di partenza e a quella di destinazione, viene selezionata la strategia di upgrade appropriata (ad esempio, da 10.x a 11.0.0).
-3. **Scansione dei file**: vengono individuati tutti i file PHP del modulo, suddivisi per categoria (controller, model, form, entity, file critici).
+3. **Scansione dei file**: vengono individuati tutti i file PHP del modulo, in qualunque cartella (escluse `vendor/`, `node_modules/` e `.git/`), oltre a `Public/index.php` del progetto.
 4. **Applicazione dei transformer**: ogni file viene processato da una serie di transformer, ciascuno responsabile di una specifica trasformazione del codice.
 5. **Backup e rollback**: prima dell'applicazione delle modifiche viene creato un backup automatico in formato ZIP. In caso di errore, il sistema esegue il rollback ripristinando lo stato precedente.
-6. **Aggiornamento della versione**: al termine dell'upgrade, il campo `framework_version` nel file `module.json` viene aggiornato alla versione di destinazione.
+6. **Aggiornamento della versione**: al termine dell'upgrade, il campo `framework_version` nel file `module.json` viene aggiornato alla versione di destinazione. Se il modulo non ha un `module.json`, il report chiede di crearlo.
 
 ## Prerequisiti
 
 Per il corretto funzionamento del comando di upgrade, è necessario che:
 
-1. Il modulo da aggiornare contenga un file `module.json` nella propria root con un campo `framework_version` (o `version`) che indichi la versione corrente del framework a cui è allineato.
-2. Il modulo rispetti la struttura standard delle cartelle del framework (cartella `Application/` con le sottocartelle `Controllers/`, `Models/`, `Forms/`, `Entities/`).
-3. L'estensione PHP `zip` sia disponibile per la creazione automatica del backup.
+1. Il modulo da aggiornare contenga un file `module.json` nella propria root con un campo `framework_version` (o `version`) che indichi la versione corrente del framework a cui è allineato. In alternativa la versione di partenza si indica con `--from`; se il `module.json` esiste, viene controllato prima di modificare qualunque file.
+2. L'estensione PHP `zip` sia disponibile per la creazione automatica del backup.
 
 ### Esempio di module.json
 
@@ -73,11 +72,13 @@ Dopo aver verificato il report, eseguire il comando senza `--dry-run`:
 php SismaFramework/Console/sisma upgrade Blog --to=11.0.0
 ```
 
-Verrà creato un backup automatico del modulo (es. `Blog_backup_20250115143022.zip`) e le modifiche verranno applicate. Se il modulo si trova all'interno di un repository Git, verrà inoltre creato un commit di pre-backup.
+Verrà creato un backup automatico del modulo (es. `Blog_backup_20250115143022.zip`) e le modifiche verranno applicate. Il comando non esegue commit: se il modulo è in un repository Git, le modifiche restano nel working tree da rivedere.
 
 ### 3. Revisione manuale
 
 Il report di upgrade può segnalare azioni manuali necessarie. Queste vanno eseguite manualmente dopo l'upgrade automatico.
+
+Le breaking change che si riconoscono dal codice compaiono tra le azioni manuali solo se il modulo, o la configurazione del progetto (`Config/`), contiene ancora il codice interessato dopo le trasformazioni automatiche. Quelle che non si possono riconoscere dai file sono elencate a parte, tra le verifiche del progetto.
 
 ### 4. Esecuzione dei test
 
@@ -203,7 +204,8 @@ Al termine dell'esecuzione, il comando genera un report che include:
 - **File modificati/saltati**: conteggio dei file elaborati
 - **Dettaglio per file**: per ciascun file modificato vengono riportati il numero di modifiche, il livello di confidenza percentuale e le trasformazioni applicate
 - **Warning**: eventuali avvertimenti su trasformazioni che richiedono revisione manuale
-- **Azioni manuali**: elenco delle operazioni che devono essere eseguite manualmente dallo sviluppatore
+- **Azioni manuali**: elenco delle operazioni che devono essere eseguite manualmente dallo sviluppatore, limitato alle breaking change trovate nel modulo o nella configurazione del progetto
+- **Verifiche del progetto**: breaking change che non si possono riconoscere dai file e vanno verificate nel progetto
 - **Backup**: percorso del file di backup creato
 
 ### Livelli di Confidenza
@@ -216,26 +218,19 @@ Ogni transformer dichiara un livello di confidenza che indica l'affidabilita' de
 | 65-79% | Trasformazione generalmente corretta, consigliata una verifica |
 | < 65% | Trasformazione incerta, revisione manuale necessaria |
 
-## Categorizzazione dei File
+## File Elaborati
 
-Il sistema classifica i file del modulo nelle seguenti categorie:
+Vengono elaborati tutti i file PHP del modulo, comprese viste, classi estese, comandi e test. Le cartelle `vendor/`, `node_modules/` e `.git/` sono escluse. Ogni transformer interviene solo sui file che contengono il codice da trasformare.
 
-| Categoria | Percorso | Elaborazione |
-|-----------|----------|--------------|
-| `form` | `Application/Forms/` | Sempre elaborato |
-| `controller` | `Application/Controllers/` | Sempre elaborato |
-| `model` | `Application/Models/` | Sempre elaborato |
-| `entity` | `Application/Entities/` | Sempre elaborato |
-| `critical` | `Public/index.php`, `Config/` | Elaborato salvo `--skip-critical` |
-| `other` | Tutti gli altri file | Escluso dall'elaborazione |
+I file critici, `Public/index.php` del progetto e i file nelle cartelle `Config/`, vengono elaborati salvo l'opzione `--skip-critical`.
 
 ## Backup e Rollback
 
 Se non viene specificata l'opzione `--skip-backup`, il sistema crea automaticamente un archivio ZIP del modulo prima di applicare le modifiche. Il file viene salvato nella cartella che contiene il modulo (la root del progetto), con il formato `<NomeModulo>_backup_<timestamp>.zip`.
 
-In caso di errore durante l'applicazione delle trasformazioni, il sistema esegue automaticamente il rollback ripristinando il modulo dallo stato del backup.
+In caso di errore durante l'applicazione delle trasformazioni, il sistema esegue automaticamente il rollback ripristinando il modulo, nella sua cartella, dallo stato del backup.
 
-Se il modulo si trova all'interno di un repository Git, viene inoltre creato un commit con il messaggio `Pre-upgrade backup - <timestamp>` prima dell'applicazione delle modifiche.
+Il comando non crea commit Git: le modifiche restano nel working tree, da rivedere con gli strumenti di Git prima del commit.
 
 * * *
 
