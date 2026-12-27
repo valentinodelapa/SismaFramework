@@ -51,6 +51,7 @@ use SismaFramework\Orm\Enumerations\AdapterType;
 use SismaFramework\Orm\Enumerations\ColumnType;
 use SismaFramework\Orm\Enumerations\ComparisonOperator;
 use SismaFramework\Orm\Enumerations\DataType;
+use SismaFramework\Orm\Enumerations\ForeignKeyAction;
 use SismaFramework\Orm\Enumerations\JsonValueType;
 use SismaFramework\Orm\Enumerations\Keyword;
 use SismaFramework\Orm\Enumerations\Placeholder;
@@ -295,7 +296,19 @@ class AdapterMysql extends BasePdoAdapter
                 ' ADD CONSTRAINT ' . $this->escapeIdentifier($this->limitIdentifierLength($foreignKey->name)) .
                 ' FOREIGN KEY (' . $this->escapeIdentifier($foreignKey->column) . ')' .
                 ' REFERENCES ' . $this->escapeIdentifier($foreignKey->referencedTable) . ' (' . $this->escapeIdentifier($foreignKey->referencedColumn) . ')' .
-                ' ON DELETE RESTRICT ON UPDATE CASCADE';
+                ' ON DELETE ' . $this->parseForeignKeyAction($foreignKey->onDelete) .
+                ' ON UPDATE ' . $this->parseForeignKeyAction($foreignKey->onUpdate);
+    }
+
+    private function parseForeignKeyAction(ForeignKeyAction $action): string
+    {
+        return match ($action) {
+            ForeignKeyAction::cascade => 'CASCADE',
+            ForeignKeyAction::noAction => 'NO ACTION',
+            ForeignKeyAction::restrict => 'RESTRICT',
+            ForeignKeyAction::setDefault => 'SET DEFAULT',
+            ForeignKeyAction::setNull => 'SET NULL',
+        };
     }
 
     #[\Override]

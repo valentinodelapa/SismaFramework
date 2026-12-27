@@ -40,6 +40,7 @@ use SismaFramework\Orm\HelperClasses\Cache;
 use SismaFramework\Orm\HelperClasses\DataMapper;
 use SismaFramework\Orm\HelperClasses\ProcessedEntitiesCollection;
 use SismaFramework\Orm\HelperClasses\Schema\SchemaBuilder;
+use SismaFramework\TestsApplication\Entities\DeletionActionSample;
 use SismaFramework\TestsApplication\Entities\EntityWithEncryptedPropertyOne;
 use SismaFramework\TestsApplication\Entities\IndexedSample;
 use SismaFramework\TestsApplication\Entities\ReferencedSample;
@@ -53,7 +54,7 @@ use SismaFramework\TestsApplication\Enumerations\SampleType;
 class SchemaIntegrationTest extends TestCase
 {
 
-    private const array TABLES = ['indexed_sample', 'referenced_sample', 'entity_with_encrypted_property_one'];
+    private const array TABLES = ['deletion_action_sample', 'indexed_sample', 'referenced_sample', 'entity_with_encrypted_property_one'];
 
     private AdapterMysql $adapter;
     private DataMapper $dataMapper;
@@ -230,6 +231,22 @@ class SchemaIntegrationTest extends TestCase
 
         $this->expectException(\PDOException::class);
         $this->adapter->execute('DELETE FROM ' . $this->adapter->escapeIdentifier('referenced_sample'));
+    }
+
+    public function testForeignKeyAppliesTheDeclaredDeletionActions(): void
+    {
+        $this->createTables(ReferencedSample::class, IndexedSample::class, DeletionActionSample::class);
+        $indexedSample = $this->createIndexedSample('Cascading deletion', $this->createReferencedSample());
+        $deletionActionSample = new DeletionActionSample($this->dataMapper);
+        $deletionActionSample->title = 'Deletion actions';
+        $deletionActionSample->indexedSample = $indexedSample;
+        $deletionActionSample->referencedSample = $this->createReferencedSample();
+        $this->dataMapper->save($deletionActionSample);
+
+        $this->assertTrue($this->adapter->execute('DELETE FROM ' . $this->adapter->escapeIdentifier('referenced_sample') . ' WHERE ' . $this->adapter->escapeIdentifier('id') . ' = ' . $deletionActionSample->referencedSample->id));
+        $this->assertNull($this->findById(DeletionActionSample::class, $deletionActionSample->id)->referencedSample);
+        $this->assertTrue($this->adapter->execute('DELETE FROM ' . $this->adapter->escapeIdentifier('indexed_sample') . ' WHERE ' . $this->adapter->escapeIdentifier('id') . ' = ' . $indexedSample->id));
+        $this->assertNull($this->findById(DeletionActionSample::class, $deletionActionSample->id));
     }
 
     public function testForeignKeyCascadesPrimaryKeyUpdates(): void

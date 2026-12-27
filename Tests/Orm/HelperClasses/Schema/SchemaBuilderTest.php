@@ -30,9 +30,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use SismaFramework\Core\HelperClasses\Config;
 use SismaFramework\Orm\Attributes\Column;
+use SismaFramework\Orm\Attributes\ForeignKey;
 use SismaFramework\Orm\Attributes\Index;
 use SismaFramework\Orm\BaseClasses\BaseEntity;
 use SismaFramework\Orm\Enumerations\ColumnType;
+use SismaFramework\Orm\Enumerations\ForeignKeyAction;
 use SismaFramework\Orm\Enumerations\Indexing;
 use SismaFramework\Orm\Exceptions\SchemaException;
 use SismaFramework\Orm\HelperClasses\Schema\ColumnDefinition;
@@ -41,6 +43,7 @@ use SismaFramework\Orm\HelperClasses\Schema\IndexDefinition;
 use SismaFramework\Orm\HelperClasses\Schema\SchemaBuilder;
 use SismaFramework\Orm\HelperClasses\Schema\TableDefinition;
 use SismaFramework\TestsApplication\Entities\BaseSample;
+use SismaFramework\TestsApplication\Entities\DeletionActionSample;
 use SismaFramework\TestsApplication\Entities\EntityWithDocumentReference;
 use SismaFramework\TestsApplication\Entities\EntityWithEncryptedPropertyOne;
 use SismaFramework\TestsApplication\Entities\IndexedSample;
@@ -207,6 +210,16 @@ class SchemaBuilderTest extends TestCase
                 ], $table->foreignKeys);
     }
 
+    public function testForeignKeysUseTheDeletionActionDeclaredByTheAttribute(): void
+    {
+        $table = $this->schemaBuilder->buildTable(DeletionActionSample::class);
+
+        $this->assertEquals([
+            new ForeignKeyDefinition('fk_deletion_action_sample_indexed_sample_id', 'indexed_sample_id', 'indexed_sample', 'id', ForeignKeyAction::cascade),
+            new ForeignKeyDefinition('fk_deletion_action_sample_referenced_sample_id', 'referenced_sample_id', 'referenced_sample', 'id', ForeignKeyAction::setNull),
+                ], $table->foreignKeys);
+    }
+
     public function testDocumentReferenceIsStoredAsStringWithoutForeignKey(): void
     {
         $table = $this->schemaBuilder->buildTable(EntityWithDocumentReference::class);
@@ -356,6 +369,26 @@ class SchemaBuilderTest extends TestCase
                     protected int $id;
                     protected int $counter;
                 }, 'does not contain text'],
+            'foreign key attribute on scalar' => [fn(): BaseEntity => new class extends BaseEntity {
+                    protected int $id;
+                    #[ForeignKey(onDelete: ForeignKeyAction::cascade)]
+                    protected int $counter;
+                }, 'does not reference an entity'],
+            'set null on not nullable reference' => [fn(): BaseEntity => new class extends BaseEntity {
+                    protected int $id;
+                    #[ForeignKey(onDelete: ForeignKeyAction::setNull)]
+                    protected ReferencedSample $referencedSample;
+                }, 'must be nullable'],
+            'no action deletion' => [fn(): BaseEntity => new class extends BaseEntity {
+                    protected int $id;
+                    #[ForeignKey(onDelete: ForeignKeyAction::noAction)]
+                    protected ReferencedSample $referencedSample;
+                }, 'only restrict, cascade and setNull'],
+            'set default deletion' => [fn(): BaseEntity => new class extends BaseEntity {
+                    protected int $id;
+                    #[ForeignKey(onDelete: ForeignKeyAction::setDefault)]
+                    protected ?ReferencedSample $referencedSample = null;
+                }, 'only restrict, cascade and setNull'],
         ];
     }
 }

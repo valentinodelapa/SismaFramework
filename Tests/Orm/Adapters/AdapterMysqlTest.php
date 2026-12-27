@@ -35,6 +35,7 @@ use SismaFramework\Orm\Enumerations\AggregationFunction;
 use SismaFramework\Orm\Enumerations\ColumnType;
 use SismaFramework\Orm\Enumerations\ComparisonOperator;
 use SismaFramework\Orm\Enumerations\DataType;
+use SismaFramework\Orm\Enumerations\ForeignKeyAction;
 use SismaFramework\Orm\Enumerations\Indexing;
 use SismaFramework\Orm\Enumerations\JoinType;
 use SismaFramework\Orm\Enumerations\JsonValueType;
@@ -1206,6 +1207,14 @@ class AdapterMysqlTest extends TestCase
         $foreignKey = new ForeignKeyDefinition('fk_base_sample_referenced_sample_id', 'referenced_sample_id', 'referenced_sample', 'id');
 
         $this->assertSame('ALTER TABLE `base_sample` ADD CONSTRAINT `fk_base_sample_referenced_sample_id` FOREIGN KEY (`referenced_sample_id`) REFERENCES `referenced_sample` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE', (new AdapterMysql())->parseAddForeignKey($table, $foreignKey));
+    }
+
+    public function testParseAddForeignKeyWithDeclaredDeletionAction(): void
+    {
+        $table = new TableDefinition('base_sample', 'id', [], [], [], 'utf8mb4', 'utf8mb4_unicode_ci');
+        $foreignKey = new ForeignKeyDefinition('fk_base_sample_referenced_sample_id', 'referenced_sample_id', 'referenced_sample', 'id', ForeignKeyAction::setNull);
+
+        $this->assertStringEndsWith('ON DELETE SET NULL ON UPDATE CASCADE', (new AdapterMysql())->parseAddForeignKey($table, $foreignKey));
     }
 
     public function testTableExistsQueriesInformationSchema(): void

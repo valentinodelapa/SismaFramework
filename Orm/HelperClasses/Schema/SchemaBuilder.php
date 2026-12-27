@@ -31,6 +31,7 @@ use SismaFramework\Core\HelperClasses\NotationManager;
 use SismaFramework\Odm\BaseClasses\BaseDocument;
 use SismaFramework\Orm\Attributes\Column;
 use SismaFramework\Orm\Attributes\Encrypted;
+use SismaFramework\Orm\Attributes\ForeignKey;
 use SismaFramework\Orm\Attributes\Index;
 use SismaFramework\Orm\BaseClasses\BaseEntity;
 use SismaFramework\Orm\CustomTypes\SismaDate;
@@ -38,6 +39,7 @@ use SismaFramework\Orm\CustomTypes\SismaDateTime;
 use SismaFramework\Orm\CustomTypes\SismaJson;
 use SismaFramework\Orm\CustomTypes\SismaTime;
 use SismaFramework\Orm\Enumerations\ColumnType;
+use SismaFramework\Orm\Enumerations\ForeignKeyAction;
 use SismaFramework\Orm\Exceptions\SchemaException;
 use SismaFramework\Orm\HelperClasses\PropertyAttributeReader;
 
@@ -66,6 +68,8 @@ class SchemaBuilder
             $columns[$propertyName] = $this->buildColumn($reflectionProperty, $initializationVectorPropertyNames);
             if ($this->isEntityReference($reflectionProperty)) {
                 $foreignKeys[] = $this->buildForeignKey($tableName, $columns[$propertyName], $reflectionProperty);
+            } else {
+                $this->checkForeignKeyAttributeIsAbsent($reflectionProperty);
             }
         }
         return new TableDefinition(
@@ -273,7 +277,33 @@ class SchemaBuilder
                 'fk_' . $tableName . '_' . $column->name,
                 $column->name,
                 NotationManager::convertEntityNameToTableName($this->getTypeName($reflectionProperty)),
-                NotationManager::convertPropertyNameToColumnName($this->config->defaultPrimaryKeyPropertyName));
+                NotationManager::convertPropertyNameToColumnName($this->config->defaultPrimaryKeyPropertyName),
+                $this->getDeletionAction($reflectionProperty));
+    }
+
+    private function getDeletionAction(\ReflectionProperty $reflectionProperty): ForeignKeyAction
+    {
+        $foreignKeyAttribute = ($reflectionProperty->getAttributes(ForeignKey::class)[0] ?? null)?->newInstance();
+        $deletionAction = $foreignKeyAttribute?->onDelete ?? ForeignKeyAction::restrict;
+        $this->checkDeletionAction($reflectionProperty, $deletionAction);
+        return $deletionAction;
+    }
+
+    private function checkDeletionAction(\ReflectionProperty $reflectionProperty, ForeignKeyAction $deletionAction): void
+    {
+        $propertyReference = PropertyAttributeReader::getPropertyReference($reflectionProperty);
+        if (in_array($deletionAction, [ForeignKeyAction::restrict, ForeignKeyAction::cascade, ForeignKeyAction::setNull], true) === false) {
+            throw new SchemaException($propertyReference . ' declares the deletion action ' . $deletionAction->name . ', while only restrict, cascade and setNull are supported');
+        } elseif (($deletionAction === ForeignKeyAction::setNull) && ($reflectionProperty->getType()->allowsNull() === false)) {
+            throw new SchemaException($propertyReference . ' declares the deletion action setNull and must be nullable');
+        }
+    }
+
+    private function checkForeignKeyAttributeIsAbsent(\ReflectionProperty $reflectionProperty): void
+    {
+        if (empty($reflectionProperty->getAttributes(ForeignKey::class)) === false) {
+            throw new SchemaException(PropertyAttributeReader::getPropertyReference($reflectionProperty) . ' does not reference an entity and cannot declare #[' . ForeignKey::class . ']');
+        }
     }
 
     private function buildIndexes(string $entityClass, string $tableName, array $columns): array
