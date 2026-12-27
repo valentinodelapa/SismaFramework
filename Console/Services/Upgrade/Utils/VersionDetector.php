@@ -35,59 +35,50 @@ use SismaFramework\Console\Exceptions\VersionMismatchException;
  */
 class VersionDetector
 {
-    /**
-     * Detect the framework version of a module from its module.json file
-     *
-     * @param string $modulePath Path to the module directory
-     * @return string Framework version
-     * @throws VersionMismatchException If module.json not found or invalid
-     */
+    public function hasVersionFile(string $modulePath): bool
+    {
+        return file_exists($this->getVersionFilePath($modulePath));
+    }
+
     public function detectVersion(string $modulePath): string
     {
-        $moduleJsonPath = $modulePath . DIRECTORY_SEPARATOR . 'module.json';
-        if (!file_exists($moduleJsonPath)) {
-            throw new VersionMismatchException(
-                "module.json not found in {$modulePath}. Please create it with version information."
-            );
-        }
-        $content = file_get_contents($moduleJsonPath);
-        $data = json_decode($content, true);
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new VersionMismatchException(
-                "Invalid JSON in module.json: " . json_last_error_msg()
-            );
-        }
+        $data = $this->readVersionFile($modulePath);
         return $data['framework_version'] ?? $data['version'] ?? throw new VersionMismatchException(
             "No 'framework_version' or 'version' field found in module.json"
         );
     }
 
-    /**
-     * Update the framework version in module.json
-     *
-     * @param string $modulePath Path to the module directory
-     * @param string $newVersion New framework version
-     * @return void
-     * @throws VersionMismatchException If module.json not found or invalid
-     */
+    public function checkVersionFile(string $modulePath): void
+    {
+        $this->readVersionFile($modulePath);
+    }
+
     public function updateVersion(string $modulePath, string $newVersion): void
     {
-        $moduleJsonPath = $modulePath . DIRECTORY_SEPARATOR . 'module.json';
-        if (!file_exists($moduleJsonPath)) {
+        $data = $this->readVersionFile($modulePath);
+        $data['framework_version'] = $newVersion;
+        file_put_contents($this->getVersionFilePath($modulePath), json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    }
+
+    private function readVersionFile(string $modulePath): array
+    {
+        if (!$this->hasVersionFile($modulePath)) {
             throw new VersionMismatchException(
-                "module.json not found in {$modulePath}"
+                "module.json not found in {$modulePath}. Please create it with version information or pass the current version with --from."
             );
         }
-        $content = file_get_contents($moduleJsonPath);
-        $data = json_decode($content, true);
+        $data = json_decode(file_get_contents($this->getVersionFilePath($modulePath)), true);
         if (json_last_error() !== JSON_ERROR_NONE) {
             throw new VersionMismatchException(
                 "Invalid JSON in module.json: " . json_last_error_msg()
             );
         }
-        $data['framework_version'] = $newVersion;
-        $newContent = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
-        file_put_contents($moduleJsonPath, $newContent);
+        return $data;
+    }
+
+    private function getVersionFilePath(string $modulePath): string
+    {
+        return $modulePath . DIRECTORY_SEPARATOR . 'module.json';
     }
 
     /**

@@ -43,7 +43,8 @@ class UpgradeReport
             public readonly int $warningsCount,
             public readonly array $fileResults = [],
             public readonly array $manualActions = [],
-            public readonly ?string $backupPath = null)
+            public readonly ?string $backupPath = null,
+            public readonly array $projectChecks = [])
     {
         
     }
