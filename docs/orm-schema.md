@@ -45,7 +45,7 @@ Il nome della tabella e quelli delle colonne seguono le stesse convenzioni del `
 | enum con valori interi | `INT` |
 | `SismaDate` / `SismaDateTime` / `SismaTime` | `DATE` / `DATETIME` / `TIME` |
 | `SismaJson` | `JSON` |
-| entità | `INT UNSIGNED` con chiave esterna verso la tabella dell'entità, `ON DELETE RESTRICT ON UPDATE CASCADE` |
+| entità | `INT UNSIGNED` con chiave esterna verso la tabella dell'entità, `ON DELETE RESTRICT ON UPDATE CASCADE` salvo un'azione diversa dichiarata con `#[ForeignKey]` |
 | documento dell'ODM | `VARCHAR(ORM_SCHEMA_DEFAULT_STRING_LENGTH)` per l'identificativo, senza chiave esterna |
 | proprietà con `#[Encrypted]` | `TEXT`, per il testo cifrato in base64 |
 | vettore di inizializzazione di una proprietà cifrata | `VARBINARY(INITIALIZATION_VECTOR_BYTES)` |
@@ -95,6 +95,34 @@ class Article extends BaseEntity
 Le colonne che il framework gestisce da sé, cioè chiave primaria, chiavi esterne, riferimenti a documenti, proprietà cifrate e vettori di inizializzazione, non accettano `#[Column]`. Un parametro non applicabile alla proprietà fa fallire la generazione con un messaggio che indica la proprietà.
 
 Per le stringhe il default è `VARCHAR` e non `TEXT` perché una colonna `VARCHAR` si può indicizzare per intero e rendere unica, e accetta un valore di default. Per i testi lunghi, come contenuti o descrizioni, si usa `ColumnType::text`, e per i dati binari, come il contenuto di un file, `ColumnType::blob`, che crea una colonna `LONGBLOB`; come `TEXT`, una colonna `LONGBLOB` non può far parte di un indice.
+
+## L'Attributo `#[ForeignKey]`
+
+L'attributo `#[ForeignKey]`, sulle proprietà che referenziano un'entità, cambia l'azione eseguita dal database quando la riga referenziata viene eliminata:
+
+```php
+use SismaFramework\Orm\Attributes\ForeignKey;
+use SismaFramework\Orm\Enumerations\ForeignKeyAction;
+
+class SessionToken extends BaseEntity
+{
+    protected int $id;
+    #[ForeignKey(onDelete: ForeignKeyAction::cascade)]
+    protected User $user;
+    #[ForeignKey(onDelete: ForeignKeyAction::setNull)]
+    protected ?Device $device = null;
+}
+```
+
+| Azione | Effetto dell'eliminazione della riga referenziata |
+|---|---|
+| `ForeignKeyAction::restrict` (default) | l'eliminazione fallisce finché esistono righe che la referenziano |
+| `ForeignKeyAction::cascade` | il database elimina anche le righe che la referenziano (`ON DELETE CASCADE`) |
+| `ForeignKeyAction::setNull` | il database imposta a `NULL` la colonna delle righe che la referenziano (`ON DELETE SET NULL`); richiede una proprietà nullable |
+
+L'aggiornamento resta sempre `ON UPDATE CASCADE`. Le altre azioni dell'enumerazione, `noAction` e `setDefault`, non sono ammesse: in InnoDB `NO ACTION` equivale a `RESTRICT` e `SET DEFAULT` non è supportata. Un'azione non ammessa, `setNull` su una proprietà non nullable o l'attributo su una proprietà che non referenzia un'entità fanno fallire la generazione.
+
+Il default `RESTRICT` è la scelta consigliata: le eliminazioni eseguite dal database non passano dall'ORM, per cui le entità già caricate e conservate nella cache dell'ORM non vengono aggiornate e l'eventuale logica dell'applicazione legata all'eliminazione, come la rimozione di file o la scrittura di log, non viene eseguita. Le dipendenze si eliminano quindi nell'applicazione, prima dell'entità referenziata. `cascade` e `setNull` sono adatte a dati puramente tecnici, come token o log, o a schemi condivisi con altre applicazioni.
 
 ## L'Attributo `#[Index]`
 
