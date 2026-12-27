@@ -361,7 +361,7 @@ class AdapterMysql extends BasePdoAdapter
     #[\Override]
     public function readTable(string $table): ?TableDefinition
     {
-        $tableRows = $this->selectInformationSchema('SELECT t.TABLE_COLLATION AS table_collation, c.CHARACTER_SET_NAME AS character_set_name FROM information_schema.TABLES t JOIN information_schema.COLLATION_CHARACTER_SET_APPLICABILITY c ON c.COLLATION_NAME = t.TABLE_COLLATION WHERE t.TABLE_SCHEMA = DATABASE() AND t.TABLE_NAME = ', $table);
+        $tableRows = $this->selectInformationSchema('SELECT TABLE_COLLATION AS table_collation FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ', $table);
         if (empty($tableRows)) {
             return null;
         }
@@ -372,8 +372,13 @@ class AdapterMysql extends BasePdoAdapter
                 $this->readColumns($table),
                 $this->readForeignKeys($table),
                 $this->buildIndexes($indexRows),
-                $tableRows[0]->character_set_name,
+                $this->getCharacterSetOfCollation($tableRows[0]->table_collation),
                 $tableRows[0]->table_collation);
+    }
+
+    private function getCharacterSetOfCollation(string $collation): string
+    {
+        return explode('_', $collation, 2)[0];
     }
 
     private function selectInformationSchema(string $query, string $table, string $orderBy = ''): array

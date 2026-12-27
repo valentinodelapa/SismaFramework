@@ -137,7 +137,9 @@ class SchemaComparator
 
     private function typesAreEquivalent(ColumnDefinition $expected, ColumnDefinition $actual): bool
     {
-        if ($expected->type !== $actual->type) {
+        if ($this->isBooleanStoredAsTinyInteger($expected, $actual)) {
+            return true;
+        } elseif ($expected->type !== $actual->type) {
             return false;
         }
         return match ($expected->type) {
@@ -147,6 +149,11 @@ class SchemaComparator
             ColumnType::integer => ($expected->unsigned === $actual->unsigned) && ($this->getIntegerBytes($actual) >= $this->getIntegerBytes($expected)),
             default => true,
         };
+    }
+
+    private function isBooleanStoredAsTinyInteger(ColumnDefinition $expected, ColumnDefinition $actual): bool
+    {
+        return ($expected->type === ColumnType::boolean) && ($actual->type === ColumnType::integer) && ($actual->length === 1);
     }
 
     private function getIntegerBytes(ColumnDefinition $column): int

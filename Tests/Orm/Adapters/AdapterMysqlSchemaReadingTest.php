@@ -76,7 +76,7 @@ class AdapterMysqlSchemaReadingTest extends TestCase
         $baseAdapterStub = $this->createStub(BaseAdapter::class);
         BaseAdapter::setDefault($baseAdapterStub);
         AdapterMysql::setConnection($this->createStub(\PDO::class));
-        $this->tableRows = [['table_collation' => 'utf8mb4_unicode_ci', 'character_set_name' => 'utf8mb4']];
+        $this->tableRows = [['table_collation' => 'utf8mb4_unicode_ci']];
         $this->indexRows = [$this->buildIndexRow('PRIMARY', 'id', nonUnique: 0)];
         $this->columnRows = [$this->buildColumnRow('id', 'int', 'int unsigned', extra: 'auto_increment')];
         $this->foreignKeyRows = [];
@@ -116,6 +116,31 @@ class AdapterMysqlSchemaReadingTest extends TestCase
         $this->assertSame('utf8mb4_unicode_ci', $table->collation);
         $this->assertSame([], $table->indexes);
         $this->assertSame([], $table->foreignKeys);
+    }
+
+    #[DataProvider('collationProvider')]
+    public function testReadTableDerivesTheCharacterSetFromTheCollation(string $collation, string $expectedCharacterSet): void
+    {
+        $this->tableRows = [['table_collation' => $collation]];
+        $table = $this->readTable();
+        $this->assertSame($expectedCharacterSet, $table->characterSet);
+        $this->assertSame($collation, $table->collation);
+    }
+
+    public static function collationProvider(): array
+    {
+        return [
+            'MariaDB default collation' => ['utf8mb4_uca1400_ai_ci', 'utf8mb4'],
+            'MySQL default collation' => ['utf8mb4_0900_ai_ci', 'utf8mb4'],
+            'legacy collation' => ['utf8mb3_general_ci', 'utf8mb3'],
+            'binary collation' => ['binary', 'binary'],
+        ];
+    }
+
+    public function testReadTableDoesNotJoinTheCollationApplicability(): void
+    {
+        $this->readTable();
+        $this->assertStringNotContainsString('COLLATION_CHARACTER_SET_APPLICABILITY', $this->selectedQueries[0]['query']);
     }
 
     public function testReadTableJoinsTheColumnsOfACompositePrimaryKey(): void
