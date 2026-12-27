@@ -33,57 +33,45 @@ namespace SismaFramework\Console\Services\Upgrade\Utils;
  */
 class FileScanner
 {
-    /**
-     * Scan all PHP files in a module
-     *
-     * @param string $modulePath Path to the module directory
-     * @param bool $includeCritical Include critical files (index.php, config files)
-     * @return array Array of file paths
-     */
+    private const EXCLUDED_DIRECTORIES = ['.git', 'node_modules', 'vendor'];
+
     public function scanModuleFiles(string $modulePath, bool $includeCritical = true): array
     {
         $files = [];
-        $applicationPath = $modulePath . DIRECTORY_SEPARATOR . 'Application';
-        if (is_dir($applicationPath)) {
-            $files = array_merge($files, $this->scanDirectory($applicationPath, '*.php'));
+        foreach ($this->scanDirectory($modulePath) as $filePath) {
+            if ($includeCritical || ($this->categorizeFile($filePath) !== 'critical')) {
+                $files[] = $filePath;
+            }
         }
-        $commandsPath = $modulePath . DIRECTORY_SEPARATOR . 'Console' . DIRECTORY_SEPARATOR . 'Commands';
-        $files = array_merge($files, $this->scanDirectory($commandsPath, '*.php'));
         if ($includeCritical) {
             $publicIndexPath = dirname($modulePath) . DIRECTORY_SEPARATOR . 'Public' . DIRECTORY_SEPARATOR . 'index.php';
             if (file_exists($publicIndexPath)) {
                 $files[] = $publicIndexPath;
             }
-            $configPath = $modulePath . DIRECTORY_SEPARATOR . 'Config';
-            if (is_dir($configPath)) {
-                $files = array_merge($files, $this->scanDirectory($configPath, '*.php'));
-            }
         }
         return $files;
     }
 
-    /**
-     * Scan directory recursively for files matching pattern
-     *
-     * @param string $directory Directory to scan
-     * @param string $pattern File pattern (e.g., '*.php')
-     * @return array Array of file paths
-     */
-    private function scanDirectory(string $directory, string $pattern): array
+    public function scanProjectConfigurationFiles(string $modulePath): array
+    {
+        $projectConfigurationPath = dirname($modulePath) . DIRECTORY_SEPARATOR . 'Config';
+        return $this->scanDirectory($projectConfigurationPath);
+    }
+
+    private function scanDirectory(string $directory): array
     {
         $files = [];
         if (!is_dir($directory)) {
             return $files;
         }
-        $iterator = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($directory, \RecursiveDirectoryIterator::SKIP_DOTS),
-            \RecursiveIteratorIterator::LEAVES_ONLY
-        );
-        foreach ($iterator as $file) {
+        $directoryIterator = new \RecursiveDirectoryIterator($directory, \RecursiveDirectoryIterator::SKIP_DOTS);
+        $filterIterator = new \RecursiveCallbackFilterIterator($directoryIterator, fn(\SplFileInfo $file): bool => !($file->isDir() && in_array($file->getFilename(), self::EXCLUDED_DIRECTORIES, true)));
+        foreach (new \RecursiveIteratorIterator($filterIterator, \RecursiveIteratorIterator::LEAVES_ONLY) as $file) {
             if ($file->isFile() && $file->getExtension() === 'php') {
                 $files[] = $file->getRealPath();
             }
         }
+        sort($files);
         return $files;
     }
 
@@ -111,7 +99,7 @@ class FileScanner
         if (str_contains($normalizedPath, '/Console/Commands/')) {
             return 'command';
         }
-        if (basename($filePath) === 'index.php') {
+        if (str_ends_with($normalizedPath, '/Public/index.php')) {
             return 'critical';
         }
         if (str_contains($normalizedPath, '/Config/')) {
@@ -120,18 +108,8 @@ class FileScanner
         return 'other';
     }
 
-    /**
-     * Check if a file should be processed based on its category
-     *
-     * @param string $category File category
-     * @param bool $skipCritical Skip critical files
-     * @return bool True if should process
-     */
     public function shouldProcessFile(string $category, bool $skipCritical = false): bool
     {
-        if ($skipCritical && $category === 'critical') {
-            return false;
-        }
-        return in_array($category, ['form', 'controller', 'model', 'entity', 'command', 'critical']);
+        return !($skipCritical && ($category === 'critical'));
     }
 }

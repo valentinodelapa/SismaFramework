@@ -2,7 +2,9 @@
 
 namespace SismaFramework\Tests\Console\Services\Upgrade\Strategies;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use SismaFramework\Console\Services\Upgrade\DTO\BreakingChange;
 use SismaFramework\Console\Services\Upgrade\Strategies\Upgrade11to12Strategy;
 use SismaFramework\Console\Services\Upgrade\Strategies\UpgradeStrategyInterface;
 use SismaFramework\Console\Services\Upgrade\Transformers\ClassRenameTransformer;
@@ -74,7 +76,7 @@ class Upgrade11to12StrategyTest extends TestCase
     {
         $breakingChanges = $this->strategy->getBreakingChanges();
 
-        $joined = implode(' ', $breakingChanges);
+        $joined = implode(' ', array_map(fn(BreakingChange $breakingChange): string => $breakingChange->description, $breakingChanges));
         $this->assertStringContainsString('SelfReferencedModel', $joined);
         $this->assertStringContainsString('SelfDependentModel', $joined);
         $this->assertStringContainsString('selfReferencedModel', $joined);
@@ -90,5 +92,38 @@ class Upgrade11to12StrategyTest extends TestCase
     public function testRequiresManualIntervention(): void
     {
         $this->assertTrue($this->strategy->requiresManualIntervention());
+    }
+
+    #[DataProvider('outdatedCodeProvider')]
+    public function testBreakingChangeIsFoundInOutdatedCode(string $outdatedCode, string $expectedDescription): void
+    {
+        $foundDescriptions = [];
+        foreach ($this->strategy->getBreakingChanges() as $breakingChange) {
+            if ($breakingChange->isFoundIn('<?php ' . $outdatedCode)) {
+                $foundDescriptions[] = $breakingChange->description;
+            }
+        }
+
+        $this->assertStringContainsString($expectedDescription, implode(' ', $foundDescriptions));
+    }
+
+    public static function outdatedCodeProvider(): array
+    {
+        return [
+            'SelfReferencedModel' => ['class CategoryModel extends SelfReferencedModel', 'SelfReferencedModel: Renamed'],
+            'enum case' => ['ModelType::selfReferencedModel', 'ModelType::selfReferencedModel'],
+            'setFulltextIndexColumn' => ['$query->setFulltextIndexColumn($columns, $value);', 'setFulltextIndexColumn'],
+            'dependent model method' => ['$model->getEntityCollectionByEntity([\'parent\' => $parent]);', 'DependentModel:'],
+            'self dependent model method' => ['$model->countEntityCollectionByParentAndEntity([\'parent\' => $parent]);', 'SelfDependentModel:'],
+            'LogException' => ['class MyException extends LogException', 'LogException and NoLogException'],
+            'removed constant' => ['$path = \\Config\\ORM_PATH;', 'Config/config.php'],
+        ];
+    }
+
+    public function testBreakingChangesAreNotFoundInUpgradedCode(): void
+    {
+        foreach ($this->strategy->getBreakingChanges() as $breakingChange) {
+            $this->assertFalse($breakingChange->isFoundIn('<?php class CategoryModel extends SelfDependentModel $model->getByParent($parent); $path = \\Config\\ROOT_PATH;'), $breakingChange->description);
+        }
     }
 }

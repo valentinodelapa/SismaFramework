@@ -3,6 +3,7 @@
 namespace SismaFramework\Tests\Console\Services\Upgrade\Strategies;
 
 use PHPUnit\Framework\TestCase;
+use SismaFramework\Console\Services\Upgrade\DTO\BreakingChange;
 use SismaFramework\Console\Services\Upgrade\Strategies\Upgrade12to13Strategy;
 use SismaFramework\Console\Services\Upgrade\Strategies\UpgradeStrategyInterface;
 use SismaFramework\Console\Services\Upgrade\Transformers\ClassRenameTransformer;
@@ -99,7 +100,7 @@ class Upgrade12to13StrategyTest extends TestCase
     {
         $breakingChanges = $this->strategy->getBreakingChanges();
 
-        $joined = implode(' ', $breakingChanges);
+        $joined = implode(' ', array_map(fn(BreakingChange $breakingChange): string => $breakingChange->description, $breakingChanges));
         $this->assertStringContainsString('BaseForm', $joined);
         $this->assertStringContainsString('EntityResolver', $joined);
         $this->assertStringContainsString('FilterManager', $joined);

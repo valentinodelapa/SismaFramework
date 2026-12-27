@@ -75,23 +75,39 @@ class BackupManagerTest extends TestCase
         $this->manager->createBackup($this->testDir . '/nonexistent');
     }
 
-    public function testRollbackRemovesDirectoryAndExtractsBackup(): void
+    public function testRollbackRestoresTheModuleInsideItsOwnFolder(): void
     {
         $this->createTestFiles();
-
         $backupPath = $this->manager->createBackup($this->testDir);
-
-        $this->assertFileExists($backupPath);
+        file_put_contents($this->testDir . '/file1.php', '<?php // upgraded');
+        file_put_contents($this->testDir . '/added.php', '<?php // added');
 
         $this->manager->rollback($this->testDir, $backupPath);
 
         $parentDir = dirname($this->testDir);
-        $this->assertFileExists($parentDir . '/file1.php');
+        unlink($backupPath);
+        $this->assertStringEqualsFile($this->testDir . '/file1.php', '<?php // file1');
+        $this->assertFileExists($this->testDir . '/subdir/file2.php');
+        $this->assertFileDoesNotExist($this->testDir . '/added.php');
+        $this->assertFileDoesNotExist($parentDir . '/file1.php');
+        $this->assertDirectoryDoesNotExist($parentDir . '/subdir');
+    }
+
+    public function testCreateBackupDoesNotCommitTheGitRepository(): void
+    {
+        $this->createTestFiles();
+        exec('git init -q ' . escapeshellarg($this->testDir) . ' 2>&1', $output, $returnCode);
+        if ($returnCode !== 0) {
+            $this->fail('git is required by this test: ' . implode(PHP_EOL, $output));
+        }
+
+        $backupPath = $this->manager->createBackup($this->testDir);
+        exec('git -C ' . escapeshellarg($this->testDir) . ' rev-parse --verify HEAD 2>&1', $headOutput, $headReturnCode);
+        exec('git -C ' . escapeshellarg($this->testDir) . ' status --porcelain 2>&1', $statusOutput);
 
         unlink($backupPath);
-        @unlink($parentDir . '/file1.php');
-        @unlink($parentDir . '/subdir/file2.php');
-        @rmdir($parentDir . '/subdir');
+        $this->assertNotSame(0, $headReturnCode);
+        $this->assertContains('?? file1.php', $statusOutput);
     }
 
     public function testRollbackThrowsExceptionForNonExistentBackup(): void

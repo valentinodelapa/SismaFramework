@@ -240,7 +240,7 @@ class UpgradeManagerTest extends TestCase
         $this->assertNotEmpty($report->fileResults[0]->warnings);
     }
 
-    public function testUpgradeIncludesManualActionsForBreakingChanges(): void
+    public function testUpgradeListsTheBreakingChangesNotDetectableFromFilesAsProjectChecks(): void
     {
         mkdir($this->tempDir . 'TestUpgradeModule', 0755, true);
 
@@ -252,7 +252,102 @@ class UpgradeManagerTest extends TestCase
 
         $report = $this->manager->upgrade('TestUpgradeModule', '11.0.0', '10.1.7');
 
-        $this->assertNotEmpty($report->manualActions);
+        $this->assertStringContainsString('Public/index.php', implode(' ', $report->projectChecks));
+        $this->assertStringNotContainsString('setResponseType', implode(' ', $report->manualActions));
+    }
+
+    public function testUpgradeChecksModuleJsonBeforeModifyingFiles(): void
+    {
+        $filePath = $this->createModuleFile('Application/Models/CategoryModel.php', '<?php class CategoryModel extends SelfReferencedModel {}');
+        file_put_contents($this->tempDir . 'TestUpgradeModule' . DIRECTORY_SEPARATOR . 'module.json', '{invalid');
+
+        try {
+            $this->createManagerWithRealCollaborators()->setSkipBackup(true)->upgrade('TestUpgradeModule', '12.0.0', '11.0.0');
+            $this->fail('An invalid module.json must stop the upgrade');
+        } catch (VersionMismatchException $exception) {
+            $this->assertStringContainsString('Invalid JSON in module.json', $exception->getMessage());
+        }
+        $this->assertStringEqualsFile($filePath, '<?php class CategoryModel extends SelfReferencedModel {}');
+    }
+
+    public function testUpgradeWithoutModuleJsonUsesTheSourceVersionGivenWithFrom(): void
+    {
+        $filePath = $this->createModuleFile('Application/Models/CategoryModel.php', '<?php class CategoryModel extends SelfReferencedModel {}');
+
+        $report = $this->createManagerWithRealCollaborators()->setSkipBackup(true)->upgrade('TestUpgradeModule', '12.0.0', '11.0.0');
+
+        $this->assertSame('SUCCESS', $report->status);
+        $this->assertStringEqualsFile($filePath, '<?php class CategoryModel extends SelfDependentModel {}');
+        $this->assertFileDoesNotExist($this->tempDir . 'TestUpgradeModule' . DIRECTORY_SEPARATOR . 'module.json');
+        $this->assertStringContainsString('module.json not found', implode(' ', $report->manualActions));
+    }
+
+    public function testUpgradeUpdatesTheVersionInModuleJson(): void
+    {
+        $this->createModuleFile('module.json', '{"name": "TestUpgradeModule", "framework_version": "11.3.0"}');
+
+        $this->createManagerWithRealCollaborators()->setSkipBackup(true)->upgrade('TestUpgradeModule', '12.0.0');
+
+        $moduleData = json_decode(file_get_contents($this->tempDir . 'TestUpgradeModule' . DIRECTORY_SEPARATOR . 'module.json'), true);
+        $this->assertSame('12.0.0', $moduleData['framework_version']);
+    }
+
+    public function testUpgradeTransformsFilesOutsideTheStandardFolders(): void
+    {
+        $extendedClassPath = $this->createModuleFile('Application/ExtendedClasses/BaseCategoryModel.php', '<?php abstract class BaseCategoryModel extends SelfReferencedModel {}');
+        $testPath = $this->createModuleFile('Tests/Application/Models/CategoryModelTest.php', '<?php $type = ModelType::selfReferencedModel;');
+
+        $report = $this->createManagerWithRealCollaborators()->setSkipBackup(true)->upgrade('TestUpgradeModule', '12.0.0', '11.0.0');
+
+        $this->assertSame(2, $report->filesModified);
+        $this->assertStringEqualsFile($extendedClassPath, '<?php abstract class BaseCategoryModel extends SelfDependentModel {}');
+        $this->assertStringEqualsFile($testPath, '<?php $type = ModelType::selfDependentModel;');
+        $this->assertContains('Tests/Application/Models/CategoryModelTest.php', array_map(fn(object $fileResult): string => $fileResult->relativePath, $report->fileResults));
+    }
+
+    public function testUpgradeListsOnlyTheBreakingChangesStillFoundInTheModule(): void
+    {
+        $this->createModuleFile('Application/Models/CategoryModel.php', '<?php class CategoryModel extends SelfReferencedModel { public function search() { $this->query->setFulltextIndexColumn($columns, $value, $alias, true); } }');
+
+        $report = $this->createManagerWithRealCollaborators()->setDryRun(true)->upgrade('TestUpgradeModule', '12.0.0', '11.0.0');
+
+        $manualActions = implode(' ', $report->manualActions);
+        $this->assertStringContainsString('Query::setFulltextIndexColumn()', $manualActions);
+        $this->assertStringNotContainsString('SelfReferencedModel: Renamed', $manualActions);
+        $this->assertStringNotContainsString('LogException', $manualActions);
+        $this->assertStringNotContainsString('Config/config.php', $manualActions);
+    }
+
+    public function testUpgradeLooksForBreakingChangesInTheProjectConfiguration(): void
+    {
+        $this->createModuleFile('Application/Models/CategoryModel.php', '<?php class CategoryModel {}');
+        mkdir($this->tempDir . 'Config', 0755, true);
+        file_put_contents($this->tempDir . 'Config' . DIRECTORY_SEPARATOR . 'configModule.php', '<?php const MODULE_PATH = \\Config\\ORM_PATH;');
+
+        $report = $this->createManagerWithRealCollaborators()->setDryRun(true)->upgrade('TestUpgradeModule', '12.0.0', '11.0.0');
+
+        $this->assertStringContainsString('Config/config.php', implode(' ', $report->manualActions));
+    }
+
+    private function createManagerWithRealCollaborators(): UpgradeManager
+    {
+        $configStub = $this->createStub(Config::class);
+        $configStub->method('__get')
+                ->willReturnMap([
+                    ['rootPath', $this->tempDir],
+                    ['systemPath', $this->tempDir . 'SismaFramework' . DIRECTORY_SEPARATOR],
+                ]);
+        return new UpgradeManager($configStub, new VersionDetector(), new FileScanner(), new BackupManager());
+    }
+
+    private function createModuleFile(string $relativePath, string $content): string
+    {
+        $filePath = $this->tempDir . 'TestUpgradeModule' . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativePath);
+        if (!is_dir(dirname($filePath))) {
+            mkdir(dirname($filePath), 0755, true);
+        }
+        file_put_contents($filePath, $content);
+        return $filePath;
     }
 
     public function testUpgradeResolvesStrategyFrom12To13(): void
