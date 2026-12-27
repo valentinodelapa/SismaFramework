@@ -26,6 +26,7 @@
 
 namespace SismaFramework\Tests\Console\HelperClasses;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use SismaFramework\Console\BaseClasses\BaseCommand;
 use SismaFramework\Console\HelperClasses\CommandDispatcher;
@@ -393,5 +394,60 @@ PHP);
 
         $this->assertTrue($result);
         $this->assertStringContainsString($unconfiguredModule, $output);
+    }
+
+    #[DataProvider('frameworkFolderConfigurationProvider')]
+    public function testFrameworkCommandsAreDiscoveredOnlyOnce(array $moduleFolders): void
+    {
+        $tempRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'sisma_once_' . uniqid();
+        $systemName = 'SismaOnceSystem' . uniqid();
+        $commandsDir = $tempRoot . DIRECTORY_SEPARATOR . $systemName . DIRECTORY_SEPARATOR . 'Console' . DIRECTORY_SEPARATOR . 'Commands';
+        mkdir($commandsDir, 0755, true);
+        $fqcn = $systemName . '\\Console\\Commands\\CountedCommand';
+        file_put_contents($commandsDir . DIRECTORY_SEPARATOR . 'CountedCommand.php', <<<PHP
+<?php
+namespace {$systemName}\\Console\\Commands;
+use SismaFramework\\Console\\BaseClasses\\BaseCommand;
+class CountedCommand extends BaseCommand {
+    public static int \$instances = 0;
+    public function __construct() { self::\$instances++; }
+    public function checkCompatibility(string \$command): bool { return \$command === 'counted'; }
+    protected function help(): string { return ''; }
+    protected function execute(): bool { return true; }
+}
+PHP);
+        $autoloader = function (string $className) use ($fqcn, $commandsDir): void {
+            if ($className === $fqcn) {
+                require_once $commandsDir . DIRECTORY_SEPARATOR . 'CountedCommand.php';
+            }
+        };
+        spl_autoload_register($autoloader, true, true);
+        $configStub = $this->createStub(Config::class);
+        $configStub->method('__get')->willReturnMap([
+            ['systemPath', $tempRoot . DIRECTORY_SEPARATOR . $systemName . DIRECTORY_SEPARATOR],
+            ['system', $systemName],
+            ['rootPath', $tempRoot . DIRECTORY_SEPARATOR],
+            ['moduleFolders', array_map(fn(string $moduleFolder): string => str_replace('{system}', $systemName, $moduleFolder), $moduleFolders)],
+        ]);
+
+        new CommandDispatcher(['counted'], $configStub);
+        $instances = $fqcn::$instances;
+
+        spl_autoload_unregister($autoloader);
+        unlink($commandsDir . DIRECTORY_SEPARATOR . 'CountedCommand.php');
+        rmdir($commandsDir);
+        rmdir(dirname($commandsDir));
+        rmdir($tempRoot . DIRECTORY_SEPARATOR . $systemName);
+        rmdir($tempRoot);
+
+        $this->assertSame(1, $instances);
+    }
+
+    public static function frameworkFolderConfigurationProvider(): array
+    {
+        return [
+            'framework folder not configured' => [[]],
+            'framework folder configured' => [['{system}']],
+        ];
     }
 }

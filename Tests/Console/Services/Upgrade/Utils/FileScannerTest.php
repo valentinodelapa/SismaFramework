@@ -93,6 +93,11 @@ class FileScannerTest extends TestCase
         $this->assertEquals('critical', $this->scanner->categorizeFile('/path/to/Public/index.php'));
     }
 
+    public function testCategorizeFileForViewNamedIndex(): void
+    {
+        $this->assertEquals('other', $this->scanner->categorizeFile('/path/to/Module/Application/Views/sample/index.php'));
+    }
+
     public function testCategorizeFileForConfig(): void
     {
         $this->assertEquals('critical', $this->scanner->categorizeFile('/path/to/Config/configFramework.php'));
@@ -138,9 +143,54 @@ class FileScannerTest extends TestCase
         $this->assertFalse($this->scanner->shouldProcessFile('critical', true));
     }
 
-    public function testShouldProcessFileReturnsFalseForOther(): void
+    public function testShouldProcessFileForOther(): void
     {
-        $this->assertFalse($this->scanner->shouldProcessFile('other'));
+        $this->assertTrue($this->scanner->shouldProcessFile('other'));
+    }
+
+    public function testScanModuleFilesFindsFilesOutsideTheStandardFolders(): void
+    {
+        $this->createModuleStructure();
+        $extraFiles = [
+            '/Application/ExtendedClasses/CustomController.php',
+            '/Application/Views/sample/index.php',
+            '/Console/Commands/SampleCommand.php',
+            '/Tests/Application/Forms/SampleFormTest.php',
+        ];
+        foreach ($extraFiles as $extraFile) {
+            mkdir(dirname($this->testDir . $extraFile), 0755, true);
+            file_put_contents($this->testDir . $extraFile, '<?php // extra');
+        }
+
+        $files = array_map(fn(string $file): string => str_replace('\\', '/', $file), $this->scanner->scanModuleFiles($this->testDir, false));
+
+        foreach ($extraFiles as $extraFile) {
+            $this->assertContains(str_replace('\\', '/', realpath($this->testDir . $extraFile)), $files);
+        }
+    }
+
+    public function testScanModuleFilesSkipsDependencyAndRepositoryFolders(): void
+    {
+        foreach (['vendor', 'node_modules', '.git'] as $excludedFolder) {
+            mkdir($this->testDir . '/' . $excludedFolder, 0755, true);
+            file_put_contents($this->testDir . '/' . $excludedFolder . '/Excluded.php', '<?php // excluded');
+        }
+
+        $files = $this->scanner->scanModuleFiles($this->testDir, false);
+
+        $this->assertNotContains('Excluded.php', array_map('basename', $files));
+    }
+
+    public function testScanProjectConfigurationFiles(): void
+    {
+        $projectDir = $this->testDir . '/Project';
+        mkdir($projectDir . '/Config', 0755, true);
+        mkdir($projectDir . '/Module', 0755, true);
+        file_put_contents($projectDir . '/Config/configFramework.php', '<?php // project config');
+
+        $files = $this->scanner->scanProjectConfigurationFiles($projectDir . '/Module');
+
+        $this->assertSame(['configFramework.php'], array_map('basename', $files));
     }
 
     private function createModuleStructure(): void

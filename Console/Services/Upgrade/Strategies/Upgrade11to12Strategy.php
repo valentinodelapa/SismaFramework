@@ -26,6 +26,7 @@
 
 namespace SismaFramework\Console\Services\Upgrade\Strategies;
 
+use SismaFramework\Console\Services\Upgrade\DTO\BreakingChange;
 use SismaFramework\Console\Services\Upgrade\Transformers\ClassRenameTransformer;
 use SismaFramework\Console\Services\Upgrade\Transformers\DeprecatedMethodUsageTransformer;
 use SismaFramework\Console\Services\Upgrade\Transformers\ExceptionBaseClassTransformer;
@@ -72,13 +73,13 @@ class Upgrade11to12Strategy implements UpgradeStrategyInterface
     public function getBreakingChanges(): array
     {
         return [
-            'SelfReferencedModel: Renamed to SelfDependentModel (class, use statements, extends declarations)',
-            'ModelType::selfReferencedModel: Enum case renamed to ModelType::selfDependentModel',
-            'Query::setFulltextIndexColumn(): Parameters reordered — $textSearchMode moved before $columnAlias and $append',
-            'DependentModel: countEntityCollectionByEntity(), getEntityCollectionByEntity(), deleteEntityCollectionByEntity() removed — use the magic methods countBy{PropertyName}(), getBy{PropertyName}(), deleteBy{PropertyName}()',
-            'SelfDependentModel: countEntityCollectionByParentAndEntity(), getEntityCollectionByParentAndEntity(), deleteEntityCollectionByParentAndEntity() removed — use the magic methods countByParentAnd{PropertyName}(), getByParentAnd{PropertyName}(), deleteByParentAnd{PropertyName}()',
-            'Security\\ExtendedClasses\\LogException and NoLogException: Classes removed — extend BaseException directly, implementing ShouldBeLoggedException if the exception must be logged',
-            'Config/config.php: Unused constants removed (ADAPTERS, ADAPTER_NAMESPACE, ADAPTER_PATH, CONFIGURATION_PASSWORD, CORE, CORE_NAMESPACE, CORE_PATH, DEFAULT_CONTROLLER, DEFAULT_CONTROLLER_NAMESPACE, DEFAULT_CONTROLLER_PATH, DEFAULT_META_URL, MODEL_PATH, ORM, ORM_NAMESPACE, ORM_PATH, PUBLIC_PATH, STRUCTURAL_RESOURCES_PATH, THIS_DIRECTORY, LOG_WARNING_ROW, LOG_DANGER_ROW) — declare any constant your module still references directly via \\Config\\NAME in your own module config file',
+            new BreakingChange('SelfReferencedModel: Renamed to SelfDependentModel (class, use statements, extends declarations)', ['/\\bSelfReferencedModel\\b/']),
+            new BreakingChange('ModelType::selfReferencedModel: Enum case renamed to ModelType::selfDependentModel', ['/\\bselfReferencedModel\\b/']),
+            new BreakingChange('Query::setFulltextIndexColumn(): Parameters reordered — $textSearchMode moved before $columnAlias and $append', ['/->setFulltextIndexColumn\\(/']),
+            new BreakingChange('DependentModel: countEntityCollectionByEntity(), getEntityCollectionByEntity(), deleteEntityCollectionByEntity() removed — use the magic methods countBy{PropertyName}(), getBy{PropertyName}(), deleteBy{PropertyName}()', ['/\\b(count|get|delete)EntityCollectionByEntity\\s*\\(/']),
+            new BreakingChange('SelfDependentModel: countEntityCollectionByParentAndEntity(), getEntityCollectionByParentAndEntity(), deleteEntityCollectionByParentAndEntity() removed — use the magic methods countByParentAnd{PropertyName}(), getByParentAnd{PropertyName}(), deleteByParentAnd{PropertyName}()', ['/\\b(count|get|delete)EntityCollectionByParentAndEntity\\s*\\(/']),
+            new BreakingChange('Security\\ExtendedClasses\\LogException and NoLogException: Classes removed — extend BaseException directly, implementing ShouldBeLoggedException if the exception must be logged', ['/\\b(LogException|NoLogException)\\b/']),
+            new BreakingChange('Config/config.php: Unused constants removed (ADAPTERS, ADAPTER_NAMESPACE, ADAPTER_PATH, CONFIGURATION_PASSWORD, CORE, CORE_NAMESPACE, CORE_PATH, DEFAULT_CONTROLLER, DEFAULT_CONTROLLER_NAMESPACE, DEFAULT_CONTROLLER_PATH, DEFAULT_META_URL, MODEL_PATH, ORM, ORM_NAMESPACE, ORM_PATH, PUBLIC_PATH, STRUCTURAL_RESOURCES_PATH, THIS_DIRECTORY, LOG_WARNING_ROW, LOG_DANGER_ROW) — declare any constant your module still references directly via \\Config\\NAME in your own module config file', ['/\\\\Config\\\\(ADAPTERS|ADAPTER_NAMESPACE|ADAPTER_PATH|CONFIGURATION_PASSWORD|CORE|CORE_NAMESPACE|CORE_PATH|DEFAULT_CONTROLLER|DEFAULT_CONTROLLER_NAMESPACE|DEFAULT_CONTROLLER_PATH|DEFAULT_META_URL|MODEL_PATH|ORM|ORM_NAMESPACE|ORM_PATH|PUBLIC_PATH|STRUCTURAL_RESOURCES_PATH|THIS_DIRECTORY|LOG_WARNING_ROW|LOG_DANGER_ROW)\\b/']),
         ];
     }
 

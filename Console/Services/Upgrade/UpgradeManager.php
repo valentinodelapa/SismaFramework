@@ -28,6 +28,7 @@ namespace SismaFramework\Console\Services\Upgrade;
 
 use SismaFramework\Console\Exceptions\UpgradeException;
 use SismaFramework\Console\Exceptions\VersionMismatchException;
+use SismaFramework\Console\Services\Upgrade\DTO\BreakingChange;
 use SismaFramework\Console\Services\Upgrade\DTO\UpgradeReport;
 use SismaFramework\Console\Services\Upgrade\Strategies\Upgrade10to11Strategy;
 use SismaFramework\Console\Services\Upgrade\Strategies\Upgrade11to12Strategy;
@@ -79,8 +80,11 @@ class UpgradeManager
     public function upgrade(string $moduleName, string $targetVersion, ?string $sourceVersion = null): UpgradeReport
     {
         $modulePath = $this->getModulePath($moduleName);
+        $hasVersionFile = $this->versionDetector->hasVersionFile($modulePath);
         if ($sourceVersion === null) {
             $sourceVersion = $this->versionDetector->detectVersion($modulePath);
+        } elseif ($hasVersionFile) {
+            $this->versionDetector->checkVersionFile($modulePath);
         }
         if (!$this->versionDetector->isValidVersion($targetVersion)) {
             throw new VersionMismatchException("Invalid target version: {$targetVersion}");
@@ -97,13 +101,15 @@ class UpgradeManager
             $filesSkipped = 0;
             $warningsCount = 0;
             $manualActions = [];
+            $upgradedContents = [];
             foreach ($files as $filePath) {
+                $content = file_get_contents($filePath);
                 $category = $this->fileScanner->categorizeFile($filePath);
                 if (!$this->fileScanner->shouldProcessFile($category, $this->skipCritical)) {
+                    $upgradedContents[] = $content;
                     $filesSkipped++;
                     continue;
                 }
-                $content = file_get_contents($filePath);
                 $transformedContent = $content;
                 $fileChangesCount = 0;
                 $fileWarnings = [];
@@ -122,13 +128,15 @@ class UpgradeManager
                         $fileWarnings = array_merge($fileWarnings, $result->warnings);
                     }
                     if ($result->requiresManualReview) {
-                        $manualActions[] = "Review {$this->getRelativePath($filePath)}: {$transformer->getDescription()}";
+                        $manualActions[] = "Review {$this->getRelativePath($modulePath, $filePath)}: {$transformer->getDescription()}";
                     }
                 }
+                $upgradedContents[] = $transformedContent;
                 if ($fileChangesCount > 0 || !empty($fileWarnings)) {
                     $warningsCount += count($fileWarnings);
                     $fileResults[] = (object) [
                                 'filePath' => $filePath,
+                                'relativePath' => $this->getRelativePath($modulePath, $filePath),
                                 'changesCount' => $fileChangesCount,
                                 'confidence' => $this->calculateAverageConfidence($strategy->getTransformers()),
                                 'warnings' => $fileWarnings,
@@ -144,12 +152,20 @@ class UpgradeManager
                     $filesSkipped++;
                 }
             }
-            if (!$this->dryRun) {
+            if ($hasVersionFile && !$this->dryRun) {
                 $this->versionDetector->updateVersion($modulePath, $targetVersion);
+            } elseif (!$hasVersionFile) {
+                $manualActions[] = "module.json not found: create it in the module with \"framework_version\": \"{$targetVersion}\", so that the next upgrades detect the version without --from";
             }
+            $projectChecks = [];
             if ($strategy->requiresManualIntervention()) {
+                $upgradedContents = array_merge($upgradedContents, $this->readProjectConfigurationFiles($modulePath));
                 foreach ($strategy->getBreakingChanges() as $breakingChange) {
-                    $manualActions[] = $breakingChange;
+                    if ($breakingChange->concernsTheWholeProject()) {
+                        $projectChecks[] = $breakingChange->description;
+                    } elseif ($this->isBreakingChangeFound($breakingChange, $upgradedContents)) {
+                        $manualActions[] = $breakingChange->description;
+                    }
                 }
             }
             $status = $this->dryRun ? 'DRY-RUN' : 'SUCCESS';
@@ -162,8 +178,9 @@ class UpgradeManager
                     filesSkipped: $filesSkipped,
                     warningsCount: $warningsCount,
                     fileResults: $fileResults,
-                    manualActions: array_unique($manualActions),
-                    backupPath: $backupPath
+                    manualActions: array_values(array_unique($manualActions)),
+                    backupPath: $backupPath,
+                    projectChecks: $projectChecks
             );
         } catch (\Exception $e) {
             if ($backupPath && !$this->dryRun) {
@@ -172,7 +189,22 @@ class UpgradeManager
             throw new UpgradeException("Upgrade failed: " . $e->getMessage(), 0, $e);
         }
     }
-    
+
+    private function readProjectConfigurationFiles(string $modulePath): array
+    {
+        return array_map(fn(string $configurationFilePath): string => file_get_contents($configurationFilePath), $this->fileScanner->scanProjectConfigurationFiles($modulePath));
+    }
+
+    private function isBreakingChangeFound(BreakingChange $breakingChange, array $contents): bool
+    {
+        foreach ($contents as $content) {
+            if ($breakingChange->isFoundIn($content)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private function getModulePath(string $moduleName): string
     {
         $modulePath = $this->config->rootPath . $moduleName;
@@ -214,15 +246,14 @@ class UpgradeManager
         return (int) round($total / count($transformers));
     }
     
-    private function getRelativePath(string $filePath): string
+    private function getRelativePath(string $modulePath, string $filePath): string
     {
-        $normalized = str_replace('\\', '/', $filePath);
-        $parts = explode('/', $normalized);
-        for ($i = count($parts) - 1; $i >= 0; $i--) {
-            if (in_array($parts[$i], ['Application', 'Public', 'Config'])) {
-                return implode('/', array_slice($parts, $i));
-            }
+        $normalizedModulePath = rtrim(str_replace('\\', '/', realpath($modulePath) ?: $modulePath), '/') . '/';
+        $normalizedFilePath = str_replace('\\', '/', $filePath);
+        if (str_starts_with($normalizedFilePath, $normalizedModulePath)) {
+            return substr($normalizedFilePath, strlen($normalizedModulePath));
         }
-        return basename($filePath);
+        $parentPath = dirname($normalizedModulePath) . '/';
+        return str_starts_with($normalizedFilePath, $parentPath) ? substr($normalizedFilePath, strlen($parentPath)) : basename($filePath);
     }
 }
