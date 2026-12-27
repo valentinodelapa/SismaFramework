@@ -464,6 +464,7 @@ class AdapterMysql extends BasePdoAdapter
             in_array($dataType, ['char', 'varchar', 'tinytext'], true) => ColumnType::string,
             in_array($dataType, ['text', 'mediumtext', 'longtext'], true) => ColumnType::text,
             in_array($dataType, ['binary', 'varbinary'], true) => ColumnType::binary,
+            in_array($dataType, ['tinyblob', 'blob', 'mediumblob', 'longblob'], true) => ColumnType::blob,
             in_array($dataType, ['double', 'float', 'real'], true) => ColumnType::double,
             in_array($dataType, ['datetime', 'timestamp'], true) => ColumnType::datetime,
             $dataType === 'decimal' => ColumnType::decimal,

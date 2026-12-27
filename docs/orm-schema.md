@@ -132,7 +132,7 @@ Con `--sync` il comando legge lo schema reale delle tabelle delle entità e lo c
 | Applicate con `--sync` | Applicate solo con `--sync --destructive` |
 |---|---|
 | colonna mancante | colonna non dichiarata da nessuna proprietà (`DROP COLUMN`) |
-| `VARCHAR` più lungo, `VARCHAR` → `TEXT`, `VARBINARY` più lungo | `VARCHAR` più corto, `TEXT` → `VARCHAR` |
+| `VARCHAR` più lungo, `VARCHAR` → `TEXT`, `VARBINARY` più lungo, `VARBINARY` → `LONGBLOB` | `VARCHAR` più corto, `TEXT` → `VARCHAR`, `BLOB` → `VARBINARY` |
 | valori aggiunti a un `ENUM`, `ENUM` → `VARCHAR` abbastanza lungo | valori tolti da un `ENUM`, `VARCHAR` → `ENUM` |
 | `DECIMAL` con più cifre intere e decimali | `DECIMAL` con meno cifre, `DOUBLE` ↔ `DECIMAL` |
 | `TINYINT`, `SMALLINT`, `MEDIUMINT`, `TINYINT(1)` → `INT` | `INT` → `INT UNSIGNED` e viceversa |
@@ -140,6 +140,8 @@ Con `--sync` il comando legge lo schema reale delle tabelle delle entità e lo c
 | colonna che diventa nullable | colonna che diventa `NOT NULL` |
 | default aggiunto, cambiato o tolto, `AUTO_INCREMENT` | indice o chiave esterna non dichiarati |
 | indice o chiave esterna mancanti, o da ricreare perché diversi | |
+
+Alcune colonne sono considerate già corrispondenti e non vengono modificate: un `TINYINT` di qualsiasi larghezza per un booleano, perché la larghezza, come in `TINYINT(4)`, riguarda solo la visualizzazione, e un `TINYBLOB`, `BLOB` o `MEDIUMBLOB` per `ColumnType::blob`, come un `MEDIUMTEXT` o un `LONGTEXT` per `ColumnType::text`.
 
 ```bash
 php SismaFramework/Console/sisma orm-schema --sync --dry-run

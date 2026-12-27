@@ -180,6 +180,10 @@ class AdapterMysqlSchemaReadingTest extends TestCase
     {
         return [
             'boolean' => ['tinyint', 'tinyint(1)', null, ColumnType::boolean, null, false],
+            'tinyblob' => ['tinyblob', 'tinyblob', 255, ColumnType::blob, null, false],
+            'blob' => ['blob', 'blob', 65535, ColumnType::blob, null, false],
+            'mediumblob' => ['mediumblob', 'mediumblob', 16777215, ColumnType::blob, null, false],
+            'longblob' => ['longblob', 'longblob', 4294967295, ColumnType::blob, null, false],
             'tinyint' => ['tinyint', 'tinyint unsigned', null, ColumnType::integer, 1, true],
             'smallint' => ['smallint', 'smallint', null, ColumnType::integer, 2, false],
             'mediumint' => ['mediumint', 'mediumint', null, ColumnType::integer, 3, false],

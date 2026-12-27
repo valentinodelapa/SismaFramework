@@ -167,6 +167,7 @@ class SchemaComparator
             $actual->type === null => false,
             $expected->type === $actual->type => $this->isWideningOfSameType($expected, $actual),
             $actual->type === ColumnType::string => $expected->type === ColumnType::text,
+            $actual->type === ColumnType::binary => $expected->type === ColumnType::blob,
             $actual->type === ColumnType::boolean => ($expected->type === ColumnType::integer) && ($expected->unsigned === false),
             $actual->type === ColumnType::date => $expected->type === ColumnType::datetime,
             $actual->type === ColumnType::enumeration => ($expected->type === ColumnType::text) || (($expected->type === ColumnType::string) && ($expected->length >= $this->getLongestValueLength($actual))),
