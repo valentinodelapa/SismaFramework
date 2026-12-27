@@ -191,7 +191,7 @@ class SchemaBuilder
     private function buildStringColumn(\ReflectionProperty $reflectionProperty, string $columnName, bool $nullable, ?Column $columnAttribute): ColumnDefinition
     {
         $columnType = $columnAttribute?->type ?? ColumnType::string;
-        $this->checkColumnAttribute($reflectionProperty, $columnAttribute, [ColumnType::string, ColumnType::text], $columnType === ColumnType::string, false, false);
+        $this->checkColumnAttribute($reflectionProperty, $columnAttribute, [ColumnType::string, ColumnType::text, ColumnType::blob], $columnType === ColumnType::string, false, false);
         $length = ($columnType === ColumnType::string) ? ($columnAttribute?->length ?? $this->config->ormSchemaDefaultStringLength) : null;
         return new ColumnDefinition($columnName, $columnType, $nullable, length: $length, hasDefault: $this->hasDefaultValue($reflectionProperty), default: $this->getDefaultValue($reflectionProperty));
     }
@@ -311,7 +311,7 @@ class SchemaBuilder
     {
         if ($index->text && (in_array($column->type, [ColumnType::string, ColumnType::text], true) === false)) {
             throw new SchemaException($entityClass . ' declares a text index on the column ' . $column->name . ', which does not contain text');
-        } elseif (($index->text === false) && in_array($column->type, [ColumnType::text, ColumnType::json], true)) {
+        } elseif (($index->text === false) && in_array($column->type, [ColumnType::blob, ColumnType::text, ColumnType::json], true)) {
             throw new SchemaException($entityClass . ' declares an index on the column ' . $column->name . ', whose type can be indexed only by a text index');
         }
     }

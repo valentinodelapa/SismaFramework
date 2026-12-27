@@ -1176,6 +1176,16 @@ class AdapterMysqlTest extends TestCase
                 ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", (new AdapterMysql())->parseCreateTable($table));
     }
 
+    public function testParseCreateTableStoresBlobColumnsAsLongBlob(): void
+    {
+        $table = new TableDefinition('sample', 'id', [
+            new ColumnDefinition('id', ColumnType::integer, autoIncrement: true, unsigned: true),
+            new ColumnDefinition('file', ColumnType::blob, true),
+                ], [], [], 'utf8mb4', 'utf8mb4_unicode_ci');
+
+        $this->assertStringContainsString("    `file` LONGBLOB NULL,\n", (new AdapterMysql())->parseCreateTable($table));
+    }
+
     public function testParseCreateTableShortensIndexNamesLongerThanMysqlLimit(): void
     {
         $longIndexName = str_repeat('long_index_name_', 5);
