@@ -98,7 +98,20 @@ Quando più moduli registrano un comando console con lo stesso nome (ad esempio 
 php SismaFramework/Console/sisma install --module=MyBlog
 ```
 
-Senza `--module` il dispatcher esegue il primo comando con il nome richiesto, seguendo l'ordine di discovery (moduli configurati in `MODULE_FOLDERS`, poi moduli non configurati, poi framework). Con `--module` vengono caricati solo i comandi del modulo indicato (`--module=SismaFramework` per i comandi del framework), e se nessuno ha il nome richiesto viene lanciata una `RuntimeException` come per un comando inesistente.
+Senza `--module` il dispatcher esegue il comando del modulo più in alto, come per i controller: segue l'ordine di `MODULE_FOLDERS`, poi i moduli non configurati, poi il framework, se non compare in `MODULE_FOLDERS`. Con `--module` vengono caricati solo i comandi del modulo indicato (`--module=SismaFramework` per i comandi del framework), e se nessuno ha il nome richiesto viene lanciata una `RuntimeException` come per un comando inesistente.
+
+L'elenco mostrato da `sisma` senza argomenti raggruppa i comandi per modulo, nello stesso ordine, e accanto a un comando coperto da quello di un altro modulo indica l'opzione `--module` con cui eseguirlo:
+
+```
+Available commands:
+MyBlog
+  install <projectName> - Install a new project with MyBlog
+SismaFramework
+  install <projectName> - Install a new project (--module=SismaFramework)
+  upgrade <module> --to=VERSION - Upgrade a module to a new framework major version
+```
+
+Un comando dichiarato con `#[AsCommand(..., overridable: false)]` non può essere coperto dai comandi dei moduli. Se è un comando del framework, la console lo esegue caricando solo i comandi del framework: è il caso di `upgrade`, che deve funzionare anche quando i comandi di un modulo non si caricano, per esempio perché non ancora convertiti alla nuova major.
 
 #### Discovery dei Moduli Non Configurati
 

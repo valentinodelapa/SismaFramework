@@ -36,7 +36,7 @@ use SismaFramework\Console\Services\Upgrade\Utils\ReportGenerator;
  *
  * @author Valentino de Lapa <valentino.delapa@gmail.com>
  */
-#[AsCommand('upgrade', 'Upgrade a module to a new framework major version', '<module> --to=VERSION')]
+#[AsCommand('upgrade', 'Upgrade a module to a new framework major version', '<module> --to=VERSION', overridable: false)]
 class UpgradeCommand extends BaseCommand
 {
 

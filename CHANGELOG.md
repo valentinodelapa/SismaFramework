@@ -298,7 +298,7 @@ const ENTITY_REFERENCE_CACHE_PATH = REFERENCE_CACHE_DIRECTORY . "entityReference
 
 #### `Console/BaseClasses/BaseCommand` — `#[AsCommand]` al posto di `checkCompatibility()`
 
-Il nome di un comando era restituito da `checkCompatibility(string $command): bool`, per cui il dispatcher doveva istanziare ogni comando per trovare quello richiesto, e l'elenco mostrato da `sisma` senza argomenti era scritto a mano, senza i comandi dei moduli. Ora ogni comando dichiara nome, descrizione e argomenti con il nuovo attributo `#[AsCommand]`: `CommandDispatcher` legge gli attributi senza istanziare le classi, istanzia solo il comando eseguito e costruisce dagli attributi l'elenco dei comandi, compresi quelli dei moduli. `checkCompatibility()` è rimosso, e un comando senza attributo interrompe la console con una `RuntimeException`. Con `--module` vengono caricati solo i comandi del modulo indicato: `--module=SismaFramework` permette di eseguire `sisma upgrade` anche con comandi dei moduli non ancora convertiti.
+Il nome di un comando era restituito da `checkCompatibility(string $command): bool`, per cui il dispatcher doveva istanziare ogni comando per trovare quello richiesto, e l'elenco mostrato da `sisma` senza argomenti era scritto a mano, senza i comandi dei moduli. Ora ogni comando dichiara nome, descrizione e argomenti con il nuovo attributo `#[AsCommand]`: `CommandDispatcher` legge gli attributi senza istanziare le classi, istanzia solo il comando eseguito e costruisce dagli attributi l'elenco dei comandi, compresi quelli dei moduli. `checkCompatibility()` è rimosso, e un comando senza attributo interrompe la console con una `RuntimeException`. Con `--module` vengono caricati solo i comandi del modulo indicato. Senza `--module`, tra comandi con lo stesso nome vince quello del modulo più in alto, come per i controller: l'ordine è quello di `MODULE_FOLDERS`, seguito dai moduli non configurati e dal framework, se non compare in `MODULE_FOLDERS`. L'elenco dei comandi è raggruppato per modulo, e accanto a un comando coperto da quello di un altro modulo indica l'opzione `--module` con cui eseguirlo. Un comando dichiarato con `overridable: false` non può essere coperto dai moduli; `upgrade` lo è, e la console lo esegue caricando solo i comandi del framework, per cui funziona anche con i comandi dei moduli non ancora convertiti.
 
 **Prima (12.x)**:
 ```php
@@ -316,15 +316,15 @@ class ReportCommand extends BaseCommand
 ```
 
 **File modificati**:
-- **`Console/Attributes/AsCommand.php`**: nuovo attributo con nome, descrizione e argomenti del comando
+- **`Console/Attributes/AsCommand.php`**: nuovo attributo con nome, descrizione, argomenti del comando e `overridable`
 - **`Console/BaseClasses/BaseCommand.php`**: rimosso `checkCompatibility()`
-- **`Console/HelperClasses/CommandDispatcher.php`**: discovery tramite attributo, istanziazione del solo comando eseguito, elenco dei comandi costruito dagli attributi, discovery limitata al modulo indicato da `--module`; nuovo parametro facoltativo `CommandFactory` del costruttore
+- **`Console/HelperClasses/CommandDispatcher.php`**: discovery tramite attributo, istanziazione del solo comando eseguito, elenco dei comandi costruito dagli attributi e raggruppato per modulo, discovery limitata al modulo indicato da `--module`, precedenza secondo `MODULE_FOLDERS` e comandi non sovrascrivibili eseguiti senza caricare i comandi dei moduli; nuovo parametro facoltativo `CommandFactory` del costruttore
 - **`Console/HelperClasses/Dispatcher/RegisteredCommand.php`**: nuova classe con l'attributo, la classe e il modulo di un comando trovato
-- **`Console/Commands/*Command.php`**: `checkCompatibility()` sostituito da `#[AsCommand]`
+- **`Console/Commands/*Command.php`**: `checkCompatibility()` sostituito da `#[AsCommand]`; `UpgradeCommand` dichiarato con `overridable: false`
 - **`Console/Services/Upgrade/Transformers/CommandAttributeTransformer.php`**: nuovo transformer che converte i `checkCompatibility()` che confrontano il comando con un solo nome
 - **`Console/Services/Upgrade/Utils/ImportInserter.php`**: nuova classe che aggiunge uno statement `use` in ordine alfabetico, usata dai transformer
 - **`Console/Services/Upgrade/Strategies/Upgrade12to13Strategy.php`**: aggiunti il transformer e il breaking change
-- **`Tests/Console/HelperClasses/CommandDispatcherTest.php`**: comandi di test con `#[AsCommand]` invece dei mock; aggiunti `testUsageShowsArgumentsAndDescriptionOfCommands()`, `testCommandWithoutAttributeIsRejected()`, `testCommandWithAnotherNameIsNotRun()` e `testModuleOptionSkipsTheCommandsOfOtherModules()`; `testUsageListsEveryFrameworkCommand()` confronta l'elenco con gli attributi dei comandi
+- **`Tests/Console/HelperClasses/CommandDispatcherTest.php`**: comandi di test con `#[AsCommand]` invece dei mock; aggiunti `testUsageShowsArgumentsAndDescriptionOfCommands()`, `testCommandWithoutAttributeIsRejected()`, `testCommandWithAnotherNameIsNotRun()`, `testModuleOptionSkipsTheCommandsOfOtherModules()`, `testCommandOfTheHighestModuleInModuleFoldersIsRun()`, `testModuleOptionRunsTheCommandOfTheGivenModule()`, `testUsageGroupsTheCommandsByModuleAndShowsTheModuleOptionOfTheOverriddenOnes()`, `testNotOverridableFrameworkCommandIsRunWithoutLoadingTheModuleCommands()`, `testNotOverridableCommandWinsOverTheCommandsOfTheModulesWhenListed()` e `testUpgradeCommandIsNotOverridable()`; `testUsageListsEveryFrameworkCommand()` confronta l'elenco con gli attributi dei comandi
 - **`Tests/Console/Commands/*CommandTest.php`**: `testCommandNameIsDeclaredByAttribute()` al posto dei test di `checkCompatibility()`
 - **`Tests/Console/BaseClasses/BaseCommandTest.php`**, **`Tests/Console/HelperClasses/Dispatcher/CommandFactoryTest.php`**: rimosso `checkCompatibility()` dai comandi di test
 - **`Tests/Console/Services/Upgrade/Transformers/CommandAttributeTransformerTest.php`**, **`Tests/Console/Services/Upgrade/Utils/ImportInserterTest.php`**: nuovi test
@@ -332,7 +332,7 @@ class ReportCommand extends BaseCommand
 - **`UPGRADING.md`**: aggiunto il breaking change 12 e la voce corrispondente nella checklist della sezione "Da 12.x a 13.x"
 - **`docs/module-architecture.md`**, **`docs/upgrade.md`**: documentati `#[AsCommand]`, la discovery con `--module` e la strategia 12.x -> 13.0.0
 
-**Migrazione**: Eseguire `php SismaFramework/Console/sisma upgrade <modulo> --to=13.0.0 --module=SismaFramework` e aggiungere descrizione e argomenti agli attributi. Vedi [UPGRADING.md](UPGRADING.md#da-12x-a-13x).
+**Migrazione**: Eseguire `php SismaFramework/Console/sisma upgrade <modulo> --to=13.0.0` e aggiungere descrizione e argomenti agli attributi. Vedi [UPGRADING.md](UPGRADING.md#da-12x-a-13x).
 
 #### `Orm/BaseClasses/BaseEntity` — `#[Encrypted]` al posto di `setEncryptedProperties()`
 
@@ -577,6 +577,21 @@ define(__NAMESPACE__ . '\HTTPS_IS_FORCED', filter_var(getenv('HTTPS_IS_FORCED'),
 - **`.env.example`**: aggiunta `HTTPS_IS_FORCED=false` con la descrizione dei valori accettati
 - **`docs/configuration-reference.md`**, **`docs/deployment.md`**: documentata la lettura della costante dalla variabile d'ambiente
 
+#### `Console/Services/Upgrade` — breaking change della 13 riconosciute dai file del modulo
+
+Il report di `sisma upgrade --to=13.0.0` elencava tutte le breaking change della 13 come verifiche del progetto, anche quelle che non riguardavano il modulo. Ogni breaking change dichiara ora come riconoscerla, e compare tra le azioni manuali solo se dopo le trasformazioni automatiche viene trovata. Oltre al codice PHP del modulo e della configurazione del progetto, la ricerca riguarda i file JSON delle cartelle `Locales` del modulo (chiavi piatte dei template), i nomi dei file del modulo (file `.jsm`) e i file richiesti del progetto (`Config/bootstrap.php`). Resta tra le verifiche del progetto solo `DEVELOPMENT_ENVIRONMENT`, che dipende dall'ambiente.
+
+**File modificati**:
+- **`Console/Services/Upgrade/DTO/BreakingChange.php`**: nuovi parametri `fileNameIndicators` e `requiredProjectFiles`, con i metodi `isFoundInFileNames()` e `isMissingFrom()`
+- **`Console/Services/Upgrade/Strategies/Upgrade12to13Strategy.php`**: indicatori per 16 delle 17 breaking change
+- **`Console/Services/Upgrade/Utils/FileScanner.php`**: nuovi metodi `scanModuleLocaleFiles()` e `scanAllModuleFiles()`
+- **`Console/Services/Upgrade/UpgradeManager.php`**: ricerca delle breaking change anche nei file di localizzazione, nei nomi dei file e tra i file richiesti del progetto
+- **`Tests/Console/Services/Upgrade/DTO/BreakingChangeTest.php`**: nuovo test
+- **`Tests/Console/Services/Upgrade/Strategies/Upgrade12to13StrategyTest.php`**: aggiunti `testBreakingChangeIsFoundInOutdatedCode()`, `testBreakingChangesAreNotFoundInUpgradedCode()`, `testJsmFilesAreFoundByName()`, `testMissingBootstrapIsReported()` e `testOnlyTheDevelopmentEnvironmentConcernsTheWholeProject()`
+- **`Tests/Console/Services/Upgrade/Utils/FileScannerTest.php`**: aggiunti `testScanModuleLocaleFilesFindsOnlyTheJsonFilesOfTheLocalesFolders()` e `testScanAllModuleFilesFindsFilesOfEveryExtension()`
+- **`Tests/Console/Services/Upgrade/UpgradeManagerTest.php`**: aggiunti `testUpgradeTo13ListsOnlyTheBreakingChangesFoundInTheModuleAndInTheProject()`, `testUpgradeTo13LooksForBreakingChangesInTheLocaleFiles()`, `testUpgradeTo13LooksForBreakingChangesInTheFileNames()` e `testUpgradeTo13ReportsTheMissingProjectBootstrap()`
+- **`docs/upgrade.md`**: documentata la ricerca delle breaking change
+
 ### 🐛 Bug Fix
 
 #### `Console/Services/Upgrade/Utils/FileScanner` — i comandi console dei moduli non venivano elaborati da `sisma upgrade`
@@ -601,7 +616,7 @@ Lo spostamento di `Filter` dal modulo `Core` al modulo `Orm` non aveva aggiornat
 - **Breaking change per i comandi console dei moduli**: un comando che non implementa `help(): string` provoca un fatal error al caricamento, che blocca l'intera console.
 - **Breaking change per i tipi custom di data e ora applicativi**: una classe che implementa `CustomDateTimeInterface` dichiarando `equals(CustomDateTimeInterface $other)` provoca un fatal error al caricamento; il codice che usa soltanto `SismaDate`, `SismaDateTime` e `SismaTime` non è interessato.
 - **Breaking change per le entità con proprietà cifrate**: le entità che dichiarano solo `initializationVector` non si istanziano, e i valori cifrati con il vettore condiviso vengono letti come testo cifrato, senza errori; i dati vanno migrati sulla 12.11.x prima dell'aggiornamento. `setEncryptedProperties()` va sostituito con `#[Encrypted]`, con `sisma upgrade`.
-- **Breaking change per i comandi console dei moduli**: i comandi senza `#[AsCommand]` interrompono la console; `sisma upgrade --module=SismaFramework` li converte.
+- **Breaking change per i comandi console dei moduli**: i comandi senza `#[AsCommand]` interrompono la console, tranne `sisma upgrade`, che li converte.
 - **Breaking change per tutte le entità**: quelle che dichiarano ancora `setPropertyDefaultValue()` non si istanziano, e con `#[\Override]` provocano un fatal error al caricamento; `sisma upgrade` le converte.
 - **Breaking change per le nuove installazioni**: senza la variabile d'ambiente `DEVELOPMENT_ENVIRONMENT` l'applicazione gira in modalità produzione; i `Config/configFramework.php` dei progetti esistenti non sono interessati.
 - **`HTTPS_IS_FORCED`**: con la variabile d'ambiente assente la costante vale `false`, come il default precedente; i `Config/configFramework.php` dei progetti esistenti non sono interessati.

@@ -78,7 +78,13 @@ Verrà creato un backup automatico del modulo (es. `Blog_backup_20250115143022.z
 
 Il report di upgrade può segnalare azioni manuali necessarie. Queste vanno eseguite manualmente dopo l'upgrade automatico.
 
-Le breaking change che si riconoscono dal codice compaiono tra le azioni manuali solo se il modulo, o la configurazione del progetto (`Config/`), contiene ancora il codice interessato dopo le trasformazioni automatiche. Quelle che non si possono riconoscere dai file sono elencate a parte, tra le verifiche del progetto.
+Le breaking change che si riconoscono dai file compaiono tra le azioni manuali solo se, dopo le trasformazioni automatiche, vengono trovate:
+- nel codice PHP del modulo o della configurazione del progetto (`Config/`);
+- nei file di localizzazione del modulo (i file JSON delle cartelle `Locales`);
+- nei nomi dei file del modulo, per esempio i file `.jsm`;
+- tra i file richiesti del progetto, quando mancano, per esempio `Config/bootstrap.php`.
+
+Quelle che non si possono riconoscere dai file sono elencate a parte, tra le verifiche del progetto.
 
 ### 4. Esecuzione dei test
 
@@ -254,10 +260,10 @@ Il transformer `ClassRenameTransformer` (confidence: 95%) aggiorna i riferimenti
 
 Il transformer `CommandAttributeTransformer` (confidence: 95%) elabora i comandi di `Console/Commands`: un `checkCompatibility()` che confronta il comando con un solo nome viene rimosso, e il nome passa all'attributo `#[AsCommand]` della classe, con lo statement `use` corrispondente. La descrizione mostrata nell'elenco dei comandi va aggiunta a mano, e il report lo segnala per ogni comando; un `checkCompatibility()` con altra logica viene lasciato com'è e segnalato per la revisione manuale.
 
-Sulla 13 la console carica i comandi di tutti i moduli, e un comando non ancora convertito ne blocca l'avvio. L'upgrade va quindi eseguito caricando solo i comandi del framework:
+Sulla 13 la console carica i comandi di tutti i moduli, e un comando non ancora convertito ne blocca l'avvio. `upgrade` fa eccezione: è dichiarato non sovrascrivibile (`#[AsCommand(..., overridable: false)]`), e la console lo esegue caricando solo i comandi del framework, per cui funziona anche con i comandi dei moduli non ancora convertiti:
 
 ```bash
-php SismaFramework/Console/sisma upgrade MyModule --to=13.0.0 --module=SismaFramework
+php SismaFramework/Console/sisma upgrade MyModule --to=13.0.0
 ```
 
 ### `#[Encrypted]` al posto di `setEncryptedProperties()`

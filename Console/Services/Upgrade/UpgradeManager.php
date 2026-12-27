@@ -160,11 +160,12 @@ class UpgradeManager
             }
             $projectChecks = [];
             if ($strategy->requiresManualIntervention()) {
-                $upgradedContents = array_merge($upgradedContents, $this->readProjectConfigurationFiles($modulePath));
+                $searchedContents = array_merge($upgradedContents, $this->readProjectConfigurationFiles($modulePath), $this->readModuleLocaleFiles($modulePath));
+                $moduleFileNames = $this->getModuleFileNames($modulePath);
                 foreach ($strategy->getBreakingChanges() as $breakingChange) {
                     if ($breakingChange->concernsTheWholeProject()) {
                         $projectChecks[] = $breakingChange->description;
-                    } elseif ($this->isBreakingChangeFound($breakingChange, $upgradedContents)) {
+                    } elseif ($this->isBreakingChangeFound($breakingChange, $searchedContents, $moduleFileNames, dirname($modulePath))) {
                         $manualActions[] = $breakingChange->description;
                     }
                 }
@@ -196,8 +197,21 @@ class UpgradeManager
         return array_map(fn(string $configurationFilePath): string => file_get_contents($configurationFilePath), $this->fileScanner->scanProjectConfigurationFiles($modulePath));
     }
 
-    private function isBreakingChangeFound(BreakingChange $breakingChange, array $contents): bool
+    private function readModuleLocaleFiles(string $modulePath): array
     {
+        return array_map(fn(string $localeFilePath): string => file_get_contents($localeFilePath), $this->fileScanner->scanModuleLocaleFiles($modulePath, $this->config->locales));
+    }
+
+    private function getModuleFileNames(string $modulePath): array
+    {
+        return array_map(fn(string $filePath): string => $this->getRelativePath($modulePath, $filePath), $this->fileScanner->scanAllModuleFiles($modulePath));
+    }
+
+    private function isBreakingChangeFound(BreakingChange $breakingChange, array $contents, array $fileNames, string $projectPath): bool
+    {
+        if ($breakingChange->isMissingFrom($projectPath) || $breakingChange->isFoundInFileNames($fileNames)) {
+            return true;
+        }
         foreach ($contents as $content) {
             if ($breakingChange->isFoundIn($content)) {
                 return true;
