@@ -40,7 +40,7 @@ Il nome della tabella e quelli delle colonne seguono le stesse convenzioni del `
 | `int` | `INT` (con segno, perché il valore può essere negativo), o `INT UNSIGNED` con `#[Column(unsigned: true)]` |
 | `float` | `DOUBLE`, o `DECIMAL(p,s)` con `#[Column(precision: p, scale: s)]` |
 | `bool` | `TINYINT(1)` |
-| `string` | `VARCHAR(ORM_SCHEMA_DEFAULT_STRING_LENGTH)`, o `VARCHAR(n)` con `#[Column(length: n)]`, o `TEXT` con `#[Column(type: ColumnType::text)]` |
+| `string` | `VARCHAR(ORM_SCHEMA_DEFAULT_STRING_LENGTH)`, o `VARCHAR(n)` con `#[Column(length: n)]`, o `TEXT` con `#[Column(type: ColumnType::text)]`, o `LONGBLOB` con `#[Column(type: ColumnType::blob)]` per i dati binari |
 | enum con valori stringa | `ENUM(...)` con i valori dei casi |
 | enum con valori interi | `INT` |
 | `SismaDate` / `SismaDateTime` / `SismaTime` | `DATE` / `DATETIME` / `TIME` |
@@ -87,14 +87,14 @@ class Article extends BaseEntity
 
 | Parametro | Applicabile a | Effetto |
 |---|---|---|
-| `type` | `string` (`ColumnType::string`, `ColumnType::text`), `float` (`ColumnType::double`, `ColumnType::decimal`) | sceglie il tipo della colonna |
+| `type` | `string` (`ColumnType::string`, `ColumnType::text`, `ColumnType::blob`), `float` (`ColumnType::double`, `ColumnType::decimal`) | sceglie il tipo della colonna |
 | `length` | colonne `string` | lunghezza del `VARCHAR` |
 | `precision`, `scale` | colonne `decimal` | cifre totali e cifre decimali; `precision` implica `decimal` ed è obbligatoria con `ColumnType::decimal` |
 | `unsigned` | `int` | colonna `INT UNSIGNED`, per i valori che non possono essere negativi, come i contatori |
 
 Le colonne che il framework gestisce da sé, cioè chiave primaria, chiavi esterne, riferimenti a documenti, proprietà cifrate e vettori di inizializzazione, non accettano `#[Column]`. Un parametro non applicabile alla proprietà fa fallire la generazione con un messaggio che indica la proprietà.
 
-Per le stringhe il default è `VARCHAR` e non `TEXT` perché una colonna `VARCHAR` si può indicizzare per intero e rendere unica, e accetta un valore di default. Per i testi lunghi, come contenuti o descrizioni, si usa `ColumnType::text`.
+Per le stringhe il default è `VARCHAR` e non `TEXT` perché una colonna `VARCHAR` si può indicizzare per intero e rendere unica, e accetta un valore di default. Per i testi lunghi, come contenuti o descrizioni, si usa `ColumnType::text`, e per i dati binari, come il contenuto di un file, `ColumnType::blob`, che crea una colonna `LONGBLOB`; come `TEXT`, una colonna `LONGBLOB` non può far parte di un indice.
 
 ## L'Attributo `#[Index]`
 
@@ -121,7 +121,7 @@ class Article extends BaseEntity
 | `text` | indice `FULLTEXT`, necessario per la ricerca testuale dell'ORM; non può essere unico |
 | `name` | nome dell'indice; per default è `tabella_colonne_tipo` (`article_slug_unique`, `article_title_body_text`) |
 
-L'indice si dichiara con i nomi delle proprietà, anche per le chiavi esterne (`author` diventa la colonna `author_id`). Una proprietà che non esiste o che non è salvata in una colonna fa fallire la generazione, così un indice non resta indietro quando si rinomina una proprietà. Le colonne `TEXT` e `JSON` possono far parte solo di un indice testuale, e un indice testuale accetta solo colonne di testo.
+L'indice si dichiara con i nomi delle proprietà, anche per le chiavi esterne (`author` diventa la colonna `author_id`). Una proprietà che non esiste o che non è salvata in una colonna fa fallire la generazione, così un indice non resta indietro quando si rinomina una proprietà. Le colonne `TEXT` e `JSON` possono far parte solo di un indice testuale, le colonne `LONGBLOB` di nessun indice, e un indice testuale accetta solo colonne di testo.
 
 I nomi di indici e chiavi esterne più lunghi di 64 caratteri, il limite di MySQL, vengono accorciati e completati con un hash del nome originale, così restano unici.
 

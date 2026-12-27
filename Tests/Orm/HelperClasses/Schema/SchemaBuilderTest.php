@@ -167,6 +167,21 @@ class SchemaBuilderTest extends TestCase
         $this->assertEquals(new ColumnDefinition('balance', ColumnType::integer, hasDefault: true, default: -1), $this->getColumn($table, 'balance'));
     }
 
+    public function testBlobColumnAttributeStoresBinaryContent(): void
+    {
+        $entity = new class extends BaseEntity {
+            protected int $id;
+            #[Column(type: ColumnType::blob)]
+            protected ?string $file = null;
+        };
+
+        $column = $this->getColumn($this->schemaBuilder->buildTable($entity::class), 'file');
+
+        $this->assertSame(ColumnType::blob, $column->type);
+        $this->assertTrue($column->nullable);
+        $this->assertNull($column->length);
+    }
+
     public function testColumnAttributeCustomizesColumns(): void
     {
         $table = $this->schemaBuilder->buildTable(IndexedSample::class);
@@ -290,6 +305,26 @@ class SchemaBuilderTest extends TestCase
                     #[Column(type: ColumnType::text, length: 10)]
                     protected string $content;
                 }, 'declares a length'],
+            'length on blob' => [fn(): BaseEntity => new class extends BaseEntity {
+                    protected int $id;
+                    #[Column(type: ColumnType::blob, length: 10)]
+                    protected string $file;
+                }, 'declares a length'],
+            'blob type on integer' => [fn(): BaseEntity => new class extends BaseEntity {
+                    protected int $id;
+                    #[Column(type: ColumnType::blob)]
+                    protected int $counter;
+                }, 'cannot be stored as blob'],
+            'index on blob column' => [fn(): BaseEntity => new #[Index(['file'])] class extends BaseEntity {
+                    protected int $id;
+                    #[Column(type: ColumnType::blob)]
+                    protected string $file;
+                }, 'can be indexed only by a text index'],
+            'text index on blob column' => [fn(): BaseEntity => new #[Index(['file'], text: true)] class extends BaseEntity {
+                    protected int $id;
+                    #[Column(type: ColumnType::blob)]
+                    protected string $file;
+                }, 'does not contain text'],
             'precision on string' => [fn(): BaseEntity => new class extends BaseEntity {
                     protected int $id;
                     #[Column(precision: 10)]

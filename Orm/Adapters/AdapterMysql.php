@@ -238,6 +238,7 @@ class AdapterMysql extends BasePdoAdapter
     {
         return match ($column->type) {
             ColumnType::binary => 'VARBINARY(' . $column->length . ')',
+            ColumnType::blob => 'LONGBLOB',
             ColumnType::boolean => 'TINYINT(1)',
             ColumnType::date => 'DATE',
             ColumnType::datetime => 'DATETIME',
@@ -259,7 +260,7 @@ class AdapterMysql extends BasePdoAdapter
             is_string($column->default) => $this->quoteLiteral($column->default),
             default => (string) $column->default,
         };
-        $requiresExpression = in_array($column->type, [ColumnType::text, ColumnType::json], true);
+        $requiresExpression = in_array($column->type, [ColumnType::blob, ColumnType::text, ColumnType::json], true);
         return $requiresExpression ? '(' . $literal . ')' : $literal;
     }
 

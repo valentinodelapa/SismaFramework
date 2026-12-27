@@ -33,6 +33,7 @@ enum ColumnType
 {
 
     case binary;
+    case blob;
     case boolean;
     case date;
     case datetime;
