@@ -26,6 +26,8 @@
 
 namespace SismaFramework\Console\Services\Upgrade\Strategies;
 
+use SismaFramework\Console\Services\Upgrade\DTO\BreakingChange;
+
 /**
  * Interface for upgrade strategies
  *
@@ -58,7 +60,7 @@ interface UpgradeStrategyInterface
     /**
      * Get the list of breaking changes
      *
-     * @return array Array of breaking change descriptions
+     * @return BreakingChange[] Breaking changes, with the patterns that reveal them in the module
      */
     public function getBreakingChanges(): array;
 

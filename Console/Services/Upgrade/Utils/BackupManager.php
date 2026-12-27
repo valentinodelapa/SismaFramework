@@ -52,9 +52,6 @@ class BackupManager
         $backupPath = dirname($modulePath) . DIRECTORY_SEPARATOR . "{$moduleName}_backup_{$timestamp}.zip";
         try {
             $this->createZip($modulePath, $backupPath);
-            if ($this->isGitRepo($modulePath)) {
-                $this->createGitCommit($modulePath, "Pre-upgrade backup - {$timestamp}");
-            }
             return $backupPath;
         } catch (\Exception $e) {
             throw new BackupFailedException("Failed to create backup: " . $e->getMessage(), 0, $e);
@@ -78,7 +75,8 @@ class BackupManager
             if (is_dir($modulePath)) {
                 $this->removeDirectory($modulePath);
             }
-            $this->extractZip($backupPath, dirname($modulePath));
+            mkdir($modulePath, 0755, true);
+            $this->extractZip($backupPath, $modulePath);
         } catch (\Exception $e) {
             throw new BackupFailedException("Failed to restore backup: " . $e->getMessage(), 0, $e);
         }
@@ -136,41 +134,6 @@ class BackupManager
         }
         $zip->extractTo($destination);
         $zip->close();
-    }
-
-    /**
-     * Check if a directory is a git repository
-     *
-     * @param string $directory Directory to check
-     * @return bool True if is a git repository
-     */
-    private function isGitRepo(string $directory): bool
-    {
-        while ($directory !== dirname($directory)) {
-            if (is_dir($directory . DIRECTORY_SEPARATOR . '.git')) {
-                return true;
-            }
-            $directory = dirname($directory);
-        }
-        return false;
-    }
-
-    /**
-     * Create a git commit
-     *
-     * @param string $directory Directory containing the git repository
-     * @param string $message Commit message
-     * @return void
-     */
-    private function createGitCommit(string $directory, string $message): void
-    {
-        $currentDir = getcwd();
-        chdir($directory);
-        exec('git add -A 2>&1', $output, $returnCode);
-        if ($returnCode === 0) {
-            exec('git commit -m ' . escapeshellarg($message) . ' 2>&1', $output, $returnCode);
-        }
-        chdir($currentDir);
     }
 
     /**

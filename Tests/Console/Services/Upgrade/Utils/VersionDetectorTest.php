@@ -148,4 +148,30 @@ class VersionDetectorTest extends TestCase
         }
         rmdir($dir);
     }
+
+    public function testHasVersionFile(): void
+    {
+        $this->assertFalse($this->detector->hasVersionFile($this->testDir));
+        file_put_contents($this->testDir . '/module.json', '{"framework_version": "12.0.0"}');
+        $this->assertTrue($this->detector->hasVersionFile($this->testDir));
+    }
+
+    public function testCheckVersionFileAcceptsFileWithoutVersion(): void
+    {
+        file_put_contents($this->testDir . '/module.json', '{"name": "Blog"}');
+
+        $this->detector->checkVersionFile($this->testDir);
+
+        $this->assertFileExists($this->testDir . '/module.json');
+    }
+
+    public function testCheckVersionFileThrowsExceptionOnInvalidJson(): void
+    {
+        file_put_contents($this->testDir . '/module.json', '{invalid');
+
+        $this->expectException(VersionMismatchException::class);
+        $this->expectExceptionMessage('Invalid JSON in module.json');
+
+        $this->detector->checkVersionFile($this->testDir);
+    }
 }

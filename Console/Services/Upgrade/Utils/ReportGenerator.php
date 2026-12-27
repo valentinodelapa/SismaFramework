@@ -112,6 +112,12 @@ HEADER;
                 $output .= "   - {$action}\n";
             }
         }
+        if (!empty($report->projectChecks)) {
+            $output .= "\n📋 PROJECT CHECKS (not detectable from the module files):\n";
+            foreach ($report->projectChecks as $projectCheck) {
+                $output .= "   - {$projectCheck}\n";
+            }
+        }
         if ($isDryRun) {
             $output .= "\n" . str_repeat('─', 62) . "\n";
             $output .= "This was a dry-run. No files were modified.\n";
@@ -138,7 +144,7 @@ HEADER;
      */
     private function formatFileResult(object $fileResult): string
     {
-        $relativePath = $this->getRelativePath($fileResult->filePath);
+        $relativePath = $fileResult->relativePath ?? $this->getRelativePath($fileResult->filePath);
         $confidenceSymbol = $fileResult->confidence >= 80 ? '✓' : ($fileResult->confidence >= 65 ? '◯' : '⚠');
         $output = "\n{$confidenceSymbol} {$relativePath}\n";
         $output .= "   Changes: {$fileResult->changesCount}\n";

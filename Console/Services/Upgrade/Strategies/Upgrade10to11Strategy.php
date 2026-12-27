@@ -26,6 +26,7 @@
 
 namespace SismaFramework\Console\Services\Upgrade\Strategies;
 
+use SismaFramework\Console\Services\Upgrade\DTO\BreakingChange;
 use SismaFramework\Console\Services\Upgrade\Transformers\StaticToInstanceTransformer;
 use SismaFramework\Console\Services\Upgrade\Transformers\ReturnTypeTransformer;
 use SismaFramework\Console\Services\Upgrade\Transformers\ResponseConstructorTransformer;
@@ -63,11 +64,11 @@ class Upgrade10to11Strategy implements UpgradeStrategyInterface
     public function getBreakingChanges(): array
     {
         return [
-            'ErrorHandler and Debugger: Static methods converted to instance methods',
-            'BaseForm::customFilter(): Return type changed from void to bool',
-            'Response::setResponseType(): Method removed in favor of constructor injection',
-            'ErrorHandler::handleNonThrowableError(): Renamed to registerNonThrowableErrorHandler()',
-            'Public/index.php: Requires update to instantiate ErrorHandler and Debugger',
+            new BreakingChange('ErrorHandler and Debugger: Static methods converted to instance methods', ['/\\b(ErrorHandler|Debugger)::[a-zA-Z_]+\\s*\\(/']),
+            new BreakingChange('BaseForm::customFilter(): Return type changed from void to bool', ['/function\\s+customFilter\\s*\\(\\s*\\)\\s*:\\s*void/']),
+            new BreakingChange('Response::setResponseType(): Method removed in favor of constructor injection', ['/->setResponseType\\(/']),
+            new BreakingChange('ErrorHandler::handleNonThrowableError(): Renamed to registerNonThrowableErrorHandler()', ['/\\bhandleNonThrowableError\\b/']),
+            new BreakingChange('Public/index.php: Requires update to instantiate ErrorHandler and Debugger'),
         ];
     }
 
