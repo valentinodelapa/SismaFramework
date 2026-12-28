@@ -61,7 +61,7 @@
                        class="btn btn-info">
                         <i class="bi bi-github"></i> Report Issue
                     </a>
-                    <a href="https://github.com/valentinodelapa/SismaFramework/blob/master/docs/<?= htmlspecialchars($currentFile) ?>.md"
+                    <a href="https://github.com/valentinodelapa/SismaFramework/blob/release/13/docs/<?= htmlspecialchars($currentFile) ?>.md"
                        target="_blank"
                        class="btn btn-outline-info">
                         <i class="bi bi-pencil"></i> Edit on GitHub

@@ -28,7 +28,7 @@
                class="btn btn-info">
                 <i class="bi bi-github"></i> Report Issue
             </a>
-            <a href="https://github.com/valentinodelapa/SismaFramework/blob/master/CHANGELOG.md"
+            <a href="https://github.com/valentinodelapa/SismaFramework/blob/release/13/CHANGELOG.md"
                target="_blank"
                class="btn btn-outline-info">
                 <i class="bi bi-pencil"></i> Edit on GitHub

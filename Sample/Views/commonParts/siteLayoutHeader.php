@@ -14,11 +14,11 @@ $frameworkReleaseDate ??= "";
     <!-- SEO Meta Tags -->
     <meta name="description" content="<?= htmlspecialchars(
         $pageDescription ??
-            "SismaFramework (Simple Smart Framework) è un framework PHP moderno basato su MVC con ORM potente, sicurezza integrata, gestione form avanzata e supporto completo per PHP 8.3+",
+            "SismaFramework (Simple Smart Framework) è un framework PHP moderno basato su MVC con ORM potente, ODM per MongoDB, sicurezza integrata, gestione form avanzata e supporto completo per PHP 8.3+",
     ) ?>">
     <meta name="keywords" content="<?= htmlspecialchars(
         $pageKeywords ??
-            "sismaframework, simple smart framework, php framework, mvc, orm, php 8.3, dependency injection, routing, sicurezza php, form validation, lazy loading, framework italiano, modern php",
+            "sismaframework, simple smart framework, php framework, mvc, orm, odm, mongodb, php 8.3, dependency injection, routing, sicurezza php, form validation, lazy loading, framework italiano, modern php",
     ) ?>">
     <meta name="author" content="Valentino de Lapa">
     <meta name="robots" content="<?= htmlspecialchars(
@@ -38,7 +38,7 @@ $frameworkReleaseDate ??= "";
     ) ?>">
     <meta property="og:description" content="<?= htmlspecialchars(
         $pageDescription ??
-            "Framework PHP moderno con ORM, sicurezza integrata e supporto PHP 8.3+",
+            "Framework PHP moderno con ORM e ODM, sicurezza integrata e supporto PHP 8.3+",
     ) ?>">
     <meta property="og:image" content="https://www.sisma-framework.dev/Sample/Assets/images/sisma-og-image.png">
     <meta property="og:locale" content="it_IT">
@@ -54,7 +54,7 @@ $frameworkReleaseDate ??= "";
     ) ?>">
     <meta name="twitter:description" content="<?= htmlspecialchars(
         $pageDescription ??
-            "Framework PHP moderno con ORM, sicurezza integrata e supporto PHP 8.3+",
+            "Framework PHP moderno con ORM e ODM, sicurezza integrata e supporto PHP 8.3+",
     ) ?>">
     <meta name="twitter:image" content="https://www.sisma-framework.dev/Sample/Assets/images/sisma-twitter-card.png">
 
@@ -258,7 +258,7 @@ $frameworkReleaseDate ??= "";
         "name": "SismaFramework",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Cross-platform",
-        "description": "Framework PHP moderno basato su MVC con ORM potente, sicurezza integrata e supporto completo per PHP 8.3+",
+        "description": "Framework PHP moderno basato su MVC con ORM potente, ODM per MongoDB, sicurezza integrata e supporto completo per PHP 8.3+",
         "url": "https://www.sisma-framework.dev",
         "author": {
             "@type": "Person",

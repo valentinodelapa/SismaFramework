@@ -313,8 +313,8 @@ class HomeController extends BaseController
                     <i class="bi bi-check-circle-fill text-success fs-3 me-3"></i>
                 </div>
                 <div>
-                    <h5>ORM Potente</h5>
-                    <p class="text-muted">Data Mapper con lazy loading, relazioni automatiche, crittografia a livello di proprietà.</p>
+                    <h5>ORM e ODM</h5>
+                    <p class="text-muted">Data Mapper per database relazionali e documentali, schema generato dalle entità, lazy loading, crittografia a livello di proprietà.</p>
                 </div>
             </div>
             <div class="d-flex mb-3">

@@ -129,6 +129,20 @@
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
     </url>
+    <url>
+        <loc>https://www.sisma-framework.dev/docs/view/file/orm-schema</loc>
+        <lastmod>2026-12-28</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+
+    <!-- Database e ODM -->
+    <url>
+        <loc>https://www.sisma-framework.dev/docs/view/file/odm</loc>
+        <lastmod>2026-12-28</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
 
     <!-- Sicurezza -->
     <url>

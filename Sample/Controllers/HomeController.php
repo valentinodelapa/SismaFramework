@@ -52,6 +52,20 @@ class HomeController extends BaseController
                 "link" => "/docs/view/file/orm",
             ],
             [
+                "icon" => "🗄️",
+                "title" => "Schema dalle Entità",
+                "description" =>
+                    "Tabelle, chiavi esterne e indici generati dalle entità e allineati alle loro modifiche, con la configurazione negli attributi PHP",
+                "link" => "/docs/view/file/orm-schema",
+            ],
+            [
+                "icon" => "📄",
+                "title" => "ODM Documentale",
+                "description" =>
+                    "Object Document Mapper per database documentali come MongoDB, parallelo e indipendente dall'ORM",
+                "link" => "/docs/view/file/odm",
+            ],
+            [
                 "icon" => "🔐",
                 "title" => "Sicurezza Integrata",
                 "description" =>

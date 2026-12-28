@@ -610,6 +610,17 @@ Lo spostamento di `Filter` dal modulo `Core` al modulo `Orm` non aveva aggiornat
 - **`Security/HttpClasses/OAuthAuthentication.php`**: importa `SismaFramework\Orm\HelperClasses\Filter`
 - **`Tests/Security/HttpClasses/OAuthAuthenticationTest.php`**: importa `SismaFramework\Orm\HelperClasses\Filter`; i 9 test della classe fallivano per lo stesso motivo
 
+#### `Sample` — sito di autopromozione non allineato alla 13
+
+Il sito presentava le sole funzionalità della 12: la sitemap non comprendeva le pagine `odm` e `orm-schema` della documentazione, la home e i meta tag non citavano l'ODM né la generazione dello schema dalle entità, e i link "Edit on GitHub" della documentazione e quello del changelog puntavano al ramo `master`, che non contiene i file della 13, per cui le pagine `odm` e `orm-schema` rimandavano a un 404. Sono state aggiunte le card "Schema dalle Entità" e "ODM Documentale" alle caratteristiche principali e le due pagine alla sitemap; la voce "ORM Potente" della home è diventata "ORM e ODM", i meta tag e i dati strutturati citano l'ODM per MongoDB, e i link puntano al ramo `release/13`.
+
+**File modificati**:
+- **`Sample/Assets/sitemap.xml`**: pagine `orm-schema` e `odm`
+- **`Sample/Controllers/HomeController.php`**: card "Schema dalle Entità" e "ODM Documentale"
+- **`Sample/Views/home/index.php`**: voce "ORM e ODM" in "Perché SismaFramework?"
+- **`Sample/Views/commonParts/siteLayoutHeader.php`**: ODM per MongoDB in description, keywords, Open Graph, Twitter Card e JSON-LD
+- **`Sample/Views/docs/viewer.php`**, **`Sample/Views/docs/changelog.php`**: link a GitHub sul ramo `release/13`
+
 ### ✅ Backward Compatibility
 
 - **Breaking change per i file di localizzazione esistenti**: le label definite con la chiave piatta smettono di raggiungere il template, senza errori; i file che usano già la forma gerarchica, e i template al primo livello (nome senza `/`), non sono interessati.
