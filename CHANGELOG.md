@@ -629,6 +629,15 @@ Lo spostamento di `Filter` dal modulo `Core` al modulo `Orm` non aveva aggiornat
 - **Cancellazione delle entità referenziate**: `ReferencedEntityDeletionPermission` e i metodi di cancellazione dei modelli leggono anche i documenti dei moduli, e alla prima cancellazione di un'entità che estende `ReferencedEntity` creano il file `DOCUMENT_REFERENCE_CACHE_PATH` nella cartella della cache dei riferimenti. Nei progetti senza documenti nessuna entità risulta referenziata da un documento e il comportamento non cambia.
 
 ---
+## [12.22.9] - 2026-12-28 - Elenco dei comandi della console
+
+Patch che fa mostrare a `sisma` senza argomenti l'elenco dei comandi senza segnalarlo come errore.
+
+### 🐛 Bug Fix
+
+#### `Console/HelperClasses/CommandDispatcher` — elenco dei comandi segnalato come errore
+
+Lanciato senza argomenti, `sisma` mostrava l'elenco dei comandi preceduto da `Error:` e terminava con il codice di uscita 1, come se il comando fosse fallito. L'elenco viene ora stampato da `run()`, che termina con successo; `CommandDispatcher` non lancia più `RuntimeException` quando non riceve argomenti.
 
 ## [12.22.8] - 2026-12-27 - Correzioni di `sisma upgrade`
 

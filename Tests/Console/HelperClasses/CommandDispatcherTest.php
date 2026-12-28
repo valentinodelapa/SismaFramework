@@ -49,10 +49,11 @@ class CommandDispatcherTest extends TestCase
         ]);
     }
 
-    public function testConstructorThrowsExceptionWithEmptyCommandParts(): void
+    public function testRunWithoutCommandPrintsUsageAndSucceeds(): void
     {
-        $this->expectException(\RuntimeException::class);
-        new CommandDispatcher([], $this->configStub);
+        $dispatcher = new CommandDispatcher([], $this->configStub);
+        $this->expectOutputRegex('/^Usage: php SismaFramework\/Console\/sisma <command>/');
+        $this->assertTrue($dispatcher->run());
     }
 
     public function testUsageListsEveryFrameworkCommand(): void
@@ -64,12 +65,10 @@ class CommandDispatcherTest extends TestCase
             ['rootPath', '/nonexistent/root/'],
             ['moduleFolders', []],
         ]);
-        try {
-            new CommandDispatcher([], $frameworkConfigStub);
-            $this->fail('Expected RuntimeException');
-        } catch (\RuntimeException $exception) {
-            preg_match_all('/^  (\S+).* - /m', $exception->getMessage(), $matches);
-        }
+        $dispatcher = new CommandDispatcher([], $frameworkConfigStub);
+        ob_start();
+        $dispatcher->run();
+        preg_match_all('/^  (\S+).* - /m', ob_get_clean(), $matches);
         $declaredCommandNames = [];
         foreach (glob(dirname(__DIR__, 3) . '/Console/Commands/*Command.php') as $commandFile) {
             $commandReflection = new \ReflectionClass('SismaFramework\\Console\\Commands\\' . basename($commandFile, '.php'));
@@ -544,10 +543,10 @@ PHP);
         ]);
 
         try {
-            new CommandDispatcher([], $configStub);
-            $usage = '';
-        } catch (\RuntimeException $exception) {
-            $usage = $exception->getMessage();
+            $dispatcher = new CommandDispatcher([], $configStub);
+            ob_start();
+            $dispatcher->run();
+            $usage = ob_get_clean();
         } finally {
             spl_autoload_unregister($autoloader);
             unlink($commandsDir . DIRECTORY_SEPARATOR . 'CountedCommand.php');
@@ -629,10 +628,10 @@ PHP);
         ]);
 
         try {
-            new CommandDispatcher([], $this->createProjectConfig($project, ['First' . $suffix]));
-            $usage = '';
-        } catch (\RuntimeException $exception) {
-            $usage = $exception->getMessage();
+            $dispatcher = new CommandDispatcher([], $this->createProjectConfig($project, ['First' . $suffix]));
+            ob_start();
+            $dispatcher->run();
+            $usage = ob_get_clean();
         } finally {
             $this->removeProject($project);
         }
@@ -676,10 +675,10 @@ PHP);
         ]);
 
         try {
-            new CommandDispatcher([], $this->createProjectConfig($project, ['First' . $suffix]));
-            $usage = '';
-        } catch (\RuntimeException $exception) {
-            $usage = $exception->getMessage();
+            $dispatcher = new CommandDispatcher([], $this->createProjectConfig($project, ['First' . $suffix]));
+            ob_start();
+            $dispatcher->run();
+            $usage = ob_get_clean();
         } finally {
             $this->removeProject($project);
         }
