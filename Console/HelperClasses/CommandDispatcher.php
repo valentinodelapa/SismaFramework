@@ -51,9 +51,6 @@ class CommandDispatcher
         $this->command = array_shift($commandParts) ?? '';
         $this->commandParts = $commandParts;
         $this->discoverCommands($this->extractModuleOption());
-        if ($this->command === '') {
-            throw new \RuntimeException($this->buildUsage());
-        }
     }
 
     public function addCommandStrategy(BaseCommand $command, string $module = ''): void
@@ -63,6 +60,10 @@ class CommandDispatcher
 
     public function run(): bool
     {
+        if ($this->command === '') {
+            echo $this->buildUsage() . PHP_EOL;
+            return true;
+        }
         $registeredCommand = $this->findCommand($this->command, $this->extractModuleOption());
         if ($registeredCommand === null) {
             throw new \RuntimeException("Unknown command: " . $this->command . PHP_EOL);
