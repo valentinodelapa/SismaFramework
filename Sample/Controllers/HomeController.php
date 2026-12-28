@@ -48,7 +48,7 @@ class HomeController extends BaseController
                 "icon" => "💾",
                 "title" => "ORM Potente",
                 "description" =>
-                    "Data Mapper con lazy loading, relazioni automatiche e crittografia a livello di proprietà",
+                    "Data Mapper con lazy loading, JOIN ed eager loading, subquery, colonne JSON e crittografia a livello di proprietà",
                 "link" => "/docs/view/file/orm",
             ],
             [
@@ -69,7 +69,7 @@ class HomeController extends BaseController
                 "icon" => "🔐",
                 "title" => "Sicurezza Integrata",
                 "description" =>
-                    "Autenticazione MFA, sistema di permessi con Voters, protezione CSRF",
+                    "Autenticazione MFA e OAuth, accesso persistente, permessi con Voters, protezione CSRF",
                 "link" => "/docs/view/file/security",
             ],
             [
@@ -110,24 +110,26 @@ class HomeController extends BaseController
             [
                 "icon" => "🧪",
                 "title" => "Testing",
-                "description" => "Supporto PHPUnit con coverage >80%",
+                "description" => "Supporto PHPUnit con coverage >90%",
                 "link" => "/docs/view/file/testing",
+            ],
+            [
+                "icon" => "⌨️",
+                "title" => "Console CLI",
+                "description" =>
+                    "Installazione del progetto, scaffolding, data fixtures e upgrade assistito dei moduli",
+                "link" => "/docs/view/file/scaffolding",
+            ],
+            [
+                "icon" => "🐞",
+                "title" => "Barra di Debug",
+                "description" =>
+                    "Query, log, variabili e tempi della richiesta corrente durante lo sviluppo",
+                "link" => "/docs/view/file/debug-bar",
             ],
         ];
 
         return $this->render->generateView("home/index", $this->vars);
-    }
-
-    /**
-     * Pagina Features dettagliate
-     *
-     * URL: /home/features
-     */
-    public function features(): Response
-    {
-        $this->vars["pageTitle"] = "Features - SismaFramework";
-
-        return Render::generateView("home/features", $this->vars);
     }
 
     /**
