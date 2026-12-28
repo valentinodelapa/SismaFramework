@@ -48,20 +48,19 @@ class CommandDispatcherTest extends TestCase
         ]);
     }
 
-    public function testConstructorThrowsExceptionWithEmptyCommandParts(): void
+    public function testRunWithoutCommandPrintsUsageAndSucceeds(): void
     {
-        $this->expectException(\RuntimeException::class);
-        new CommandDispatcher([], $this->configStub);
+        $dispatcher = new CommandDispatcher([], $this->configStub);
+        $this->expectOutputRegex('/^Usage: php SismaFramework\/Console\/sisma <command>/');
+        $this->assertTrue($dispatcher->run());
     }
 
     public function testUsageListsEveryFrameworkCommand(): void
     {
-        try {
-            new CommandDispatcher([], $this->configStub);
-            $this->fail('Expected RuntimeException');
-        } catch (\RuntimeException $exception) {
-            preg_match_all('/^  (\S+).* - /m', $exception->getMessage(), $matches);
-        }
+        $dispatcher = new CommandDispatcher([], $this->configStub);
+        ob_start();
+        $dispatcher->run();
+        preg_match_all('/^  (\S+).* - /m', ob_get_clean(), $matches);
         $listedCommands = $matches[1];
         $commandFiles = glob(dirname(__DIR__, 3) . '/Console/Commands/*Command.php');
         $this->assertCount(count($commandFiles), $listedCommands);

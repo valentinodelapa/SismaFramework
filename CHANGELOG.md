@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [11.9.29] - 2026-12-28 - Elenco dei comandi della console
+
+Patch che fa mostrare a `sisma` senza argomenti l'elenco dei comandi senza segnalarlo come errore.
+
+### 🐛 Bug Fix
+
+#### `Console/HelperClasses/CommandDispatcher` — elenco dei comandi segnalato come errore
+
+Lanciato senza argomenti, `sisma` mostrava l'elenco dei comandi preceduto da `Error:` e terminava con il codice di uscita 1, come se il comando fosse fallito. L'elenco viene ora stampato da `run()`, che termina con successo; `CommandDispatcher` non lancia più `RuntimeException` quando non riceve argomenti.
+
 ## [11.9.28] - 2026-12-27 - Correzioni di `sisma upgrade`
 
 Patch che corregge il ripristino del backup, il controllo di `module.json`, la scansione dei file e il report di `sisma upgrade`, che non esegue più commit Git, e che fa registrare una sola volta i comandi del framework nella console.

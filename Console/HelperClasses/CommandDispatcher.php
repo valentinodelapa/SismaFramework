@@ -46,19 +46,8 @@ class CommandDispatcher
 
     public function __construct(array $commandParts, ?Config $config = null)
     {
-        if (empty($commandParts)) {
-            throw new \RuntimeException(<<<ERROR
-Usage: php SismaFramework/Console/sisma <command> [arguments] [options]
-Available commands:
-  install <projectName> - Install a new project
-  scaffold <entity> <module> - Generate scaffolding for an entity
-  fixtures - Execute the fixtures of the configured modules
-  upgrade <module> --to=VERSION - Upgrade a module to a new framework major version
-Type 'php SismaFramework/Console/sisma <command> --help' for more information about a command
-ERROR);
-        }
         $this->config = $config ?? Config::getInstance();
-        $this->command = array_shift($commandParts);
+        $this->command = array_shift($commandParts) ?? '';
         $this->commandParts = $commandParts;
         $this->discoverCommands();
     }
@@ -71,6 +60,10 @@ ERROR);
 
     public function run(): bool
     {
+        if ($this->command === '') {
+            echo $this->buildUsage() . PHP_EOL;
+            return true;
+        }
         $moduleFilter = $this->extractModuleOption();
         foreach ($this->commandList as $index => $command) {
             if ($command->checkCompatibility($this->command)) {
@@ -84,6 +77,19 @@ ERROR);
             }
         }
         throw new \RuntimeException("Unknown command: " . $this->command . PHP_EOL);
+    }
+
+    private function buildUsage(): string
+    {
+        return <<<USAGE
+Usage: php SismaFramework/Console/sisma <command> [arguments] [options]
+Available commands:
+  install <projectName> - Install a new project
+  scaffold <entity> <module> - Generate scaffolding for an entity
+  fixtures - Execute the fixtures of the configured modules
+  upgrade <module> --to=VERSION - Upgrade a module to a new framework major version
+Type 'php SismaFramework/Console/sisma <command> --help' for more information about a command
+USAGE;
     }
 
     private function extractModuleOption(): ?string
