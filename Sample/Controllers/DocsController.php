@@ -46,38 +46,6 @@ class DocsController extends BaseController
     }
 
     /**
-     * Debug temporaneo per testare il regex
-     */
-    public function debugRegex(): Response
-    {
-        $markdown = file_get_contents($this->docsPath . "forms.md");
-
-        // Chiama il vero parseMarkdown
-        $html = $this->parseMarkdown($markdown);
-
-        $output = "=== RISULTATO PARSEMARKDOWN ===\n";
-        $output .= "Numero di <pre>: " . substr_count($html, "<pre>") . "\n";
-        $output .=
-            "Numero di 'language-': " . substr_count($html, "language-") . "\n";
-        $output .=
-            "Numero di <code>: " . substr_count($html, "<code>") . "\n\n";
-
-        // Trova tutti i tag <pre> e mostra i primi 200 char di ognuno
-        preg_match_all("/<pre>(.*?)<\/pre>/s", $html, $matches);
-        $output .= "=== BLOCCHI <PRE> TROVATI ===\n";
-        $output .= "Totale: " . count($matches[0]) . "\n\n";
-
-        for ($i = 0; $i < count($matches[0]); $i++) {
-            $output .= "Blocco $i:\n";
-            $output .= substr($matches[0][$i], 0, 200) . "...\n\n";
-        }
-
-        header("Content-Type: text/plain");
-        echo $output;
-        exit();
-    }
-
-    /**
      * Visualizza il Changelog del framework
      *
      * URL: /docs/changelog
@@ -191,12 +159,13 @@ class DocsController extends BaseController
         // Step 2: Proteggi inline code
         $inlineCodes = [];
         $html = preg_replace_callback(
-            "/`([^`]+)`/",
+            "/(?<!`)(`+)(?!`)(.+?)(?<!`)\\1(?!`)/",
             function ($matches) use (&$inlineCodes) {
+                $content = preg_replace('/^ (.*) $/', '$1', $matches[2]);
                 $placeholder = "___INLINECODE_" . count($inlineCodes) . "___";
                 $inlineCodes[$placeholder] =
                     "<code>" .
-                    htmlspecialchars($matches[1], ENT_QUOTES, "UTF-8") .
+                    htmlspecialchars($content, ENT_QUOTES, "UTF-8") .
                     "</code>";
                 return $placeholder;
             },
@@ -213,7 +182,8 @@ class DocsController extends BaseController
                 );
                 $rows = array_filter(explode("\n", trim($matches[2])));
 
-                $table = '<table class="table table-striped table-bordered">';
+                $table =
+                    '<div class="table-responsive"><table class="table table-striped table-bordered">';
 
                 // Header
                 $table .= "<thead><tr>";
@@ -238,7 +208,7 @@ class DocsController extends BaseController
                     }
                     $table .= "</tr>";
                 }
-                $table .= "</tbody></table>";
+                $table .= "</tbody></table></div>";
 
                 return $table;
             },
@@ -313,7 +283,7 @@ class DocsController extends BaseController
 
         // Step 9: Inline formatting (bold, italic, links)
         $html = preg_replace(
-            "/\*\*([^\*]+)\*\*/",
+            "/\*\*([^\*\n]+)\*\*/",
             '<strong>$1</strong>',
             $html,
         );

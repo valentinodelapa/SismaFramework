@@ -62,8 +62,9 @@ Esempi:
 #### **HomeController.php**
 ```php
 /home/index      → Homepage con hero e features
-/home/features   → Dettaglio features (opzionale)
 /home/welcome    → Redirect a homepage
+/home/privacy    → Privacy Policy
+/home/cookies    → Cookie Policy
 ```
 
 #### **DocsController.php**
@@ -74,7 +75,7 @@ Esempi:
 Funzionalità:
 - Parser Markdown → HTML
 - Estrazione titolo automatica
-- Struttura docs organizzata
+- Struttura docs letta da docs/index.md
 - Lettura file da docs/
 ```
 
@@ -85,14 +86,14 @@ Esempi tecnici con autowiring, entity injection, ecc.
 
 #### **home/index.php**
 - Hero section gradient
-- Features cards (8 features principali)
+- Features cards (11 features principali)
 - Quick start con codice
 - Why Choose section
-- Stats section (PHP 8.3+, Coverage >80%, MIT, MVC)
+- Stats section (PHP 8.3+, Coverage >85%, MIT, MVC)
 - CTA buttons
 
 #### **docs/index.php**
-- Cards organizzate per sezione (7 sezioni)
+- Cards organizzate per sezione (le sezioni di `docs/index.md`)
 - Quick links (Getting Started, ORM, API)
 - Help section con link utili
 
@@ -154,15 +155,7 @@ Per progetti reali, considera:
 
 ### Struttura Docs Organizzata
 
-Il `getDocsStructure()` nel controller definisce 7 sezioni:
-
-1. **Introduzione** - index, installation, getting-started, overview
-2. **Core Concepts** - module-architecture, controllers, views, conventions
-3. **ORM & Database** - orm, advanced-orm, orm-additional-features, custom-types
-4. **Funzionalità** - forms, security, i18n, static-assets
-5. **Avanzato** - enumerations, traits, helpers, fixtures, debug-bar
-6. **Testing & Deploy** - testing, performance, deployment, troubleshooting
-7. **Reference** - api-reference, config-reference, best-practices
+`getDocsStructure()` nel controller legge `docs/index.md`: ogni voce di primo livello in grassetto (`* **Sezione**`) diventa una sezione, e ogni link annidato (`  * [Titolo](file.md)`) un documento della sezione. Indice, sidebar e navigazione Prev/Next seguono quindi sempre `docs/index.md`.
 
 ## 🚀 Setup e Utilizzo
 
@@ -188,13 +181,12 @@ $this->vars['features'] = [
 
 ### 2. Aggiungi Nuovi Docs
 
-Basta creare un file `.md` in `docs/` e aggiungerlo alla struttura:
+Basta creare un file `.md` in `docs/`, aggiungerlo a `docs/index.md` e inserirne l'URL in `Assets/sitemap.xml`:
 
-```php
-// In Controllers/DocsController.php -> getDocsStructure()
-'Nuova Sezione' => [
-    ['file' => 'nuovo-doc', 'title' => 'Nuovo Documento'],
-],
+```markdown
+* **Nuova Sezione**
+
+  * [Nuovo Documento](nuovo-doc.md)
 ```
 
 ### 3. Personalizza il Parser

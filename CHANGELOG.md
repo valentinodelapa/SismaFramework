@@ -2,6 +2,63 @@
 
 All notable changes to this project will be documented in this file.
 
+## [11.9.30] - 2026-12-29 - Allineamento del Sito di Autopromozione
+
+Patch del sito di autopromozione che riporta le correzioni della 12.18.2 per gli smartphone e quelle della 12.22.10, rimuove un'azione e alcuni script di debug, completa la sitemap, allinea la home alle funzionalità del framework e aggiorna la copertura dei test dichiarata.
+
+### 🐛 Bug Fix
+
+#### Pagine più larghe dello schermo su smartphone
+
+Su smartphone, in particolare su iPhone, le pagine erano più larghe dello schermo e venivano tagliate sul bordo destro. Il titolo del hero si adatta ora alla larghezza dello schermo, fino a `3rem`, e i pulsanti del hero vanno a capo quando non c'è spazio; le tabelle della documentazione e del changelog sono racchiuse in un contenitore che scorre orizzontalmente, e i percorsi e i nomi lunghi vanno a capo.
+
+#### `Sample/Controllers/DocsController::parseMarkdown()` — codice inline delimitato da più backtick
+
+Il parser non riconosceva il codice inline delimitato da più backtick: da quel punto l'abbinamento dei backtick si sfasava, alcuni blocchi di codice non venivano ripristinati e testi come `<DEFAULT_PATH>` finivano nella pagina come tag HTML. Il parser riconosce ora le sequenze di backtick di qualsiasi lunghezza, su una sola riga, e il grassetto non si estende più su più righe.
+
+#### `Sample/Controllers/DocsController::debugRegex()` — azione di debug pubblica
+
+L'azione `/docs/debug-regex`, usata durante lo sviluppo del parser, era raggiungibile dal sito e stampava un'analisi di `docs/forms.md` come testo semplice. L'azione è stata rimossa, insieme agli script `Sample/debug_markdown.php`, `Sample/test_parser.php` e `Sample/test_regex.php` e alla bozza `Sample/Assets/linkedin-post-text.md`, che non fanno parte del sito.
+
+#### `Sample/Assets/sitemap.xml` — pagine della documentazione assenti
+
+Della documentazione, la sitemap elencava solo l'indice, la guida introduttiva e l'API reference. Comprende ora tutte le pagine della documentazione e il changelog.
+
+#### `Sample/Assets/images` — immagini PNG mancanti
+
+Il layout dichiarava come immagini Open Graph e Twitter Card `sisma-og-image.png` e `sisma-twitter-card.png`, e come favicon alternative `favicon-32x32.png`, `favicon-16x16.png` e `apple-touch-icon.png`, ma la cartella conteneva solo i sorgenti SVG. I PNG sono stati generati dai rispettivi SVG.
+
+#### `Sample/Controllers/HomeController::features()` — pagina senza vista
+
+L'azione `/home/features` generava la vista `home/features`, che non esiste, e terminava con un errore. L'azione, non collegata da nessuna pagina del sito, è stata rimossa.
+
+#### `Sample/Views/home/index.php` e `Sample/Controllers/HomeController::index()` — home non allineata al framework
+
+Nella struttura del progetto prima di `sisma install` la cartella dell'ORM compariva come `ORM/` invece di `Orm/`. Le caratteristiche principali non citavano la console né la barra di debug, e quelle dell'ORM e della sicurezza non riportavano JOIN, eager loading e OAuth: sono state aggiunte le card "Console CLI" e "Barra di Debug", aggiornate le descrizioni, e le card dell'ultima riga sono ora centrate.
+
+#### Copertura dei test dichiarata non aggiornata
+
+Il sito e il badge del README dichiaravano una copertura dei test superiore all'80%. Misurata con PCOV sull'intera suite (1078 test), la copertura delle righe è dell'89,21%: il valore dichiarato è ora >85%.
+
+**File modificati**:
+- **`Sample/Controllers/DocsController.php`**: rimossa `debugRegex()`; codice inline con più backtick, grassetto su una sola riga, tabelle in `.table-responsive`
+- **`Sample/Controllers/HomeController.php`**: rimossa `features()`; aggiunte le card "Console CLI" e "Barra di Debug", aggiornate quelle dell'ORM e della sicurezza; copertura dei test >85%
+- **`Sample/Views/commonParts/siteLayout.php`**: dimensione del titolo del hero adattiva, a capo delle parole lunghe in `.docs-content`
+- **`Sample/Views/home/index.php`**: pulsanti del hero che vanno a capo, `Orm/` nella struttura del progetto, card centrate, sicurezza con OAuth, copertura dei test >85% nelle statistiche
+- **`Sample/Assets/sitemap.xml`**: tutte le pagine della documentazione e il changelog
+- **`Sample/Assets/images/`**: aggiunti `sisma-og-image.png`, `sisma-twitter-card.png`, `favicon-32x32.png`, `favicon-16x16.png` e `apple-touch-icon.png`
+- **`Sample/Assets/images/README.md`**: elenco dei PNG e note sulla rigenerazione
+- **`README.md`**: badge della copertura dei test >85%
+- **`Sample/SITE_INFO.md`**: copertura dei test >85%; rimossa `/home/features`, aggiunte le pagine privacy e cookie, struttura della documentazione letta da `docs/index.md`
+- **`Sample/module.json`**: versione 1.0.1
+- Rimossi **`Sample/debug_markdown.php`**, **`Sample/test_parser.php`**, **`Sample/test_regex.php`** e **`Sample/Assets/linkedin-post-text.md`**
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change**: le modifiche riguardano solo il sito di autopromozione.
+
+---
+
 ## [11.9.29] - 2026-12-28 - Elenco dei comandi della console
 
 Patch che fa mostrare a `sisma` senza argomenti l'elenco dei comandi senza segnalarlo come errore.

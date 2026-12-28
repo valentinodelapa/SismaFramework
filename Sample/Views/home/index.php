@@ -15,7 +15,7 @@
                     Framework PHP MVC moderno, robusto e manutenibile per lo sviluppo di applicazioni web professionali.
                     Sfrutta le potenzialità di PHP 8.3+ con tipizzazione forte, ORM potente e sicurezza integrata.
                 </p>
-                <div class="d-flex gap-3">
+                <div class="d-flex flex-wrap gap-3">
                     <a href="/docs/view/file/getting-started" class="btn btn-light btn-lg">
                         <i class="bi bi-rocket-takeoff"></i> Getting Started
                     </a>
@@ -120,7 +120,7 @@ class HomeController extends BaseController
     ├── Config/        <span class="text-muted"># template</span>
     ├── Console/
     ├── Core/
-    ├── ORM/
+    ├── Orm/
     ├── Public/        <span class="text-muted"># template</span>
     ├── Security/
     └── ...</code></pre>
@@ -266,7 +266,7 @@ class HomeController extends BaseController
             <span class="gradient-text">Caratteristiche Principali</span>
         </h2>
 
-        <div class="row g-4">
+        <div class="row g-4 justify-content-center">
             <?php foreach ($features as $feature): ?>
                 <div class="col-md-6 col-lg-3">
                     <div class="card feature-card shadow-sm">
@@ -322,7 +322,7 @@ class HomeController extends BaseController
                 </div>
                 <div>
                     <h5>Sicurezza Integrata</h5>
-                    <p class="text-muted">Autenticazione MFA, sistema di permessi, protezione CSRF, validazione input.</p>
+                    <p class="text-muted">Autenticazione MFA e OAuth, sistema di permessi, protezione CSRF, validazione input.</p>
                 </div>
             </div>
             <div class="d-flex mb-3">
@@ -384,7 +384,7 @@ class HomeController extends BaseController
             </div>
             <div class="col-md-3">
                 <div class="p-3">
-                    <h2 class="gradient-text display-4">>80%</h2>
+                    <h2 class="gradient-text display-4">>85%</h2>
                     <p>Test Coverage</p>
                 </div>
             </div>
