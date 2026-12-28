@@ -2,6 +2,44 @@
 
 All notable changes to this project will be documented in this file.
 
+## [12.22.10] - 2026-12-29 - Allineamento del Sito di Autopromozione
+
+Patch del sito di autopromozione che aggiunge le immagini PNG referenziate dai meta tag, rimuove la pagina `/home/features` priva di vista, allinea la home alle funzionalità del framework e aggiorna la copertura dei test dichiarata.
+
+### 🐛 Bug Fix
+
+#### `Sample/Assets/images` — immagini PNG mancanti
+
+Il layout dichiarava come immagini Open Graph e Twitter Card `sisma-og-image.png` e `sisma-twitter-card.png`, e come favicon alternative `favicon-32x32.png`, `favicon-16x16.png` e `apple-touch-icon.png`, ma la cartella conteneva solo i sorgenti SVG: le anteprime dei link condivisi sui social erano prive di immagine e le richieste delle favicon PNG fallivano. I PNG sono stati generati dai rispettivi SVG.
+
+#### `Sample/Controllers/HomeController::features()` — pagina senza vista
+
+L'azione `/home/features` generava la vista `home/features`, che non esiste, e terminava con un errore. L'azione, non collegata da nessuna pagina del sito, è stata rimossa.
+
+#### `Sample/Views/home/index.php` e `Sample/Controllers/HomeController::index()` — home non allineata al framework
+
+Nella struttura del progetto prima di `sisma install` la cartella dell'ORM compariva come `ORM/` invece di `Orm/`. Le caratteristiche principali non citavano la console né la barra di debug, e quelle dell'ORM e della sicurezza non riportavano JOIN ed eager loading, subquery, colonne JSON, OAuth e accesso persistente: sono state aggiunte le card "Console CLI" e "Barra di Debug", aggiornate le descrizioni, e le card dell'ultima riga sono ora centrate.
+
+#### Copertura dei test dichiarata non aggiornata
+
+Il sito e il badge del README dichiaravano una copertura dei test superiore all'80%. Misurata con PCOV sull'intera suite (1328 test), la copertura delle righe è del 90,94%: il valore dichiarato è ora >90%.
+
+**File modificati**:
+- **`Sample/Assets/images/`**: aggiunti `sisma-og-image.png`, `sisma-twitter-card.png`, `favicon-32x32.png`, `favicon-16x16.png` e `apple-touch-icon.png`
+- **`Sample/Assets/images/README.md`**: elenco dei PNG e note sulla rigenerazione
+- **`Sample/Controllers/HomeController.php`**: rimossa `features()`; aggiunte le card "Console CLI" e "Barra di Debug", aggiornate quelle dell'ORM e della sicurezza; copertura dei test >90%
+- **`Sample/Views/home/index.php`**: `Orm/` nella struttura del progetto, card centrate, sicurezza con OAuth e accesso persistente, copertura dei test >90% nelle statistiche
+- **`Sample/Assets/sitemap.xml`**: data di modifica della home
+- **`README.md`**: badge della copertura dei test >90%
+- **`Sample/SITE_INFO.md`**: copertura dei test >90%; rimossa `/home/features`, aggiunte le pagine privacy, cookie e donazioni, struttura della documentazione letta da `docs/index.md`
+- **`Sample/module.json`**: versione 1.0.1
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change**: le modifiche riguardano solo il sito di autopromozione.
+
+---
+
 ## [12.22.9] - 2026-12-28 - Elenco dei comandi della console
 
 Patch che fa mostrare a `sisma` senza argomenti l'elenco dei comandi senza segnalarlo come errore.

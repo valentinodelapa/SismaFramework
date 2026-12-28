@@ -6,14 +6,18 @@ Questa cartella contiene le immagini per SEO, social media e branding.
 
 ### Favicon
 - `favicon.svg` - Favicon SVG vettoriale (consigliato per browser moderni)
+- `favicon-32x32.png`, `favicon-16x16.png` - Favicon PNG per i browser che non supportano SVG
+- `apple-touch-icon.png` - Icona 180x180px per iOS
 
-### Immagini Social (formato SVG sorgente)
-- `sisma-og-image.svg` - Open Graph image (1200x630px) per Facebook/LinkedIn
-- `sisma-twitter-card.svg` - Twitter Card image (1200x600px)
+### Immagini Social
+- `sisma-og-image.svg` / `sisma-og-image.png` - Open Graph image (1200x630px) per Facebook/LinkedIn
+- `sisma-twitter-card.svg` / `sisma-twitter-card.png` - Twitter Card image (1200x600px)
+
+I file SVG sono i sorgenti; i PNG, referenziati dai meta tag del layout, ne sono la conversione e vanno rigenerati a ogni modifica di un SVG.
 
 ## Conversione da SVG a PNG
 
-Per convertire i file SVG in PNG, puoi usare uno di questi metodi:
+Per rigenerare i PNG dai file SVG, puoi usare uno di questi metodi:
 
 ### Metodo 1: ImageMagick (consigliato)
 
@@ -65,21 +69,7 @@ inkscape favicon.svg --export-filename=apple-touch-icon.png --export-width=180 -
 3. Imposta le dimensioni richieste
 4. File → Esporta come PNG
 
-## File finali richiesti
-
-Dopo la conversione, dovresti avere:
-
-```
-Sample/Assets/images/
-├── favicon.svg (✓ già presente)
-├── favicon-32x32.png (da generare)
-├── favicon-16x16.png (da generare)
-├── apple-touch-icon.png (da generare - 180x180px)
-├── sisma-og-image.svg (✓ già presente)
-├── sisma-og-image.png (da generare - 1200x630px)
-├── sisma-twitter-card.svg (✓ già presente)
-└── sisma-twitter-card.png (da generare - 1200x600px)
-```
+Il segno ✓ dei testi delle immagini social richiede un font che lo contenga (es. DejaVu Sans), oltre ad Arial o a un suo equivalente metrico come Liberation Sans.
 
 ## Personalizzazione
 
@@ -91,6 +81,6 @@ Se vuoi modificare il design:
 ## Note
 
 - I file SVG utilizzano il gradient brand colors (#4a90e2 → #7b68ee)
-- Le immagini social includono il logo esagonale e le feature principali
+- Le immagini social includono il logo e le feature principali
 - Il favicon è semplice e riconoscibile anche a piccole dimensioni
-- Ricorda di spostare questi file nella cartella `/assets/images/` del deployment
+- Le immagini sono servite dal Dispatcher come risorse statiche del modulo, all'indirizzo `/Sample/Assets/images/`
