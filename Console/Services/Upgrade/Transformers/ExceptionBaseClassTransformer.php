@@ -92,7 +92,7 @@ class ExceptionBaseClassTransformer implements TransformerInterface
             $transformedContent = preg_replace($extendsPattern, $replacement, $transformedContent, 1, $extendsCount);
             $changesCount += $extendsCount;
 
-            $usePattern = '/^use\s+SismaFramework\\\\Security\\\\ExtendedClasses\\\\' . $className . '\s*;\s*\n?/m';
+            $usePattern = '/^use\s+SismaFramework\\\\Security\\\\ExtendedClasses\\\\' . $className . '\s*;[ \t]*(?:\r?\n)?/m';
             if (!preg_match($usePattern, $transformedContent)) {
                 $warnings[] = "Class extends {$className} but no corresponding use statement was found — verify imports manually";
                 $requiresManualReview = true;

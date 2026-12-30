@@ -11,7 +11,7 @@ Il sistema di upgrade si basa su una pipeline di **strategy** e **transformer**:
 3. **Scansione dei file**: vengono individuati tutti i file PHP del modulo, in qualunque cartella (escluse `vendor/`, `node_modules/` e `.git/`), oltre a `Public/index.php` del progetto.
 4. **Applicazione dei transformer**: ogni file viene processato da una serie di transformer, ciascuno responsabile di una specifica trasformazione del codice.
 5. **Backup e rollback**: prima dell'applicazione delle modifiche viene creato un backup automatico in formato ZIP. In caso di errore, il sistema esegue il rollback ripristinando lo stato precedente.
-6. **Aggiornamento della versione**: al termine dell'upgrade, il campo `framework_version` nel file `module.json` viene aggiornato alla versione di destinazione. Se il modulo non ha un `module.json`, il report chiede di crearlo.
+6. **Aggiornamento della versione**: al termine dell'upgrade, il campo `framework_version` nel file `module.json` viene aggiornato alla versione di destinazione, e il requisito `requires.sismaframework`, se presente, diventa `>=` seguito dalla stessa versione. Il resto del file, compresi rientro e fine riga, non viene modificato. Se il modulo non ha un `module.json`, il report chiede di crearlo.
 
 ## Prerequisiti
 
