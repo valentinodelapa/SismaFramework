@@ -137,6 +137,65 @@ PHP;
         $this->assertStringContainsString('customFilter(): bool', $result->transformedContent);
     }
 
+    public function testCanTransformAcceptsWindowsPaths(): void
+    {
+        $content = "<?php\nclass SampleForm extends BaseForm\n{\n    protected function customFilter(): void\n    {\n    }\n}\n";
+
+        $this->assertTrue($this->transformer->canTransform('C:\\project\\Blog\\Application\\Forms\\SampleForm.php', $content));
+    }
+
+    public function testTransformAddsReturnStatementsInsideAndAfterNestedBlocks(): void
+    {
+        $content = <<<'PHP'
+<?php
+class ProductForm extends BaseForm
+{
+    protected function customFilter(): void
+    {
+        if ($this->entity->startDate > $this->entity->endDate) {
+            $this->formFilterError->startDateError = true;
+        }
+    }
+
+    protected function setEntityName(): string
+    {
+        return Product::class;
+    }
+}
+PHP;
+
+        $result = $this->transformer->transform($content, '/path/to/Forms/ProductForm.php');
+
+        $this->assertSame(<<<'PHP'
+<?php
+class ProductForm extends BaseForm
+{
+    protected function customFilter(): bool
+    {
+        if ($this->entity->startDate > $this->entity->endDate) {
+            $this->formFilterError->startDateError = true;
+            return false;
+        }
+        return true;
+    }
+
+    protected function setEntityName(): string
+    {
+        return Product::class;
+    }
+}
+PHP, $result->transformedContent);
+    }
+
+    public function testTransformAddsReturnTrueToAnEmptyMethod(): void
+    {
+        $content = "<?php\nclass SampleForm extends BaseForm\n{\n\tprotected function customFilter(): void\n\t{\n\t}\n}\n";
+
+        $result = $this->transformer->transform($content, '/path/to/Forms/SampleForm.php');
+
+        $this->assertSame("<?php\nclass SampleForm extends BaseForm\n{\n\tprotected function customFilter(): bool\n\t{\n\t\treturn true;\n\t}\n}\n", $result->transformedContent);
+    }
+
     public function testGetConfidence(): void
     {
         $this->assertEquals(85, $this->transformer->getConfidence());

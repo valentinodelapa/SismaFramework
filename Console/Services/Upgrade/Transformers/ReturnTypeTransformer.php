@@ -35,58 +35,38 @@ use SismaFramework\Console\Services\Upgrade\DTO\TransformationResult;
  */
 class ReturnTypeTransformer implements TransformerInterface
 {
+
+    private const string VOID_SIGNATURE_PATTERN = '/protected\s+function\s+customFilter\s*\(\s*\)\s*:\s*void/s';
+    private const string BOOL_METHOD_OPENING_PATTERN = '/^([ \t]*)protected\s+function\s+customFilter\s*\(\s*\)\s*:\s*bool\s*\{/m';
+    private const string ERROR_ASSIGNMENT_PATTERN = '/^([ \t]*)(\$this->formFilterError->\w+\s*=\s*true;)[ \t]*(?=\r?$)/m';
+    private const string RETURN_STATEMENT_PATTERN = '/\breturn\s+(?:true|false)\s*;/';
+
     public function canTransform(string $filePath, string $content): bool
     {
-        return str_contains($filePath, '/Forms/')
-               && preg_match('/protected\s+function\s+customFilter\s*\(\s*\)\s*:\s*void/s', $content);
+        return str_contains(str_replace('\\', '/', $filePath), '/Forms/')
+               && preg_match(self::VOID_SIGNATURE_PATTERN, $content);
     }
 
     public function transform(string $content, string $filePath): TransformationResult
     {
-        $transformedContent = $content;
-        $changesCount = 0;
-        $warnings = [];
-        $transformedContent = preg_replace(
-            '/protected\s+function\s+customFilter\s*\(\s*\)\s*:\s*void/s',
-            'protected function customFilter(): bool',
-            $transformedContent,
-            -1,
-            $count,
-        );
-        $changesCount += $count;
-        $pattern = '/(protected\s+function\s+customFilter\s*\(\s*\)\s*:\s*bool\s*\{)(.*?)(\n\s*\})/s';
-        $transformedContent = preg_replace_callback($pattern, function ($matches) use (&$changesCount, &$warnings) {
-            $body = $matches[2];
-            $indent = $this->detectIndentation($body);
-            if (preg_match('/return\s+(true|false)\s*;/', $body)) {
-                return $matches[0];
+        $transformedContent = preg_replace(self::VOID_SIGNATURE_PATTERN, 'protected function customFilter(): bool', $content, -1, $changesCount);
+        preg_match_all(self::BOOL_METHOD_OPENING_PATTERN, $transformedContent, $openingMatches, PREG_OFFSET_CAPTURE | PREG_SET_ORDER);
+        foreach (array_reverse($openingMatches) as $openingMatch) {
+            $bodyOffset = $openingMatch[0][1] + strlen($openingMatch[0][0]);
+            $closingBraceOffset = $this->findClosingBraceOffset($transformedContent, $bodyOffset);
+            if ($closingBraceOffset === null) {
+                continue;
             }
-            $hasErrorAssignments = preg_match('/\$this->formFilterError->[a-zA-Z_]+ = true;/', $body);
-            if ($hasErrorAssignments) {
-                $body = preg_replace(
-                    '/(\$this->formFilterError->[a-zA-Z_]+ = true;)(?!\s*return\s+false;)/m',
-                    "$1\n{$indent}{$indent}return false;",
-                    $body,
-                    -1,
-                    $count,
-                );
-                $changesCount += $count;
-            }
-            if (!preg_match('/return\s+true\s*;\s*$/s', trim($body))) {
-                $body .= "\n{$indent}{$indent}return true;";
-                $changesCount++;
-            }
-            return $matches[1] . $body . $matches[3];
-        }, $transformedContent);
-        if ($changesCount === 0) {
-            $warnings[] = "customFilter method found but could not be transformed automatically";
+            $body = substr($transformedContent, $bodyOffset, $closingBraceOffset - $bodyOffset);
+            $transformedBody = $this->addReturnStatements($body, $openingMatch[1][0], $changesCount);
+            $transformedContent = substr($transformedContent, 0, $bodyOffset) . $transformedBody . substr($transformedContent, $closingBraceOffset);
         }
         return new TransformationResult(
             transformedContent: $transformedContent,
             changesCount: $changesCount,
             confidence: $this->getConfidence(),
-            warnings: $warnings,
-            requiresManualReview: !empty($warnings),
+            warnings: [],
+            requiresManualReview: false,
         );
     }
 
@@ -100,11 +80,32 @@ class ReturnTypeTransformer implements TransformerInterface
         return 'Changes customFilter return type from void to bool and adds return statements';
     }
 
-    private function detectIndentation(string $code): string
+    private function findClosingBraceOffset(string $content, int $bodyOffset): ?int
     {
-        if (preg_match('/^(\s+)/m', $code, $matches)) {
-            return str_contains($matches[1], "\t") ? "\t" : '    ';
+        $depth = 1;
+        for ($offset = $bodyOffset, $length = strlen($content); $offset < $length; $offset++) {
+            if ($content[$offset] === '{') {
+                $depth++;
+            } elseif ($content[$offset] === '}' && --$depth === 0) {
+                return $offset;
+            }
         }
-        return '    ';
+        return null;
+    }
+
+    private function addReturnStatements(string $body, string $methodIndentation, int &$changesCount): string
+    {
+        if (preg_match(self::RETURN_STATEMENT_PATTERN, $body) === 1) {
+            return $body;
+        }
+        $body = preg_replace(self::ERROR_ASSIGNMENT_PATTERN, "$1$2\n$1return false;", $body, -1, $errorAssignmentsCount);
+        $changesCount += $errorAssignmentsCount + 1;
+        $bodyIndentation = $methodIndentation . $this->detectIndentationUnit($methodIndentation . $body);
+        return rtrim($body) . "\n" . $bodyIndentation . "return true;\n" . $methodIndentation;
+    }
+
+    private function detectIndentationUnit(string $code): string
+    {
+        return str_contains($code, "\t") ? "\t" : '    ';
     }
 }

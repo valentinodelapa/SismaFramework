@@ -292,6 +292,24 @@ class UpgradeManagerTest extends TestCase
         $this->assertSame('11.0.0', $moduleData['framework_version']);
     }
 
+    public function testUpgradePreservesCrlfLineEndings(): void
+    {
+        $formPath = $this->createModuleFile('Application/Forms/PostForm.php', "<?php\r\n\r\nclass PostForm extends BaseForm\r\n{\r\n\r\n    protected function customFilter(): void\r\n    {\r\n        if (\$this->entity->title === '') {\r\n            \$this->formFilterError->titleError = true;\r\n        }\r\n    }\r\n}\r\n");
+
+        $this->createManagerWithRealCollaborators()->setSkipBackup(true)->upgrade('TestUpgradeModule', '11.0.0', '10.1.7');
+
+        $this->assertStringEqualsFile($formPath, "<?php\r\n\r\nclass PostForm extends BaseForm\r\n{\r\n\r\n    protected function customFilter(): bool\r\n    {\r\n        if (\$this->entity->title === '') {\r\n            \$this->formFilterError->titleError = true;\r\n            return false;\r\n        }\r\n        return true;\r\n    }\r\n}\r\n");
+    }
+
+    public function testUpgradePreservesMixedLineEndings(): void
+    {
+        $formPath = $this->createModuleFile('Application/Forms/PostForm.php', "<?php\r\nclass PostForm extends BaseForm\n{\n    protected function customFilter(): void\n    {\n    }\n}\n");
+
+        $this->createManagerWithRealCollaborators()->setSkipBackup(true)->upgrade('TestUpgradeModule', '11.0.0', '10.1.7');
+
+        $this->assertStringEqualsFile($formPath, "<?php\r\nclass PostForm extends BaseForm\n{\n    protected function customFilter(): bool\n    {\n        return true;\n    }\n}\n");
+    }
+
     public function testUpgradeTransformsFilesOutsideTheStandardFolders(): void
     {
         $extendedClassPath = $this->createModuleFile('Application/ExtendedClasses/BaseController.php', '<?php $errorHandler->handleNonThrowableError();');
