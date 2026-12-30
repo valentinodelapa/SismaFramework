@@ -131,6 +131,7 @@ class UpgradeManager
                         $manualActions[] = "Review {$this->getRelativePath($modulePath, $filePath)}: {$transformer->getDescription()}";
                     }
                 }
+                $transformedContent = $this->preserveLineEndings($content, $transformedContent);
                 $upgradedContents[] = $transformedContent;
                 if ($fileChangesCount > 0 || !empty($fileWarnings)) {
                     $warningsCount += count($fileWarnings);
@@ -188,6 +189,19 @@ class UpgradeManager
             }
             throw new UpgradeException("Upgrade failed: " . $e->getMessage(), 0, $e);
         }
+    }
+
+    private function preserveLineEndings(string $originalContent, string $transformedContent): string
+    {
+        if ($this->usesOnlyCrlfLineEndings($originalContent)) {
+            return preg_replace('/(?<!\r)\n/', "\r\n", $transformedContent);
+        }
+        return $transformedContent;
+    }
+
+    private function usesOnlyCrlfLineEndings(string $content): bool
+    {
+        return str_contains($content, "\r\n") && preg_match('/(?<!\r)\n/', $content) === 0;
     }
 
     private function readProjectConfigurationFiles(string $modulePath): array

@@ -95,6 +95,34 @@ class VersionDetectorTest extends TestCase
         $this->assertEquals('11.0.0', $content['framework_version']);
     }
 
+    public function testUpdateVersionPreservesTheFormattingOfModuleJson(): void
+    {
+        $moduleJson = "{\r\n  \"name\": \"Blog\",\r\n  \"framework_version\": \"12.22.10\",\r\n  \"requires\": {\r\n    \"sismaframework\": \">=12.5.0\",\r\n    \"Anagrafica\": \">=0.15.0\"\r\n  },\r\n  \"homepage\": \"https://example.com/blog\"\r\n}\r\n";
+        file_put_contents($this->testDir . '/module.json', $moduleJson);
+
+        $this->detector->updateVersion($this->testDir, '13.0.0');
+
+        $this->assertStringEqualsFile($this->testDir . '/module.json', "{\r\n  \"name\": \"Blog\",\r\n  \"framework_version\": \"13.0.0\",\r\n  \"requires\": {\r\n    \"sismaframework\": \">=13.0.0\",\r\n    \"Anagrafica\": \">=0.15.0\"\r\n  },\r\n  \"homepage\": \"https://example.com/blog\"\r\n}\r\n");
+    }
+
+    public function testUpdateVersionAddsTheFrameworkVersionWhenMissing(): void
+    {
+        file_put_contents($this->testDir . '/module.json', "{\n  \"name\": \"Blog\",\n  \"version\": \"1.2.0\"\n}\n");
+
+        $this->detector->updateVersion($this->testDir, '13.0.0');
+
+        $this->assertStringEqualsFile($this->testDir . '/module.json', "{\n  \"framework_version\": \"13.0.0\",\n  \"name\": \"Blog\",\n  \"version\": \"1.2.0\"\n}\n");
+    }
+
+    public function testUpdateVersionAddsTheFrameworkVersionToAnEmptyModuleJson(): void
+    {
+        file_put_contents($this->testDir . '/module.json', "{}\n");
+
+        $this->detector->updateVersion($this->testDir, '13.0.0');
+
+        $this->assertStringEqualsFile($this->testDir . '/module.json', "{\"framework_version\": \"13.0.0\"}\n");
+    }
+
     public function testUpdateVersionThrowsExceptionWhenFileNotFound(): void
     {
         $this->expectException(VersionMismatchException::class);

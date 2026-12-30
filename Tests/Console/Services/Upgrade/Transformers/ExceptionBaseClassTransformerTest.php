@@ -81,6 +81,17 @@ PHP;
         $this->assertFalse($result->requiresManualReview);
     }
 
+    public function testTransformKeepsTheBlankLineBetweenImportsAndClass(): void
+    {
+        $transformer = new ExceptionBaseClassTransformer();
+
+        $content = "<?php\n\nuse SismaFramework\\Security\\ExtendedClasses\\LogException;\n\nclass FooException extends LogException\n{\n}\n";
+
+        $result = $transformer->transform($content, '/path/to/file.php');
+
+        $this->assertSame("<?php\n\nuse SismaFramework\\Security\\BaseClasses\\BaseException;\nuse SismaFramework\\Security\\Interfaces\\Exceptions\\ShouldBeLoggedException;\n\nclass FooException extends BaseException implements ShouldBeLoggedException\n{\n}\n", $result->transformedContent);
+    }
+
     public function testTransformPreservesExistingImplementsClause(): void
     {
         $transformer = new ExceptionBaseClassTransformer();

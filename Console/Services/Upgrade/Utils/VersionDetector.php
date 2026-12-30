@@ -35,6 +35,12 @@ use SismaFramework\Console\Exceptions\VersionMismatchException;
  */
 class VersionDetector
 {
+
+    private const string FRAMEWORK_VERSION_PATTERN = '/("framework_version"\s*:\s*")[^"]*(")/';
+    private const string FRAMEWORK_REQUIREMENT_PATTERN = '/("requires"\s*:\s*\{[^}]*?"sismaframework"\s*:\s*")[^"]*(")/';
+    private const string FIRST_MEMBER_PATTERN = '/^(\s*\{)(\s*)(?=")/';
+    private const string EMPTY_OBJECT_PATTERN = '/\{\s*\}/';
+
     public function hasVersionFile(string $modulePath): bool
     {
         return file_exists($this->getVersionFilePath($modulePath));
@@ -56,8 +62,28 @@ class VersionDetector
     public function updateVersion(string $modulePath, string $newVersion): void
     {
         $data = $this->readVersionFile($modulePath);
-        $data['framework_version'] = $newVersion;
-        file_put_contents($this->getVersionFilePath($modulePath), json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        $content = file_get_contents($this->getVersionFilePath($modulePath));
+        $content = array_key_exists('framework_version', $data) ? $this->replaceFrameworkVersion($content, $newVersion) : $this->insertFrameworkVersion($content, $newVersion);
+        file_put_contents($this->getVersionFilePath($modulePath), $this->replaceFrameworkRequirement($content, $newVersion));
+    }
+
+    private function replaceFrameworkVersion(string $content, string $newVersion): string
+    {
+        return preg_replace(self::FRAMEWORK_VERSION_PATTERN, '${1}' . $newVersion . '${2}', $content, 1);
+    }
+
+    private function insertFrameworkVersion(string $content, string $newVersion): string
+    {
+        $frameworkVersionMember = '"framework_version": "' . $newVersion . '"';
+        if (preg_match(self::FIRST_MEMBER_PATTERN, $content) === 1) {
+            return preg_replace(self::FIRST_MEMBER_PATTERN, '${1}${2}' . $frameworkVersionMember . ',${2}', $content, 1);
+        }
+        return preg_replace(self::EMPTY_OBJECT_PATTERN, '{' . $frameworkVersionMember . '}', $content, 1);
+    }
+
+    private function replaceFrameworkRequirement(string $content, string $newVersion): string
+    {
+        return preg_replace(self::FRAMEWORK_REQUIREMENT_PATTERN, '${1}>=' . $newVersion . '${2}', $content, 1);
     }
 
     private function readVersionFile(string $modulePath): array

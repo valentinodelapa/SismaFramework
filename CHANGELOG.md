@@ -2,6 +2,45 @@
 
 All notable changes to this project will be documented in this file.
 
+## [12.22.11] - 2026-12-30 - Conversione di `customFilter()` e Formato dei File in `sisma upgrade`
+
+Patch che corregge la conversione di `customFilter()` nell'upgrade dalla 10 alla 11, che produceva metodi errati quando il metodo conteneva blocchi annidati e non veniva applicata su Windows, e che fa rispettare a `sisma upgrade` il formato dei file del modulo: `module.json` non viene più riformattato e il requisito del framework viene aggiornato, le righe aggiunte nei file con fine riga CRLF usano lo stesso fine riga, e la conversione delle eccezioni conserva la riga vuota tra gli import e la classe.
+
+### 🐛 Bug Fix
+
+#### `Console/Services/Upgrade/Transformers/ReturnTypeTransformer` — `customFilter()` convertito in modo errato
+
+Il corpo di `customFilter()` veniva individuato fino alla prima parentesi graffa chiusa a inizio riga, cioè fino alla chiusura del primo blocco annidato: in un metodo con un `if`, come quello dell'esempio di `UPGRADING.md`, `return true;` finiva dentro l'`if`, dopo il `return false;` aggiunto con il rientro del metodo, e il metodo restava senza `return` quando la condizione era falsa, provocando un `TypeError` a ogni validazione riuscita. Inoltre un `return false;` veniva aggiunto anche dopo un'assegnazione in un `if` senza graffe, rendendolo incondizionato. Il corpo del metodo viene ora individuato bilanciando le parentesi graffe, `return false;` viene aggiunto con il rientro dell'assegnazione solo dopo le assegnazioni su una riga propria e `return true;` in fondo al metodo. Infine `canTransform()` cercava `/Forms/` nel percorso senza normalizzare i separatori, per cui su Windows, dove i percorsi dei file contengono `\`, la conversione non veniva mai applicata.
+
+#### `Console/Services/Upgrade/Utils/VersionDetector` — `module.json` riformattato e requisito del framework non aggiornato
+
+`updateVersion()` decodificava `module.json` e lo riscriveva con `json_encode()`, per cui il rientro passava a 4 spazi e spariva l'a capo finale, gonfiando il diff, mentre il requisito `requires.sismaframework` restava quello della versione di partenza (per esempio `>=11.5.0` dopo l'upgrade alla 12.0.0). Il file viene ora modificato solo nei valori interessati: `framework_version` diventa la versione di destinazione, aggiunto come primo campo se manca, e `requires.sismaframework`, se presente, diventa `>=` seguito dalla stessa versione; rientro, ordine dei campi e fine riga restano invariati.
+
+#### `Console/Services/Upgrade/UpgradeManager` — fine riga misti nei file con fine riga CRLF
+
+Le righe aggiunte dai transformer, come gli import di `ExceptionBaseClassTransformer` e le istruzioni `return` di `ReturnTypeTransformer`, terminavano sempre con `\n`: nei file con fine riga CRLF, per esempio con `core.autocrlf=true`, i file modificati avevano fine riga misti. `UpgradeManager` riporta ora a CRLF le righe aggiunte nei file che usavano solo CRLF; i file con fine riga già misti non vengono normalizzati.
+
+#### `Console/Services/Upgrade/Transformers/ExceptionBaseClassTransformer` — riga vuota tra gli import e la classe rimossa
+
+L'espressione che individua l'import di `LogException` o `NoLogException` terminava con `\s*\n?`, che comprende anche le righe vuote successive: quando l'import era l'ultimo, i nuovi import di `BaseException` e `ShouldBeLoggedException` venivano scritti a ridosso della dichiarazione della classe. L'espressione comprende ora solo il fine riga dell'import.
+
+**File modificati**:
+- **`Console/Services/Upgrade/Transformers/ReturnTypeTransformer.php`**: corpo del metodo individuato bilanciando le graffe (`findClosingBraceOffset()`), return aggiunti da `addReturnStatements()`, percorso normalizzato in `canTransform()`
+- **`Console/Services/Upgrade/Utils/VersionDetector.php`**: `updateVersion()` sostituisce i valori nel testo del file tramite `replaceFrameworkVersion()`, `insertFrameworkVersion()` e `replaceFrameworkRequirement()`
+- **`Console/Services/Upgrade/UpgradeManager.php`**: aggiunti `preserveLineEndings()` e `usesOnlyCrlfLineEndings()`, applicati al contenuto trasformato di ogni file
+- **`Console/Services/Upgrade/Transformers/ExceptionBaseClassTransformer.php`**: l'espressione dell'import rimosso si ferma al fine riga
+- **`Tests/Console/Services/Upgrade/Transformers/ReturnTypeTransformerTest.php`**: aggiunti `testCanTransformAcceptsWindowsPaths()`, `testTransformAddsReturnStatementsInsideAndAfterNestedBlocks()` e `testTransformAddsReturnTrueToAnEmptyMethod()`
+- **`Tests/Console/Services/Upgrade/Utils/VersionDetectorTest.php`**: aggiunti `testUpdateVersionPreservesTheFormattingOfModuleJson()`, `testUpdateVersionAddsTheFrameworkVersionWhenMissing()` e `testUpdateVersionAddsTheFrameworkVersionToAnEmptyModuleJson()`
+- **`Tests/Console/Services/Upgrade/UpgradeManagerTest.php`**: aggiunti `testUpgradePreservesCrlfLineEndings()`, che converte un'eccezione CRLF e verifica import e fine riga, e `testUpgradePreservesMixedLineEndings()`
+- **`Tests/Console/Services/Upgrade/Transformers/ExceptionBaseClassTransformerTest.php`**: aggiunto `testTransformKeepsTheBlankLineBetweenImportsAndClass()`
+- **`docs/upgrade.md`**: descritti l'aggiornamento del requisito e la conservazione del formato di `module.json`
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change**: cambiano solo i file scritti da `sisma upgrade`.
+
+---
+
 ## [12.22.10] - 2026-12-29 - Allineamento del Sito di Autopromozione
 
 Patch del sito di autopromozione che aggiunge le immagini PNG referenziate dai meta tag, rimuove la pagina `/home/features` priva di vista, allinea la home alle funzionalità del framework e aggiorna la copertura dei test dichiarata.

@@ -292,6 +292,24 @@ class UpgradeManagerTest extends TestCase
         $this->assertSame('12.0.0', $moduleData['framework_version']);
     }
 
+    public function testUpgradePreservesCrlfLineEndings(): void
+    {
+        $exceptionPath = $this->createModuleFile('Application/Exceptions/PostException.php', "<?php\r\n\r\nnamespace TestUpgradeModule\\Application\\Exceptions;\r\n\r\nuse SismaFramework\\Security\\ExtendedClasses\\LogException;\r\n\r\nclass PostException extends LogException\r\n{\r\n}\r\n");
+
+        $this->createManagerWithRealCollaborators()->setSkipBackup(true)->upgrade('TestUpgradeModule', '12.0.0', '11.0.0');
+
+        $this->assertStringEqualsFile($exceptionPath, "<?php\r\n\r\nnamespace TestUpgradeModule\\Application\\Exceptions;\r\n\r\nuse SismaFramework\\Security\\BaseClasses\\BaseException;\r\nuse SismaFramework\\Security\\Interfaces\\Exceptions\\ShouldBeLoggedException;\r\n\r\nclass PostException extends BaseException implements ShouldBeLoggedException\r\n{\r\n}\r\n");
+    }
+
+    public function testUpgradePreservesMixedLineEndings(): void
+    {
+        $filePath = $this->createModuleFile('Application/Models/CategoryModel.php', "<?php\r\nclass CategoryModel extends SelfReferencedModel {}\n");
+
+        $this->createManagerWithRealCollaborators()->setSkipBackup(true)->upgrade('TestUpgradeModule', '12.0.0', '11.0.0');
+
+        $this->assertStringEqualsFile($filePath, "<?php\r\nclass CategoryModel extends SelfDependentModel {}\n");
+    }
+
     public function testUpgradeTransformsFilesOutsideTheStandardFolders(): void
     {
         $extendedClassPath = $this->createModuleFile('Application/ExtendedClasses/BaseCategoryModel.php', '<?php abstract class BaseCategoryModel extends SelfReferencedModel {}');
