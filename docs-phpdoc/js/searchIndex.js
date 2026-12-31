@@ -26,6 +26,11 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-Attributes-AsCommand.html#property_arguments"
         },                {
+            "fqsen": "\\SismaFramework\\Console\\Attributes\\AsCommand\u003A\u003A\u0024overridable",
+            "name": "overridable",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Attributes-AsCommand.html#property_overridable"
+        },                {
             "fqsen": "\\SismaFramework\\Console\\BaseClasses\\BaseCommand",
             "name": "BaseCommand",
             "summary": "",
@@ -195,6 +200,56 @@ Search.appendIndex(
             "name": "indexesManager",
             "summary": "",
             "url": "classes/SismaFramework-Console-Commands-OdmIndexesCommand.html#property_indexesManager"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Commands\\OrmSchemaCommand",
+            "name": "OrmSchemaCommand",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Commands-OrmSchemaCommand.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Commands\\OrmSchemaCommand\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Commands-OrmSchemaCommand.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Commands\\OrmSchemaCommand\u003A\u003Ahelp\u0028\u0029",
+            "name": "help",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Commands-OrmSchemaCommand.html#method_help"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Commands\\OrmSchemaCommand\u003A\u003Aexecute\u0028\u0029",
+            "name": "execute",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Commands-OrmSchemaCommand.html#method_execute"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Commands\\OrmSchemaCommand\u003A\u003AdeliverStatements\u0028\u0029",
+            "name": "deliverStatements",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Commands-OrmSchemaCommand.html#method_deliverStatements"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Commands\\OrmSchemaCommand\u003A\u003AapplyPlan\u0028\u0029",
+            "name": "applyPlan",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Commands-OrmSchemaCommand.html#method_applyPlan"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Commands\\OrmSchemaCommand\u003A\u003AoutputTableNames\u0028\u0029",
+            "name": "outputTableNames",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Commands-OrmSchemaCommand.html#method_outputTableNames"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Commands\\OrmSchemaCommand\u003A\u003AoutputSkippedChangesAndNotices\u0028\u0029",
+            "name": "outputSkippedChangesAndNotices",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Commands-OrmSchemaCommand.html#method_outputSkippedChangesAndNotices"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Commands\\OrmSchemaCommand\u003A\u003AoutputList\u0028\u0029",
+            "name": "outputList",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Commands-OrmSchemaCommand.html#method_outputList"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Commands\\OrmSchemaCommand\u003A\u003A\u0024schemaManager",
+            "name": "schemaManager",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Commands-OrmSchemaCommand.html#property_schemaManager"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Commands\\ScaffoldCommand",
             "name": "ScaffoldCommand",
@@ -376,10 +431,20 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_run"
         },                {
+            "fqsen": "\\SismaFramework\\Console\\HelperClasses\\CommandDispatcher\u003A\u003AfindCommand\u0028\u0029",
+            "name": "findCommand",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_findCommand"
+        },                {
             "fqsen": "\\SismaFramework\\Console\\HelperClasses\\CommandDispatcher\u003A\u003AbuildUsage\u0028\u0029",
             "name": "buildUsage",
             "summary": "",
             "url": "classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_buildUsage"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\HelperClasses\\CommandDispatcher\u003A\u003AbuildModuleOptionHint\u0028\u0029",
+            "name": "buildModuleOptionHint",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_buildModuleOptionHint"
         },                {
             "fqsen": "\\SismaFramework\\Console\\HelperClasses\\CommandDispatcher\u003A\u003AgetCommandDefinition\u0028\u0029",
             "name": "getCommandDefinition",
@@ -395,6 +460,16 @@ Search.appendIndex(
             "name": "discoverCommands",
             "summary": "",
             "url": "classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_discoverCommands"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\HelperClasses\\CommandDispatcher\u003A\u003AcontainsNotOverridableCommand\u0028\u0029",
+            "name": "containsNotOverridableCommand",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_containsNotOverridableCommand"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\HelperClasses\\CommandDispatcher\u003A\u003AgetModuleFoldersByPriority\u0028\u0029",
+            "name": "getModuleFoldersByPriority",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_getModuleFoldersByPriority"
         },                {
             "fqsen": "\\SismaFramework\\Console\\HelperClasses\\CommandDispatcher\u003A\u003AdiscoverUnconfiguredModules\u0028\u0029",
             "name": "discoverUnconfiguredModules",
@@ -941,6 +1016,326 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-Services-Scaffolding-ScaffoldingManager.html#property_generatedFiles"
         },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaManager",
+            "name": "SchemaManager",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaManager.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaManager\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaManager.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaManager\u003A\u003AgenerateEmptyDatabaseStatements\u0028\u0029",
+            "name": "generateEmptyDatabaseStatements",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaManager.html#method_generateEmptyDatabaseStatements"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaManager\u003A\u003Aplan\u0028\u0029",
+            "name": "plan",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaManager.html#method_plan"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaManager\u003A\u003AplanSynchronization\u0028\u0029",
+            "name": "planSynchronization",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaManager.html#method_planSynchronization"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaManager\u003A\u003Aapply\u0028\u0029",
+            "name": "apply",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaManager.html#method_apply"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaManager\u003A\u003AbuildTables\u0028\u0029",
+            "name": "buildTables",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaManager.html#method_buildTables"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaManager\u003A\u003AgetEntityClasses\u0028\u0029",
+            "name": "getEntityClasses",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaManager.html#method_getEntityClasses"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaManager\u003A\u003AgetModules\u0028\u0029",
+            "name": "getModules",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaManager.html#method_getModules"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaManager\u003A\u003AisConcreteEntity\u0028\u0029",
+            "name": "isConcreteEntity",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaManager.html#method_isConcreteEntity"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaManager\u003A\u003AcheckTableNameIsUnique\u0028\u0029",
+            "name": "checkTableNameIsUnique",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaManager.html#method_checkTableNameIsUnique"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaManager\u003A\u003AbuildStatements\u0028\u0029",
+            "name": "buildStatements",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaManager.html#method_buildStatements"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaManager\u003A\u003AexecuteStatement\u0028\u0029",
+            "name": "executeStatement",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaManager.html#method_executeStatement"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaManager\u003A\u003AgetTableNames\u0028\u0029",
+            "name": "getTableNames",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaManager.html#method_getTableNames"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaManager\u003A\u003AgetAdapter\u0028\u0029",
+            "name": "getAdapter",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaManager.html#method_getAdapter"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaManager\u003A\u003A\u0024config",
+            "name": "config",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaManager.html#property_config"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaManager\u003A\u003A\u0024schemaBuilder",
+            "name": "schemaBuilder",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaManager.html#property_schemaBuilder"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaManager\u003A\u003A\u0024adapter",
+            "name": "adapter",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaManager.html#property_adapter"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaPlan",
+            "name": "SchemaPlan",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaPlan.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaPlan\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaPlan.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaPlan\u003A\u003AisEmpty\u0028\u0029",
+            "name": "isEmpty",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaPlan.html#method_isEmpty"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaPlan\u003A\u003A\u0024statements",
+            "name": "statements",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaPlan.html#property_statements"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaPlan\u003A\u003A\u0024createdTableNames",
+            "name": "createdTableNames",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaPlan.html#property_createdTableNames"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaPlan\u003A\u003A\u0024existingTableNames",
+            "name": "existingTableNames",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaPlan.html#property_existingTableNames"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaPlan\u003A\u003A\u0024alteredTableNames",
+            "name": "alteredTableNames",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaPlan.html#property_alteredTableNames"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaPlan\u003A\u003A\u0024skippedChanges",
+            "name": "skippedChanges",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaPlan.html#property_skippedChanges"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaPlan\u003A\u003A\u0024notices",
+            "name": "notices",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaPlan.html#property_notices"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner",
+            "name": "SchemaSynchronizationPlanner",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner\u003A\u003Aplan\u0028\u0029",
+            "name": "plan",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html#method_plan"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner\u003A\u003AfindUnaddableChanges\u0028\u0029",
+            "name": "findUnaddableChanges",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html#method_findUnaddableChanges"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner\u003A\u003AwithoutUnaddableChanges\u0028\u0029",
+            "name": "withoutUnaddableChanges",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html#method_withoutUnaddableChanges"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner\u003A\u003AwithAddedPreviousColumn\u0028\u0029",
+            "name": "withAddedPreviousColumn",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html#method_withAddedPreviousColumn"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner\u003A\u003ArequiresValueForExistingRows\u0028\u0029",
+            "name": "requiresValueForExistingRows",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html#method_requiresValueForExistingRows"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner\u003A\u003AindexUsesColumns\u0028\u0029",
+            "name": "indexUsesColumns",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html#method_indexUsesColumns"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner\u003A\u003AdescribeUnaddableChange\u0028\u0029",
+            "name": "describeUnaddableChange",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html#method_describeUnaddableChange"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner\u003A\u003AcompareExistingTables\u0028\u0029",
+            "name": "compareExistingTables",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html#method_compareExistingTables"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner\u003A\u003AgetColumnKeys\u0028\u0029",
+            "name": "getColumnKeys",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html#method_getColumnKeys"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner\u003A\u003AbuildColumnKey\u0028\u0029",
+            "name": "buildColumnKey",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html#method_buildColumnKey"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner\u003A\u003AfilterByType\u0028\u0029",
+            "name": "filterByType",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html#method_filterByType"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner\u003A\u003AbuildForeignKeyAdditions\u0028\u0029",
+            "name": "buildForeignKeyAdditions",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html#method_buildForeignKeyAdditions"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner\u003A\u003AdependsOnColumns\u0028\u0029",
+            "name": "dependsOnColumns",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html#method_dependsOnColumns"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner\u003A\u003AwithoutRecreationDrops\u0028\u0029",
+            "name": "withoutRecreationDrops",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html#method_withoutRecreationDrops"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner\u003A\u003AfindForeignKeysToSuspend\u0028\u0029",
+            "name": "findForeignKeysToSuspend",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html#method_findForeignKeysToSuspend"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner\u003A\u003AbuildStatements\u0028\u0029",
+            "name": "buildStatements",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html#method_buildStatements"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner\u003A\u003AparseChanges\u0028\u0029",
+            "name": "parseChanges",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html#method_parseChanges"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner\u003A\u003AparseChange\u0028\u0029",
+            "name": "parseChange",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html#method_parseChange"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner\u003A\u003AgetTableNames\u0028\u0029",
+            "name": "getTableNames",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html#method_getTableNames"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner\u003A\u003AgetAlteredTableNames\u0028\u0029",
+            "name": "getAlteredTableNames",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html#method_getAlteredTableNames"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner\u003A\u003AgetUnchangedTableNames\u0028\u0029",
+            "name": "getUnchangedTableNames",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html#method_getUnchangedTableNames"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner\u003A\u003ACOLUMN_CHANGE_TYPES",
+            "name": "COLUMN_CHANGE_TYPES",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html#constant_COLUMN_CHANGE_TYPES"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner\u003A\u003A\u0024adapter",
+            "name": "adapter",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html#property_adapter"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema\\SchemaSynchronizationPlanner\u003A\u003A\u0024schemaComparator",
+            "name": "schemaComparator",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Schema-SchemaSynchronizationPlanner.html#property_schemaComparator"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\DTO\\BreakingChange",
+            "name": "BreakingChange",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-DTO-BreakingChange.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\DTO\\BreakingChange\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-DTO-BreakingChange.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\DTO\\BreakingChange\u003A\u003AconcernsTheWholeProject\u0028\u0029",
+            "name": "concernsTheWholeProject",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-DTO-BreakingChange.html#method_concernsTheWholeProject"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\DTO\\BreakingChange\u003A\u003AisFoundIn\u0028\u0029",
+            "name": "isFoundIn",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-DTO-BreakingChange.html#method_isFoundIn"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\DTO\\BreakingChange\u003A\u003AisFoundInFileNames\u0028\u0029",
+            "name": "isFoundInFileNames",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-DTO-BreakingChange.html#method_isFoundInFileNames"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\DTO\\BreakingChange\u003A\u003AisMissingFrom\u0028\u0029",
+            "name": "isMissingFrom",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-DTO-BreakingChange.html#method_isMissingFrom"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\DTO\\BreakingChange\u003A\u003AmatchesAny\u0028\u0029",
+            "name": "matchesAny",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-DTO-BreakingChange.html#method_matchesAny"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\DTO\\BreakingChange\u003A\u003A\u0024description",
+            "name": "description",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-DTO-BreakingChange.html#property_description"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\DTO\\BreakingChange\u003A\u003A\u0024indicators",
+            "name": "indicators",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-DTO-BreakingChange.html#property_indicators"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\DTO\\BreakingChange\u003A\u003A\u0024fileNameIndicators",
+            "name": "fileNameIndicators",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-DTO-BreakingChange.html#property_fileNameIndicators"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\DTO\\BreakingChange\u003A\u003A\u0024requiredProjectFiles",
+            "name": "requiredProjectFiles",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-DTO-BreakingChange.html#property_requiredProjectFiles"
+        },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\DTO\\TransformationResult",
             "name": "TransformationResult",
             "summary": "Data\u0020Transfer\u0020Object\u0020for\u0020transformation\u0020results",
@@ -1035,6 +1430,11 @@ Search.appendIndex(
             "name": "backupPath",
             "summary": "",
             "url": "classes/SismaFramework-Console-Services-Upgrade-DTO-UpgradeReport.html#property_backupPath"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\DTO\\UpgradeReport\u003A\u003A\u0024projectChecks",
+            "name": "projectChecks",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-DTO-UpgradeReport.html#property_projectChecks"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Strategies\\Upgrade10to11Strategy",
             "name": "Upgrade10to11Strategy",
@@ -1596,10 +1996,40 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#method_getDescription"
         },                {
-            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\ReturnTypeTransformer\u003A\u003AdetectIndentation\u0028\u0029",
-            "name": "detectIndentation",
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\ReturnTypeTransformer\u003A\u003AfindClosingBraceOffset\u0028\u0029",
+            "name": "findClosingBraceOffset",
             "summary": "",
-            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#method_detectIndentation"
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#method_findClosingBraceOffset"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\ReturnTypeTransformer\u003A\u003AaddReturnStatements\u0028\u0029",
+            "name": "addReturnStatements",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#method_addReturnStatements"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\ReturnTypeTransformer\u003A\u003AdetectIndentationUnit\u0028\u0029",
+            "name": "detectIndentationUnit",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#method_detectIndentationUnit"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\ReturnTypeTransformer\u003A\u003AVOID_SIGNATURE_PATTERN",
+            "name": "VOID_SIGNATURE_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#constant_VOID_SIGNATURE_PATTERN"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\ReturnTypeTransformer\u003A\u003ABOOL_METHOD_OPENING_PATTERN",
+            "name": "BOOL_METHOD_OPENING_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#constant_BOOL_METHOD_OPENING_PATTERN"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\ReturnTypeTransformer\u003A\u003AERROR_ASSIGNMENT_PATTERN",
+            "name": "ERROR_ASSIGNMENT_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#constant_ERROR_ASSIGNMENT_PATTERN"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\ReturnTypeTransformer\u003A\u003ARETURN_STATEMENT_PATTERN",
+            "name": "RETURN_STATEMENT_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#constant_RETURN_STATEMENT_PATTERN"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\StaticToInstanceTransformer",
             "name": "StaticToInstanceTransformer",
@@ -1701,6 +2131,36 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-Services-Upgrade-UpgradeManager.html#method_upgrade"
         },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\UpgradeManager\u003A\u003ApreserveLineEndings\u0028\u0029",
+            "name": "preserveLineEndings",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-UpgradeManager.html#method_preserveLineEndings"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\UpgradeManager\u003A\u003AusesOnlyCrlfLineEndings\u0028\u0029",
+            "name": "usesOnlyCrlfLineEndings",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-UpgradeManager.html#method_usesOnlyCrlfLineEndings"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\UpgradeManager\u003A\u003AreadProjectConfigurationFiles\u0028\u0029",
+            "name": "readProjectConfigurationFiles",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-UpgradeManager.html#method_readProjectConfigurationFiles"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\UpgradeManager\u003A\u003AreadModuleLocaleFiles\u0028\u0029",
+            "name": "readModuleLocaleFiles",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-UpgradeManager.html#method_readModuleLocaleFiles"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\UpgradeManager\u003A\u003AgetModuleFileNames\u0028\u0029",
+            "name": "getModuleFileNames",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-UpgradeManager.html#method_getModuleFileNames"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\UpgradeManager\u003A\u003AisBreakingChangeFound\u0028\u0029",
+            "name": "isBreakingChangeFound",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-UpgradeManager.html#method_isBreakingChangeFound"
+        },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\UpgradeManager\u003A\u003AgetModulePath\u0028\u0029",
             "name": "getModulePath",
             "summary": "",
@@ -1781,16 +2241,6 @@ Search.appendIndex(
             "summary": "Extract\u0020a\u0020ZIP\u0020archive",
             "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-BackupManager.html#method_extractZip"
         },                {
-            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\BackupManager\u003A\u003AisGitRepo\u0028\u0029",
-            "name": "isGitRepo",
-            "summary": "Check\u0020if\u0020a\u0020directory\u0020is\u0020a\u0020git\u0020repository",
-            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-BackupManager.html#method_isGitRepo"
-        },                {
-            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\BackupManager\u003A\u003AcreateGitCommit\u0028\u0029",
-            "name": "createGitCommit",
-            "summary": "Create\u0020a\u0020git\u0020commit",
-            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-BackupManager.html#method_createGitCommit"
-        },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\BackupManager\u003A\u003AremoveDirectory\u0028\u0029",
             "name": "removeDirectory",
             "summary": "Remove\u0020a\u0020directory\u0020recursively",
@@ -1803,12 +2253,27 @@ Search.appendIndex(
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\FileScanner\u003A\u003AscanModuleFiles\u0028\u0029",
             "name": "scanModuleFiles",
-            "summary": "Scan\u0020all\u0020PHP\u0020files\u0020in\u0020a\u0020module",
+            "summary": "",
             "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-FileScanner.html#method_scanModuleFiles"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\FileScanner\u003A\u003AscanProjectConfigurationFiles\u0028\u0029",
+            "name": "scanProjectConfigurationFiles",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-FileScanner.html#method_scanProjectConfigurationFiles"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\FileScanner\u003A\u003AscanModuleLocaleFiles\u0028\u0029",
+            "name": "scanModuleLocaleFiles",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-FileScanner.html#method_scanModuleLocaleFiles"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\FileScanner\u003A\u003AscanAllModuleFiles\u0028\u0029",
+            "name": "scanAllModuleFiles",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-FileScanner.html#method_scanAllModuleFiles"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\FileScanner\u003A\u003AscanDirectory\u0028\u0029",
             "name": "scanDirectory",
-            "summary": "Scan\u0020directory\u0020recursively\u0020for\u0020files\u0020matching\u0020pattern",
+            "summary": "",
             "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-FileScanner.html#method_scanDirectory"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\FileScanner\u003A\u003AcategorizeFile\u0028\u0029",
@@ -1818,8 +2283,13 @@ Search.appendIndex(
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\FileScanner\u003A\u003AshouldProcessFile\u0028\u0029",
             "name": "shouldProcessFile",
-            "summary": "Check\u0020if\u0020a\u0020file\u0020should\u0020be\u0020processed\u0020based\u0020on\u0020its\u0020category",
+            "summary": "",
             "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-FileScanner.html#method_shouldProcessFile"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\FileScanner\u003A\u003AEXCLUDED_DIRECTORIES",
+            "name": "EXCLUDED_DIRECTORIES",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-FileScanner.html#constant_EXCLUDED_DIRECTORIES"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\ImportInserter",
             "name": "ImportInserter",
@@ -1956,15 +2426,50 @@ Search.appendIndex(
             "summary": "Utility\u0020class\u0020for\u0020detecting\u0020and\u0020managing\u0020module\u0020versions",
             "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html"
         },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AhasVersionFile\u0028\u0029",
+            "name": "hasVersionFile",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_hasVersionFile"
+        },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AdetectVersion\u0028\u0029",
             "name": "detectVersion",
-            "summary": "Detect\u0020the\u0020framework\u0020version\u0020of\u0020a\u0020module\u0020from\u0020its\u0020module.json\u0020file",
+            "summary": "",
             "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_detectVersion"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AcheckVersionFile\u0028\u0029",
+            "name": "checkVersionFile",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_checkVersionFile"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AupdateVersion\u0028\u0029",
             "name": "updateVersion",
-            "summary": "Update\u0020the\u0020framework\u0020version\u0020in\u0020module.json",
+            "summary": "",
             "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_updateVersion"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AreplaceFrameworkVersion\u0028\u0029",
+            "name": "replaceFrameworkVersion",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_replaceFrameworkVersion"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AinsertFrameworkVersion\u0028\u0029",
+            "name": "insertFrameworkVersion",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_insertFrameworkVersion"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AreplaceFrameworkRequirement\u0028\u0029",
+            "name": "replaceFrameworkRequirement",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_replaceFrameworkRequirement"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AreadVersionFile\u0028\u0029",
+            "name": "readVersionFile",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_readVersionFile"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AgetVersionFilePath\u0028\u0029",
+            "name": "getVersionFilePath",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_getVersionFilePath"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AisValidVersion\u0028\u0029",
             "name": "isValidVersion",
@@ -1975,6 +2480,26 @@ Search.appendIndex(
             "name": "compareVersions",
             "summary": "Compare\u0020two\u0020versions",
             "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_compareVersions"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AFRAMEWORK_VERSION_PATTERN",
+            "name": "FRAMEWORK_VERSION_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#constant_FRAMEWORK_VERSION_PATTERN"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AFRAMEWORK_REQUIREMENT_PATTERN",
+            "name": "FRAMEWORK_REQUIREMENT_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#constant_FRAMEWORK_REQUIREMENT_PATTERN"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AFIRST_MEMBER_PATTERN",
+            "name": "FIRST_MEMBER_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#constant_FIRST_MEMBER_PATTERN"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AEMPTY_OBJECT_PATTERN",
+            "name": "EMPTY_OBJECT_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#constant_EMPTY_OBJECT_PATTERN"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Traits\\InteractiveInputTrait",
             "name": "InteractiveInputTrait",
@@ -3541,6 +4066,11 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Core-HelperClasses-ModuleManager.html#method_getModuleList"
         },                {
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\ModuleManager\u003A\u003AgetModuleClassNames\u0028\u0029",
+            "name": "getModuleClassNames",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-HelperClasses-ModuleManager.html#method_getModuleClassNames"
+        },                {
             "fqsen": "\\SismaFramework\\Core\\HelperClasses\\ModuleManager\u003A\u003AinitializeApplicationModule\u0028\u0029",
             "name": "initializeApplicationModule",
             "summary": "",
@@ -3640,6 +4170,16 @@ Search.appendIndex(
             "name": "convertEntityNameToTableName",
             "summary": "",
             "url": "classes/SismaFramework-Core-HelperClasses-NotationManager.html#method_convertEntityNameToTableName"
+        },                {
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\NotationManager\u003A\u003AconvertDocumentNameToCollectionName\u0028\u0029",
+            "name": "convertDocumentNameToCollectionName",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-HelperClasses-NotationManager.html#method_convertDocumentNameToCollectionName"
+        },                {
+            "fqsen": "\\SismaFramework\\Core\\HelperClasses\\NotationManager\u003A\u003AconvertClassNameToSnakeCaseShortName\u0028\u0029",
+            "name": "convertClassNameToSnakeCaseShortName",
+            "summary": "",
+            "url": "classes/SismaFramework-Core-HelperClasses-NotationManager.html#method_convertClassNameToSnakeCaseShortName"
         },                {
             "fqsen": "\\SismaFramework\\Core\\HelperClasses\\NotationManager\u003A\u003AconvertColumnNameToPropertyName\u0028\u0029",
             "name": "convertColumnNameToPropertyName",
@@ -4796,6 +5336,56 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Odm-Adapters-AdapterMongodb.html#property_debugger"
         },                {
+            "fqsen": "\\SismaFramework\\Odm\\Attributes\\Index",
+            "name": "Index",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Attributes-Index.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Attributes\\Index\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Attributes-Index.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Attributes\\Index\u003A\u003AnormalizeFields\u0028\u0029",
+            "name": "normalizeFields",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Attributes-Index.html#method_normalizeFields"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Attributes\\Index\u003A\u003AbuildDefaultName\u0028\u0029",
+            "name": "buildDefaultName",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Attributes-Index.html#method_buildDefaultName"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Attributes\\Index\u003A\u003A\u0024fields",
+            "name": "fields",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Attributes-Index.html#property_fields"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Attributes\\Index\u003A\u003A\u0024name",
+            "name": "name",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Attributes-Index.html#property_name"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Attributes\\Index\u003A\u003A\u0024unique",
+            "name": "unique",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Attributes-Index.html#property_unique"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Attributes\\Index\u003A\u003A\u0024text",
+            "name": "text",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Attributes-Index.html#property_text"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Attributes\\Index\u003A\u003A\u0024sparse",
+            "name": "sparse",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Attributes-Index.html#property_sparse"
+        },                {
+            "fqsen": "\\SismaFramework\\Odm\\Attributes\\Index\u003A\u003A\u0024expireAfterSeconds",
+            "name": "expireAfterSeconds",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-Attributes-Index.html#property_expireAfterSeconds"
+        },                {
             "fqsen": "\\SismaFramework\\Odm\\Attributes\\ListOf",
             "name": "ListOf",
             "summary": "",
@@ -5070,16 +5660,6 @@ Search.appendIndex(
             "name": "BaseDocument",
             "summary": "",
             "url": "classes/SismaFramework-Odm-BaseClasses-BaseDocument.html"
-        },                {
-            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseDocument\u003A\u003AgetIndexes\u0028\u0029",
-            "name": "getIndexes",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_getIndexes"
-        },                {
-            "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseDocument\u003A\u003AgetCollectionName\u0028\u0029",
-            "name": "getCollectionName",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-BaseClasses-BaseDocument.html#method_getCollectionName"
         },                {
             "fqsen": "\\SismaFramework\\Odm\\BaseClasses\\BaseDocument\u003A\u003A\u0024_id",
             "name": "_id",
@@ -6031,6 +6611,11 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Odm-HelperClasses-DocumentMapper.html#method_synchronizeIndexes"
         },                {
+            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentMapper\u003A\u003AgetDeclaredIndexes\u0028\u0029",
+            "name": "getDeclaredIndexes",
+            "summary": "",
+            "url": "classes/SismaFramework-Odm-HelperClasses-DocumentMapper.html#method_getDeclaredIndexes"
+        },                {
             "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\DocumentMapper\u003A\u003AstartTransaction\u0028\u0029",
             "name": "startTransaction",
             "summary": "",
@@ -6206,56 +6791,6 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Odm-HelperClasses-DocumentReference.html#property_id"
         },                {
-            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\Index",
-            "name": "Index",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-HelperClasses-Index.html"
-        },                {
-            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\Index\u003A\u003A__construct\u0028\u0029",
-            "name": "__construct",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-HelperClasses-Index.html#method___construct"
-        },                {
-            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\Index\u003A\u003AnormalizeFields\u0028\u0029",
-            "name": "normalizeFields",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-HelperClasses-Index.html#method_normalizeFields"
-        },                {
-            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\Index\u003A\u003AbuildDefaultName\u0028\u0029",
-            "name": "buildDefaultName",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-HelperClasses-Index.html#method_buildDefaultName"
-        },                {
-            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\Index\u003A\u003A\u0024fields",
-            "name": "fields",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-HelperClasses-Index.html#property_fields"
-        },                {
-            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\Index\u003A\u003A\u0024name",
-            "name": "name",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-HelperClasses-Index.html#property_name"
-        },                {
-            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\Index\u003A\u003A\u0024unique",
-            "name": "unique",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-HelperClasses-Index.html#property_unique"
-        },                {
-            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\Index\u003A\u003A\u0024text",
-            "name": "text",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-HelperClasses-Index.html#property_text"
-        },                {
-            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\Index\u003A\u003A\u0024sparse",
-            "name": "sparse",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-HelperClasses-Index.html#property_sparse"
-        },                {
-            "fqsen": "\\SismaFramework\\Odm\\HelperClasses\\Index\u003A\u003A\u0024expireAfterSeconds",
-            "name": "expireAfterSeconds",
-            "summary": "",
-            "url": "classes/SismaFramework-Odm-HelperClasses-Index.html#property_expireAfterSeconds"
-        },                {
             "fqsen": "\\SismaFramework\\Odm\\Permissions\\ReferencedDocumentDeletionPermission",
             "name": "ReferencedDocumentDeletionPermission",
             "summary": "",
@@ -6341,6 +6876,41 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Odm-Voters-ReferencedDocumentDeletionVoter.html#method_isInstancePermitted"
         },                {
+            "fqsen": "\\SismaFramework\\Orm\\Attributes\\Column",
+            "name": "Column",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Attributes-Column.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Attributes\\Column\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Attributes-Column.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Attributes\\Column\u003A\u003A\u0024type",
+            "name": "type",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Attributes-Column.html#property_type"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Attributes\\Column\u003A\u003A\u0024length",
+            "name": "length",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Attributes-Column.html#property_length"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Attributes\\Column\u003A\u003A\u0024precision",
+            "name": "precision",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Attributes-Column.html#property_precision"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Attributes\\Column\u003A\u003A\u0024scale",
+            "name": "scale",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Attributes-Column.html#property_scale"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Attributes\\Column\u003A\u003A\u0024unsigned",
+            "name": "unsigned",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Attributes-Column.html#property_unsigned"
+        },                {
             "fqsen": "\\SismaFramework\\Orm\\Attributes\\DefaultValue",
             "name": "DefaultValue",
             "summary": "",
@@ -6365,6 +6935,56 @@ Search.appendIndex(
             "name": "Encrypted",
             "summary": "",
             "url": "classes/SismaFramework-Orm-Attributes-Encrypted.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Attributes\\ForeignKey",
+            "name": "ForeignKey",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Attributes-ForeignKey.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Attributes\\ForeignKey\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Attributes-ForeignKey.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Attributes\\ForeignKey\u003A\u003A\u0024onDelete",
+            "name": "onDelete",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Attributes-ForeignKey.html#property_onDelete"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Attributes\\Index",
+            "name": "Index",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Attributes-Index.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Attributes\\Index\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Attributes-Index.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Attributes\\Index\u003A\u003AnormalizeProperties\u0028\u0029",
+            "name": "normalizeProperties",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Attributes-Index.html#method_normalizeProperties"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Attributes\\Index\u003A\u003A\u0024properties",
+            "name": "properties",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Attributes-Index.html#property_properties"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Attributes\\Index\u003A\u003A\u0024unique",
+            "name": "unique",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Attributes-Index.html#property_unique"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Attributes\\Index\u003A\u003A\u0024text",
+            "name": "text",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Attributes-Index.html#property_text"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Attributes\\Index\u003A\u003A\u0024name",
+            "name": "name",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Attributes-Index.html#property_name"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\BaseClasses\\BaseEntity",
             "name": "BaseEntity",
@@ -7406,6 +8026,76 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-Enumerations-AggregationFunction.html#enumcase_sum"
         },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ColumnType",
+            "name": "ColumnType",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-ColumnType.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ColumnType\u003A\u003Abinary",
+            "name": "binary",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-ColumnType.html#enumcase_binary"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ColumnType\u003A\u003Ablob",
+            "name": "blob",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-ColumnType.html#enumcase_blob"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ColumnType\u003A\u003Aboolean",
+            "name": "boolean",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-ColumnType.html#enumcase_boolean"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ColumnType\u003A\u003Adate",
+            "name": "date",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-ColumnType.html#enumcase_date"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ColumnType\u003A\u003Adatetime",
+            "name": "datetime",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-ColumnType.html#enumcase_datetime"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ColumnType\u003A\u003Adecimal",
+            "name": "decimal",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-ColumnType.html#enumcase_decimal"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ColumnType\u003A\u003Adouble",
+            "name": "double",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-ColumnType.html#enumcase_double"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ColumnType\u003A\u003Aenumeration",
+            "name": "enumeration",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-ColumnType.html#enumcase_enumeration"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ColumnType\u003A\u003Ainteger",
+            "name": "integer",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-ColumnType.html#enumcase_integer"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ColumnType\u003A\u003Ajson",
+            "name": "json",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-ColumnType.html#enumcase_json"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ColumnType\u003A\u003Astring",
+            "name": "string",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-ColumnType.html#enumcase_string"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ColumnType\u003A\u003Atext",
+            "name": "text",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-ColumnType.html#enumcase_text"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ColumnType\u003A\u003Atime",
+            "name": "time",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-ColumnType.html#enumcase_time"
+        },                {
             "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ComparisonOperator",
             "name": "ComparisonOperator",
             "summary": "",
@@ -7771,6 +8461,36 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-Enumerations-FilterType.html#enumcase_customFilter"
         },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ForeignKeyAction",
+            "name": "ForeignKeyAction",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-ForeignKeyAction.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ForeignKeyAction\u003A\u003Acascade",
+            "name": "cascade",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-ForeignKeyAction.html#enumcase_cascade"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ForeignKeyAction\u003A\u003AnoAction",
+            "name": "noAction",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-ForeignKeyAction.html#enumcase_noAction"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ForeignKeyAction\u003A\u003Arestrict",
+            "name": "restrict",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-ForeignKeyAction.html#enumcase_restrict"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ForeignKeyAction\u003A\u003AsetDefault",
+            "name": "setDefault",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-ForeignKeyAction.html#enumcase_setDefault"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\ForeignKeyAction\u003A\u003AsetNull",
+            "name": "setNull",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-ForeignKeyAction.html#enumcase_setNull"
+        },                {
             "fqsen": "\\SismaFramework\\Orm\\Enumerations\\Indexing",
             "name": "Indexing",
             "summary": "",
@@ -7976,6 +8696,46 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Orm-Enumerations-Placeholder.html#enumcase_placeholder"
         },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\SchemaChangeType",
+            "name": "SchemaChangeType",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-SchemaChangeType.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\SchemaChangeType\u003A\u003AaddColumn",
+            "name": "addColumn",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-SchemaChangeType.html#enumcase_addColumn"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\SchemaChangeType\u003A\u003AaddForeignKey",
+            "name": "addForeignKey",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-SchemaChangeType.html#enumcase_addForeignKey"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\SchemaChangeType\u003A\u003AaddIndex",
+            "name": "addIndex",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-SchemaChangeType.html#enumcase_addIndex"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\SchemaChangeType\u003A\u003AdropColumn",
+            "name": "dropColumn",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-SchemaChangeType.html#enumcase_dropColumn"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\SchemaChangeType\u003A\u003AdropForeignKey",
+            "name": "dropForeignKey",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-SchemaChangeType.html#enumcase_dropForeignKey"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\SchemaChangeType\u003A\u003AdropIndex",
+            "name": "dropIndex",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-SchemaChangeType.html#enumcase_dropIndex"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Enumerations\\SchemaChangeType\u003A\u003AmodifyColumn",
+            "name": "modifyColumn",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Enumerations-SchemaChangeType.html#enumcase_modifyColumn"
+        },                {
             "fqsen": "\\SismaFramework\\Orm\\Enumerations\\Statement",
             "name": "Statement",
             "summary": "",
@@ -8095,6 +8855,16 @@ Search.appendIndex(
             "name": "entity",
             "summary": "",
             "url": "classes/SismaFramework-Orm-Exceptions-ReferencedEntityDeletionException.html#property_entity"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Exceptions\\SchemaException",
+            "name": "SchemaException",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Exceptions-SchemaException.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\Exceptions\\SchemaException\u003A\u003AsetResponseType\u0028\u0029",
+            "name": "setResponseType",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-Exceptions-SchemaException.html#method_setResponseType"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\ExtendedClasses\\DependentModel",
             "name": "DependentModel",
@@ -8440,6 +9210,11 @@ Search.appendIndex(
             "name": "save",
             "summary": "",
             "url": "classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_save"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\DataMapper\u003A\u003Apersist\u0028\u0029",
+            "name": "persist",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_persist"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\DataMapper\u003A\u003Ainsert\u0028\u0029",
             "name": "insert",
@@ -9180,6 +9955,586 @@ Search.appendIndex(
             "name": "currentCondition",
             "summary": "",
             "url": "classes/SismaFramework-Orm-HelperClasses-Query.html#property_currentCondition"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\ColumnDefinition",
+            "name": "ColumnDefinition",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-ColumnDefinition.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\ColumnDefinition\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-ColumnDefinition.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\ColumnDefinition\u003A\u003A\u0024name",
+            "name": "name",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-ColumnDefinition.html#property_name"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\ColumnDefinition\u003A\u003A\u0024type",
+            "name": "type",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-ColumnDefinition.html#property_type"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\ColumnDefinition\u003A\u003A\u0024nullable",
+            "name": "nullable",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-ColumnDefinition.html#property_nullable"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\ColumnDefinition\u003A\u003A\u0024autoIncrement",
+            "name": "autoIncrement",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-ColumnDefinition.html#property_autoIncrement"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\ColumnDefinition\u003A\u003A\u0024unsigned",
+            "name": "unsigned",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-ColumnDefinition.html#property_unsigned"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\ColumnDefinition\u003A\u003A\u0024length",
+            "name": "length",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-ColumnDefinition.html#property_length"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\ColumnDefinition\u003A\u003A\u0024precision",
+            "name": "precision",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-ColumnDefinition.html#property_precision"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\ColumnDefinition\u003A\u003A\u0024scale",
+            "name": "scale",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-ColumnDefinition.html#property_scale"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\ColumnDefinition\u003A\u003A\u0024enumerationValues",
+            "name": "enumerationValues",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-ColumnDefinition.html#property_enumerationValues"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\ColumnDefinition\u003A\u003A\u0024hasDefault",
+            "name": "hasDefault",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-ColumnDefinition.html#property_hasDefault"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\ColumnDefinition\u003A\u003A\u0024default",
+            "name": "default",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-ColumnDefinition.html#property_default"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\ColumnDefinition\u003A\u003A\u0024nativeType",
+            "name": "nativeType",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-ColumnDefinition.html#property_nativeType"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\ForeignKeyDefinition",
+            "name": "ForeignKeyDefinition",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-ForeignKeyDefinition.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\ForeignKeyDefinition\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-ForeignKeyDefinition.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\ForeignKeyDefinition\u003A\u003A\u0024name",
+            "name": "name",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-ForeignKeyDefinition.html#property_name"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\ForeignKeyDefinition\u003A\u003A\u0024column",
+            "name": "column",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-ForeignKeyDefinition.html#property_column"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\ForeignKeyDefinition\u003A\u003A\u0024referencedTable",
+            "name": "referencedTable",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-ForeignKeyDefinition.html#property_referencedTable"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\ForeignKeyDefinition\u003A\u003A\u0024referencedColumn",
+            "name": "referencedColumn",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-ForeignKeyDefinition.html#property_referencedColumn"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\ForeignKeyDefinition\u003A\u003A\u0024onDelete",
+            "name": "onDelete",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-ForeignKeyDefinition.html#property_onDelete"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\ForeignKeyDefinition\u003A\u003A\u0024onUpdate",
+            "name": "onUpdate",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-ForeignKeyDefinition.html#property_onUpdate"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\IndexDefinition",
+            "name": "IndexDefinition",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-IndexDefinition.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\IndexDefinition\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-IndexDefinition.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\IndexDefinition\u003A\u003A\u0024name",
+            "name": "name",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-IndexDefinition.html#property_name"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\IndexDefinition\u003A\u003A\u0024columns",
+            "name": "columns",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-IndexDefinition.html#property_columns"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\IndexDefinition\u003A\u003A\u0024unique",
+            "name": "unique",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-IndexDefinition.html#property_unique"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\IndexDefinition\u003A\u003A\u0024text",
+            "name": "text",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-IndexDefinition.html#property_text"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder",
+            "name": "SchemaBuilder",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AbuildTable\u0028\u0029",
+            "name": "buildTable",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_buildTable"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AgetPersistedProperties\u0028\u0029",
+            "name": "getPersistedProperties",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_getPersistedProperties"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AcheckPrimaryKey\u0028\u0029",
+            "name": "checkPrimaryKey",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_checkPrimaryKey"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AgetTypeName\u0028\u0029",
+            "name": "getTypeName",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_getTypeName"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AgetInitializationVectorPropertyNames\u0028\u0029",
+            "name": "getInitializationVectorPropertyNames",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_getInitializationVectorPropertyNames"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AisEncrypted\u0028\u0029",
+            "name": "isEncrypted",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_isEncrypted"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AisPrimaryKey\u0028\u0029",
+            "name": "isPrimaryKey",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_isPrimaryKey"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AisEntityReference\u0028\u0029",
+            "name": "isEntityReference",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_isEntityReference"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AisDocumentReference\u0028\u0029",
+            "name": "isDocumentReference",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_isDocumentReference"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AbuildColumn\u0028\u0029",
+            "name": "buildColumn",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_buildColumn"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AisManagedByFramework\u0028\u0029",
+            "name": "isManagedByFramework",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_isManagedByFramework"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AcheckColumnAttributeIsAbsent\u0028\u0029",
+            "name": "checkColumnAttributeIsAbsent",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_checkColumnAttributeIsAbsent"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AbuildManagedColumn\u0028\u0029",
+            "name": "buildManagedColumn",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_buildManagedColumn"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AbuildDeclaredColumn\u0028\u0029",
+            "name": "buildDeclaredColumn",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_buildDeclaredColumn"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AbuildIntegerColumn\u0028\u0029",
+            "name": "buildIntegerColumn",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_buildIntegerColumn"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AbuildStringColumn\u0028\u0029",
+            "name": "buildStringColumn",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_buildStringColumn"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AbuildFloatColumn\u0028\u0029",
+            "name": "buildFloatColumn",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_buildFloatColumn"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AcheckColumnAttribute\u0028\u0029",
+            "name": "checkColumnAttribute",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_checkColumnAttribute"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AbuildFixedTypeColumn\u0028\u0029",
+            "name": "buildFixedTypeColumn",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_buildFixedTypeColumn"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AgetFixedColumnType\u0028\u0029",
+            "name": "getFixedColumnType",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_getFixedColumnType"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AbuildEnumerationColumn\u0028\u0029",
+            "name": "buildEnumerationColumn",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_buildEnumerationColumn"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AhasDefaultValue\u0028\u0029",
+            "name": "hasDefaultValue",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_hasDefaultValue"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AgetDefaultValue\u0028\u0029",
+            "name": "getDefaultValue",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_getDefaultValue"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AbuildForeignKey\u0028\u0029",
+            "name": "buildForeignKey",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_buildForeignKey"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AgetDeletionAction\u0028\u0029",
+            "name": "getDeletionAction",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_getDeletionAction"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AcheckDeletionAction\u0028\u0029",
+            "name": "checkDeletionAction",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_checkDeletionAction"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AcheckForeignKeyAttributeIsAbsent\u0028\u0029",
+            "name": "checkForeignKeyAttributeIsAbsent",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_checkForeignKeyAttributeIsAbsent"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AbuildIndexes\u0028\u0029",
+            "name": "buildIndexes",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_buildIndexes"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AgetDeclaredIndexes\u0028\u0029",
+            "name": "getDeclaredIndexes",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_getDeclaredIndexes"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AbuildIndex\u0028\u0029",
+            "name": "buildIndex",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_buildIndex"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AcheckColumnIsIndexable\u0028\u0029",
+            "name": "checkColumnIsIndexable",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_checkColumnIsIndexable"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003AbuildIndexName\u0028\u0029",
+            "name": "buildIndexName",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#method_buildIndexName"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaBuilder\u003A\u003A\u0024config",
+            "name": "config",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaBuilder.html#property_config"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaChange",
+            "name": "SchemaChange",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaChange.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaChange\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaChange.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaChange\u003A\u003A\u0024type",
+            "name": "type",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaChange.html#property_type"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaChange\u003A\u003A\u0024tableName",
+            "name": "tableName",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaChange.html#property_tableName"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaChange\u003A\u003A\u0024destructive",
+            "name": "destructive",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaChange.html#property_destructive"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaChange\u003A\u003A\u0024description",
+            "name": "description",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaChange.html#property_description"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaChange\u003A\u003A\u0024column",
+            "name": "column",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaChange.html#property_column"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaChange\u003A\u003A\u0024previousColumnName",
+            "name": "previousColumnName",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaChange.html#property_previousColumnName"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaChange\u003A\u003A\u0024index",
+            "name": "index",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaChange.html#property_index"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaChange\u003A\u003A\u0024foreignKey",
+            "name": "foreignKey",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaChange.html#property_foreignKey"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator",
+            "name": "SchemaComparator",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003Acompare\u0028\u0029",
+            "name": "compare",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method_compare"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003AbuildNotices\u0028\u0029",
+            "name": "buildNotices",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method_buildNotices"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003AcompareColumns\u0028\u0029",
+            "name": "compareColumns",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method_compareColumns"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003AindexByName\u0028\u0029",
+            "name": "indexByName",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method_indexByName"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003AdescribeColumn\u0028\u0029",
+            "name": "describeColumn",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method_describeColumn"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003AcompareColumn\u0028\u0029",
+            "name": "compareColumn",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method_compareColumn"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003AcompareType\u0028\u0029",
+            "name": "compareType",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method_compareType"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003AtypesAreEquivalent\u0028\u0029",
+            "name": "typesAreEquivalent",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method_typesAreEquivalent"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003AisBooleanStoredAsTinyInteger\u0028\u0029",
+            "name": "isBooleanStoredAsTinyInteger",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method_isBooleanStoredAsTinyInteger"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003AgetIntegerBytes\u0028\u0029",
+            "name": "getIntegerBytes",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method_getIntegerBytes"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003AisWidening\u0028\u0029",
+            "name": "isWidening",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method_isWidening"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003AisWideningOfSameType\u0028\u0029",
+            "name": "isWideningOfSameType",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method_isWideningOfSameType"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003AgetLongestValueLength\u0028\u0029",
+            "name": "getLongestValueLength",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method_getLongestValueLength"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003AdescribeType\u0028\u0029",
+            "name": "describeType",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method_describeType"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003AdefaultsDiffer\u0028\u0029",
+            "name": "defaultsDiffer",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method_defaultsDiffer"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003AnormalizeDefault\u0028\u0029",
+            "name": "normalizeDefault",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method_normalizeDefault"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003AdescribeDefault\u0028\u0029",
+            "name": "describeDefault",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method_describeDefault"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003AcompareForeignKeys\u0028\u0029",
+            "name": "compareForeignKeys",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method_compareForeignKeys"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003AindexForeignKeysByColumn\u0028\u0029",
+            "name": "indexForeignKeysByColumn",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method_indexForeignKeysByColumn"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003AforeignKeysAreEquivalent\u0028\u0029",
+            "name": "foreignKeysAreEquivalent",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method_foreignKeysAreEquivalent"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003AcompareIndexes\u0028\u0029",
+            "name": "compareIndexes",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method_compareIndexes"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003AfindIndexKey\u0028\u0029",
+            "name": "findIndexKey",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method_findIndexKey"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003AcompareIndexWithSameName\u0028\u0029",
+            "name": "compareIndexWithSameName",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method_compareIndexWithSameName"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003AindexesHaveSameContent\u0028\u0029",
+            "name": "indexesHaveSameContent",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method_indexesHaveSameContent"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003AsupportsForeignKey\u0028\u0029",
+            "name": "supportsForeignKey",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#method_supportsForeignKey"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003AINTEGER_BYTES",
+            "name": "INTEGER_BYTES",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#constant_INTEGER_BYTES"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\SchemaComparator\u003A\u003A\u0024identifierNormalizer",
+            "name": "identifierNormalizer",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-SchemaComparator.html#property_identifierNormalizer"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\TableDefinition",
+            "name": "TableDefinition",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-TableDefinition.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\TableDefinition\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-TableDefinition.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\TableDefinition\u003A\u003A\u0024name",
+            "name": "name",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-TableDefinition.html#property_name"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\TableDefinition\u003A\u003A\u0024primaryKeyColumn",
+            "name": "primaryKeyColumn",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-TableDefinition.html#property_primaryKeyColumn"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\TableDefinition\u003A\u003A\u0024columns",
+            "name": "columns",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-TableDefinition.html#property_columns"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\TableDefinition\u003A\u003A\u0024foreignKeys",
+            "name": "foreignKeys",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-TableDefinition.html#property_foreignKeys"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\TableDefinition\u003A\u003A\u0024indexes",
+            "name": "indexes",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-TableDefinition.html#property_indexes"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\TableDefinition\u003A\u003A\u0024characterSet",
+            "name": "characterSet",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-TableDefinition.html#property_characterSet"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\TableDefinition\u003A\u003A\u0024collation",
+            "name": "collation",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-TableDefinition.html#property_collation"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\TableDifference",
+            "name": "TableDifference",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-TableDifference.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\TableDifference\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-TableDifference.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\TableDifference\u003A\u003A\u0024tableName",
+            "name": "tableName",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-TableDifference.html#property_tableName"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\TableDifference\u003A\u003A\u0024changes",
+            "name": "changes",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-TableDifference.html#property_changes"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema\\TableDifference\u003A\u003A\u0024notices",
+            "name": "notices",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-Schema-TableDifference.html#property_notices"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\Interfaces\\CustomDateTimeInterface",
             "name": "CustomDateTimeInterface",
@@ -10076,6 +11431,11 @@ Search.appendIndex(
             "summary": "",
             "url": "namespaces/sismaframework-console-services-scaffolding.html"
         },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Schema",
+            "name": "Schema",
+            "summary": "",
+            "url": "namespaces/sismaframework-console-services-schema.html"
+        },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\DTO",
             "name": "DTO",
             "summary": "",
@@ -10265,6 +11625,11 @@ Search.appendIndex(
             "name": "HelperClasses",
             "summary": "",
             "url": "namespaces/sismaframework-orm-helperclasses.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\Schema",
+            "name": "Schema",
+            "summary": "",
+            "url": "namespaces/sismaframework-orm-helperclasses-schema.html"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\Interfaces",
             "name": "Interfaces",

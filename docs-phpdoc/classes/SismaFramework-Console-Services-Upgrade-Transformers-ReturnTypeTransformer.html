@@ -193,6 +193,37 @@
 
 
 
+<h4 id="toc-constants">
+    Constants
+    <a href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#toc-constants" class="headerlink"><i class="fas fa-link"></i></a>
+
+</h4>
+<dl class="phpdocumentor-table-of-contents">
+            <dt class="phpdocumentor-table-of-contents__entry -constant -private">
+    <a class="" href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#constant_BOOL_METHOD_OPENING_PATTERN">BOOL_METHOD_OPENING_PATTERN</a>
+    <span>
+        &nbsp;: string&nbsp;= &#039;/^([ \t]*)protected\s+function\s+customFilter\...                            </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -constant -private">
+    <a class="" href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#constant_ERROR_ASSIGNMENT_PATTERN">ERROR_ASSIGNMENT_PATTERN</a>
+    <span>
+        &nbsp;: string&nbsp;= &#039;/^([ \t]*)(\$this-&gt;formFilterError-&gt;\w+\s*=\s*...                            </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -constant -private">
+    <a class="" href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#constant_RETURN_STATEMENT_PATTERN">RETURN_STATEMENT_PATTERN</a>
+    <span>
+        &nbsp;: string&nbsp;= &#039;/\breturn\s+(?:true|false)\s*;/&#039;                            </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -constant -private">
+    <a class="" href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#constant_VOID_SIGNATURE_PATTERN">VOID_SIGNATURE_PATTERN</a>
+    <span>
+        &nbsp;: string&nbsp;= &#039;/protected\s+function\s+customFilter\s*\(\s*\)...                            </span>
+</dt>
+
+    </dl>
 
 
 
@@ -227,9 +258,21 @@
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
-    <a class="" href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#method_detectIndentation">detectIndentation()</a>
+    <a class="" href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#method_addReturnStatements">addReturnStatements()</a>
     <span>
                                 &nbsp;: string    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#method_detectIndentationUnit">detectIndentationUnit()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#method_findClosingBraceOffset">findClosingBraceOffset()</a>
+    <span>
+                                &nbsp;: int|null    </span>
 </dt>
 
     </dl>
@@ -237,6 +280,133 @@
 
 
         
+    <section class="phpdocumentor-constants">
+        <h3 class="phpdocumentor-elements__header" id="constants">
+            Constants
+            <a href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#constants" class="headerlink"><i class="fas fa-link"></i></a>
+
+        </h3>
+                    <article class="phpdocumentor-element -constant -private ">
+    <h4 class="phpdocumentor-element__name" id="constant_BOOL_METHOD_OPENING_PATTERN">
+        BOOL_METHOD_OPENING_PATTERN
+        <a href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#constant_BOOL_METHOD_OPENING_PATTERN" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Transformers/ReturnTypeTransformer.php"><a href="files/console-services-upgrade-transformers-returntypetransformer.html"><abbr title="Console/Services/Upgrade/Transformers/ReturnTypeTransformer.php">ReturnTypeTransformer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">40</span>
+
+    </aside>
+
+    
+    
+    <code class="phpdocumentor-signature phpdocumentor-code ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+        <span class="phpdocumentor-signature__type">string</span>
+    <span class="phpdocumentor-signature__name">BOOL_METHOD_OPENING_PATTERN</span>
+    = <span class="phpdocumentor-signature__default-value">&#039;/^([ \t]*)protected\s+function\s+customFilter\s*\(\s*\)\s*:\s*bool\s*\{/m&#039;</span>
+</code>
+
+
+    
+    
+    
+
+        
+    </article>
+                    <article class="phpdocumentor-element -constant -private ">
+    <h4 class="phpdocumentor-element__name" id="constant_ERROR_ASSIGNMENT_PATTERN">
+        ERROR_ASSIGNMENT_PATTERN
+        <a href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#constant_ERROR_ASSIGNMENT_PATTERN" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Transformers/ReturnTypeTransformer.php"><a href="files/console-services-upgrade-transformers-returntypetransformer.html"><abbr title="Console/Services/Upgrade/Transformers/ReturnTypeTransformer.php">ReturnTypeTransformer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">41</span>
+
+    </aside>
+
+    
+    
+    <code class="phpdocumentor-signature phpdocumentor-code ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+        <span class="phpdocumentor-signature__type">string</span>
+    <span class="phpdocumentor-signature__name">ERROR_ASSIGNMENT_PATTERN</span>
+    = <span class="phpdocumentor-signature__default-value">&#039;/^([ \t]*)(\$this-&gt;formFilterError-&gt;\w+\s*=\s*true;)[ \t]*(?=\r?$)/m&#039;</span>
+</code>
+
+
+    
+    
+    
+
+        
+    </article>
+                    <article class="phpdocumentor-element -constant -private ">
+    <h4 class="phpdocumentor-element__name" id="constant_RETURN_STATEMENT_PATTERN">
+        RETURN_STATEMENT_PATTERN
+        <a href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#constant_RETURN_STATEMENT_PATTERN" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Transformers/ReturnTypeTransformer.php"><a href="files/console-services-upgrade-transformers-returntypetransformer.html"><abbr title="Console/Services/Upgrade/Transformers/ReturnTypeTransformer.php">ReturnTypeTransformer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">42</span>
+
+    </aside>
+
+    
+    
+    <code class="phpdocumentor-signature phpdocumentor-code ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+        <span class="phpdocumentor-signature__type">string</span>
+    <span class="phpdocumentor-signature__name">RETURN_STATEMENT_PATTERN</span>
+    = <span class="phpdocumentor-signature__default-value">&#039;/\breturn\s+(?:true|false)\s*;/&#039;</span>
+</code>
+
+
+    
+    
+    
+
+        
+    </article>
+                    <article class="phpdocumentor-element -constant -private ">
+    <h4 class="phpdocumentor-element__name" id="constant_VOID_SIGNATURE_PATTERN">
+        VOID_SIGNATURE_PATTERN
+        <a href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#constant_VOID_SIGNATURE_PATTERN" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Transformers/ReturnTypeTransformer.php"><a href="files/console-services-upgrade-transformers-returntypetransformer.html"><abbr title="Console/Services/Upgrade/Transformers/ReturnTypeTransformer.php">ReturnTypeTransformer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">39</span>
+
+    </aside>
+
+    
+    
+    <code class="phpdocumentor-signature phpdocumentor-code ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+        <span class="phpdocumentor-signature__type">string</span>
+    <span class="phpdocumentor-signature__name">VOID_SIGNATURE_PATTERN</span>
+    = <span class="phpdocumentor-signature__default-value">&#039;/protected\s+function\s+customFilter\s*\(\s*\)\s*:\s*void/s&#039;</span>
+</code>
+
+
+    
+    
+    
+
+        
+    </article>
+            </section>
 
         
 
@@ -260,7 +430,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Transformers/ReturnTypeTransformer.php"><a href="files/console-services-upgrade-transformers-returntypetransformer.html"><abbr title="Console/Services/Upgrade/Transformers/ReturnTypeTransformer.php">ReturnTypeTransformer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">38</span>
+    <span class="phpdocumentor-element-found-in__line">44</span>
 
     </aside>
 
@@ -315,7 +485,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Transformers/ReturnTypeTransformer.php"><a href="files/console-services-upgrade-transformers-returntypetransformer.html"><abbr title="Console/Services/Upgrade/Transformers/ReturnTypeTransformer.php">ReturnTypeTransformer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">93</span>
+    <span class="phpdocumentor-element-found-in__line">73</span>
 
     </aside>
 
@@ -353,7 +523,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Transformers/ReturnTypeTransformer.php"><a href="files/console-services-upgrade-transformers-returntypetransformer.html"><abbr title="Console/Services/Upgrade/Transformers/ReturnTypeTransformer.php">ReturnTypeTransformer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">98</span>
+    <span class="phpdocumentor-element-found-in__line">78</span>
 
     </aside>
 
@@ -391,7 +561,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Transformers/ReturnTypeTransformer.php"><a href="files/console-services-upgrade-transformers-returntypetransformer.html"><abbr title="Console/Services/Upgrade/Transformers/ReturnTypeTransformer.php">ReturnTypeTransformer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">44</span>
+    <span class="phpdocumentor-element-found-in__line">50</span>
 
     </aside>
 
@@ -438,22 +608,84 @@
             -private
                                                         "
 >
-    <h4 class="phpdocumentor-element__name" id="method_detectIndentation">
-        detectIndentation()
-        <a href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#method_detectIndentation" class="headerlink"><i class="fas fa-link"></i></a>
+    <h4 class="phpdocumentor-element__name" id="method_addReturnStatements">
+        addReturnStatements()
+        <a href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#method_addReturnStatements" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Transformers/ReturnTypeTransformer.php"><a href="files/console-services-upgrade-transformers-returntypetransformer.html"><abbr title="Console/Services/Upgrade/Transformers/ReturnTypeTransformer.php">ReturnTypeTransformer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">103</span>
+    <span class="phpdocumentor-element-found-in__line">96</span>
 
     </aside>
 
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">private</span>
-                    <span class="phpdocumentor-signature__name">detectIndentation</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$code</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+                    <span class="phpdocumentor-signature__name">addReturnStatements</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$body</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$methodIndentation</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__reference-operator">&amp;</span><span class="phpdocumentor-signature__argument__name">$changesCount</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$body</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$methodIndentation</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$changesCount</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_detectIndentationUnit">
+        detectIndentationUnit()
+        <a href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#method_detectIndentationUnit" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Transformers/ReturnTypeTransformer.php"><a href="files/console-services-upgrade-transformers-returntypetransformer.html"><abbr title="Console/Services/Upgrade/Transformers/ReturnTypeTransformer.php">ReturnTypeTransformer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">107</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">detectIndentationUnit</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$code</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
@@ -480,6 +712,61 @@
             </section>
 
 </article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_findClosingBraceOffset">
+        findClosingBraceOffset()
+        <a href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#method_findClosingBraceOffset" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Transformers/ReturnTypeTransformer.php"><a href="files/console-services-upgrade-transformers-returntypetransformer.html"><abbr title="Console/Services/Upgrade/Transformers/ReturnTypeTransformer.php">ReturnTypeTransformer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">83</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">findClosingBraceOffset</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$content</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$bodyOffset</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">int|null</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$content</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$bodyOffset</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">int|null</span>
+            </section>
+
+</article>
             </section>
 
         
@@ -494,9 +781,19 @@
             <li class="phpdocumentor-on-this-page-section__title">Table Of Contents</li>
             <li>
                 <ul class="phpdocumentor-list -clean">
+                                        <li><a href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#toc-constants">Constants</a></li>
                                                                                 <li><a href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#toc-methods">Methods</a></li>
                                     </ul>
             </li>
+                            <li class="phpdocumentor-on-this-page-section__title">Constants</li>
+                <li>
+                    <ul class="phpdocumentor-list -clean">
+                                                    <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#constant_BOOL_METHOD_OPENING_PATTERN">BOOL_METHOD_OPENING_PATTERN</a></li>
+                                                    <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#constant_ERROR_ASSIGNMENT_PATTERN">ERROR_ASSIGNMENT_PATTERN</a></li>
+                                                    <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#constant_RETURN_STATEMENT_PATTERN">RETURN_STATEMENT_PATTERN</a></li>
+                                                    <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#constant_VOID_SIGNATURE_PATTERN">VOID_SIGNATURE_PATTERN</a></li>
+                                            </ul>
+                </li>
             
             
                         <li class="phpdocumentor-on-this-page-section__title">Methods</li>
@@ -506,7 +803,9 @@
                                             <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#method_getConfidence">getConfidence()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#method_getDescription">getDescription()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#method_transform">transform()</a></li>
-                                            <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#method_detectIndentation">detectIndentation()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#method_addReturnStatements">addReturnStatements()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#method_detectIndentationUnit">detectIndentationUnit()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#method_findClosingBraceOffset">findClosingBraceOffset()</a></li>
                                     </ul>
             </li>
                     </ul>

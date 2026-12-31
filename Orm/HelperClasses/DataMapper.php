@@ -43,6 +43,7 @@
  *   - DataType::fromReflection(): Risoluzione automatica dei tipi di dato per il binding
  * - Ottimizzazione dipendenze: Utilizzo di singleton pattern per BaseAdapter e ProcessedEntitiesCollection
  * - Aggiunta di rollbackTransaction() per l'annullamento esplicito delle transazioni (v12.18.0)
+ * - Annullamento della transazione quando il salvataggio lancia un'eccezione (v12.22.12)
  */
 
 namespace SismaFramework\Orm\HelperClasses;
@@ -121,20 +122,28 @@ class DataMapper
         } else {
             $this->processedEntitiesCollection->append($entity);
             $isFirstExecution = $this->transactionManager->start();
-            if (empty($entity->{$entity->getPrimaryKeyPropertyName()})) {
-                $result = $this->insert($entity, $query);
-            } elseif ($entity->modified) {
-                $result = $this->update($entity, $query);
-            } else {
-                $result = $this->saveForeignKeys($entity) && $this->checkIsReferencedEntity($entity);
-            }
-            if ($result) {
+            try {
+                $this->persist($entity, $query);
                 $this->transactionManager->commit($isFirstExecution);
                 return true;
-            } else {
+            } catch (\Throwable $throwable) {
                 $this->transactionManager->rollback();
-                throw new DataMapperException('Failed to save entity: ' . $entity::class);
+                throw $throwable;
             }
+        }
+    }
+
+    private function persist(BaseEntity $entity, Query $query): void
+    {
+        if (empty($entity->{$entity->getPrimaryKeyPropertyName()})) {
+            $result = $this->insert($entity, $query);
+        } elseif ($entity->modified) {
+            $result = $this->update($entity, $query);
+        } else {
+            $result = $this->saveForeignKeys($entity) && $this->checkIsReferencedEntity($entity);
+        }
+        if ($result === false) {
+            throw new DataMapperException('Failed to save entity: ' . $entity::class);
         }
     }
 
