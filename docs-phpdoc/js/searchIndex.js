@@ -331,6 +331,11 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_run"
         },                {
+            "fqsen": "\\SismaFramework\\Console\\HelperClasses\\CommandDispatcher\u003A\u003AbuildUsage\u0028\u0029",
+            "name": "buildUsage",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_buildUsage"
+        },                {
             "fqsen": "\\SismaFramework\\Console\\HelperClasses\\CommandDispatcher\u003A\u003AextractModuleOption\u0028\u0029",
             "name": "extractModuleOption",
             "summary": "",
@@ -340,6 +345,11 @@ Search.appendIndex(
             "name": "discoverCommands",
             "summary": "",
             "url": "classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_discoverCommands"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\HelperClasses\\CommandDispatcher\u003A\u003AgetModuleFoldersWithoutSystem\u0028\u0029",
+            "name": "getModuleFoldersWithoutSystem",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-HelperClasses-CommandDispatcher.html#method_getModuleFoldersWithoutSystem"
         },                {
             "fqsen": "\\SismaFramework\\Console\\HelperClasses\\CommandDispatcher\u003A\u003AdiscoverUnconfiguredModules\u0028\u0029",
             "name": "discoverUnconfiguredModules",
@@ -741,6 +751,36 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-Services-Scaffolding-ScaffoldingManager.html#property_generatedFiles"
         },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\DTO\\BreakingChange",
+            "name": "BreakingChange",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-DTO-BreakingChange.html"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\DTO\\BreakingChange\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-DTO-BreakingChange.html#method___construct"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\DTO\\BreakingChange\u003A\u003AconcernsTheWholeProject\u0028\u0029",
+            "name": "concernsTheWholeProject",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-DTO-BreakingChange.html#method_concernsTheWholeProject"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\DTO\\BreakingChange\u003A\u003AisFoundIn\u0028\u0029",
+            "name": "isFoundIn",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-DTO-BreakingChange.html#method_isFoundIn"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\DTO\\BreakingChange\u003A\u003A\u0024description",
+            "name": "description",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-DTO-BreakingChange.html#property_description"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\DTO\\BreakingChange\u003A\u003A\u0024indicators",
+            "name": "indicators",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-DTO-BreakingChange.html#property_indicators"
+        },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\DTO\\TransformationResult",
             "name": "TransformationResult",
             "summary": "Data\u0020Transfer\u0020Object\u0020for\u0020transformation\u0020results",
@@ -835,6 +875,11 @@ Search.appendIndex(
             "name": "backupPath",
             "summary": "",
             "url": "classes/SismaFramework-Console-Services-Upgrade-DTO-UpgradeReport.html#property_backupPath"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\DTO\\UpgradeReport\u003A\u003A\u0024projectChecks",
+            "name": "projectChecks",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-DTO-UpgradeReport.html#property_projectChecks"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Strategies\\Upgrade10to11Strategy",
             "name": "Upgrade10to11Strategy",
@@ -1156,10 +1201,40 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#method_getDescription"
         },                {
-            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\ReturnTypeTransformer\u003A\u003AdetectIndentation\u0028\u0029",
-            "name": "detectIndentation",
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\ReturnTypeTransformer\u003A\u003AfindClosingBraceOffset\u0028\u0029",
+            "name": "findClosingBraceOffset",
             "summary": "",
-            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#method_detectIndentation"
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#method_findClosingBraceOffset"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\ReturnTypeTransformer\u003A\u003AaddReturnStatements\u0028\u0029",
+            "name": "addReturnStatements",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#method_addReturnStatements"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\ReturnTypeTransformer\u003A\u003AdetectIndentationUnit\u0028\u0029",
+            "name": "detectIndentationUnit",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#method_detectIndentationUnit"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\ReturnTypeTransformer\u003A\u003AVOID_SIGNATURE_PATTERN",
+            "name": "VOID_SIGNATURE_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#constant_VOID_SIGNATURE_PATTERN"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\ReturnTypeTransformer\u003A\u003ABOOL_METHOD_OPENING_PATTERN",
+            "name": "BOOL_METHOD_OPENING_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#constant_BOOL_METHOD_OPENING_PATTERN"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\ReturnTypeTransformer\u003A\u003AERROR_ASSIGNMENT_PATTERN",
+            "name": "ERROR_ASSIGNMENT_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#constant_ERROR_ASSIGNMENT_PATTERN"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\ReturnTypeTransformer\u003A\u003ARETURN_STATEMENT_PATTERN",
+            "name": "RETURN_STATEMENT_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Transformers-ReturnTypeTransformer.html#constant_RETURN_STATEMENT_PATTERN"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Transformers\\StaticToInstanceTransformer",
             "name": "StaticToInstanceTransformer",
@@ -1261,6 +1336,26 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-Services-Upgrade-UpgradeManager.html#method_upgrade"
         },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\UpgradeManager\u003A\u003ApreserveLineEndings\u0028\u0029",
+            "name": "preserveLineEndings",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-UpgradeManager.html#method_preserveLineEndings"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\UpgradeManager\u003A\u003AusesOnlyCrlfLineEndings\u0028\u0029",
+            "name": "usesOnlyCrlfLineEndings",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-UpgradeManager.html#method_usesOnlyCrlfLineEndings"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\UpgradeManager\u003A\u003AreadProjectConfigurationFiles\u0028\u0029",
+            "name": "readProjectConfigurationFiles",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-UpgradeManager.html#method_readProjectConfigurationFiles"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\UpgradeManager\u003A\u003AisBreakingChangeFound\u0028\u0029",
+            "name": "isBreakingChangeFound",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-UpgradeManager.html#method_isBreakingChangeFound"
+        },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\UpgradeManager\u003A\u003AgetModulePath\u0028\u0029",
             "name": "getModulePath",
             "summary": "",
@@ -1341,16 +1436,6 @@ Search.appendIndex(
             "summary": "Extract\u0020a\u0020ZIP\u0020archive",
             "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-BackupManager.html#method_extractZip"
         },                {
-            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\BackupManager\u003A\u003AisGitRepo\u0028\u0029",
-            "name": "isGitRepo",
-            "summary": "Check\u0020if\u0020a\u0020directory\u0020is\u0020a\u0020git\u0020repository",
-            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-BackupManager.html#method_isGitRepo"
-        },                {
-            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\BackupManager\u003A\u003AcreateGitCommit\u0028\u0029",
-            "name": "createGitCommit",
-            "summary": "Create\u0020a\u0020git\u0020commit",
-            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-BackupManager.html#method_createGitCommit"
-        },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\BackupManager\u003A\u003AremoveDirectory\u0028\u0029",
             "name": "removeDirectory",
             "summary": "Remove\u0020a\u0020directory\u0020recursively",
@@ -1363,12 +1448,17 @@ Search.appendIndex(
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\FileScanner\u003A\u003AscanModuleFiles\u0028\u0029",
             "name": "scanModuleFiles",
-            "summary": "Scan\u0020all\u0020PHP\u0020files\u0020in\u0020a\u0020module",
+            "summary": "",
             "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-FileScanner.html#method_scanModuleFiles"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\FileScanner\u003A\u003AscanProjectConfigurationFiles\u0028\u0029",
+            "name": "scanProjectConfigurationFiles",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-FileScanner.html#method_scanProjectConfigurationFiles"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\FileScanner\u003A\u003AscanDirectory\u0028\u0029",
             "name": "scanDirectory",
-            "summary": "Scan\u0020directory\u0020recursively\u0020for\u0020files\u0020matching\u0020pattern",
+            "summary": "",
             "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-FileScanner.html#method_scanDirectory"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\FileScanner\u003A\u003AcategorizeFile\u0028\u0029",
@@ -1378,8 +1468,13 @@ Search.appendIndex(
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\FileScanner\u003A\u003AshouldProcessFile\u0028\u0029",
             "name": "shouldProcessFile",
-            "summary": "Check\u0020if\u0020a\u0020file\u0020should\u0020be\u0020processed\u0020based\u0020on\u0020its\u0020category",
+            "summary": "",
             "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-FileScanner.html#method_shouldProcessFile"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\FileScanner\u003A\u003AEXCLUDED_DIRECTORIES",
+            "name": "EXCLUDED_DIRECTORIES",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-FileScanner.html#constant_EXCLUDED_DIRECTORIES"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\ReportGenerator",
             "name": "ReportGenerator",
@@ -1416,15 +1511,50 @@ Search.appendIndex(
             "summary": "Utility\u0020class\u0020for\u0020detecting\u0020and\u0020managing\u0020module\u0020versions",
             "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html"
         },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AhasVersionFile\u0028\u0029",
+            "name": "hasVersionFile",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_hasVersionFile"
+        },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AdetectVersion\u0028\u0029",
             "name": "detectVersion",
-            "summary": "Detect\u0020the\u0020framework\u0020version\u0020of\u0020a\u0020module\u0020from\u0020its\u0020module.json\u0020file",
+            "summary": "",
             "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_detectVersion"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AcheckVersionFile\u0028\u0029",
+            "name": "checkVersionFile",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_checkVersionFile"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AupdateVersion\u0028\u0029",
             "name": "updateVersion",
-            "summary": "Update\u0020the\u0020framework\u0020version\u0020in\u0020module.json",
+            "summary": "",
             "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_updateVersion"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AreplaceFrameworkVersion\u0028\u0029",
+            "name": "replaceFrameworkVersion",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_replaceFrameworkVersion"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AinsertFrameworkVersion\u0028\u0029",
+            "name": "insertFrameworkVersion",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_insertFrameworkVersion"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AreplaceFrameworkRequirement\u0028\u0029",
+            "name": "replaceFrameworkRequirement",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_replaceFrameworkRequirement"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AreadVersionFile\u0028\u0029",
+            "name": "readVersionFile",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_readVersionFile"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AgetVersionFilePath\u0028\u0029",
+            "name": "getVersionFilePath",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_getVersionFilePath"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AisValidVersion\u0028\u0029",
             "name": "isValidVersion",
@@ -1435,6 +1565,26 @@ Search.appendIndex(
             "name": "compareVersions",
             "summary": "Compare\u0020two\u0020versions",
             "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_compareVersions"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AFRAMEWORK_VERSION_PATTERN",
+            "name": "FRAMEWORK_VERSION_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#constant_FRAMEWORK_VERSION_PATTERN"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AFRAMEWORK_REQUIREMENT_PATTERN",
+            "name": "FRAMEWORK_REQUIREMENT_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#constant_FRAMEWORK_REQUIREMENT_PATTERN"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AFIRST_MEMBER_PATTERN",
+            "name": "FIRST_MEMBER_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#constant_FIRST_MEMBER_PATTERN"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Upgrade\\Utils\\VersionDetector\u003A\u003AEMPTY_OBJECT_PATTERN",
+            "name": "EMPTY_OBJECT_PATTERN",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#constant_EMPTY_OBJECT_PATTERN"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Traits\\InteractiveInputTrait",
             "name": "InteractiveInputTrait",
@@ -6115,6 +6265,11 @@ Search.appendIndex(
             "name": "save",
             "summary": "",
             "url": "classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_save"
+        },                {
+            "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\DataMapper\u003A\u003Apersist\u0028\u0029",
+            "name": "persist",
+            "summary": "",
+            "url": "classes/SismaFramework-Orm-HelperClasses-DataMapper.html#method_persist"
         },                {
             "fqsen": "\\SismaFramework\\Orm\\HelperClasses\\DataMapper\u003A\u003Ainsert\u0028\u0029",
             "name": "insert",

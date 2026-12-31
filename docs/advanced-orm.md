@@ -1150,7 +1150,7 @@ class OwnershipTransferService
 **Comportamento:**
 - `startTransaction()` apre la transazione e restituisce `true`; se una transazione è già aperta restituisce `false` e i salvataggi successivi entrano in quella esistente
 - i salvataggi eseguiti dentro la transazione non la chiudono: viene confermata solo da `commitTransaction()`
-- se un salvataggio fallisce, il `DataMapper` annulla l'intera transazione e solleva una `DataMapperException`
+- se un salvataggio fallisce, il `DataMapper` annulla l'intera transazione, anche quella aperta con `startTransaction()`, e solleva una `DataMapperException`; se il database lancia un'eccezione, ad esempio per la violazione di un vincolo, la transazione viene annullata allo stesso modo e l'eccezione viene rilanciata invariata (dalla 12.22.12)
 - `rollbackTransaction()` (dalla 12.18.0) annulla la transazione aperta, ad esempio quando si verifica un'eccezione diversa da un salvataggio fallito; senza una transazione aperta non fa nulla
 - dopo l'annullamento le entità in memoria non tornano allo stato precedente: quelle inserite nella transazione hanno un `id` che nel database non esiste più, e vanno ricaricate o ricreate prima di essere salvate di nuovo
 

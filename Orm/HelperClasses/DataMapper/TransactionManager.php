@@ -37,6 +37,7 @@
  * - Gestione stato transazione tramite proprietà statica per controllo annidamento
  * - Integrazione con ProcessedEntitiesCollection per pulizia entità processate al commit
  * - Pulizia delle entità processate anche al rollback (v12.18.0)
+ * - Chiusura della transazione anche quando il rollback lancia un'eccezione (v12.22.12)
  */
 
 namespace SismaFramework\Orm\HelperClasses\DataMapper;
@@ -77,8 +78,7 @@ class TransactionManager
     {
         if (self::$isActiveTransaction && $checkAnnidation) {
             if ($this->adapter->commitTransaction()) {
-                self::$isActiveTransaction = false;
-                $this->processedEntitiesCollection->clear();
+                $this->close();
             }
         }
     }
@@ -86,9 +86,17 @@ class TransactionManager
     public function rollback(): void
     {
         if (self::$isActiveTransaction) {
-            $this->adapter->rollbackTransaction();
-            self::$isActiveTransaction = false;
-            $this->processedEntitiesCollection->clear();
+            try {
+                $this->adapter->rollbackTransaction();
+            } finally {
+                $this->close();
+            }
         }
+    }
+
+    private function close(): void
+    {
+        self::$isActiveTransaction = false;
+        $this->processedEntitiesCollection->clear();
     }
 }
