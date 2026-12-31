@@ -67,7 +67,7 @@ class PropertyDefaultValueAttributeTransformer implements TransformerInterface
             $convertedContent = $declaration === null ? null : $this->convertAssignment($transformedContent, $declaration, $expression);
             if ($convertedContent === null) {
                 $remainingAssignments[$propertyName] = $expression;
-                $warnings[] = basename($filePath) . ': the default value of $' . $propertyName . ' could not be converted automatically, declare it in the property declaration or with #[DefaultValue]';
+                $warnings[] = basename($filePath) . ': the default value of $' . $propertyName . ' could not be converted automatically, declare it in the property declaration or with #[DefaultValue], or assign it in the constructor of the entity after calling parent::__construct() if it is computed at creation';
             } else {
                 $transformedContent = $convertedContent;
             }

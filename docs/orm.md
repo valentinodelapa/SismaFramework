@@ -79,6 +79,26 @@ class Post extends BaseEntity
 - **Con un argomento** il default è il valore indicato, che PHP valuta di nuovo a ogni costruzione: due entità non condividono mai la stessa istanza. Gli argomenti degli attributi ammettono solo espressioni costanti e `new`, non chiamate di metodi: per una data fissa si usa il costruttore (`new SismaDate('2020-01-01')`) invece di `SismaDate::createFromFormat()`.
 - **Errori invece di default ignorati**: lanciano `InvalidPropertyException` alla creazione dell'entità l'attributo su una proprietà scalare o di tipo enum, l'attributo con un argomento su una proprietà di tipo entità (che non riceverebbe le dipendenze dell'entità che la contiene), l'attributo senza argomenti su un tipo unione, un'interfaccia, una classe astratta o una classe il cui costruttore ha parametri obbligatori, e il metodo `setPropertyDefaultValue()`, rimosso nella 13.0.0, ancora dichiarato dall'entità.
 
+Un default calcolato alla creazione dell'entità, come l'anno precedente o una data relativa a oggi, non può stare né nella dichiarazione né negli argomenti dell'attributo, che ammettono solo espressioni costanti e `new`. Si assegna nel costruttore dell'entità, dopo aver chiamato quello di `BaseEntity` con gli stessi argomenti; quando l'entità viene letta dal database, il valore letto sostituisce il default:
+
+```php
+use SismaFramework\Core\HelperClasses\Config;
+use SismaFramework\Orm\HelperClasses\DataMapper;
+use SismaFramework\Orm\HelperClasses\ProcessedEntitiesCollection;
+
+class TaxReturn extends BaseEntity
+{
+    protected int $id;
+    protected int $year;
+
+    public function __construct(DataMapper $dataMapper = new DataMapper(), ?ProcessedEntitiesCollection $processedEntitiesCollection = null, ?Config $config = null)
+    {
+        parent::__construct($dataMapper, $processedEntitiesCollection, $config);
+        $this->year = (int) date('Y') - 1;
+    }
+}
+```
+
 ### Colonne JSON
 
 Una proprietà tipizzata `SismaJson` mappa una colonna `JSON` (MySQL, MariaDB) o testuale contenente un oggetto o un array JSON. Il valore letto dal database viene decodificato in un array associativo; in scrittura viene serializzato con `JSON_UNESCAPED_UNICODE`, `JSON_UNESCAPED_SLASHES` e `JSON_PRESERVE_ZERO_FRACTION`.

@@ -38,20 +38,21 @@ class ImportInserter
             return $content;
         }
         $importStatement = 'use ' . $className . ';';
-        if (preg_match_all('/^use\s+([^;(]+);[ \t]*$/m', $this->extractHeader($content), $matches, PREG_OFFSET_CAPTURE)) {
+        $lineEnding = str_contains($content, "\r\n") ? "\r\n" : "\n";
+        if (preg_match_all('/^use\s+([^;(]+);[ \t]*(?=\r?$)/m', $this->extractHeader($content), $matches, PREG_OFFSET_CAPTURE)) {
             foreach ($matches[1] as $index => $importedClass) {
                 if (strcasecmp($importedClass[0], $className) > 0) {
                     $insertionOffset = $matches[0][$index][1];
-                    return substr($content, 0, $insertionOffset) . $importStatement . "\n" . substr($content, $insertionOffset);
+                    return substr($content, 0, $insertionOffset) . $importStatement . $lineEnding . substr($content, $insertionOffset);
                 }
             }
             $lastImport = end($matches[0]);
             $insertionOffset = $lastImport[1] + strlen($lastImport[0]);
-            return substr($content, 0, $insertionOffset) . "\n" . $importStatement . substr($content, $insertionOffset);
+            return substr($content, 0, $insertionOffset) . $lineEnding . $importStatement . substr($content, $insertionOffset);
         }
-        if (preg_match('/^namespace\s+[^;]+;[ \t]*$/m', $content, $namespaceMatch, PREG_OFFSET_CAPTURE)) {
+        if (preg_match('/^namespace\s+[^;]+;[ \t]*(?=\r?$)/m', $content, $namespaceMatch, PREG_OFFSET_CAPTURE)) {
             $insertionOffset = $namespaceMatch[0][1] + strlen($namespaceMatch[0][0]);
-            return substr($content, 0, $insertionOffset) . "\n\n" . $importStatement . substr($content, $insertionOffset);
+            return substr($content, 0, $insertionOffset) . $lineEnding . $lineEnding . $importStatement . substr($content, $insertionOffset);
         }
         return $content;
     }

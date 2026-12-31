@@ -602,6 +602,26 @@ Il report di `sisma upgrade --to=13.0.0` elencava tutte le breaking change della
 - **`Console/Services/Upgrade/Utils/FileScanner.php`**: `scanModuleFiles()` include i file di `Console/Commands`; `categorizeFile()` restituisce `command` per i percorsi che contengono `/Console/Commands/`; `shouldProcessFile()` elabora la categoria `command`
 - **`Tests/Console/Services/Upgrade/Utils/FileScannerTest.php`**: aggiunti `testScanModuleFilesFindsConsoleCommands()`, `testCategorizeFileForCommand()` e `testShouldProcessFileForCommand()`
 
+#### `Console/Services/Upgrade/Utils/ImportInserter` — import mancanti nei file con fine riga CRLF
+
+`ImportInserter` cercava gli `use` e il `namespace` con espressioni che terminavano con `[ \t]*$` in modalità multiriga, che non riconoscono le righe terminate da `\r`: nei file con fine riga CRLF, per esempio con `core.autocrlf=true`, `sisma upgrade --to=13.0.0` aggiungeva `#[AsCommand]`, `#[Encrypted]` e `#[DefaultValue]` senza il relativo `use`, lasciando classi senza errori di sintassi ma con attributi non risolti. `ImportInserter` riconosce ora le righe CRLF e inserisce l'import con il fine riga del file; le righe degli attributi aggiunte dai transformer vengono riportate a CRLF da `UpgradeManager`, come previsto dalla [12.22.11](#122211---2026-12-30---conversione-di-customfilter-e-formato-dei-file-in-sisma-upgrade).
+
+**File modificati**:
+- **`Console/Services/Upgrade/Utils/ImportInserter.php`**: le espressioni degli `use` e del `namespace` ammettono `\r` a fine riga, escluso dalla corrispondenza; l'import è inserito con il fine riga del contenuto
+- **`Tests/Console/Services/Upgrade/Utils/ImportInserterTest.php`**: aggiunti `testImportIsAddedAmongImportsWithCrlfLineEndings()` e `testImportIsAddedAfterNamespaceWithCrlfLineEndings()`
+- **`Tests/Console/Services/Upgrade/UpgradeManagerTest.php`**: aggiunto `testUpgradeTo13AddsImportsWithCrlfLineEndings()`, che converte un comando CRLF e verifica import e fine riga
+
+#### `Console/Services/Upgrade/Strategies/Upgrade12to13Strategy` — chiamate a `checkCompatibility()` non segnalate e default calcolati senza indicazioni
+
+Il breaking change di `checkCompatibility()` veniva segnalato solo per i comandi che dichiarano ancora il metodo, per cui le chiamate rimaste nel codice, tipicamente nei test dei comandi, passavano inosservate e fallivano solo all'esecuzione dei test. Il breaking change riconosce ora anche le chiamate `->checkCompatibility(` e indica come leggere il nome da `#[AsCommand]` tramite reflection. Per i default di `setPropertyDefaultValue()` calcolati alla creazione dell'entità, come `date('Y') - 1`, che non possono stare né nella dichiarazione né in `#[DefaultValue]`, né il report né la documentazione indicavano un'alternativa: il breaking change, l'avviso di `PropertyDefaultValueAttributeTransformer` e la documentazione indicano ora il costruttore dell'entità, dopo la chiamata a `parent::__construct()`.
+
+**File modificati**:
+- **`Console/Services/Upgrade/Strategies/Upgrade12to13Strategy.php`**: indicatore `->checkCompatibility(` e descrizione della sostituzione nei test per il breaking change di `checkCompatibility()`; default calcolati nel costruttore nella descrizione del breaking change di `setPropertyDefaultValue()`
+- **`Console/Services/Upgrade/Transformers/PropertyDefaultValueAttributeTransformer.php`**: l'avviso per i default non convertiti cita il costruttore dell'entità
+- **`Tests/Console/Services/Upgrade/Strategies/Upgrade12to13StrategyTest.php`**: aggiunto il caso `checkCompatibility call in a test` e la lettura del nome tramite reflection tra il codice già aggiornato
+- **`docs/orm.md`**: esempio di default calcolato nel costruttore nella sezione "Valori di Default"
+- **`UPGRADING.md`**: azioni richieste per le chiamate a `checkCompatibility()` nei test (breaking change 12) e per i default calcolati (breaking change 14)
+
 #### `Security/HttpClasses/OAuthAuthentication` — `Filter` importato dal namespace precedente allo spostamento
 
 Lo spostamento di `Filter` dal modulo `Core` al modulo `Orm` non aveva aggiornato l'import di `OAuthAuthentication`, che dichiarava ancora `SismaFramework\Core\HelperClasses\Filter`: istanziare la classe senza passare un filtro, usando il default `new Filter()` del costruttore, provocava un fatal error per classe inesistente. `BaseAuthentication` e `Authentication` erano già allineate.

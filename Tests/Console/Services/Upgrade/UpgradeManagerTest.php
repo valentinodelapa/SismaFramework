@@ -302,6 +302,15 @@ class UpgradeManagerTest extends TestCase
         $this->assertStringEqualsFile($exceptionPath, "<?php\r\n\r\nnamespace TestUpgradeModule\\Application\\Exceptions;\r\n\r\nuse SismaFramework\\Security\\BaseClasses\\BaseException;\r\nuse SismaFramework\\Security\\Interfaces\\Exceptions\\ShouldBeLoggedException;\r\n\r\nclass PostException extends BaseException implements ShouldBeLoggedException\r\n{\r\n}\r\n");
     }
 
+    public function testUpgradeTo13AddsImportsWithCrlfLineEndings(): void
+    {
+        $commandPath = $this->createModuleFile('Application/Console/Commands/InstallCommand.php', "<?php\r\n\r\nnamespace TestUpgradeModule\\Application\\Console\\Commands;\r\n\r\nuse SismaFramework\\Console\\BaseClasses\\BaseCommand;\r\n\r\nclass InstallCommand extends BaseCommand\r\n{\r\n\r\n    public function checkCompatibility(string \$command): bool\r\n    {\r\n        return \$command === 'install';\r\n    }\r\n}\r\n");
+
+        $this->createManagerWithRealCollaborators()->setSkipBackup(true)->upgrade('TestUpgradeModule', '13.0.0', '12.0.0');
+
+        $this->assertStringEqualsFile($commandPath, "<?php\r\n\r\nnamespace TestUpgradeModule\\Application\\Console\\Commands;\r\n\r\nuse SismaFramework\\Console\\Attributes\\AsCommand;\r\nuse SismaFramework\\Console\\BaseClasses\\BaseCommand;\r\n\r\n#[AsCommand('install')]\r\nclass InstallCommand extends BaseCommand\r\n{\r\n}\r\n");
+    }
+
     public function testUpgradePreservesMixedLineEndings(): void
     {
         $filePath = $this->createModuleFile('Application/Models/CategoryModel.php', "<?php\r\nclass CategoryModel extends SelfReferencedModel {}\n");

@@ -452,6 +452,7 @@ class ReportCommand extends BaseCommand
 - Eseguire `php SismaFramework/Console/sisma upgrade <modulo> --to=13.0.0`, che converte i `checkCompatibility()` che confrontano il comando con un solo nome
 - Aggiungere a ogni `#[AsCommand]` la descrizione e, se servono, gli argomenti, mostrati nell'elenco dei comandi
 - Convertire a mano i `checkCompatibility()` segnalati dal report, che contengono altra logica (per esempio più nomi per lo stesso comando)
+- Sostituire le chiamate a `checkCompatibility()` rimaste nel codice, per esempio nei test dei comandi, segnalate dal report, leggendo il nome dall'attributo tramite reflection: `(new \ReflectionClass(InstallCommand::class))->getAttributes(AsCommand::class)[0]->newInstance()->name`
 
 #### 13. `#[Encrypted]` al posto di `BaseEntity::setEncryptedProperties()`
 
@@ -547,6 +548,7 @@ class Article extends BaseEntity
 **Azione richiesta**:
 - Eseguire `sisma upgrade`, che sposta nella dichiarazione i valori costanti, converte in `#[DefaultValue]` le istanze con argomenti costanti o con `$this->dataMapper` e rimuove i metodi vuoti
 - Convertire a mano i default segnalati dal report: factory statiche, proprietà dichiarate in un'entità padre e metodi con altro codice. Il transformer lascia questi default in un `setPropertyDefaultValue()` senza `#[\Override]`, che l'entità rifiuta finché non viene rimosso
+- Spostare nel costruttore dell'entità, dopo la chiamata a `parent::__construct($dataMapper, $processedEntitiesCollection, $config)`, i default calcolati alla creazione, come `date('Y') - 1`, che non possono stare né nella dichiarazione né in `#[DefaultValue]`. Vedi [Valori di Default](docs/orm.md#valori-di-default)
 
 ### Checklist di Migrazione
 

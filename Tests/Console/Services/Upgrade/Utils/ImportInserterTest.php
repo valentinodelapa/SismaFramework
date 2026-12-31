@@ -43,4 +43,19 @@ class ImportInserterTest extends TestCase
 
         $this->assertSame("<?php\n\nnamespace Module;\n\nuse Alpha\\First;\nuse Beta\\Second;\n\nclass Sample\n{\n    use Zeta\\SampleTrait;\n}\n", $this->importInserter->addImport($content, 'Beta\\Second'));
     }
+
+    public function testImportIsAddedAmongImportsWithCrlfLineEndings(): void
+    {
+        $content = "<?php\r\n\r\nnamespace Module;\r\n\r\nuse Alpha\\First;\r\nuse Gamma\\Third;\r\n\r\nclass Sample\r\n{\r\n}\r\n";
+
+        $this->assertSame("<?php\r\n\r\nnamespace Module;\r\n\r\nuse Alpha\\First;\r\nuse Beta\\Second;\r\nuse Gamma\\Third;\r\n\r\nclass Sample\r\n{\r\n}\r\n", $this->importInserter->addImport($content, 'Beta\\Second'));
+        $this->assertSame("<?php\r\n\r\nnamespace Module;\r\n\r\nuse Alpha\\First;\r\nuse Gamma\\Third;\r\nuse Omega\\Last;\r\n\r\nclass Sample\r\n{\r\n}\r\n", $this->importInserter->addImport($content, 'Omega\\Last'));
+    }
+
+    public function testImportIsAddedAfterNamespaceWithCrlfLineEndings(): void
+    {
+        $content = "<?php\r\n\r\nnamespace Module;\r\n\r\nclass Sample\r\n{\r\n}\r\n";
+
+        $this->assertSame("<?php\r\n\r\nnamespace Module;\r\n\r\nuse Beta\\Second;\r\n\r\nclass Sample\r\n{\r\n}\r\n", $this->importInserter->addImport($content, 'Beta\\Second'));
+    }
 }
