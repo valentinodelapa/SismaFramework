@@ -1027,7 +1027,7 @@ class OwnershipTransferService
 **Comportamento:**
 - `startTransaction()` apre la transazione e restituisce `true`; se una transazione è già aperta restituisce `false` e i salvataggi successivi entrano in quella esistente
 - i salvataggi eseguiti dentro la transazione non la chiudono: viene confermata solo da `commitTransaction()`
-- se un salvataggio fallisce, il `DataMapper` annulla l'intera transazione e solleva una `DataMapperException`
+- se un salvataggio fallisce, il `DataMapper` annulla l'intera transazione, anche quella aperta con `startTransaction()`, e solleva una `DataMapperException`; se il database lancia un'eccezione, ad esempio per la violazione di un vincolo, la transazione viene annullata allo stesso modo e l'eccezione viene rilanciata invariata (dalla 11.9.32)
 - il `DataMapper` non espone un metodo di rollback: se dentro la transazione si verifica un'eccezione diversa da un salvataggio fallito, la transazione resta aperta e il database la annulla alla chiusura della connessione. In quel caso non vanno eseguite altre scritture nella stessa richiesta
 
 ### Data Validation e Business Rules

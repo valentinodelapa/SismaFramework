@@ -179,6 +179,37 @@
 
 
 
+<h4 id="toc-constants">
+    Constants
+    <a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#toc-constants" class="headerlink"><i class="fas fa-link"></i></a>
+
+</h4>
+<dl class="phpdocumentor-table-of-contents">
+            <dt class="phpdocumentor-table-of-contents__entry -constant -private">
+    <a class="" href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#constant_EMPTY_OBJECT_PATTERN">EMPTY_OBJECT_PATTERN</a>
+    <span>
+        &nbsp;: string&nbsp;= &#039;/\{\s*\}/&#039;                            </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -constant -private">
+    <a class="" href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#constant_FIRST_MEMBER_PATTERN">FIRST_MEMBER_PATTERN</a>
+    <span>
+        &nbsp;: string&nbsp;= &#039;/^(\s*\{)(\s*)(?=&quot;)/&#039;                            </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -constant -private">
+    <a class="" href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#constant_FRAMEWORK_REQUIREMENT_PATTERN">FRAMEWORK_REQUIREMENT_PATTERN</a>
+    <span>
+        &nbsp;: string&nbsp;= &#039;/(&quot;requires&quot;\s*:\s*\{[^}]*?&quot;sismaframework&quot;\s*...                            </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -constant -private">
+    <a class="" href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#constant_FRAMEWORK_VERSION_PATTERN">FRAMEWORK_VERSION_PATTERN</a>
+    <span>
+        &nbsp;: string&nbsp;= &#039;/(&quot;framework_version&quot;\s*:\s*&quot;)[^&quot;]*(&quot;)/&#039;                            </span>
+</dt>
+
+    </dl>
 
 
 
@@ -188,6 +219,12 @@
 
 </h4>
 <dl class="phpdocumentor-table-of-contents">
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_checkVersionFile">checkVersionFile()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_compareVersions">compareVersions()</a>
     <span>
@@ -200,7 +237,12 @@
     <span>
                                 &nbsp;: string    </span>
 </dt>
-<dd>Detect the framework version of a module from its module.json file</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_hasVersionFile">hasVersionFile()</a>
+    <span>
+                                &nbsp;: bool    </span>
+</dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_isValidVersion">isValidVersion()</a>
@@ -214,13 +256,169 @@
     <span>
                                 &nbsp;: void    </span>
 </dt>
-<dd>Update the framework version in module.json</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_getVersionFilePath">getVersionFilePath()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_insertFrameworkVersion">insertFrameworkVersion()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_readVersionFile">readVersionFile()</a>
+    <span>
+                                &nbsp;: array&lt;string|int, mixed&gt;    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_replaceFrameworkRequirement">replaceFrameworkRequirement()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_replaceFrameworkVersion">replaceFrameworkVersion()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
 
     </dl>
 
 
 
         
+    <section class="phpdocumentor-constants">
+        <h3 class="phpdocumentor-elements__header" id="constants">
+            Constants
+            <a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#constants" class="headerlink"><i class="fas fa-link"></i></a>
+
+        </h3>
+                    <article class="phpdocumentor-element -constant -private ">
+    <h4 class="phpdocumentor-element__name" id="constant_EMPTY_OBJECT_PATTERN">
+        EMPTY_OBJECT_PATTERN
+        <a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#constant_EMPTY_OBJECT_PATTERN" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Utils/VersionDetector.php"><a href="files/console-services-upgrade-utils-versiondetector.html"><abbr title="Console/Services/Upgrade/Utils/VersionDetector.php">VersionDetector.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">42</span>
+
+    </aside>
+
+    
+    
+    <code class="phpdocumentor-signature phpdocumentor-code ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+        <span class="phpdocumentor-signature__type">string</span>
+    <span class="phpdocumentor-signature__name">EMPTY_OBJECT_PATTERN</span>
+    = <span class="phpdocumentor-signature__default-value">&#039;/\{\s*\}/&#039;</span>
+</code>
+
+
+    
+    
+    
+
+        
+    </article>
+                    <article class="phpdocumentor-element -constant -private ">
+    <h4 class="phpdocumentor-element__name" id="constant_FIRST_MEMBER_PATTERN">
+        FIRST_MEMBER_PATTERN
+        <a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#constant_FIRST_MEMBER_PATTERN" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Utils/VersionDetector.php"><a href="files/console-services-upgrade-utils-versiondetector.html"><abbr title="Console/Services/Upgrade/Utils/VersionDetector.php">VersionDetector.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">41</span>
+
+    </aside>
+
+    
+    
+    <code class="phpdocumentor-signature phpdocumentor-code ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+        <span class="phpdocumentor-signature__type">string</span>
+    <span class="phpdocumentor-signature__name">FIRST_MEMBER_PATTERN</span>
+    = <span class="phpdocumentor-signature__default-value">&#039;/^(\s*\{)(\s*)(?=&quot;)/&#039;</span>
+</code>
+
+
+    
+    
+    
+
+        
+    </article>
+                    <article class="phpdocumentor-element -constant -private ">
+    <h4 class="phpdocumentor-element__name" id="constant_FRAMEWORK_REQUIREMENT_PATTERN">
+        FRAMEWORK_REQUIREMENT_PATTERN
+        <a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#constant_FRAMEWORK_REQUIREMENT_PATTERN" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Utils/VersionDetector.php"><a href="files/console-services-upgrade-utils-versiondetector.html"><abbr title="Console/Services/Upgrade/Utils/VersionDetector.php">VersionDetector.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">40</span>
+
+    </aside>
+
+    
+    
+    <code class="phpdocumentor-signature phpdocumentor-code ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+        <span class="phpdocumentor-signature__type">string</span>
+    <span class="phpdocumentor-signature__name">FRAMEWORK_REQUIREMENT_PATTERN</span>
+    = <span class="phpdocumentor-signature__default-value">&#039;/(&quot;requires&quot;\s*:\s*\{[^}]*?&quot;sismaframework&quot;\s*:\s*&quot;)[^&quot;]*(&quot;)/&#039;</span>
+</code>
+
+
+    
+    
+    
+
+        
+    </article>
+                    <article class="phpdocumentor-element -constant -private ">
+    <h4 class="phpdocumentor-element__name" id="constant_FRAMEWORK_VERSION_PATTERN">
+        FRAMEWORK_VERSION_PATTERN
+        <a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#constant_FRAMEWORK_VERSION_PATTERN" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Utils/VersionDetector.php"><a href="files/console-services-upgrade-utils-versiondetector.html"><abbr title="Console/Services/Upgrade/Utils/VersionDetector.php">VersionDetector.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">39</span>
+
+    </aside>
+
+    
+    
+    <code class="phpdocumentor-signature phpdocumentor-code ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+        <span class="phpdocumentor-signature__type">string</span>
+    <span class="phpdocumentor-signature__name">FRAMEWORK_VERSION_PATTERN</span>
+    = <span class="phpdocumentor-signature__default-value">&#039;/(&quot;framework_version&quot;\s*:\s*&quot;)[^&quot;]*(&quot;)/&#039;</span>
+</code>
+
+
+    
+    
+    
+
+        
+    </article>
+            </section>
 
         
 
@@ -236,6 +434,50 @@
             -public
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_checkVersionFile">
+        checkVersionFile()
+        <a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_checkVersionFile" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Utils/VersionDetector.php"><a href="files/console-services-upgrade-utils-versiondetector.html"><abbr title="Console/Services/Upgrade/Utils/VersionDetector.php">VersionDetector.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">57</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+                    <span class="phpdocumentor-signature__name">checkVersionFile</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$modulePath</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$modulePath</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
+    
+
+        
+    
+    
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_compareVersions">
         compareVersions()
         <a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_compareVersions" class="headerlink"><i class="fas fa-link"></i></a>
@@ -244,7 +486,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Utils/VersionDetector.php"><a href="files/console-services-upgrade-utils-versiondetector.html"><abbr title="Console/Services/Upgrade/Utils/VersionDetector.php">VersionDetector.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">111</span>
+    <span class="phpdocumentor-element-found-in__line">128</span>
 
     </aside>
 
@@ -308,12 +550,11 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Utils/VersionDetector.php"><a href="files/console-services-upgrade-utils-versiondetector.html"><abbr title="Console/Services/Upgrade/Utils/VersionDetector.php">VersionDetector.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">45</span>
+    <span class="phpdocumentor-element-found-in__line">49</span>
 
     </aside>
 
-        <p class="phpdocumentor-summary">Detect the framework version of a module from its module.json file</p>
-
+    
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">public</span>
                     <span class="phpdocumentor-signature__name">detectVersion</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$modulePath</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
@@ -329,39 +570,65 @@
                 : <span class="phpdocumentor-argument-list__argument__type">string</span>
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>Path to the module directory</p>
-</section>
-
+                
             </dd>
             </dl>
 
     
-    <h5 class="phpdocumentor-tag-list__heading" id="method_detectVersion_tags">
-        Tags
-        <a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_detectVersion_tags" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h5>
-    <dl class="phpdocumentor-tag-list">
-                    <dt class="phpdocumentor-tag-list__entry">
-                <span class="phpdocumentor-tag__name">throws</span>
-            </dt>
-                            <dd class="phpdocumentor-tag-list__definition">
-                                                                <span class="phpdocumentor-tag-link"><a href="classes/SismaFramework-Console-Exceptions-VersionMismatchException.html"><abbr title="\SismaFramework\Console\Exceptions\VersionMismatchException">VersionMismatchException</abbr></a></span>
-                                                                                        <section class="phpdocumentor-description"><p>If module.json not found or invalid</p>
-</section>
-
-                                    </dd>
-                        </dl>
 
         
     
             <section>
         <h5 class="phpdocumentor-return-value__heading">Return values</h5>
         <span class="phpdocumentor-signature__response_type">string</span>
-                    &mdash;
-                <section class="phpdocumentor-description"><p>Framework version</p>
-</section>
+            </section>
 
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_hasVersionFile">
+        hasVersionFile()
+        <a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_hasVersionFile" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Utils/VersionDetector.php"><a href="files/console-services-upgrade-utils-versiondetector.html"><abbr title="Console/Services/Upgrade/Utils/VersionDetector.php">VersionDetector.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">44</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+                    <span class="phpdocumentor-signature__name">hasVersionFile</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$modulePath</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$modulePath</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">bool</span>
             </section>
 
 </article>
@@ -379,7 +646,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Utils/VersionDetector.php"><a href="files/console-services-upgrade-utils-versiondetector.html"><abbr title="Console/Services/Upgrade/Utils/VersionDetector.php">VersionDetector.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">99</span>
+    <span class="phpdocumentor-element-found-in__line">116</span>
 
     </aside>
 
@@ -434,12 +701,11 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Utils/VersionDetector.php"><a href="files/console-services-upgrade-utils-versiondetector.html"><abbr title="Console/Services/Upgrade/Utils/VersionDetector.php">VersionDetector.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">73</span>
+    <span class="phpdocumentor-element-found-in__line">62</span>
 
     </aside>
 
-        <p class="phpdocumentor-summary">Update the framework version in module.json</p>
-
+    
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">public</span>
                     <span class="phpdocumentor-signature__name">updateVersion</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$modulePath</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$newVersion</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
@@ -455,42 +721,283 @@
                 : <span class="phpdocumentor-argument-list__argument__type">string</span>
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>Path to the module directory</p>
-</section>
-
+                
             </dd>
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-argument-list__argument__name">$newVersion</span>
                 : <span class="phpdocumentor-argument-list__argument__type">string</span>
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>New framework version</p>
-</section>
-
+                
             </dd>
             </dl>
 
     
-    <h5 class="phpdocumentor-tag-list__heading" id="method_updateVersion_tags">
-        Tags
-        <a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_updateVersion_tags" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h5>
-    <dl class="phpdocumentor-tag-list">
-                    <dt class="phpdocumentor-tag-list__entry">
-                <span class="phpdocumentor-tag__name">throws</span>
-            </dt>
-                            <dd class="phpdocumentor-tag-list__definition">
-                                                                <span class="phpdocumentor-tag-link"><a href="classes/SismaFramework-Console-Exceptions-VersionMismatchException.html"><abbr title="\SismaFramework\Console\Exceptions\VersionMismatchException">VersionMismatchException</abbr></a></span>
-                                                                                        <section class="phpdocumentor-description"><p>If module.json not found or invalid</p>
-</section>
-
-                                    </dd>
-                        </dl>
 
         
     
     
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_getVersionFilePath">
+        getVersionFilePath()
+        <a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_getVersionFilePath" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Utils/VersionDetector.php"><a href="files/console-services-upgrade-utils-versiondetector.html"><abbr title="Console/Services/Upgrade/Utils/VersionDetector.php">VersionDetector.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">105</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">getVersionFilePath</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$modulePath</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$modulePath</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_insertFrameworkVersion">
+        insertFrameworkVersion()
+        <a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_insertFrameworkVersion" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Utils/VersionDetector.php"><a href="files/console-services-upgrade-utils-versiondetector.html"><abbr title="Console/Services/Upgrade/Utils/VersionDetector.php">VersionDetector.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">75</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">insertFrameworkVersion</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$content</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$newVersion</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$content</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$newVersion</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_readVersionFile">
+        readVersionFile()
+        <a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_readVersionFile" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Utils/VersionDetector.php"><a href="files/console-services-upgrade-utils-versiondetector.html"><abbr title="Console/Services/Upgrade/Utils/VersionDetector.php">VersionDetector.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">89</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">readVersionFile</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$modulePath</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$modulePath</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_replaceFrameworkRequirement">
+        replaceFrameworkRequirement()
+        <a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_replaceFrameworkRequirement" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Utils/VersionDetector.php"><a href="files/console-services-upgrade-utils-versiondetector.html"><abbr title="Console/Services/Upgrade/Utils/VersionDetector.php">VersionDetector.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">84</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">replaceFrameworkRequirement</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$content</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$newVersion</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$content</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$newVersion</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_replaceFrameworkVersion">
+        replaceFrameworkVersion()
+        <a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_replaceFrameworkVersion" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="Console/Services/Upgrade/Utils/VersionDetector.php"><a href="files/console-services-upgrade-utils-versiondetector.html"><abbr title="Console/Services/Upgrade/Utils/VersionDetector.php">VersionDetector.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">70</span>
+
+    </aside>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">replaceFrameworkVersion</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$content</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$newVersion</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$content</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$newVersion</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+            </section>
+
 </article>
             </section>
 
@@ -506,18 +1013,35 @@
             <li class="phpdocumentor-on-this-page-section__title">Table Of Contents</li>
             <li>
                 <ul class="phpdocumentor-list -clean">
+                                        <li><a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#toc-constants">Constants</a></li>
                                                                                 <li><a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#toc-methods">Methods</a></li>
                                     </ul>
             </li>
+                            <li class="phpdocumentor-on-this-page-section__title">Constants</li>
+                <li>
+                    <ul class="phpdocumentor-list -clean">
+                                                    <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#constant_EMPTY_OBJECT_PATTERN">EMPTY_OBJECT_PATTERN</a></li>
+                                                    <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#constant_FIRST_MEMBER_PATTERN">FIRST_MEMBER_PATTERN</a></li>
+                                                    <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#constant_FRAMEWORK_REQUIREMENT_PATTERN">FRAMEWORK_REQUIREMENT_PATTERN</a></li>
+                                                    <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#constant_FRAMEWORK_VERSION_PATTERN">FRAMEWORK_VERSION_PATTERN</a></li>
+                                            </ul>
+                </li>
             
             
                         <li class="phpdocumentor-on-this-page-section__title">Methods</li>
             <li>
                 <ul class="phpdocumentor-list -clean">
+                                            <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_checkVersionFile">checkVersionFile()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_compareVersions">compareVersions()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_detectVersion">detectVersion()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_hasVersionFile">hasVersionFile()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_isValidVersion">isValidVersion()</a></li>
                                             <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_updateVersion">updateVersion()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_getVersionFilePath">getVersionFilePath()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_insertFrameworkVersion">insertFrameworkVersion()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_readVersionFile">readVersionFile()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_replaceFrameworkRequirement">replaceFrameworkRequirement()</a></li>
+                                            <li class=""><a href="classes/SismaFramework-Console-Services-Upgrade-Utils-VersionDetector.html#method_replaceFrameworkVersion">replaceFrameworkVersion()</a></li>
                                     </ul>
             </li>
                     </ul>

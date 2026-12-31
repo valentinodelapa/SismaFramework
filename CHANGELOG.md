@@ -2,6 +2,31 @@
 
 All notable changes to this project will be documented in this file.
 
+## [11.9.32] - 2026-12-31 - Annullamento della Transazione in `DataMapper::save()`
+
+Patch che fa annullare a `DataMapper::save()` la transazione quando il salvataggio lancia un'eccezione e che fa chiudere la transazione a `TransactionManager` anche quando l'annullamento non riesce.
+
+### 🐛 Bug Fix
+
+#### `Orm/HelperClasses/DataMapper::save()` — transazione non annullata in caso di eccezione
+
+La transazione aperta da `save()` veniva annullata solo quando l'insert o l'update restituivano `false`, ma l'adapter PDO non restituisce mai `false` per un errore del database: lancia un'`AdapterException` o una `PDOException`. Così, per esempio dopo la violazione di un vincolo, l'eccezione usciva da `save()` lasciando la transazione aperta. Il flag della transazione attiva di `TransactionManager` restava impostato, per cui i salvataggi successivi della stessa richiesta non aprivano una nuova transazione e non eseguivano il commit, e le entità restavano nella `ProcessedEntitiesCollection`, per cui un nuovo `save()` della stessa entità veniva ignorato. Ora qualunque eccezione lanciata durante il salvataggio, anche da quello di un'entità collegata o dal commit, annulla la transazione e svuota la collezione delle entità elaborate prima di essere rilanciata invariata.
+
+#### `Orm/HelperClasses/DataMapper/TransactionManager::rollback()` — transazione rimasta attiva se l'annullamento fallisce
+
+Quando il `rollBack()` di PDO lanciava un'eccezione, come avviene se la connessione al database è caduta (`2006 MySQL server has gone away`), `rollback()` si interrompeva prima di azzerare il flag della transazione attiva e di svuotare la collezione delle entità elaborate: dopo la riconnessione nessun salvataggio apriva più una transazione né eseguiva il commit. Lo stato della transazione viene ora azzerato anche quando l'annullamento lancia un'eccezione, che viene comunque propagata.
+
+**File modificati**:
+- **`Orm/HelperClasses/DataMapper.php`**: la scelta tra insert e update è estratta in `persist()`, che lancia la `DataMapperException` se il salvataggio restituisce `false`; `save()` la esegue insieme al commit in un `try` che, per qualunque eccezione, annulla la transazione e rilancia l'eccezione
+- **`Orm/HelperClasses/DataMapper/TransactionManager.php`**: aggiunto `close()`, eseguito da `commit()` e, in un blocco `finally`, da `rollback()`
+- **`Tests/Orm/HelperClasses/DataMapperTest.php`**: aggiunti `testSaveRollbacksTransactionWhenAdapterThrowsException()`, `testSaveRollbacksTransactionWhenNestedSaveThrowsException()`, `testSaveStartsNewTransactionAfterFailedSave()` e `testSaveClosesTransactionWhenRollbackThrowsException()`
+- **`docs/advanced-orm.md`**: descritto l'annullamento della transazione quando il database lancia un'eccezione
+- **`docs-phpdoc/`**: rigenerata tramite `composer phpdoc` la pagina di `DataMapper`, con `persist()`, e l'indice di ricerca; `TransactionManager` è `@internal` e non ha una pagina di classe. La rigenerazione ha aggiornato anche le pagine rimaste indietro rispetto alle release precedenti, soprattutto alle correzioni di `sisma upgrade` dalla 11.9.27 alla 11.9.31 e all'elenco dei comandi della 11.9.29 (`CommandDispatcher`, `UpgradeManager`, `UpgradeReport`, `BackupManager`, `FileScanner`, `ReportGenerator`, `VersionDetector`, `ReturnTypeTransformer` e le strategie di upgrade), e aggiunto la pagina di `BreakingChange`, con l'indice dei file
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change**: `save()` lancia le stesse eccezioni di prima; in più, quando le lancia, annulla la transazione.
+
 ## [11.9.31] - 2026-12-30 - Conversione di `customFilter()` e Formato dei File in `sisma upgrade`
 
 Patch che riporta le correzioni di `sisma upgrade` della 12.22.11: la conversione di `customFilter()` nell'upgrade dalla 10 alla 11, che produceva metodi errati quando il metodo conteneva blocchi annidati e non veniva applicata su Windows, il formato di `module.json`, che non viene più riformattato e il cui requisito del framework viene aggiornato, e il fine riga delle righe aggiunte nei file con fine riga CRLF.

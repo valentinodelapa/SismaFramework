@@ -1499,6 +1499,111 @@ class DataMapperTest extends TestCase
                 ], $adapterMethodCallOrder);
     }
 
+    public function testSaveRollbacksTransactionWhenAdapterThrowsException()
+    {
+        $this->initializeBaseAdapterMock();
+        $adapterException = new \RuntimeException('database error');
+        $this->baseAdapterMock->expects($this->once())
+                ->method('beginTransaction')
+                ->willReturn(true);
+        $this->baseAdapterMock->expects($this->once())
+                ->method('execute')
+                ->willThrowException($adapterException);
+        $this->baseAdapterMock->expects($this->once())
+                ->method('rollbackTransaction')
+                ->willReturn(true);
+        $this->baseAdapterMock->expects($this->never())
+                ->method('commitTransaction');
+        $processedEntitiesCollection = new ProcessedEntitiesCollection();
+        $dataMapper = $this->createDataMapperWithMockedAdapter($processedEntitiesCollection);
+        $simpleEntity = new SimpleEntity($dataMapper, $processedEntitiesCollection);
+        $simpleEntity->string = 'test';
+        try {
+            $dataMapper->save($simpleEntity);
+            $this->fail('The adapter exception was not propagated');
+        } catch (\RuntimeException $exception) {
+            $this->assertSame($adapterException, $exception);
+        }
+        $this->assertFalse($processedEntitiesCollection->has($simpleEntity));
+    }
+
+    public function testSaveRollbacksTransactionWhenNestedSaveThrowsException()
+    {
+        $this->initializeBaseAdapterMock();
+        $this->baseAdapterMock->expects($this->once())
+                ->method('beginTransaction')
+                ->willReturn(true);
+        $this->baseAdapterMock->expects($this->once())
+                ->method('execute')
+                ->willThrowException(new \RuntimeException('database error'));
+        $this->baseAdapterMock->expects($this->once())
+                ->method('rollbackTransaction')
+                ->willReturn(true);
+        $this->baseAdapterMock->expects($this->never())
+                ->method('commitTransaction');
+        $referencedSample = new ReferencedSample();
+        $referencedSample->text = 'referenced sample';
+        $baseSample = new BaseSample();
+        $baseSample->referencedEntityWithoutInitialization = $referencedSample;
+        $baseSample->stringWithoutInitialization = 'base sample';
+        $dataMapper = $this->createDataMapperWithMockedAdapter();
+        $this->expectException(\RuntimeException::class);
+        $dataMapper->save($baseSample);
+    }
+
+    public function testSaveStartsNewTransactionAfterFailedSave()
+    {
+        $this->initializeBaseAdapterMock();
+        $this->baseAdapterMock->expects($this->exactly(2))
+                ->method('beginTransaction')
+                ->willReturn(true);
+        $this->baseAdapterMock->expects($this->exactly(2))
+                ->method('execute')
+                ->willReturnOnConsecutiveCalls($this->throwException(new \RuntimeException('database error')), true);
+        $this->baseAdapterMock->expects($this->once())
+                ->method('commitTransaction')
+                ->willReturn(true);
+        $processedEntitiesCollection = new ProcessedEntitiesCollection();
+        $dataMapper = $this->createDataMapperWithMockedAdapter($processedEntitiesCollection);
+        $simpleEntity = new SimpleEntity($dataMapper, $processedEntitiesCollection);
+        $simpleEntity->string = 'test';
+        try {
+            $dataMapper->save($simpleEntity);
+        } catch (\RuntimeException) {
+        }
+        $this->assertTrue($dataMapper->save($simpleEntity));
+    }
+
+    public function testSaveClosesTransactionWhenRollbackThrowsException()
+    {
+        $this->initializeBaseAdapterMock();
+        $connectionLostException = new \RuntimeException('server has gone away');
+        $this->baseAdapterMock->expects($this->exactly(2))
+                ->method('beginTransaction')
+                ->willReturn(true);
+        $this->baseAdapterMock->expects($this->exactly(2))
+                ->method('execute')
+                ->willReturnOnConsecutiveCalls($this->throwException($connectionLostException), true);
+        $this->baseAdapterMock->expects($this->once())
+                ->method('rollbackTransaction')
+                ->willThrowException($connectionLostException);
+        $this->baseAdapterMock->expects($this->once())
+                ->method('commitTransaction')
+                ->willReturn(true);
+        $processedEntitiesCollection = new ProcessedEntitiesCollection();
+        $dataMapper = $this->createDataMapperWithMockedAdapter($processedEntitiesCollection);
+        $simpleEntity = new SimpleEntity($dataMapper, $processedEntitiesCollection);
+        $simpleEntity->string = 'test';
+        try {
+            $dataMapper->save($simpleEntity);
+            $this->fail('The rollback exception was not propagated');
+        } catch (\RuntimeException $exception) {
+            $this->assertSame($connectionLostException, $exception);
+        }
+        $this->assertFalse($processedEntitiesCollection->has($simpleEntity));
+        $this->assertTrue($dataMapper->save($simpleEntity));
+    }
+
     public function testUpdateAutomaticStartTransaction()
     {
         $this->initializeBaseAdapterMock();
