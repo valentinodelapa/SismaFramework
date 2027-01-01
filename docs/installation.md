@@ -10,7 +10,7 @@ Prima di iniziare, assicurati che il tuo ambiente di sviluppo soddisfi i seguent
 * **Composer** per la gestione delle dipendenze.
 * Un web server come **Apache** o **Nginx**.
   * Per Apache, è necessario che il modulo `mod_rewrite` sia abilitato.
-* Un database **MySQL** o **MariaDB**.
+* Un database **MySQL**, **MariaDB** o **SQLite**.
 * **Git** installato sulla tua macchina.
 
 ## Procedura di Installazione
@@ -292,7 +292,7 @@ Ora devi modificare i file che hai appena copiato per farli puntare correttament
      const LOG_DIRECTORY_PATH = ROOT_PATH . LOGS . DIRECTORY_SEPARATOR;
      ```
 
-   * **Impostazioni del Database:** le credenziali sono lette dalle variabili d'ambiente `DATABASE_*`; il secondo valore di ogni riga è quello usato quando la variabile non è impostata. Imposta le variabili d'ambiente (consigliato in produzione) oppure modifica questi valori, senza aggiungere altre dichiarazioni delle stesse costanti. `DEFAULT_ADAPTER_TYPE` vale `'mysql'`, l'adapter per MySQL e MariaDB.
+   * **Impostazioni del Database:** le credenziali sono lette dalle variabili d'ambiente `DATABASE_*`; il secondo valore di ogni riga è quello usato quando la variabile non è impostata. Imposta le variabili d'ambiente (consigliato in produzione) oppure modifica questi valori, senza aggiungere altre dichiarazioni delle stesse costanti. `DEFAULT_ADAPTER_TYPE` vale `'mysql'`, l'adapter per MySQL e MariaDB. Per SQLite si imposta `DEFAULT_ADAPTER_TYPE = 'sqlite'` e `DATABASE_NAME` diventa il percorso del file del database (oppure `':memory:'`): il comando di installazione configura l'accesso a MySQL/MariaDB, quindi con SQLite questi valori si modificano a mano dopo l'installazione.
 
      ```php
      define(__NAMESPACE__ . '\DATABASE_HOST', getenv('DATABASE_HOST') ?: "127.0.0.1");
@@ -300,6 +300,12 @@ Ora devi modificare i file che hai appena copiato per farli puntare correttament
      define(__NAMESPACE__ . '\DATABASE_PASSWORD', getenv('DATABASE_PASSWORD') ?: "password_db");
      define(__NAMESPACE__ . '\DATABASE_PORT', getenv('DATABASE_PORT') ?: "3306");
      define(__NAMESPACE__ . '\DATABASE_USERNAME', getenv('DATABASE_USERNAME') ?: "utente_db");
+     ```
+
+     ```php
+     // SQLite: un solo file, nessun server da configurare
+     const DEFAULT_ADAPTER_TYPE = 'sqlite';
+     define(__NAMESPACE__ . '\DATABASE_NAME', getenv('DATABASE_NAME') ?: "database.sqlite");
      ```
 
    * **Chiave di Cifratura:** Genera una chiave sicura e impostala nella variabile d'ambiente `ENCRYPTION_PASSPHRASE`, o come valore di ripiego della riga corrispondente. È fondamentale per la crittografia dei dati.

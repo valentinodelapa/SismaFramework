@@ -152,7 +152,10 @@ Nel file del progetto si possono impostare le variabili d'ambiente (consigliato 
 | `DATABASE_PASSWORD` | Password per connessione | `'secure_password'` |
 | `DATABASE_PORT` | Porta del database | `'3306'` |
 
-L'unico adapter disponibile è quello per MySQL e MariaDB (`DEFAULT_ADAPTER_TYPE = 'mysql'`).
+Gli adapter disponibili sono:
+
+- `mysql` (`DEFAULT_ADAPTER_TYPE = 'mysql'`): MySQL e MariaDB;
+- `sqlite` (`DEFAULT_ADAPTER_TYPE = 'sqlite'`): SQLite 3. `DATABASE_NAME` indica il percorso del file del database, oppure `':memory:'` per un database in memoria; `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USERNAME` e `DATABASE_PASSWORD` non vengono usati.
 
 **Configurazione di Esempio**:
 ```php
@@ -163,6 +166,14 @@ const DATABASE_USERNAME = 'sisma_user';
 const DATABASE_PASSWORD = 'MySecurePassword123!';
 const DATABASE_PORT = '3306';
 ```
+
+```php
+// SQLite
+const DEFAULT_ADAPTER_TYPE = 'sqlite';
+const DATABASE_NAME = 'database.sqlite';
+```
+
+L'adapter SQLite registra sulla connessione una funzione `regexp()` (PCRE, senza distinzione tra maiuscole e minuscole) e una funzione `json_contains()` che emula `JSON_CONTAINS()`. Non supporta invece la ricerca fulltext, che richiederebbe tabelle virtuali FTS5 gestite a parte, né le condizioni su colonne cifrate (`appendConditionOnEncryptedColumn()`), che usano `AES_DECRYPT`: in entrambi i casi solleva una `NotSupportedException`. La cifratura delle proprietà delle entità, eseguita in PHP, funziona anche con SQLite. Le condizioni JSON richiedono JSON1, incluso nelle build recenti di PHP (SQLite 3.38+), e i decimali vengono convertiti con `CAST(... AS REAL)`, quindi con la precisione dei numeri in virgola mobile.
 
 ---
 
@@ -175,7 +186,7 @@ const DATABASE_PORT = '3306';
 const ORM_CACHE = true;
 
 // Tipo adapter predefinito
-const DEFAULT_ADAPTER_TYPE = 'mysql';
+const DEFAULT_ADAPTER_TYPE = 'mysql'; // 'mysql' o 'sqlite'
 
 // Cache riferimenti entità
 const REFERENCE_CACHE_DIRECTORY = 'path/to/cache/';
@@ -735,7 +746,7 @@ const DATABASE_PORT = '3306';
 
 // === ORM ===
 const ORM_CACHE = true;
-const DEFAULT_ADAPTER_TYPE = 'mysql';
+const DEFAULT_ADAPTER_TYPE = 'mysql'; // 'mysql' o 'sqlite'
 
 // === MODULI ===
 const MODULE_FOLDERS = [

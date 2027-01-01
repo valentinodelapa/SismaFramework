@@ -74,7 +74,7 @@ const REFERENCE_CACHE_DIRECTORY = SYSTEM_PATH . APPLICATION_PATH . CACHE . DIREC
 const REFERENCE_CACHE_PATH = REFERENCE_CACHE_DIRECTORY . "referenceCache.json";
 
 /* Adapter Constant */
-const DEFAULT_ADAPTER_TYPE = "mysql";
+const DEFAULT_ADAPTER_TYPE = "mysql"; // Valori ammessi: "mysql", "sqlite"
 
 /* Entities Constant */
 const ENTITY_PATH = APPLICATION_PATH . ENTITIES . DIRECTORY_SEPARATOR;

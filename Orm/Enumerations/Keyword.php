@@ -56,48 +56,63 @@ enum Keyword
         return match ($this) {
             self::as => match ($adapterType) {
                 AdapterType::mysql => 'AS',
+                AdapterType::sqlite => 'AS',
             },
             self::insertValue => match ($adapterType) {
                 AdapterType::mysql => 'VALUES',
+                AdapterType::sqlite => 'VALUES',
             },
             self::set => match ($adapterType) {
                 AdapterType::mysql => 'SET',
+                AdapterType::sqlite => 'SET',
             },
             self::from => match ($adapterType) {
                 AdapterType::mysql => 'FROM',
+                AdapterType::sqlite => 'FROM',
             },
             self::distinct => match ($adapterType) {
                 AdapterType::mysql => 'DISTINCT',
+                AdapterType::sqlite => 'DISTINCT',
             },
             self::join => match ($adapterType) {
                 AdapterType::mysql => 'JOIN',
+                AdapterType::sqlite => 'JOIN',
             },
             self::match => match ($adapterType) {
                 AdapterType::mysql => 'MATCH',
+                AdapterType::sqlite => 'MATCH',
             },
             self::orderBy => match ($adapterType) {
                 AdapterType::mysql => 'ORDER BY',
+                AdapterType::sqlite => 'ORDER BY',
             },
             self::groupBy => match ($adapterType) {
                 AdapterType::mysql => 'GROUP BY',
+                AdapterType::sqlite => 'GROUP BY',
             },
             self::limit => match ($adapterType) {
                 AdapterType::mysql => 'LIMIT',
+                AdapterType::sqlite => 'LIMIT',
             },
             self::offset => match ($adapterType) {
                 AdapterType::mysql => 'OFFSET',
+                AdapterType::sqlite => 'OFFSET',
             },
             self::placeholder => match ($adapterType) {
                 AdapterType::mysql => '?',
+                AdapterType::sqlite => '?',
             },
             self::openBlock => match ($adapterType) {
                 AdapterType::mysql => '(',
+                AdapterType::sqlite => '(',
             },
             self::closeBlock => match ($adapterType) {
                 AdapterType::mysql => ')',
+                AdapterType::sqlite => ')',
             },
             self::exists => match ($adapterType) {
                 AdapterType::mysql => 'EXISTS',
+                AdapterType::sqlite => 'EXISTS',
             },
         };
     }

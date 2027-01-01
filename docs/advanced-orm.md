@@ -114,9 +114,12 @@ public function findPostsByCode(): SismaCollection
 
 - **Maiuscole e minuscole**: come per `like`, il confronto segue la collation della colonna, per cui con le collation `_ci` non distingue maiuscole e minuscole.
 - **Dialetto**: MySQL 8 usa la libreria ICU, MariaDB la PCRE. Ancore, classi di caratteri, alternative e quantificatori si comportano allo stesso modo; i costrutti più avanzati possono differire.
+- **SQLite**: l'adapter registra sulla connessione una funzione `regexp()` basata su PCRE, senza distinzione tra maiuscole e minuscole e con supporto Unicode; un'espressione regolare non valida fa fallire la query.
 - **Input dell'utente**: il valore è usato come espressione regolare così com'è. Per le ricerche a partire da un testo inserito dall'utente si usa `like`, oppure si applica `preg_quote()` al testo prima di comporre l'espressione.
 
 ### Fulltext Search
+
+> **Nota:** l'adapter SQLite non supporta la ricerca fulltext: `appendFulltextCondition()` e `setFulltextIndexColumn()` sollevano una `NotSupportedException`, perché SQLite richiede una tabella virtuale FTS5 gestita a parte.
 
 La ricerca fulltext utilizza l'enumerazione `TextSearchMode` (introdotta nella 11.3.0) per scegliere la modalità di ricerca MySQL:
 
@@ -164,7 +167,7 @@ Il primo valore legato è quello della colonna di rilevanza, che nella query pre
 
 ### Query su Colonne JSON
 
-Dalla 12.7.0 il query builder interroga il contenuto delle colonne JSON (vedi [Colonne JSON](orm.md#colonne-json)). L'SQL generato usa `JSON_EXTRACT`, `JSON_UNQUOTE`, `JSON_CONTAINS`, `JSON_CONTAINS_PATH` e `JSON_TYPE`, disponibili sia in MySQL sia in MariaDB; gli operatori `->` e `->>`, che MariaDB non supporta, non vengono usati.
+Dalla 12.7.0 il query builder interroga il contenuto delle colonne JSON (vedi [Colonne JSON](orm.md#colonne-json)). L'SQL generato usa `JSON_EXTRACT`, `JSON_UNQUOTE`, `JSON_CONTAINS`, `JSON_CONTAINS_PATH` e `JSON_TYPE`, disponibili sia in MySQL sia in MariaDB; gli operatori `->` e `->>`, che MariaDB non supporta, non vengono usati. Con l'adapter SQLite le stesse condizioni usano le funzioni JSON1 (`JSON_EXTRACT`, `JSON_TYPE`, `JSON_QUOTE`) e una funzione `json_contains()` registrata sulla connessione, che applica le stesse regole di `JSON_CONTAINS()`.
 
 | Metodo | Uso |
 |---|---|
@@ -197,6 +200,8 @@ Il documento restituisce i valori come testo: senza indicazioni un confronto `>`
 | `json` | `JSON_EXTRACT(...)` senza conversione | `?` invariato | `SismaJson` o stringa JSON, `typeJson` |
 
 `JsonValueType::json` non è ammesso in `appendJsonCondition()`, dove solleva un'`AdapterException`: il confronto tra documenti non è affidabile, e per cercare un oggetto o un array va usato `appendJsonContainsCondition()`. In `appendJsonContainsCondition()` il tipo è obbligatorio, perché un tipo errato fa fallire la ricerca senza errori.
+
+La tabella mostra l'SQL generato dall'adapter MySQL; l'adapter SQLite ottiene lo stesso comportamento con `JSON_EXTRACT`, `CAST(... AS TEXT|INTEGER|REAL)` e `JSON_TYPE`. Su SQLite i decimali sono convertiti in `REAL`, quindi i confronti seguono la precisione dei numeri in virgola mobile, e i path con chiavi tra virgolette si possono passare come `Placeholder::placeholder` (per esempio `'$."due parole"'`).
 
 ```php
 use SismaFramework\Orm\CustomTypes\SismaJson;

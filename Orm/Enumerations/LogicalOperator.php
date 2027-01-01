@@ -45,12 +45,15 @@ enum LogicalOperator
         return match ($this) {
             self::and => match ($adapterType) {
                 AdapterType::mysql => 'AND',
+                AdapterType::sqlite => 'AND',
             },
             self::or => match ($adapterType) {
                 AdapterType::mysql => 'OR',
+                AdapterType::sqlite => 'OR',
             },
             self::not => match ($adapterType) {
                 AdapterType::mysql => 'NOT',
+                AdapterType::sqlite => 'NOT',
             },
         };
     }
