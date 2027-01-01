@@ -46,15 +46,19 @@ enum JoinType
         return match ($this) {
             self::inner => match ($adapterType) {
                 AdapterType::mysql => 'INNER',
+                AdapterType::sqlite => 'INNER',
             },
             self::left => match ($adapterType) {
                 AdapterType::mysql => 'LEFT',
+                AdapterType::sqlite => 'LEFT',
             },
             self::right => match ($adapterType) {
                 AdapterType::mysql => 'RIGHT',
+                AdapterType::sqlite => 'RIGHT',
             },
             self::cross => match ($adapterType) {
                 AdapterType::mysql => 'CROSS',
+                AdapterType::sqlite => 'CROSS',
             },
         };
     }

@@ -26,7 +26,7 @@ SismaFramework è un framework PHP moderno, basato sul pattern MVC, progettato p
 
 *   PHP >= 8.3
 *   Composer (per installare la dipendenza PSR-3)
-*   Database supportati: MySQL, MariaDB (con possibilità di estendere il supporto ad altri RDBMS).
+*   Database supportati: MySQL, MariaDB, SQLite (con possibilità di estendere il supporto ad altri RDBMS).
 
 ## Installazione e Documentazione
 

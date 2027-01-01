@@ -46,18 +46,23 @@ enum AggregationFunction
         return match ($this) {
             self::avg => match ($adapterType) {
                 AdapterType::mysql => 'AVG',
+                AdapterType::sqlite => 'AVG',
             },
             self::count => match ($adapterType) {
                 AdapterType::mysql => 'COUNT',
+                AdapterType::sqlite => 'COUNT',
             },
             self::max => match ($adapterType) {
                 AdapterType::mysql => 'MAX',
+                AdapterType::sqlite => 'MAX',
             },
             self::min => match ($adapterType) {
                 AdapterType::mysql => 'MIN',
+                AdapterType::sqlite => 'MIN',
             },
             self::sum => match ($adapterType) {
                 AdapterType::mysql => 'SUM',
+                AdapterType::sqlite => 'SUM',
             },
         };
     }

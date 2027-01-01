@@ -47,18 +47,23 @@ enum Statement
         return match ($this) {
             self::delete => match ($adapterType) {
                 AdapterType::mysql => 'DELETE FROM',
+                AdapterType::sqlite => 'DELETE FROM',
             },
             self::insert => match ($adapterType) {
                 AdapterType::mysql => 'INSERT INTO',
+                AdapterType::sqlite => 'INSERT INTO',
             },
             self::select => match ($adapterType) {
                 AdapterType::mysql => 'SELECT',
+                AdapterType::sqlite => 'SELECT',
             },
             self::set => match ($adapterType) {
                 AdapterType::mysql => 'SET',
+                AdapterType::sqlite => 'SET',
             },
             self::update => match ($adapterType) {
                 AdapterType::mysql => 'UPDATE',
+                AdapterType::sqlite => 'UPDATE',
             },
         };
     }

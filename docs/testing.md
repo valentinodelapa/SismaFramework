@@ -5,7 +5,7 @@ SismaFramework è testato con PHPUnit, e la stessa impostazione si usa per i tes
 ## Panoramica del Testing
 
 - **Unit test**: verificano una classe isolando le sue dipendenze. Il framework permette di sostituire configurazione, adapter del database e `DataMapper` con stub e mock di PHPUnit, quindi la maggior parte dei test non richiede un database.
-- **Test di integrazione**: eseguono query reali su un database di test. L'ORM supporta MySQL/MariaDB: non esiste un adapter in memoria.
+- **Test di integrazione**: eseguono query reali su un database di test. L'ORM supporta MySQL/MariaDB e SQLite: l'adapter SQLite può usare un database in memoria (`DATABASE_NAME = ':memory:'`) per test isolati.
 
 ## Struttura dei Test
 
@@ -363,7 +363,7 @@ Le Permission si testano allo stesso modo, verificando che `isAllowed()` sollevi
 
 ## Database Testing
 
-I test di integrazione usano un database MySQL/MariaDB dedicato, con le tabelle dell'applicazione. `Config/config.php` legge le credenziali dalle variabili d'ambiente `DATABASE_*`, che si impostano nella sezione `<php>` di `phpunit.xml` come nell'esempio sopra. Questi test usano la configurazione reale, senza stub.
+I test di integrazione usano un database MySQL/MariaDB dedicato, con le tabelle dell'applicazione, oppure un database SQLite in memoria. `Config/config.php` legge le credenziali dalle variabili d'ambiente `DATABASE_*`, che si impostano nella sezione `<php>` di `phpunit.xml` come nell'esempio sopra. Questi test usano la configurazione reale, senza stub.
 
 ```php
 use PHPUnit\Framework\TestCase;

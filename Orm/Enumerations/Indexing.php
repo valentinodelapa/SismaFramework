@@ -44,9 +44,11 @@ enum Indexing: string
         return match ($this) {
             self::asc => match ($adapterType) {
                 AdapterType::mysql => 'ASC',
+                AdapterType::sqlite => 'ASC',
             },
             self::desc => match ($adapterType) {
                 AdapterType::mysql => 'DESC',
+                AdapterType::sqlite => 'DESC',
             },
         };
     }

@@ -27,6 +27,7 @@
 namespace SismaFramework\Orm\Enumerations;
 
 use SismaFramework\Orm\Adapters\AdapterMysql;
+use SismaFramework\Orm\Adapters\AdapterSqlite;
 
 /**
  *
@@ -36,11 +37,13 @@ enum AdapterType: string
 {
 
     case mysql = "mysql";
+    case sqlite = "sqlite";
     
     public function getAdapterClass(): string
     {
         return match ($this) {
-            self::mysql => AdapterMysql::class
+            self::mysql => AdapterMysql::class,
+            self::sqlite => AdapterSqlite::class
         };
     }
 }

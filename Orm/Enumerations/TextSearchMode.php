@@ -26,12 +26,16 @@
 
 namespace SismaFramework\Orm\Enumerations;
 
+use SismaFramework\Orm\Exceptions\NotSupportedException;
+
 /**
  *
  * @author Valentino de Lapa
  */
 enum TextSearchMode
 {
+    private const string NOT_SUPPORTED_MESSAGE = 'Full-text search is not supported by the SQLite adapter';
+
     use \SismaFramework\Orm\Traits\OrmKeyword;
     
     case inNaturaLanguageMode;
@@ -44,12 +48,15 @@ enum TextSearchMode
         return match ($this) {
             self::inNaturaLanguageMode => match ($adapterType) {
                 AdapterType::mysql => 'IN NATURAL LANGUAGE MODE',
+                AdapterType::sqlite => throw new NotSupportedException(self::NOT_SUPPORTED_MESSAGE),
             },
             self::withQueryExpansion => match ($adapterType) {
                 AdapterType::mysql => 'WITH QUERY EXPANSION',
+                AdapterType::sqlite => throw new NotSupportedException(self::NOT_SUPPORTED_MESSAGE),
             },
             self::inBooleanMode => match ($adapterType) {
                 AdapterType::mysql => 'IN BOOLEAN MODE',
+                AdapterType::sqlite => throw new NotSupportedException(self::NOT_SUPPORTED_MESSAGE),
             },
         };
     }

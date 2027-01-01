@@ -43,6 +43,7 @@ enum Placeholder
         return match ($this) {
             self::placeholder => match ($adapterType) {
                 AdapterType::mysql => '?',
+                AdapterType::sqlite => '?',
             },
         };
     }

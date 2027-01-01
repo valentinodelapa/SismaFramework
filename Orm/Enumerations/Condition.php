@@ -44,9 +44,11 @@ enum Condition
         return match ($this) {
             self::where => match ($adapterType) {
                 AdapterType::mysql => 'WHERE',
+                AdapterType::sqlite => 'WHERE',
             },
             self::having => match ($adapterType) {
                 AdapterType::mysql => 'HAVING',
+                AdapterType::sqlite => 'HAVING',
             },
         };
     }

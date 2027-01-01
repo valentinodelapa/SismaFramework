@@ -356,7 +356,7 @@ enum DataType
 }
 ```
 
-`typeJson` (dalla versione 12.6.0) è il tipo delle proprietà `SismaJson`; l'adapter MySQL lo lega come `PDO::PARAM_STR`.
+`typeJson` (dalla versione 12.6.0) è il tipo delle proprietà `SismaJson`; gli adapter MySQL e SQLite lo legano come `PDO::PARAM_STR`.
 
 #### Utilizzi nell'ORM
 
@@ -451,7 +451,7 @@ class UserModel extends BaseModel
 
 - `isNull` e `isNotNull` non hanno un valore da legare
 - `in` e `notIn` richiedono un placeholder per ogni valore
-- `against` è usato internamente dalle condizioni fulltext (`appendFulltextCondition()`)
+- `against` è usato internamente dalle condizioni fulltext (`appendFulltextCondition()`); con l'adapter SQLite solleva una `NotSupportedException`
 
 ### LogicalOperator
 
