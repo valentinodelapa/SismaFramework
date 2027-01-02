@@ -26,6 +26,9 @@
 
 namespace SismaFramework\Console\Services\Installation;
 
+use SismaFramework\Core\HelperClasses\Config;
+use SismaFramework\Core\HelperClasses\Templater;
+
 /**
  * @author Valentino de Lapa <valentino.delapa@gmail.com>
  */
@@ -34,12 +37,16 @@ class InstallationManager
 
     private string $projectRoot;
     private string $frameworkPath;
+    private string $templatesPath;
     private bool $force = false;
+    private Config $config;
 
-    public function __construct(?string $projectRoot = null)
+    public function __construct(?string $projectRoot = null, ?Config $customConfig = null)
     {
         $this->frameworkPath = dirname(__DIR__, 3);
         $this->projectRoot = $projectRoot ?? dirname($this->frameworkPath);
+        $this->templatesPath = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'Scaffolding' . DIRECTORY_SEPARATOR . 'Templates' . DIRECTORY_SEPARATOR;
+        $this->config = $customConfig ?? Config::getInstance();
     }
 
     public function setForce(bool $force): self
@@ -51,20 +58,29 @@ class InstallationManager
     public function install(string $projectName, #[\SensitiveParameter] array $config = []): bool
     {
         try {
+            $this->checkProjectName($projectName);
             $this->createProjectStructure();
             $this->copyConfigFolder($projectName);
             $this->copyBootstrapFile();
-            $this->copyPublicFolder();
+            $this->copyPublicFolder($projectName);
             $this->copyHtaccessFile();
             $this->createAdditionalFolders();
             $this->createOrUpdateComposerJson($projectName);
             $this->initializeModule($projectName);
+            $this->createDefaultController($projectName);
             if (!empty($config)) {
                 $this->updateConfigFile($config);
             }
             return true;
         } catch (\Exception $e) {
             throw new \RuntimeException("Installation failed: " . $e->getMessage());
+        }
+    }
+
+    private function checkProjectName(string $projectName): void
+    {
+        if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $projectName) !== 1) {
+            throw new \InvalidArgumentException("Invalid project name: {$projectName}. The project name is the namespace of the application module: use only letters, digits and underscores, not starting with a digit.");
         }
     }
 
@@ -107,7 +123,7 @@ class InstallationManager
         $content = str_replace("__DIR__ . DIRECTORY_SEPARATOR . DIRECTORY_UP . DIRECTORY_SEPARATOR . DIRECTORY_UP . DIRECTORY_SEPARATOR;", "__DIR__ . DIRECTORY_SEPARATOR . DIRECTORY_UP . DIRECTORY_SEPARATOR;", $content);
         $content = str_replace("const REFERENCE_CACHE_DIRECTORY = SYSTEM_PATH . APPLICATION_PATH . CACHE . DIRECTORY_SEPARATOR;", "const REFERENCE_CACHE_DIRECTORY = ROOT_PATH . CACHE . DIRECTORY_SEPARATOR;", $content);
         $content = str_replace("const LOG_DIRECTORY_PATH = SYSTEM_PATH . APPLICATION_PATH . LOGS . DIRECTORY_SEPARATOR;", "const LOG_DIRECTORY_PATH = ROOT_PATH . LOGS . DIRECTORY_SEPARATOR;", $content);
-        $content = preg_replace("/const\s+MODULE_FOLDERS\s*=\s*\[[^\]]*\];/s", "const MODULE_FOLDERS = [];", $content);
+        $content = preg_replace("/const\s+MODULE_FOLDERS\s*=\s*\[[^\]]*\];/s", "const MODULE_FOLDERS = [\"{$projectName}\"];", $content);
         if (!file_put_contents($destConfig, $content)) {
             throw new \RuntimeException("Failed to update project name in config file.");
         }
@@ -129,7 +145,7 @@ class InstallationManager
         }
     }
 
-    private function copyPublicFolder(): void
+    private function copyPublicFolder(string $projectName): void
     {
         $sourcePublic = $this->frameworkPath . DIRECTORY_SEPARATOR . "Public";
         $destPublic = $this->projectRoot . DIRECTORY_SEPARATOR . "Public";
@@ -143,8 +159,24 @@ class InstallationManager
         if (file_exists($indexPath)) {
             $content = file_get_contents($indexPath);
             $content = str_replace("dirname(__DIR__) . DIRECTORY_SEPARATOR . 'Autoload'", "dirname(__DIR__) . DIRECTORY_SEPARATOR . 'SismaFramework' . DIRECTORY_SEPARATOR . 'Autoload'", $content);
-            file_put_contents($indexPath, $content);
+            file_put_contents($indexPath, $this->setDefaultControllerInIndex($content, $projectName));
         }
+    }
+
+    private function setDefaultControllerInIndex(string $content, string $projectName): string
+    {
+        $frameworkDefaultErrorHandling = '$errorHandler->handleBaseException($exception);';
+        if (str_contains($content, $frameworkDefaultErrorHandling) === false) {
+            return $content;
+        }
+        $lastUseStatement = 'use SismaFramework\\Security\\ExtendedClasses\\RedirectException;';
+        $content = str_replace($lastUseStatement, $lastUseStatement . PHP_EOL . 'use ' . $this->getControllerNamespace($projectName) . '\\HomeController;', $content);
+        return str_replace($frameworkDefaultErrorHandling, '$errorHandler->handleBaseException($exception, new HomeController());', $content);
+    }
+
+    private function getControllerNamespace(string $projectName): string
+    {
+        return $projectName . '\\Application\\Controllers';
     }
 
     private function copyHtaccessFile(): void
@@ -225,6 +257,7 @@ class InstallationManager
         $moduleStructure = [
             "Application",
             "Application/Controllers",
+            "Application/Fixtures",
             "Application/Models",
             "Application/Entities",
             "Application/Views",
@@ -245,6 +278,33 @@ class InstallationManager
             }
         }
         return true;
+    }
+
+    private function createDefaultController(string $projectName): void
+    {
+        $applicationPath = $this->projectRoot . DIRECTORY_SEPARATOR . $projectName . DIRECTORY_SEPARATOR . 'Application' . DIRECTORY_SEPARATOR;
+        $placeholders = [
+            'controllerNamespace' => $this->getControllerNamespace($projectName),
+            'projectName' => $projectName,
+            'htmlLanguage' => str_replace('_', '-', $this->config->language->value),
+        ];
+        $this->writeTemplate('Controllers' . DIRECTORY_SEPARATOR . 'HomeController', $applicationPath . 'Controllers' . DIRECTORY_SEPARATOR . 'HomeController.php', $placeholders);
+        foreach (['index', 'error', 'notify'] as $view) {
+            $this->writeTemplate('Views' . DIRECTORY_SEPARATOR . 'home' . DIRECTORY_SEPARATOR . $view, $applicationPath . 'Views' . DIRECTORY_SEPARATOR . 'home' . DIRECTORY_SEPARATOR . $view . '.php', $placeholders);
+        }
+        $this->writeTemplate('Locales' . DIRECTORY_SEPARATOR . 'locale', $applicationPath . 'Locales' . DIRECTORY_SEPARATOR . $this->config->language->value . '.json', $placeholders);
+    }
+
+    private function writeTemplate(string $templateName, string $outputPath, array $placeholders): void
+    {
+        $outputDirectory = dirname($outputPath);
+        if ((is_dir($outputDirectory) === false) && (mkdir($outputDirectory, 0755, true) === false)) {
+            throw new \RuntimeException("Failed to create directory: {$outputDirectory}");
+        }
+        $content = Templater::parseTemplate($this->templatesPath . $templateName . '.tpl', $placeholders);
+        if (file_put_contents($outputPath, $content) === false) {
+            throw new \RuntimeException("Failed to create file: {$outputPath}");
+        }
     }
 
     private function createOrUpdateComposerJson(string $projectName): void

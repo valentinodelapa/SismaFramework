@@ -574,7 +574,7 @@ $customConfig = Config::getInstance();
 $hash = Encryptor::getSimpleHash('testo', $customConfig);
 ```
 
-**Configurazione algoritmo in `Config/config.php`:**
+**Configurazione algoritmo in `Config/configFramework.php`:**
 ```php
 const SIMPLE_HASH_ALGORITHM = 'sha256'; // o 'sha384', 'sha512', 'sha3-256'
 ```
@@ -593,7 +593,7 @@ $hashedPassword = Encryptor::getBlowfishHash('password_utente');
 $isCorrect = Encryptor::verifyBlowfishHash('password_utente', $hashedPassword);
 ```
 
-**Configurazione workload in `Config/config.php`:**
+**Configurazione workload in `Config/configFramework.php`:**
 ```php
 const BLOWFISH_HASH_WORKLOAD = 12; // Range: 4-31 (default: 12)
 ```
@@ -622,12 +622,13 @@ $decrypted = Encryptor::decryptString($ciphertext, $iv);
 $dataToStore = base64_encode($iv) . '|' . $ciphertext;
 ```
 
-**Configurazione crittografia in `Config/config.php`:**
+**Configurazione crittografia in `Config/configFramework.php`:**
 ```php
 const ENCRYPTION_ALGORITHM = 'AES-256-CBC';
-const ENCRYPTION_PASSPHRASE = 'chiave-molto-lunga-e-sicura';
 const INITIALIZATION_VECTOR_BYTES = 16;
 ```
+
+La passphrase si imposta con la variabile d'ambiente `ENCRYPTION_PASSPHRASE`, letta dalla riga già presente nel file: `define(__NAMESPACE__ . '\ENCRYPTION_PASSPHRASE', getenv('ENCRYPTION_PASSPHRASE') ?: "");`.
 
 #### Crittografia Asimmetrica e Certificati
 
@@ -697,7 +698,7 @@ $decrypted = Encryptor::decryptWithPrivateKey($envelope, $subjectKeyPair['privat
 $failed = Encryptor::decryptWithPrivateKey($envelope, $altraChiavePrivata); // false
 ```
 
-**Configurazione in `Config/config.php`:**
+**Configurazione in `Config/configFramework.php`:**
 ```php
 const ASYMMETRIC_KEY_TYPE = OPENSSL_KEYTYPE_RSA;
 const ASYMMETRIC_KEY_BITS = 2048;
@@ -934,7 +935,7 @@ class PasswordResetController extends BaseController
 
 ## Configurazione Sicurezza Produzione
 
-In `Config/config.php` per ambiente di produzione:
+In `Config/configFramework.php` per ambiente di produzione:
 
 ```php
 // Hash e Encryption

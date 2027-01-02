@@ -71,13 +71,9 @@ class FixturesManager
 
     private function getFixturesArray(): void
     {
-        foreach (ModuleManager::getModuleList() as $module) {
-            $fixturesFiles = scandir($this->config->rootPath . DIRECTORY_SEPARATOR . $module . DIRECTORY_SEPARATOR . $this->config->fixturePath);
-            foreach ($fixturesFiles as $file) {
-                if (($file != '.') && ($file != '..')) {
-                    $fixtureName = str_replace('.php', '', $file);
-                    $this->fixturesArray[$module . '\\' . $this->config->fixtureNamespace . $fixtureName] = false;
-                }
+        foreach (ModuleManager::getModuleList($this->config) as $module) {
+            foreach (ModuleManager::getModuleClassNames($module, $this->config->fixturePath, $this->config->fixtureNamespace, $this->config) as $fixture) {
+                $this->fixturesArray[$fixture] = false;
             }
         }
     }
@@ -98,6 +94,7 @@ class FixturesManager
             if (count($fixtureInstance->getDependencies()) > 0) {
                 $this->executeFixturesArray($fixtureInstance->getDependencies());
             }
+            ModuleManager::setApplicationModuleByClassName($fixture);
             $this->entitiesArray[$fixture] = $fixtureInstance->execute($this->entitiesArray);
             $this->fixturesArray[$fixture] = true;
         }

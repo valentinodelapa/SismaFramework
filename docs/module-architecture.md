@@ -48,10 +48,10 @@ MyBlog/
 
 ## Registrazione e Autoloading
 
-Per far sì che il framework riconosca il tuo nuovo modulo, devi registrarlo nel file `Config/config.php`.
+Per far sì che il framework riconosca il tuo nuovo modulo, devi registrarlo nel file `Config/configFramework.php`.
 
 ```php
-// in Config/config.php
+// in Config/configFramework.php
 const MODULE_FOLDERS = [
     'MyBlog',         // Il tuo nuovo modulo
     // il modulo di sistema SismaFramework non va indicato

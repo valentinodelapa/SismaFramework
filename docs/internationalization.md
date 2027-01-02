@@ -6,18 +6,20 @@ SismaFramework è progettato per supportare applicazioni multilingua fin da subi
 
 Il meccanismo è semplice e automatico. Quando si utilizza `Render::generateView()` per renderizzare una vista, il framework esegue i seguenti passaggi:
 
-1.  Determina la lingua da usare (vedi [Scelta della Lingua](#scelta-della-lingua)), che in assenza di altre indicazioni è quella della costante `LANGUAGE` nel file `Config/config.php` (es. `it_IT`).
+1.  Determina la lingua da usare (vedi [Scelta della Lingua](#scelta-della-lingua)), che in assenza di altre indicazioni è quella della costante `LANGUAGE` nel file `Config/configFramework.php` (es. `it_IT`).
 2.  Cerca il file di localizzazione corrispondente (es. `it_IT.json`) nella cartella `Application/Locales/` del modulo.
 3.  Estrae dal file le label relative alla vista da renderizzare e le rende disponibili come variabili all'interno della vista.
 
 Lo stesso meccanismo è applicato da `Templater::generateTemplate()` ai template e dai trait delle enumerazioni alle label dei case (vedi [Localizzazione delle Enumerazioni](#localizzazione-delle-enumerazioni)).
 
+Il modulo di cui leggere il file di localizzazione è quello del controller che gestisce la richiesta. Nei comandi console è quello della classe del comando e, durante `sisma fixtures`, quello della fixture in esecuzione: anche i comandi e le fixture usano quindi le label del proprio modulo.
+
 ## Configurazione
 
-L'unica configurazione richiesta è impostare la lingua desiderata nel file `Config/config.php`.
+L'unica configurazione richiesta è impostare la lingua desiderata nel file `Config/configFramework.php`.
 
 ```php
-// in Config/config.php
+// in Config/configFramework.php
 const LANGUAGE = 'it_IT'; // o 'en_US', 'fr_FR', ecc.
 ```
 
@@ -80,7 +82,7 @@ Le label della vista vengono estratte automaticamente, quindi puoi accedervi com
 </form>
 ```
 
-Cambiando il valore della costante `LANGUAGE` in `config.php` da `it_IT` a `en_US`, la stessa vista mostrerà automaticamente il testo in inglese.
+Cambiando il valore della costante `LANGUAGE` in `Config/configFramework.php` da `it_IT` a `en_US`, la stessa vista mostrerà automaticamente il testo in inglese.
 
 ## Utilizzo nei Template
 

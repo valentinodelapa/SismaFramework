@@ -141,15 +141,19 @@ Il comando richiede due argomenti obbligatori:
 
 - `--template=<PERCORSO>`: Permette di specificare un percorso a una cartella contenente template personalizzati per la generazione dei file. Se questa opzione non viene specificata, verranno utilizzati i template predefiniti del framework. La cartella deve avere la seguente struttura:
   
-  - `Controller.tpl`
-  - `Form.tpl`
-  - `Model.tpl`
+  - `Controllers/`
+    - `EntityController.tpl`
+  - `Forms/`
+    - `EntityForm.tpl`
+  - `Models/`
+    - `EntityModel.tpl`
   - `Views/`
-    - `create.tpl`
-    - `index.tpl`
-    - `update.tpl`
+    - `crud/`
+      - `create.tpl`
+      - `index.tpl`
+      - `update.tpl`
 
-  Con `--document` i template usati sono `DocumentController.tpl`, `DocumentForm.tpl`, `DocumentModel.tpl` e le stesse viste.
+  Con `--document` i template usati sono `Controllers/DocumentController.tpl`, `DocumentForms/DocumentForm.tpl`, `DocumentModels/DocumentModel.tpl` e le stesse viste. Le cartelle rispecchiano quelle del modulo applicativo in cui vengono generati i file; fino alla 13.0.0 i template stavano tutti nella cartella principale, con i nomi `Controller.tpl`, `Form.tpl`, `Model.tpl`, `DocumentController.tpl`, `DocumentForm.tpl` e `DocumentModel.tpl`, e le viste direttamente in `Views/` (vedi [UPGRADING.md](../UPGRADING.md)).
 
 ### Prerequisiti e Struttura delle Cartelle
 

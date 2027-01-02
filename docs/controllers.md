@@ -172,7 +172,7 @@ $emailBody = Templater::generateTemplate('emails/welcome', ['username' => 'Mario
 
 ## Configurazione Avanzata (Opzionale)
 
-Normalmente non è necessario modificare queste impostazioni. Se hai bisogno di personalizzare la struttura delle cartelle, puoi modificare le seguenti costanti nel file `Config/config.php`:
+Normalmente non è necessario modificare queste impostazioni. Se hai bisogno di personalizzare la struttura delle cartelle, puoi modificare le seguenti costanti nel file `Config/configFramework.php`:
 
 * `DEFAULT_PATH`, `DEFAULT_ACTION`: Definiscono il path e l'action da eseguire se l'URL è vuoto.
 * `CONTROLLERS`: Cambia il nome della cartella dei controller (default: `Controllers`).

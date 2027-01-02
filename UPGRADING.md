@@ -572,6 +572,51 @@ Come `DEVELOPMENT_ENVIRONMENT`, `HTTPS_IS_FORCED` è risolta tramite `getenv()`,
 
 **Nessuna azione richiesta** - i `Config/configFramework.php` esistenti non sono interessati; i progetti dietro un reverse proxy, un load balancer o una CDN che terminano il TLS possono impostare `HTTPS_IS_FORCED=true` nell'ambiente.
 
+### Da 13.0.0 a 13.0.1
+
+#### Template personalizzati di `sisma scaffold` organizzati in cartelle
+
+I template dello scaffolding sono organizzati nelle cartelle del modulo applicativo e quelli delle entità hanno il prefisso `Entity`, come quelli dei documenti hanno il prefisso `Document`:
+
+| Fino alla 13.0.0 | Dalla 13.0.1 |
+|---|---|
+| `Controller.tpl` | `Controllers/EntityController.tpl` |
+| `Form.tpl` | `Forms/EntityForm.tpl` |
+| `Model.tpl` | `Models/EntityModel.tpl` |
+| `DocumentController.tpl` | `Controllers/DocumentController.tpl` |
+| `DocumentForm.tpl` | `DocumentForms/DocumentForm.tpl` |
+| `DocumentModel.tpl` | `DocumentModels/DocumentModel.tpl` |
+| `Views/create.tpl`, `Views/index.tpl`, `Views/update.tpl` | `Views/crud/create.tpl`, `Views/crud/index.tpl`, `Views/crud/update.tpl` |
+
+**Azione richiesta** (solo per chi usa `--template`):
+- Spostare e rinominare i file della cartella dei template personalizzati come nella tabella
+
+---
+
+#### Pagine di errore del progetto
+
+In produzione `ErrorHandler::handleBaseException()` usa come controller di default quello ricevuto come secondo argomento; senza argomento usa `SampleController` del modulo `Sample`, le cui viste non sono presenti nei progetti, e le eccezioni, compresi i 404, producono un errore 500 senza pagina. Dalla 13.0.1 `sisma install` genera nel modulo applicativo un `HomeController` che implementa `DefaultControllerInterface`, con le viste `home/index`, `home/error` e `home/notify` e il file di localizzazione, e lo passa a `handleBaseException()` nel `Public/index.php` del progetto. Vedi [Pagine di Errore del Progetto](docs/error-handling-and-logging.md#pagine-di-errore-del-progetto).
+
+**Azione richiesta** (progetti installati prima della 13.0.1):
+- Creare nel modulo applicativo un controller che implementi `DefaultControllerInterface`, con le relative viste
+- Passarlo come secondo argomento a `$errorHandler->handleBaseException()` in `Public/index.php`
+
+---
+
+#### Registrazione del modulo applicativo
+
+`sisma install` registra il modulo applicativo in `MODULE_FOLDERS` e ne crea la cartella `Fixtures`; fino alla 13.0.0 `MODULE_FOLDERS` restava vuota.
+
+**Nessuna azione richiesta** - i progetti esistenti hanno già registrato a mano i propri moduli.
+
+---
+
+#### Modulo applicativo nei comandi console
+
+I comandi console e le fixture impostano il modulo applicativo della propria classe, quindi leggono il file di localizzazione del proprio modulo, come le viste nel flusso web. `sisma fixtures` salta i moduli senza cartella `Fixtures` invece di interrompersi.
+
+**Nessuna azione richiesta** - gli accorgimenti adottati nei comandi o nelle fixture per leggere le traduzioni possono essere rimossi.
+
 ### Checklist di Migrazione
 
 - [ ] **Form applicativi che estendono `BaseForm`**
@@ -617,6 +662,11 @@ Come `DEVELOPMENT_ENVIRONMENT`, `HTTPS_IS_FORCED` è risolta tramite `getenv()`,
 - [ ] **Valori di default**
   - [ ] Sostituito `setPropertyDefaultValue()` con i default nella dichiarazione e `#[DefaultValue]`
   - [ ] Convertite a mano le factory statiche e i default segnalati dal report
+- [ ] **Pagine di errore** (13.0.1)
+  - [ ] Passato a `handleBaseException()` in `Public/index.php` un controller del modulo applicativo che implementa `DefaultControllerInterface`
+  - [ ] Verificato in produzione che un'eccezione, ad esempio per un'entità inesistente richiesta nell'URL, mostri la pagina di errore del progetto
+- [ ] **Template personalizzati dello scaffolding** (13.0.1, se usati)
+  - [ ] Spostati e rinominati i file nelle nuove cartelle
 - [ ] **Testing**
   - [ ] Eseguiti tutti i test unitari
   - [ ] Verificato che tutti i form dell'applicazione validino correttamente

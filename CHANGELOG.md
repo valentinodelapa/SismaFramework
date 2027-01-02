@@ -2,6 +2,69 @@
 
 All notable changes to this project will be documented in this file.
 
+## [13.0.1] - 2027-01-02 - Progetto Installato Pronto all'Uso e Modulo Applicativo nei Comandi Console
+
+Patch che rende funzionante da subito il progetto creato da `sisma install`, con il modulo applicativo registrato e un `HomeController` che gestisce anche le pagine di errore in produzione, che fa leggere ai comandi console e alle fixture il file di localizzazione del proprio modulo, che fa saltare a `sisma fixtures` i moduli senza cartella `Fixtures` e che organizza i template dello scaffolding nelle cartelle del modulo applicativo. Corregge inoltre la guida introduttiva e i riferimenti al file di configurazione nella documentazione.
+
+### 🐛 Bug Fix
+
+#### `Console/Services/Installation/InstallationManager` — pagine di errore assenti nei progetti installati
+
+In produzione `ErrorHandler::handleBaseException()` mostra l'errore con il controller di default ricevuto come argomento, e il `Public/index.php` copiato da `install` non ne passava nessuno: veniva usato `SampleController`, che cerca le proprie viste nel modulo applicativo del progetto, dove non esistono. Qualunque eccezione, comprese quelle con risposta 404, produceva così un errore 500 senza pagina, e dalla 13.0.0, con la produzione come ambiente di default, accadeva in ogni progetto appena installato. `install` genera ora nel modulo applicativo un `HomeController` che implementa `DefaultControllerInterface`, con le viste `home/index`, `home/error` e `home/notify` e il file di localizzazione nella lingua configurata, e lo passa a `handleBaseException()` nel `Public/index.php` del progetto. Il nome del progetto, che diventa il namespace del modulo, viene verificato prima di creare qualunque file.
+
+#### `Console/Services/Installation/InstallationManager` — modulo applicativo non registrato
+
+`install` creava il modulo applicativo ma scriveva `MODULE_FOLDERS` vuota, per cui i controller, le entità e le fixture del modulo non venivano trovati finché non lo si registrava a mano. Il modulo viene ora registrato in `MODULE_FOLDERS` e ne viene creata anche la cartella `Fixtures`.
+
+#### `Console/Services/Fixtures/FixturesManager` — `sisma fixtures` interrotto dai moduli senza fixture
+
+Le fixture venivano cercate con `scandir()` nella cartella `Fixtures` di ogni modulo registrato: se un modulo non l'aveva, l'avviso di `scandir()` veniva trasformato in errore dalla console e il comando terminava. Le classi vengono ora cercate con `ModuleManager::getModuleClassNames()`, che ignora i moduli senza cartella e considera solo i file PHP.
+
+#### `Console/HelperClasses/CommandDispatcher` e `Console/Services/Fixtures/FixturesManager` — file di localizzazione non trovato nei comandi console
+
+Il modulo applicativo, da cui dipende il file di localizzazione letto da viste, template ed enumerazioni, era impostato solo nel flusso web: nei comandi console restava vuoto e ogni lettura di una label falliva con `File not found`. `CommandDispatcher` imposta ora il modulo della classe del comando prima di eseguirlo e `FixturesManager` quello di ogni fixture prima di eseguirla, così che le fixture leggano le label del proprio modulo anche se `fixtures` è un comando del framework.
+
+### ♻️ Refactoring
+
+#### `Console/Services/Scaffolding/Templates` — template organizzati nelle cartelle del modulo applicativo
+
+I template dello scaffolding stavano tutti nella cartella principale, con le viste in `Views/`. Sono ora organizzati nelle cartelle del modulo in cui vengono generati i file (`Controllers/`, `Forms/`, `Models/`, `DocumentForms/`, `DocumentModels/`, `Views/crud/`) e quelli delle entità hanno il prefisso `Entity`, come quelli dei documenti hanno il prefisso `Document`: `Controller.tpl`, `Form.tpl` e `Model.tpl` diventano `Controllers/EntityController.tpl`, `Forms/EntityForm.tpl` e `Models/EntityModel.tpl`. Accanto a essi si trovano i nuovi template di `install` (`Controllers/HomeController.tpl`, `Views/home/` e `Locales/locale.tpl`). La cartella indicata con `scaffold --template` deve seguire la nuova struttura (vedi `UPGRADING.md`).
+
+**File modificati**:
+- **`Console/Services/Installation/InstallationManager.php`**: verifica del nome del progetto, registrazione del modulo in `MODULE_FOLDERS`, cartella `Fixtures`, generazione di `HomeController`, viste della home e file di localizzazione, `HomeController` passato a `handleBaseException()` nel `Public/index.php` del progetto
+- **`Console/Commands/InstallationCommand.php`**: elenco dei file creati aggiornato
+- **`Console/Services/Fixtures/FixturesManager.php`**: fixture cercate con `ModuleManager::getModuleClassNames()`, modulo applicativo impostato prima di eseguire ogni fixture
+- **`Console/HelperClasses/CommandDispatcher.php`**: modulo applicativo impostato prima di eseguire il comando
+- **`Console/Services/Scaffolding/ScaffoldingManager.php`**: nomi dei template con il percorso della cartella
+- **`Console/Services/Scaffolding/Templates/`**: template spostati e rinominati; aggiunti `Controllers/HomeController.tpl`, `Views/home/index.tpl`, `Views/home/error.tpl`, `Views/home/notify.tpl` e `Locales/locale.tpl`
+- **`Tests/Console/Services/Installation/InstallationManagerTest.php`**: aggiunti `testInstallCreatesDefaultController()`, `testInstallCreatesLocaleFileOfConfiguredLanguage()` e `testInstallThrowsExceptionWithInvalidProjectName()`; verificate la registrazione del modulo e le modifiche a `Public/index.php`
+- **`Tests/Console/Services/Fixtures/FixturesManagerTest.php`**: aggiunti `testFixtureManagerSkipsModuleWithoutFixturesFolder()` e `testFixtureManagerSetsApplicationModuleOfExecutedFixture()`
+- **`Tests/Console/HelperClasses/CommandDispatcherTest.php`**: verificato il modulo applicativo impostato durante l'esecuzione del comando
+- **`Tests/Console/Services/Scaffolding/ScaffoldingManagerTest.php`**: percorsi dei template aggiornati
+
+### 📖 Documentazione
+
+Gli esempi della guida introduttiva e della guida all'installazione sono stati eseguiti su un progetto creato da zero.
+
+- **`docs/getting-started.md`**: riscritta sul progetto generato da `install`: dipendenze installate nella radice del progetto, modulo già registrato, tabelle create con `sisma orm-schema` invece che con l'SQL scritto a mano, file di localizzazione completo, viste con le label localizzate
+- **`docs/installation.md`**: `composer install` eseguito nella radice del progetto e non nella cartella del framework, elenco aggiornato di quanto crea `install`, requisiti del nome del progetto; nel metodo manuale `composer require psr/log` e il nuovo passo per creare il modulo applicativo
+- **`docs/configuration-reference.md`**, **`docs/performance.md`**, **`docs/security.md`**: le costanti lette dalle variabili d'ambiente (`DEVELOPMENT_ENVIRONMENT`, `HTTPS_IS_FORCED`, `ENCRYPTION_PASSPHRASE`, `ORM_DATABASE_*`) sono mostrate con `define()` e `getenv()`, perché ridichiararle con `const` non ha effetto; tolto `SismaFramework` dagli esempi di `MODULE_FOLDERS`
+- **`docs/best-practices.md`**, **`docs/controllers.md`**, **`docs/conventions.md`**, **`docs/debug-bar.md`**, **`docs/deployment.md`**, **`docs/helper-classes.md`**, **`docs/internationalization.md`**, **`docs/module-architecture.md`**, **`docs/static-assets.md`**, **`docs/testing.md`**, **`docs/troubleshooting.md`**: il file di configurazione del progetto è indicato come `Config/configFramework.php` invece di `Config/config.php`
+- **`docs/error-handling-and-logging.md`**: aggiunta la sezione "Pagine di Errore del Progetto"
+- **`docs/internationalization.md`**: modulo di cui vengono lette le label nei comandi console e nelle fixture
+- **`docs/data-fixtures.md`**: moduli senza cartella `Fixtures` ignorati
+- **`docs/scaffolding.md`**: nuova struttura della cartella dei template personalizzati
+- **`UPGRADING.md`**: sezione "Da 13.0.0 a 13.0.1" e voci della checklist
+- **`Sample/Views/home/index.php`**: passi del Quick Start allineati a `install` (dipendenze installate nella radice del progetto), namespace dell'esempio Hello World, struttura del modulo con `Fixtures/` e `HomeController`
+- **`Sample/module.json`**: versione 2.0.1
+- **`docs-phpdoc/`**: rigenerate tramite `composer phpdoc` le pagine di `InstallationCommand`, `CommandDispatcher`, `FixturesManager`, `InstallationManager` e `ScaffoldingManager`, con l'indice di ricerca
+- **Copertura dei test**: misurata con PCOV sull'intera suite (2144 test, comprese le integrazioni MySQL e MongoDB), è del 93,02% delle righe: il badge e il sito confermano >90%
+
+### ✅ Backward Compatibility
+
+- **Template personalizzati dello scaffolding**: chi usa `scaffold --template` deve spostare e rinominare i file della propria cartella dei template secondo la nuova struttura. La modifica, che in una patch non sarebbe ammessa, è stata inclusa nella 13.0.1 perché la 13.0.0 è stata rilasciata lo stesso giorno
+- **Progetti esistenti**: continuano a funzionare senza modifiche; per avere le pagine di errore in produzione devono passare a `handleBaseException()` un controller che implementa `DefaultControllerInterface` (vedi `UPGRADING.md`)
+
 ## [13.0.0] - 2027-01-02 - ODM, Schema del Database dalle Entità e Configurazione tramite Attributi
 
 Versione major che introduce l'ODM per i database documentali (MongoDB), la generazione e l'allineamento dello schema del database dalle entità con il comando `orm-schema`, e la configurazione tramite attributi PHP di comandi console ed entità. Oltre a tutte le modifiche già rilasciate fino alla 12.22.12 e allo spostamento di `BaseForm`, `Filter` e `FilterType` dal modulo `Core` al modulo `Orm` della [13.0.0-alpha.1](#1300-alpha1---2026-09-15---pre-release-spostamento-baseform-filter-e-filtertype-dal-modulo-core-al-modulo-orm), comprende la rimozione del supporto alla chiave piatta per la localizzazione dei template in sottocartelle, deprecata in [12.4.0](#1240---2026-09-27---localizzazione-gerarchica-dei-template-e-label-common-facoltative-in-localizator), la rimozione del metodo `configure()` dei comandi console, deprecato in 12.5.0 a favore di `help()`, l'unificazione delle interfacce dei tipi custom introdotte con la 12.6.0, la rimozione del vettore d'inizializzazione condiviso delle proprietà cifrate, deprecato in 12.11.0 a favore del vettore per proprietà, la lettura di `DEVELOPMENT_ENVIRONMENT` da variabile d'ambiente con l'ambiente di produzione come default, la lettura di `HTTPS_IS_FORCED` da variabile d'ambiente, la rimozione dell'estensione `.jsm` dalle risorse statiche, deprecata in 12.15.0, la rimozione del caricamento diretto di `Config/configFramework.php` da parte del comando `sisma`, deprecato in 12.16.0 a favore di `Config/bootstrap.php`, la rimozione degli argomenti `Language` dei trait delle enumerazioni, deprecati in [12.17.0](#12170---2026-11-22---localizator-come-api-pubblica-trait-localizableenumeration-e-label-dei-template) a favore di `Localizator`, la sostituzione con attributi PHP di `checkCompatibility()` dei comandi console (`#[AsCommand]`) e di `setEncryptedProperties()` delle entità (`#[Encrypted]`), la sostituzione di `setPropertyDefaultValue()` delle entità con i default nella dichiarazione e l'attributo `#[DefaultValue]`, e la ridenominazione con il prefisso `ORM_` delle costanti del database relazionale e di `REFERENCE_CACHE_PATH` in `ENTITY_REFERENCE_CACHE_PATH`.

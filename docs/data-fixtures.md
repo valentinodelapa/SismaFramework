@@ -10,7 +10,7 @@ Le Data Fixtures sono classi utilizzate per caricare un set di dati "falsi" o di
 
 ## Creare una Fixture
 
-Una fixture è una classe PHP che risiede nella cartella `Fixtures` del tuo modulo. Deve estendere la classe base `SismaFramework\Core\BaseClasses\BaseFixture`.
+Una fixture è una classe PHP che risiede nella cartella `Fixtures` del tuo modulo; i moduli senza questa cartella vengono ignorati. Deve estendere la classe base `SismaFramework\Core\BaseClasses\BaseFixture`.
 
 Il `BaseFixture` astrae la logica di salvataggio e l'ordine di esecuzione attraverso due metodi principali che devi implementare:
 

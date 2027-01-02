@@ -420,10 +420,11 @@ In produzione `DEVELOPMENT_ENVIRONMENT` va disattivato: la barra di debug non vi
 ### Configurazione
 
 ```php
-// Config/config.php in produzione
-const DEVELOPMENT_ENVIRONMENT = false;
+// Config/configFramework.php
 const ORM_CACHE = true;
 ```
+
+Sul server di produzione la variabile d'ambiente `DEVELOPMENT_ENVIRONMENT` non va impostata, o va impostata a `false`.
 
 Le altre impostazioni di produzione (credenziali, HTTPS, cache delle risorse statiche) sono descritte in [Deployment](deployment.md) e in [Configurazione](configuration-reference.md).
 

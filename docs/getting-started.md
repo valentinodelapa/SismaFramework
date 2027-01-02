@@ -5,44 +5,53 @@ Questa guida ti accompagnerà nella creazione di una semplice applicazione di bl
 * Configurare un nuovo progetto.
 * Creare un modulo personalizzato.
 * Definire entità e relazioni con l'ORM.
+* Creare le tabelle del database a partire dalle entità.
 * Popolare il database con dati di prova (fixtures).
-* Creare controller e viste per mostrare i contenuti.
+* Creare controller, viste e testi localizzati per mostrare i contenuti.
 
 Alla fine di questa guida, avrai una pagina che elenca tutti gli articoli del blog e una pagina per visualizzare ogni singolo articolo.
 
 ## 1. Prerequisiti
 
-Prima di iniziare, assicurati di aver completato la [guida di installazione](installation.md) e la [configurazione base](installation.md#passo-3-configura-i-file-principali). Chiameremo il nostro progetto `mini-blog`.
+Prima di iniziare, completa l'[installazione automatica](installation.md#metodo-1-installazione-automatica-cli) di un progetto, configurando il database relazionale. Il progetto si trova nella cartella `mini-blog` e si chiama `Blog`, che è anche il nome del modulo applicativo creato dall'installazione:
 
-Se hai già un progetto SismaFramework configurato, puoi procedere direttamente al passo successivo. Altrimenti, [installa il framework](installation.md) prima di continuare.
+```bash
+mkdir mini-blog
+cd mini-blog
+git init
+git submodule add https://github.com/valentinodelapa/SismaFramework.git
+php SismaFramework/Console/sisma install Blog
+composer install
+```
 
-## 2. Creare il Modulo `Blog`
+## 2. Il Modulo `Blog`
 
-SismaFramework è modulare. Creiamo un modulo `Blog` per contenere tutta la logica della nostra applicazione.
+SismaFramework è modulare. Il comando di installazione ha creato il modulo `Blog`, che conterrà tutta la logica della nostra applicazione, e lo ha registrato nell'array `MODULE_FOLDERS` di `Config/configFramework.php`:
 
-1. **Crea la struttura delle cartelle**: All'interno della root del progetto (`mini-blog/`), crea le seguenti cartelle:
-   
-   ```
-   Blog/
-   └── Application/
-       ├── Controllers/
-       ├── Entities/
-       ├── Fixtures/
-       ├── Models/
-       └── Views/
-           └── post/
-   ```
+```php
+// in Config/configFramework.php
+const MODULE_FOLDERS = ["Blog"];
+```
 
-2. **Registra il modulo**: Apri `Config/config.php` e aggiungi `Blog` all'array `MODULE_FOLDERS`.
+Il modulo contiene già le cartelle che useremo e alcuni file:
 
-   ```php
-   // in Config/config.php
-   const MODULE_FOLDERS = [
-       'Blog',           // Il tuo nuovo modulo
-   ];
-   ```
+```
+Blog/
+└── Application/
+    ├── Controllers/
+    │   └── HomeController.php   # home page e pagine di errore
+    ├── Entities/
+    ├── Fixtures/
+    ├── Locales/
+    │   └── it_IT.json           # testi localizzati delle viste
+    ├── Models/
+    └── Views/
+        └── home/
+```
 
-   📝 **Nota**: Il modulo `'SismaFramework'` non va aggiunto: le classi del framework sono caricate comunque, e l'applicazione di esempio che contiene (cartella `Sample/`) è il sito del framework, non un modulo da usare nel progetto.
+Crea la cartella `Blog/Application/Views/post/`, che conterrà le viste degli articoli.
+
+📝 **Nota**: Il modulo `'SismaFramework'` non va aggiunto a `MODULE_FOLDERS`: le classi del framework sono caricate comunque, e l'applicazione di esempio che contiene (cartella `Sample/`) è il sito del framework, non un modulo da usare nel progetto.
 
 ## 3. Creare le Entità
 
@@ -70,18 +79,24 @@ class User extends ReferencedEntity
 <?php
 namespace Blog\Application\Entities;
 
+use SismaFramework\Orm\Attributes\Column;
 use SismaFramework\Orm\BaseClasses\BaseEntity;
 use SismaFramework\Orm\CustomTypes\SismaDateTime;
+use SismaFramework\Orm\Enumerations\ColumnType;
 
 class Post extends BaseEntity
 {
     protected int $id;
+    #[Column(length: 150)]
     protected string $title;
+    #[Column(type: ColumnType::text)]
     protected string $content;
     protected SismaDateTime $publicationDate;
     protected User $author; // Relazione con l'entità User
 }
 ```
+
+L'attributo `#[Column]` indica le informazioni che il tipo PHP non esprime: la lunghezza massima del titolo e il tipo `TEXT` per il contenuto, che può superare la lunghezza di default delle stringhe.
 
 ## 4. Creare i Modelli
 
@@ -129,27 +144,14 @@ class PostModel extends DependentModel
 
 ## 5. Creare lo Schema del Database
 
-SismaFramework non gestisce (ancora) automaticamente le migrazioni del database. Dovrai creare le tabelle manualmente. Esegui queste query SQL sul tuo database:
+Le tabelle si creano a partire dalle entità con il comando `orm-schema`. Con `--dry-run` il comando mostra le istruzioni SQL senza eseguirle:
 
-```sql
-CREATE TABLE `user` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `username` varchar(255) NOT NULL,
-  `email` varchar(255) NOT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-CREATE TABLE `post` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `title` varchar(255) NOT NULL,
-  `content` text NOT NULL,
-  `publication_date` datetime NOT NULL,
-  `author_id` int(11) NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `author_id` (`author_id`),
-  CONSTRAINT `post_ibfk_1` FOREIGN KEY (`author_id`) REFERENCES `user` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+```bash
+php SismaFramework/Console/sisma orm-schema --dry-run
+php SismaFramework/Console/sisma orm-schema
 ```
+
+Il comando crea le tabelle `user` e `post`, con la colonna `author_id` e la chiave esterna verso `user`. Se in seguito modifichi le entità, ad esempio aggiungendo una proprietà, `orm-schema --sync` allinea le tabelle esistenti senza perdere dati (vedi [Generazione dello Schema del Database](orm-schema.md)).
 
 ## 6. Popolare il Database con le Fixtures
 
@@ -235,7 +237,6 @@ namespace Blog\Application\Controllers;
 
 use SismaFramework\Core\BaseClasses\BaseController;
 use SismaFramework\Core\HttpClasses\Response;
-use SismaFramework\Core\HelperClasses\Render;
 use Blog\Application\Models\PostModel;
 use Blog\Application\Entities\Post;
 
@@ -260,9 +261,46 @@ class PostController extends BaseController
 }
 ```
 
-## 8. Creare le Viste
+## 8. Creare i Testi Localizzati
 
-Infine, creiamo i file HTML per visualizzare i dati.
+Ogni vista riceve le label della lingua configurata nella costante `LANGUAGE` (`it_IT` per default), lette dal file di localizzazione del modulo: il file deve esistere, altrimenti la generazione della vista fallisce. Le chiavi della sezione `pages` rispecchiano le cartelle di `Views/` (vedi [Internazionalizzazione](internationalization.md)).
+
+Il file creato dall'installazione contiene le label delle viste `home`; aggiungiamo quelle delle viste `post`:
+
+**`Blog/Application/Locales/it_IT.json`**
+
+```json
+{
+    "pages": {
+        "home": {
+            "common": {
+                "backToHome": "Torna alla home"
+            },
+            "index": {
+                "welcomeMessage": "Il progetto è installato e pronto."
+            },
+            "error": {
+                "errorTitle": "Errore"
+            },
+            "notify": {
+                "notifyTitle": "Notifica"
+            }
+        },
+        "post": {
+            "common": {
+                "writtenBy": "Scritto da"
+            },
+            "show": {
+                "backToList": "Torna alla lista"
+            }
+        }
+    }
+}
+```
+
+## 9. Creare le Viste
+
+Infine, creiamo i file HTML per visualizzare i dati. Le label del file di localizzazione sono disponibili come variabili: `$writtenBy` in tutte le viste della cartella `post`, `$backToList` solo nella vista `post/show`.
 
 **`Blog/Application/Views/post/index.php`** (Elenco articoli)
 
@@ -276,7 +314,7 @@ Infine, creiamo i file HTML per visualizzare i dati.
                 <?= htmlspecialchars($post->title) ?>
             </a>
         </h2>
-        <p>Scritto da: <?= htmlspecialchars($post->author->username) ?></p>
+        <p><?= $writtenBy ?>: <?= htmlspecialchars($post->author->username) ?></p>
     </article>
 <?php endforeach; ?>
 ```
@@ -285,13 +323,13 @@ Infine, creiamo i file HTML per visualizzare i dati.
 
 ```php
 <h1><?= htmlspecialchars($post->title) ?></h1>
-<p><em>Scritto da: <?= htmlspecialchars($post->author->username) ?></em></p>
+<p><em><?= $writtenBy ?>: <?= htmlspecialchars($post->author->username) ?></em></p>
 <hr>
 <div>
     <?= nl2br(htmlspecialchars($post->content)) ?>
 </div>
 <hr>
-<a href="/post/index">Torna alla lista</a>
+<a href="/post/index"><?= $backToList ?></a>
 ```
 
 ## Conclusione

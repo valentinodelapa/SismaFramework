@@ -1,6 +1,6 @@
 # Configuration Reference
 
-SismaFramework utilizza un sistema di configurazione basato su costanti PHP definite nel file `Config/config.php`. Questa guida fornisce una documentazione completa di tutte le opzioni di configurazione disponibili.
+SismaFramework utilizza un sistema di configurazione basato su costanti PHP, definite nel progetto nel file `Config/configFramework.php` e con i valori di default in `Config/config.php` del framework. Questa guida fornisce una documentazione completa di tutte le opzioni di configurazione disponibili.
 
 ## Panoramica
 
@@ -161,13 +161,15 @@ L'unico adapter ORM disponibile è quello per MySQL e MariaDB (`DEFAULT_ORM_ADAP
 
 **Configurazione di Esempio**:
 ```php
-// MySQL/MariaDB
-const ORM_DATABASE_HOST = 'localhost';
-const ORM_DATABASE_NAME = 'sisma_app';
-const ORM_DATABASE_USERNAME = 'sisma_user';
-const ORM_DATABASE_PASSWORD = 'MySecurePassword123!';
-const ORM_DATABASE_PORT = '3306';
+// MySQL/MariaDB: il secondo valore si usa quando la variabile d'ambiente non è impostata
+define(__NAMESPACE__ . '\ORM_DATABASE_HOST', getenv('ORM_DATABASE_HOST') ?: 'localhost');
+define(__NAMESPACE__ . '\ORM_DATABASE_NAME', getenv('ORM_DATABASE_NAME') ?: 'sisma_app');
+define(__NAMESPACE__ . '\ORM_DATABASE_USERNAME', getenv('ORM_DATABASE_USERNAME') ?: 'sisma_user');
+define(__NAMESPACE__ . '\ORM_DATABASE_PASSWORD', getenv('ORM_DATABASE_PASSWORD') ?: '');
+define(__NAMESPACE__ . '\ORM_DATABASE_PORT', getenv('ORM_DATABASE_PORT') ?: '3306');
 ```
+
+Le righe sono già presenti in `Config/configFramework.php`: si modificano i valori, senza aggiungere altre dichiarazioni delle stesse costanti, che PHP ignorerebbe segnalando un warning.
 
 In alternativa, il comando `sisma install` può chiedere queste credenziali interattivamente o riceverle da riga di comando (`--db-host`, `--db-name`, `--db-user`, `--db-pass`, `--db-port`) e scriverle direttamente in `Config/configFramework.php`. Vedi la guida [Installazione](installation.md).
 
@@ -433,8 +435,8 @@ const SIMPLE_RANDOM_TOKEN_BYTES = 16;
 const SIMPLE_HASH_ALGORITHM = 'sha256';
 const BLOWFISH_HASH_WORKLOAD = 12;
 
-// Crittografia simmetrica
-const ENCRYPTION_PASSPHRASE = 'your-secret-key-here';
+// Crittografia simmetrica: la passphrase si legge dalla variabile d'ambiente; vuota, le proprietà cifrate vengono salvate in chiaro
+define(__NAMESPACE__ . '\ENCRYPTION_PASSPHRASE', getenv('ENCRYPTION_PASSPHRASE') ?: "");
 const ENCRYPTION_ALGORITHM = 'AES-256-CBC';
 const INITIALIZATION_VECTOR_BYTES = 16;
 // Suffisso della proprietà che contiene il vettore d'inizializzazione di ogni proprietà cifrata (v12.11.0+)
@@ -532,8 +534,11 @@ Cifrario, hash, iterazioni, sale, IV e tag sono scritti nell'involucro e la deci
 // Password hashing robusto
 const BLOWFISH_HASH_WORKLOAD = 15;  // Più sicuro ma più lento
 
-// Chiave crittografia forte (genera con random_bytes)
-const ENCRYPTION_PASSPHRASE = 'kJ8k3nR9mQ7pL5xW2zB6vC4nM8qT1eY7';
+```
+
+```bash
+# Chiave crittografia forte, impostata come variabile d'ambiente del server
+ENCRYPTION_PASSPHRASE=$(php -r 'echo bin2hex(random_bytes(32));')
 ```
 
 `ENCRYPTION_ALGORITHM` deve restare un cifrario non autenticato (default `AES-256-CBC`): `encryptString()`/`decryptString()` non gestiscono il tag di autenticazione, quindi con GCM la cifratura fallisce. Per una cifratura autenticata usare `encryptWithPassword()`.
@@ -774,7 +779,7 @@ const HTTPS_IS_FORCED = true;
 namespace Config;
 
 // === CONFIGURAZIONE BASE ===
-const DEVELOPMENT_ENVIRONMENT = true;
+define(__NAMESPACE__ . '\DEVELOPMENT_ENVIRONMENT', filter_var(getenv('DEVELOPMENT_ENVIRONMENT'), FILTER_VALIDATE_BOOLEAN));
 const LANGUAGE = 'it_IT';
 
 // === DATABASE (ORM) ===
@@ -786,12 +791,11 @@ define(__NAMESPACE__ . '\ORM_DATABASE_PORT', getenv('ORM_DATABASE_PORT') ?: '330
 
 // === MODULI ===
 const MODULE_FOLDERS = [
-    'SismaFramework',
     'MyApp'
 ];
 
 // === SICUREZZA ===
-const ENCRYPTION_PASSPHRASE = 'change-this-secret-key';
+define(__NAMESPACE__ . '\ENCRYPTION_PASSPHRASE', getenv('ENCRYPTION_PASSPHRASE') ?: "");
 ```
 
 Le costanti non dichiarate prendono il valore di default dal `config.php` del modulo (vedi [Configurazione del Progetto e Valori di Default](#configurazione-del-progetto-e-valori-di-default)). Fanno eccezione i path e i namespace derivati (`ROOT_PATH`, `APPLICATION_PATH`, `ENTITY_NAMESPACE`, ...), che nel modulo sono calcolati sulla sua cartella e sull'applicazione `Sample`: conviene partire dal `configFramework.php` generato dall'installazione, che li contiene già.
@@ -802,9 +806,9 @@ Le costanti non dichiarate prendono il valore di default dal `config.php` del mo
 <?php
 namespace Config;
 
-// === AMBIENTE ===
-const DEVELOPMENT_ENVIRONMENT = false;
-const HTTPS_IS_FORCED = true;
+// === AMBIENTE (DEVELOPMENT_ENVIRONMENT assente dall'ambiente del server: produzione) ===
+define(__NAMESPACE__ . '\DEVELOPMENT_ENVIRONMENT', filter_var(getenv('DEVELOPMENT_ENVIRONMENT'), FILTER_VALIDATE_BOOLEAN));
+define(__NAMESPACE__ . '\HTTPS_IS_FORCED', filter_var(getenv('HTTPS_IS_FORCED'), FILTER_VALIDATE_BOOLEAN));
 
 // === LOCALIZZAZIONE ===
 const LANGUAGE = 'en_US';
@@ -822,7 +826,6 @@ const DEFAULT_ORM_ADAPTER_TYPE = 'mysql';
 
 // === MODULI ===
 const MODULE_FOLDERS = [
-    'SismaFramework',
     'Core',
     'User',
     'Blog',
@@ -830,7 +833,7 @@ const MODULE_FOLDERS = [
 ];
 
 // === SICUREZZA ===
-const ENCRYPTION_PASSPHRASE = 'production-encryption-key-32-chars';
+define(__NAMESPACE__ . '\ENCRYPTION_PASSPHRASE', getenv('ENCRYPTION_PASSPHRASE') ?: "");
 const BLOWFISH_HASH_WORKLOAD = 15;
 
 // === LOGGING ===

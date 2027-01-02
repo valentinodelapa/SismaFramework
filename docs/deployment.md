@@ -6,7 +6,7 @@ Mettere un'applicazione in produzione richiede alcuni passaggi aggiuntivi rispet
 
 ### 1. Imposta l'Ambiente di Produzione
 
-Questa è l'impostazione più importante. `Config/config.php` legge `DEVELOPMENT_ENVIRONMENT` dalla variabile d'ambiente omonima e, se questa è assente, attiva l'ambiente di produzione. Assicurati quindi che sul server di produzione la variabile non sia impostata, oppure che valga `false`.
+Questa è l'impostazione più importante. `Config/configFramework.php` legge `DEVELOPMENT_ENVIRONMENT` dalla variabile d'ambiente omonima e, se questa è assente, attiva l'ambiente di produzione. Assicurati quindi che sul server di produzione la variabile non sia impostata, oppure che valga `false`.
 
 ```bash
 DEVELOPMENT_ENVIRONMENT=false
@@ -53,7 +53,7 @@ chmod -R 775 Logs Cache filesystemMedia
 Per massimizzare le performance in produzione, assicurati che la cache delle relazioni dell'ORM sia attiva.
 
 ```php
-// in Config/config.php
+// in Config/configFramework.php
 const ORM_CACHE = true;
 ```
 

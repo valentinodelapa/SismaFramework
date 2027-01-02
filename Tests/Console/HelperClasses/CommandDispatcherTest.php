@@ -32,6 +32,7 @@ use SismaFramework\Console\Attributes\AsCommand;
 use SismaFramework\Console\BaseClasses\BaseCommand;
 use SismaFramework\Console\HelperClasses\CommandDispatcher;
 use SismaFramework\Core\HelperClasses\Config;
+use SismaFramework\Core\HelperClasses\ModuleManager;
 
 class CommandDispatcherTest extends TestCase
 {
@@ -252,9 +253,12 @@ PHP);
 
         $dispatcher = new CommandDispatcher(['module-fake'], $configStub);
 
+        ModuleManager::initializeApplicationModule();
         ob_start();
         $result = $dispatcher->run();
         ob_get_clean();
+        $applicationModule = ModuleManager::getApplicationModule();
+        ModuleManager::initializeApplicationModule();
 
         spl_autoload_unregister($autoloader);
         unlink($commandsDir . DIRECTORY_SEPARATOR . 'ModuleFakeCommand.php');
@@ -264,6 +268,7 @@ PHP);
         rmdir($tempRoot);
 
         $this->assertTrue($result);
+        $this->assertSame($moduleName, $applicationModule);
     }
 
     public function testFirstMatchingCommandIsUsed(): void

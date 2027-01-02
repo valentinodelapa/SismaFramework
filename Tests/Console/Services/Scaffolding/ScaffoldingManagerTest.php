@@ -84,9 +84,9 @@ PHP);
             'modelType' => 'BaseModel',
             'modelTypeNamespace' => 'SismaFramework\Orm\BaseClasses',
         ];
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Model.tpl', $vars), $modelContent);
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Form.tpl', $vars), $formContent);
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Controller.tpl', $vars), $controllerContent);
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Models' . DIRECTORY_SEPARATOR . 'EntityModel.tpl', $vars), $modelContent);
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Forms' . DIRECTORY_SEPARATOR . 'EntityForm.tpl', $vars), $formContent);
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Controllers' . DIRECTORY_SEPARATOR . 'EntityController.tpl', $vars), $controllerContent);
     }
 
     public function testGenerateScaffoldingWithSelfReferencedEntity(): void
@@ -127,9 +127,9 @@ PHP);
             'modelType' => 'SelfDependentModel',
             'modelTypeNamespace' => 'SismaFramework\Orm\ExtendedClasses',
         ];
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Model.tpl', $vars), $modelContent);
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Form.tpl', $vars), $formContent);
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Controller.tpl', $vars), $controllerContent);
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Models' . DIRECTORY_SEPARATOR . 'EntityModel.tpl', $vars), $modelContent);
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Forms' . DIRECTORY_SEPARATOR . 'EntityForm.tpl', $vars), $formContent);
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Controllers' . DIRECTORY_SEPARATOR . 'EntityController.tpl', $vars), $controllerContent);
     }
 
     public function testGenerateScaffoldingWithDependentEntity(): void
@@ -184,9 +184,9 @@ PHP);
             'modelType' => 'DependentModel',
             'modelTypeNamespace' => 'SismaFramework\Orm\ExtendedClasses',
         ];
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Model.tpl', $vars), $modelContent);
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Form.tpl', $vars), $formContent);
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Controller.tpl', $vars), $controllerContent);
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Models' . DIRECTORY_SEPARATOR . 'EntityModel.tpl', $vars), $modelContent);
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Forms' . DIRECTORY_SEPARATOR . 'EntityForm.tpl', $vars), $formContent);
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Controllers' . DIRECTORY_SEPARATOR . 'EntityController.tpl', $vars), $controllerContent);
     }
 
     public function testGenerateScaffoldingWithBaseEntityWithCustomModelType(): void
@@ -228,9 +228,9 @@ PHP);
             'modelType' => 'SelfDependentModel',
             'modelTypeNamespace' => 'SismaFramework\Orm\ExtendedClasses',
         ];
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Model.tpl', $vars), $modelContent);
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Form.tpl', $vars), $formContent);
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Controller.tpl', $vars), $controllerContent);
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Models' . DIRECTORY_SEPARATOR . 'EntityModel.tpl', $vars), $modelContent);
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Forms' . DIRECTORY_SEPARATOR . 'EntityForm.tpl', $vars), $formContent);
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Controllers' . DIRECTORY_SEPARATOR . 'EntityController.tpl', $vars), $controllerContent);
     }
 
     public function testDoubleExecution()
@@ -273,9 +273,9 @@ PHP);
             'modelType' => 'BaseModel',
             'modelTypeNamespace' => 'SismaFramework\Orm\BaseClasses',
         ];
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Model.tpl', $vars), file_get_contents($modelPath));
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Form.tpl', $vars), file_get_contents($formPath));
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Controller.tpl', $vars), file_get_contents($controllerPath));
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Models' . DIRECTORY_SEPARATOR . 'EntityModel.tpl', $vars), file_get_contents($modelPath));
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Forms' . DIRECTORY_SEPARATOR . 'EntityForm.tpl', $vars), file_get_contents($formPath));
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Controllers' . DIRECTORY_SEPARATOR . 'EntityController.tpl', $vars), file_get_contents($controllerPath));
         file_put_contents($modelPath, '');
         file_put_contents($formPath, '');
         file_put_contents($controllerPath, '');
@@ -286,9 +286,9 @@ PHP);
         $this->expectExceptionMessage("File already exists: " . $this->tempDir . "TestModule" . DIRECTORY_SEPARATOR . "Application" . DIRECTORY_SEPARATOR . "Models" . DIRECTORY_SEPARATOR . "OtherSimpleEntityModel.php. Use --force to overwrite.");
         $this->scaffoldingManager->setForce(true);
         $this->scaffoldingManager->generateScaffolding('OtherSimpleEntity', 'TestModule');
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Model.tpl', $vars), file_get_contents($modelPath));
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Form.tpl', $vars), file_get_contents($formPath));
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Controller.tpl', $vars), file_get_contents($controllerPath));
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Models' . DIRECTORY_SEPARATOR . 'EntityModel.tpl', $vars), file_get_contents($modelPath));
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Forms' . DIRECTORY_SEPARATOR . 'EntityForm.tpl', $vars), file_get_contents($formPath));
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Controllers' . DIRECTORY_SEPARATOR . 'EntityController.tpl', $vars), file_get_contents($controllerPath));
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage("File already exists: " . $this->tempDir . "TestModule" . DIRECTORY_SEPARATOR . "Application" . DIRECTORY_SEPARATOR . "Models" . DIRECTORY_SEPARATOR . "OtherSimpleEntityModel.php. Use --force to overwrite.");
         $this->scaffoldingManager->setForce(false);
@@ -404,13 +404,15 @@ ERROR);
     {
         $customTemplatesPath = $this->tempDir . 'CustomTemplates';
         mkdir($customTemplatesPath);
-        file_put_contents($customTemplatesPath . DIRECTORY_SEPARATOR . 'Controller.tpl', '');
-        file_put_contents($customTemplatesPath . DIRECTORY_SEPARATOR . 'Form.tpl', '');
-        file_put_contents($customTemplatesPath . DIRECTORY_SEPARATOR . 'Model.tpl', '');
-        mkdir($customTemplatesPath . DIRECTORY_SEPARATOR . 'Views');
-        file_put_contents($customTemplatesPath . DIRECTORY_SEPARATOR . 'Views' . DIRECTORY_SEPARATOR . 'create.tpl', '');
-        file_put_contents($customTemplatesPath . DIRECTORY_SEPARATOR . 'Views' . DIRECTORY_SEPARATOR . 'index.tpl', '');
-        file_put_contents($customTemplatesPath . DIRECTORY_SEPARATOR . 'Views' . DIRECTORY_SEPARATOR . 'update.tpl', '');
+        foreach (['Controllers', 'Forms', 'Models', 'Views' . DIRECTORY_SEPARATOR . 'crud'] as $templateDirectory) {
+            mkdir($customTemplatesPath . DIRECTORY_SEPARATOR . $templateDirectory, 0777, true);
+        }
+        file_put_contents($customTemplatesPath . DIRECTORY_SEPARATOR . 'Controllers' . DIRECTORY_SEPARATOR . 'EntityController.tpl', '');
+        file_put_contents($customTemplatesPath . DIRECTORY_SEPARATOR . 'Forms' . DIRECTORY_SEPARATOR . 'EntityForm.tpl', '');
+        file_put_contents($customTemplatesPath . DIRECTORY_SEPARATOR . 'Models' . DIRECTORY_SEPARATOR . 'EntityModel.tpl', '');
+        file_put_contents($customTemplatesPath . DIRECTORY_SEPARATOR . 'Views' . DIRECTORY_SEPARATOR . 'crud' . DIRECTORY_SEPARATOR . 'create.tpl', '');
+        file_put_contents($customTemplatesPath . DIRECTORY_SEPARATOR . 'Views' . DIRECTORY_SEPARATOR . 'crud' . DIRECTORY_SEPARATOR . 'index.tpl', '');
+        file_put_contents($customTemplatesPath . DIRECTORY_SEPARATOR . 'Views' . DIRECTORY_SEPARATOR . 'crud' . DIRECTORY_SEPARATOR . 'update.tpl', '');
         $entityFile = $this->tempDir . '/TestModule/Application/Entities/SimpleEntityTwo.php';
         file_put_contents($entityFile, <<<'PHP'
 <?php
@@ -507,9 +509,9 @@ PHP);
             'embeddedDocumentForms' => '        $this->addDocumentFromForm("address", ArticleAddressForm::class)
             ->addDocumentFromForm("comments", ArticleCommentForm::class);',
         ];
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'DocumentModel.tpl', $vars), file_get_contents($applicationPath . 'DocumentModels' . DIRECTORY_SEPARATOR . 'ArticleDocumentModel.php'));
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'DocumentForm.tpl', $vars), file_get_contents($applicationPath . 'DocumentForms' . DIRECTORY_SEPARATOR . 'ArticleDocumentForm.php'));
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'DocumentController.tpl', $vars), file_get_contents($applicationPath . 'Controllers' . DIRECTORY_SEPARATOR . 'ArticleDocumentController.php'));
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'DocumentModels' . DIRECTORY_SEPARATOR . 'DocumentModel.tpl', $vars), file_get_contents($applicationPath . 'DocumentModels' . DIRECTORY_SEPARATOR . 'ArticleDocumentModel.php'));
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'DocumentForms' . DIRECTORY_SEPARATOR . 'DocumentForm.tpl', $vars), file_get_contents($applicationPath . 'DocumentForms' . DIRECTORY_SEPARATOR . 'ArticleDocumentForm.php'));
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'Controllers' . DIRECTORY_SEPARATOR . 'DocumentController.tpl', $vars), file_get_contents($applicationPath . 'Controllers' . DIRECTORY_SEPARATOR . 'ArticleDocumentController.php'));
         $commentFormVars = [
             'documentShortName' => 'ArticleComment',
             'documentNamespace' => 'TestModule\Application\Documents',
@@ -517,7 +519,7 @@ PHP);
             'filters' => '        $this->addFilterFieldMode("author", FilterType::isString);',
             'embeddedDocumentForms' => '        $this->addDocumentFromForm("replies", ArticleCommentForm::class);',
         ];
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'DocumentForm.tpl', $commentFormVars), file_get_contents($applicationPath . 'DocumentForms' . DIRECTORY_SEPARATOR . 'ArticleCommentForm.php'));
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'DocumentForms' . DIRECTORY_SEPARATOR . 'DocumentForm.tpl', $commentFormVars), file_get_contents($applicationPath . 'DocumentForms' . DIRECTORY_SEPARATOR . 'ArticleCommentForm.php'));
         $this->assertEquals([
             'TestModule' . DIRECTORY_SEPARATOR . 'Application' . DIRECTORY_SEPARATOR . 'DocumentModels' . DIRECTORY_SEPARATOR . 'ArticleDocumentModel.php',
             'TestModule' . DIRECTORY_SEPARATOR . 'Application' . DIRECTORY_SEPARATOR . 'DocumentForms' . DIRECTORY_SEPARATOR . 'ArticleDocumentForm.php',
@@ -541,7 +543,7 @@ PHP);
             'filters' => '',
             'embeddedDocumentForms' => '',
         ];
-        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'DocumentForm.tpl', $vars), file_get_contents($this->tempDir . 'TestModule/Application/DocumentForms/FreeDocumentForm.php'));
+        $this->assertEquals(Templater::parseTemplate($this->templatesPath . 'DocumentForms' . DIRECTORY_SEPARATOR . 'DocumentForm.tpl', $vars), file_get_contents($this->tempDir . 'TestModule/Application/DocumentForms/FreeDocumentForm.php'));
     }
 
     public function testGenerateDocumentScaffoldingWithEmbeddedDocumentGeneratesOnlyForm(): void
@@ -598,8 +600,10 @@ PHP);
     public function testGenerateDocumentScaffoldingWithCustomTemplate(): void
     {
         $customTemplatesPath = $this->tempDir . 'CustomDocumentTemplates';
-        mkdir($customTemplatesPath . DIRECTORY_SEPARATOR . 'Views', 0777, true);
-        foreach (['DocumentModel', 'DocumentForm', 'DocumentController', 'Views' . DIRECTORY_SEPARATOR . 'index', 'Views' . DIRECTORY_SEPARATOR . 'create', 'Views' . DIRECTORY_SEPARATOR . 'update'] as $templateName) {
+        foreach (['DocumentModels', 'DocumentForms', 'Controllers', 'Views' . DIRECTORY_SEPARATOR . 'crud'] as $templateDirectory) {
+            mkdir($customTemplatesPath . DIRECTORY_SEPARATOR . $templateDirectory, 0777, true);
+        }
+        foreach (['DocumentModels' . DIRECTORY_SEPARATOR . 'DocumentModel', 'DocumentForms' . DIRECTORY_SEPARATOR . 'DocumentForm', 'Controllers' . DIRECTORY_SEPARATOR . 'DocumentController', 'Views' . DIRECTORY_SEPARATOR . 'crud' . DIRECTORY_SEPARATOR . 'index', 'Views' . DIRECTORY_SEPARATOR . 'crud' . DIRECTORY_SEPARATOR . 'create', 'Views' . DIRECTORY_SEPARATOR . 'crud' . DIRECTORY_SEPARATOR . 'update'] as $templateName) {
             file_put_contents($customTemplatesPath . DIRECTORY_SEPARATOR . $templateName . '.tpl', 'custom');
         }
         $this->createDocumentClass('CustomTemplateDocument', 'BaseDocument', '');
@@ -667,7 +671,7 @@ class SimpleEntityThree extends BaseEntity
 PHP);
         require_once $entityFile;
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage("Template file not found: " . $FakeTemplatesPath . DIRECTORY_SEPARATOR . "Model.tpl");
+        $this->expectExceptionMessage("Template file not found: " . $FakeTemplatesPath . DIRECTORY_SEPARATOR . "Models" . DIRECTORY_SEPARATOR . "EntityModel.tpl");
         $this->scaffoldingManager->setCustomTemplatePath($FakeTemplatesPath);
         $this->scaffoldingManager->generateScaffolding('SimpleEntityThree', 'TestModule');
     }
