@@ -118,7 +118,9 @@ class InstallationCommand extends BaseCommand
         $this->output("  - Cache/");
         $this->output("  - Logs/");
         $this->output("  - filesystemMedia/");
-        $this->output("  - {$projectName}/Application/  (module structure)");
+        $this->output("  - {$projectName}/Application/  (module structure, registered in MODULE_FOLDERS)");
+        $this->output("  - {$projectName}/Application/Controllers/HomeController.php  (home page and error pages)");
+        $this->output("  - {$projectName}/Application/Locales/");
         $this->output("");
         $this->output("Next steps:");
         $this->output('  1. Run "composer install" to install dependencies');

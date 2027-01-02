@@ -16,7 +16,7 @@ Se visualizzi un errore 404 o la pagina di default del tuo web server invece del
     *   Il metodo dell'action è `public`?
 
 3.  **Registrazione del Modulo:**
-    *   Hai aggiunto il tuo modulo all'array `MODULE_FOLDERS` nel file `Config/config.php`?
+    *   Hai aggiunto il tuo modulo all'array `MODULE_FOLDERS` nel file `Config/configFramework.php`?
 
 ## Errore "Class Not Found"
 
@@ -26,7 +26,7 @@ Questo errore indica che l'autoloader non riesce a trovare una classe che stai c
     *   **File:** `MyBlog/Application/Controllers/PostController.php`
     *   **Namespace:** `namespace MyBlog\Application\Controllers;`
 
-2.  **Modulo non registrato:** Assicurati che il modulo che contiene la classe sia stato aggiunto all'array `MODULE_FOLDERS` in `config.php`.
+2.  **Modulo non registrato:** Assicurati che il modulo che contiene la classe sia stato aggiunto all'array `MODULE_FOLDERS` in `Config/configFramework.php`.
 
 3.  **Errore di battitura:** Controlla che non ci siano errori di battitura nel nome della classe o nell'istruzione `use`.
 
@@ -34,7 +34,7 @@ Questo errore indica che l'autoloader non riesce a trovare una classe che stai c
 
 Se l'applicazione non riesce a connettersi al database:
 
-1.  **Credenziali errate:** Verifica che le costanti `DATABASE_HOST`, `DATABASE_NAME`, `DATABASE_USERNAME` e `DATABASE_PASSWORD` in `Config/config.php` siano corrette.
+1.  **Credenziali errate:** Verifica che le costanti `DATABASE_HOST`, `DATABASE_NAME`, `DATABASE_USERNAME` e `DATABASE_PASSWORD` in `Config/configFramework.php` siano corrette.
 2.  **Server non raggiungibile:** Assicurati che il server del database sia in esecuzione e accessibile dalla macchina su cui gira l'applicazione.
 
 ## Problemi con l'ORM o le Relazioni

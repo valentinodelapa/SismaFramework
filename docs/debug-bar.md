@@ -4,10 +4,10 @@ SismaFramework include una barra di debug integrata, uno strumento indispensabil
 
 ## Attivazione
 
-Per visualizzare la barra di debug, è sufficiente abilitare l'ambiente di sviluppo nel file `Config/config.php`:
+Per visualizzare la barra di debug, è sufficiente abilitare l'ambiente di sviluppo nel file `Config/configFramework.php`:
 
 ```php
-// in Config/config.php
+// in Config/configFramework.php
 const DEVELOPMENT_ENVIRONMENT = true;
 
 ```

@@ -10,6 +10,23 @@ Il file `Public/index.php` contiene il blocco `try...catch` principale che si af
 *   **In ambiente di produzione (`DEVELOPMENT_ENVIRONMENT = false`):** Registrare l'errore nel file di log e mostrare all'utente una pagina di errore generica (es. Errore 500), senza rivelare dettagli tecnici.
 *   **In ambiente di sviluppo (`DEVELOPMENT_ENVIRONMENT = true`):** Mostrare una pagina di errore dettagliata con la traccia completa dello stack (stack trace) per facilitare il debug.
 
+### Pagine di Errore del Progetto
+
+In produzione le eccezioni del framework (`BaseException`) vengono mostrate dall'action `error()` del controller passato a `ErrorHandler::handleBaseException()`, che implementa `DefaultControllerInterface`. L'interfaccia richiede anche `notify()`, per le pagine di notifica.
+
+Il comando `sisma install` genera nel modulo applicativo un `HomeController` che implementa l'interfaccia, con le viste `home/index`, `home/error` e `home/notify`, e lo passa a `handleBaseException()` nel `Public/index.php` del progetto:
+
+```php
+use MioProgetto\Application\Controllers\HomeController;
+
+// ...
+} catch (BaseException $exception) {
+    $errorHandler->handleBaseException($exception, new HomeController());
+}
+```
+
+Le pagine di errore si personalizzano modificando `HomeController` e le sue viste, oppure passando a `handleBaseException()` un altro controller che implementa `DefaultControllerInterface`. Senza il controller, `handleBaseException()` usa quello del sito del framework (`SampleController`), che funziona solo all'interno del framework: nei progetti installati prima della 12.22.13 il controller va aggiunto a mano in `Public/index.php`, come nell'esempio sopra.
+
 ## Logging
 
 Il logging è uno strumento indispensabile per monitorare il comportamento dell'applicazione e diagnosticare problemi.
@@ -25,7 +42,7 @@ Il framework fornisce due componenti principali:
 
 ### Configurazione
 
-Il comportamento del logger può essere personalizzato tramite diverse costanti nel file `Config/config.php`:
+Il comportamento del logger può essere personalizzato tramite diverse costanti nel file `Config/configFramework.php`:
 
 *   `LOG_DIRECTORY_PATH` e `LOG_PATH`: Definiscono dove viene salvato il file di log.
 *   `LOG_VERBOSE_ACTIVE`: Se impostato su `true`, per gli errori registrati da `ErrorHandler` viene scritto nel log anche lo stack trace.

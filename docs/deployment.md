@@ -6,10 +6,10 @@ Mettere un'applicazione in produzione richiede alcuni passaggi aggiuntivi rispet
 
 ### 1. Imposta l'Ambiente di Produzione
 
-Questa è l'impostazione più importante. Nel tuo file `Config/config.php`, assicurati che `DEVELOPMENT_ENVIRONMENT` sia impostato su `false`.
+Questa è l'impostazione più importante. Nel tuo file `Config/configFramework.php`, assicurati che `DEVELOPMENT_ENVIRONMENT` sia impostato su `false`.
 
 ```php
-// in Config/config.php
+// in Config/configFramework.php
 const DEVELOPMENT_ENVIRONMENT = false;
 ```
 
@@ -29,7 +29,7 @@ Per la sicurezza, è fondamentale che la tua applicazione giri su HTTPS in produ
 Se il TLS è terminato da un reverse proxy, un load balancer o una CDN, PHP riceve la richiesta in HTTP e il framework non può riconoscere che l'utente sta usando HTTPS. In questo caso imposta la seguente costante, così gli URL assoluti usano `https://` e il cookie di sessione riceve l'attributo `secure`:
 
 ```php
-// in Config/config.php
+// in Config/configFramework.php
 const HTTPS_IS_FORCED = true;
 ```
 
@@ -55,7 +55,7 @@ chmod -R 775 Logs Cache filesystemMedia
 Per massimizzare le performance in produzione, assicurati che la cache delle relazioni dell'ORM sia attiva.
 
 ```php
-// in Config/config.php
+// in Config/configFramework.php
 const ORM_CACHE = true;
 ```
 

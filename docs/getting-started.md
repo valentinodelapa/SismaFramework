@@ -6,43 +6,51 @@ Questa guida ti accompagnerà nella creazione di una semplice applicazione di bl
 * Creare un modulo personalizzato.
 * Definire entità e relazioni con l'ORM.
 * Popolare il database con dati di prova (fixtures).
-* Creare controller e viste per mostrare i contenuti.
+* Creare controller, viste e testi localizzati per mostrare i contenuti.
 
 Alla fine di questa guida, avrai una pagina che elenca tutti gli articoli del blog e una pagina per visualizzare ogni singolo articolo.
 
 ## 1. Prerequisiti
 
-Prima di iniziare, assicurati di aver completato la [guida di installazione](installation.md) e la [configurazione base](installation.md#passo-3-configura-i-file-principali). Chiameremo il nostro progetto `mini-blog`.
+Prima di iniziare, completa l'[installazione automatica](installation.md#metodo-1-installazione-automatica-cli) di un progetto, configurando il database relazionale. Il progetto si trova nella cartella `mini-blog` e si chiama `Blog`, che è anche il nome del modulo applicativo creato dall'installazione:
 
-Se hai già un progetto SismaFramework configurato, puoi procedere direttamente al passo successivo. Altrimenti, [installa il framework](installation.md) prima di continuare.
+```bash
+mkdir mini-blog
+cd mini-blog
+git init
+git submodule add https://github.com/valentinodelapa/SismaFramework.git
+php SismaFramework/Console/sisma install Blog
+composer install
+```
 
-## 2. Creare il Modulo `Blog`
+## 2. Il Modulo `Blog`
 
-SismaFramework è modulare. Creiamo un modulo `Blog` per contenere tutta la logica della nostra applicazione.
+SismaFramework è modulare. Il comando di installazione ha creato il modulo `Blog`, che conterrà tutta la logica della nostra applicazione, e lo ha registrato nell'array `MODULE_FOLDERS` di `Config/configFramework.php`:
 
-1. **Crea la struttura delle cartelle**: All'interno della root del progetto (`mini-blog/`), crea le seguenti cartelle:
-   
-   ```
-   Blog/
-   └── Application/
-       ├── Controllers/
-       ├── Entities/
-       ├── Fixtures/
-       ├── Models/
-       └── Views/
-           └── post/
-   ```
+```php
+// in Config/configFramework.php
+const MODULE_FOLDERS = ["Blog"];
+```
 
-2. **Registra il modulo**: Apri `Config/config.php` e aggiungi `Blog` all'array `MODULE_FOLDERS`.
+Il modulo contiene già le cartelle che useremo e alcuni file:
 
-   ```php
-   // in Config/config.php
-   const MODULE_FOLDERS = [
-       'Blog',           // Il tuo nuovo modulo
-   ];
-   ```
+```
+Blog/
+└── Application/
+    ├── Controllers/
+    │   └── HomeController.php   # home page e pagine di errore
+    ├── Entities/
+    ├── Fixtures/
+    ├── Locales/
+    │   └── it_IT.json           # testi localizzati delle viste
+    ├── Models/
+    └── Views/
+        └── home/
+```
 
-   📝 **Nota**: Il modulo `'SismaFramework'` non va aggiunto: le classi del framework sono caricate comunque, e l'applicazione di esempio che contiene (cartella `Sample/`) è il sito del framework, non un modulo da usare nel progetto.
+Crea la cartella `Blog/Application/Views/post/`, che conterrà le viste degli articoli.
+
+📝 **Nota**: Il modulo `'SismaFramework'` non va aggiunto a `MODULE_FOLDERS`: le classi del framework sono caricate comunque, e l'applicazione di esempio che contiene (cartella `Sample/`) è il sito del framework, non un modulo da usare nel progetto.
 
 ## 3. Creare le Entità
 
@@ -241,7 +249,6 @@ namespace Blog\Application\Controllers;
 
 use SismaFramework\Core\BaseClasses\BaseController;
 use SismaFramework\Core\HttpClasses\Response;
-use SismaFramework\Core\HelperClasses\Render;
 use Blog\Application\Models\PostModel;
 use Blog\Application\Entities\Post;
 
@@ -266,9 +273,46 @@ class PostController extends BaseController
 }
 ```
 
-## 8. Creare le Viste
+## 8. Creare i Testi Localizzati
 
-Infine, creiamo i file HTML per visualizzare i dati.
+Ogni vista riceve le label della lingua configurata nella costante `LANGUAGE` (`it_IT` per default), lette dal file di localizzazione del modulo: il file deve esistere, altrimenti la generazione della vista fallisce. Le chiavi della sezione `pages` rispecchiano le cartelle di `Views/` (vedi [Internazionalizzazione](internationalization.md)).
+
+Il file creato dall'installazione contiene le label delle viste `home`; aggiungiamo quelle delle viste `post`:
+
+**`Blog/Application/Locales/it_IT.json`**
+
+```json
+{
+    "pages": {
+        "home": {
+            "common": {
+                "backToHome": "Torna alla home"
+            },
+            "index": {
+                "welcomeMessage": "Il progetto è installato e pronto."
+            },
+            "error": {
+                "errorTitle": "Errore"
+            },
+            "notify": {
+                "notifyTitle": "Notifica"
+            }
+        },
+        "post": {
+            "common": {
+                "writtenBy": "Scritto da"
+            },
+            "show": {
+                "backToList": "Torna alla lista"
+            }
+        }
+    }
+}
+```
+
+## 9. Creare le Viste
+
+Infine, creiamo i file HTML per visualizzare i dati. Le label del file di localizzazione sono disponibili come variabili: `$writtenBy` in tutte le viste della cartella `post`, `$backToList` solo nella vista `post/show`.
 
 **`Blog/Application/Views/post/index.php`** (Elenco articoli)
 
@@ -282,7 +326,7 @@ Infine, creiamo i file HTML per visualizzare i dati.
                 <?= htmlspecialchars($post->title) ?>
             </a>
         </h2>
-        <p>Scritto da: <?= htmlspecialchars($post->author->username) ?></p>
+        <p><?= $writtenBy ?>: <?= htmlspecialchars($post->author->username) ?></p>
     </article>
 <?php endforeach; ?>
 ```
@@ -291,13 +335,13 @@ Infine, creiamo i file HTML per visualizzare i dati.
 
 ```php
 <h1><?= htmlspecialchars($post->title) ?></h1>
-<p><em>Scritto da: <?= htmlspecialchars($post->author->username) ?></em></p>
+<p><em><?= $writtenBy ?>: <?= htmlspecialchars($post->author->username) ?></em></p>
 <hr>
 <div>
     <?= nl2br(htmlspecialchars($post->content)) ?>
 </div>
 <hr>
-<a href="/post/index">Torna alla lista</a>
+<a href="/post/index"><?= $backToList ?></a>
 ```
 
 ## Conclusione

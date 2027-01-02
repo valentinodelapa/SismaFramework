@@ -466,6 +466,11 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-Services-Fixtures-FixturesManager.html#method_getFixturesArray"
         },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Fixtures\\FixturesManager\u003A\u003AgetModuleFixtureNames\u0028\u0029",
+            "name": "getModuleFixtureNames",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Fixtures-FixturesManager.html#method_getModuleFixtureNames"
+        },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Fixtures\\FixturesManager\u003A\u003AexecuteFixturesArray\u0028\u0029",
             "name": "executeFixturesArray",
             "summary": "",
@@ -516,6 +521,11 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-Services-Installation-InstallationManager.html#method_install"
         },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Installation\\InstallationManager\u003A\u003AcheckProjectName\u0028\u0029",
+            "name": "checkProjectName",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Installation-InstallationManager.html#method_checkProjectName"
+        },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Installation\\InstallationManager\u003A\u003AcreateProjectStructure\u0028\u0029",
             "name": "createProjectStructure",
             "summary": "",
@@ -535,6 +545,16 @@ Search.appendIndex(
             "name": "copyPublicFolder",
             "summary": "",
             "url": "classes/SismaFramework-Console-Services-Installation-InstallationManager.html#method_copyPublicFolder"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Installation\\InstallationManager\u003A\u003AsetDefaultControllerInIndex\u0028\u0029",
+            "name": "setDefaultControllerInIndex",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Installation-InstallationManager.html#method_setDefaultControllerInIndex"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Installation\\InstallationManager\u003A\u003AgetControllerNamespace\u0028\u0029",
+            "name": "getControllerNamespace",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Installation-InstallationManager.html#method_getControllerNamespace"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Installation\\InstallationManager\u003A\u003AcopyHtaccessFile\u0028\u0029",
             "name": "copyHtaccessFile",
@@ -561,6 +581,16 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-Services-Installation-InstallationManager.html#method_initializeModule"
         },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Installation\\InstallationManager\u003A\u003AcreateDefaultController\u0028\u0029",
+            "name": "createDefaultController",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Installation-InstallationManager.html#method_createDefaultController"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Installation\\InstallationManager\u003A\u003AwriteTemplate\u0028\u0029",
+            "name": "writeTemplate",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Installation-InstallationManager.html#method_writeTemplate"
+        },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Installation\\InstallationManager\u003A\u003AcreateOrUpdateComposerJson\u0028\u0029",
             "name": "createOrUpdateComposerJson",
             "summary": "",
@@ -576,10 +606,20 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/SismaFramework-Console-Services-Installation-InstallationManager.html#property_frameworkPath"
         },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Installation\\InstallationManager\u003A\u003A\u0024templatesPath",
+            "name": "templatesPath",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Installation-InstallationManager.html#property_templatesPath"
+        },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Installation\\InstallationManager\u003A\u003A\u0024force",
             "name": "force",
             "summary": "",
             "url": "classes/SismaFramework-Console-Services-Installation-InstallationManager.html#property_force"
+        },                {
+            "fqsen": "\\SismaFramework\\Console\\Services\\Installation\\InstallationManager\u003A\u003A\u0024config",
+            "name": "config",
+            "summary": "",
+            "url": "classes/SismaFramework-Console-Services-Installation-InstallationManager.html#property_config"
         },                {
             "fqsen": "\\SismaFramework\\Console\\Services\\Scaffolding\\ScaffoldingManager",
             "name": "ScaffoldingManager",

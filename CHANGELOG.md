@@ -2,6 +2,59 @@
 
 All notable changes to this project will be documented in this file.
 
+## [12.22.13] - 2027-01-02 - Progetto Installato Pronto all'Uso e Modulo Applicativo nei Comandi Console
+
+Patch che rende funzionante da subito il progetto creato da `sisma install`, con il modulo applicativo registrato e un `HomeController` che gestisce anche le pagine di errore in produzione, che fa leggere ai comandi console e alle fixture il file di localizzazione del proprio modulo e che fa saltare a `sisma fixtures` i moduli senza cartella `Fixtures`. Corregge inoltre la guida introduttiva e i riferimenti al file di configurazione nella documentazione.
+
+### 🐛 Bug Fix
+
+#### `Console/Services/Installation/InstallationManager` — pagine di errore assenti nei progetti installati
+
+In produzione `ErrorHandler::handleBaseException()` mostra l'errore con il controller di default ricevuto come argomento, e il `Public/index.php` copiato da `install` non ne passava nessuno: veniva usato `SampleController`, che cerca le proprie viste nel modulo applicativo del progetto, dove non esistono. Qualunque eccezione, comprese quelle con risposta 404, produceva così un errore 500 senza pagina, in ogni progetto appena installato che passasse all'ambiente di produzione. `install` genera ora nel modulo applicativo un `HomeController` che implementa `DefaultControllerInterface`, con le viste `home/index`, `home/error` e `home/notify` e il file di localizzazione nella lingua configurata, e lo passa a `handleBaseException()` nel `Public/index.php` del progetto. Il nome del progetto, che diventa il namespace del modulo, viene verificato prima di creare qualunque file.
+
+#### `Console/Services/Installation/InstallationManager` — modulo applicativo non registrato
+
+`install` creava il modulo applicativo ma scriveva `MODULE_FOLDERS` vuota, per cui i controller, le entità e le fixture del modulo non venivano trovati finché non lo si registrava a mano. Il modulo viene ora registrato in `MODULE_FOLDERS` e ne viene creata anche la cartella `Fixtures`.
+
+#### `Console/Services/Fixtures/FixturesManager` — `sisma fixtures` interrotto dai moduli senza fixture
+
+Le fixture venivano cercate con `scandir()` nella cartella `Fixtures` di ogni modulo registrato: se un modulo non l'aveva, l'avviso di `scandir()` veniva trasformato in errore dalla console e il comando terminava. Le fixture vengono ora cercate solo se la cartella esiste, considerando i soli file PHP.
+
+#### `Console/HelperClasses/CommandDispatcher` e `Console/Services/Fixtures/FixturesManager` — file di localizzazione non trovato nei comandi console
+
+Il modulo applicativo, da cui dipende il file di localizzazione letto da viste, template ed enumerazioni, era impostato solo nel flusso web: nei comandi console restava vuoto e ogni lettura di una label falliva con `File not found`. `CommandDispatcher` imposta ora il modulo della classe del comando prima di eseguirlo e `FixturesManager` quello di ogni fixture prima di eseguirla, così che le fixture leggano le label del proprio modulo anche se `fixtures` è un comando del framework.
+
+**File modificati**:
+- **`Console/Services/Installation/InstallationManager.php`**: verifica del nome del progetto, registrazione del modulo in `MODULE_FOLDERS`, cartella `Fixtures`, generazione di `HomeController`, viste della home e file di localizzazione, `HomeController` passato a `handleBaseException()` nel `Public/index.php` del progetto
+- **`Console/Commands/InstallationCommand.php`**: elenco dei file creati aggiornato
+- **`Console/Services/Fixtures/FixturesManager.php`**: fixture cercate in `getModuleFixtureNames()`, che ignora i moduli senza cartella `Fixtures`; modulo applicativo impostato prima di eseguire ogni fixture
+- **`Console/HelperClasses/CommandDispatcher.php`**: modulo applicativo impostato prima di eseguire il comando
+- **`Console/Services/Scaffolding/Templates/`**: aggiunti `HomeController.tpl`, `Views/home/index.tpl`, `Views/home/error.tpl`, `Views/home/notify.tpl` e `locale.tpl`
+- **`Tests/Console/Services/Installation/InstallationManagerTest.php`**: aggiunti `testInstallCreatesDefaultController()`, `testInstallCreatesLocaleFileOfConfiguredLanguage()` e `testInstallThrowsExceptionWithInvalidProjectName()`; verificate la registrazione del modulo e le modifiche a `Public/index.php`
+- **`Tests/Console/Services/Fixtures/FixturesManagerTest.php`**: aggiunti `testFixtureManagerSkipsModuleWithoutFixturesFolder()` e `testFixtureManagerSetsApplicationModuleOfExecutedFixture()`
+- **`Tests/Console/HelperClasses/CommandDispatcherTest.php`**: verificato il modulo applicativo impostato durante l'esecuzione del comando
+
+### 📖 Documentazione
+
+Gli esempi della guida introduttiva e della guida all'installazione sono stati eseguiti su un progetto creato da zero.
+
+- **`docs/getting-started.md`**: riscritta sul progetto generato da `install`: dipendenze installate nella radice del progetto, modulo già registrato, file di localizzazione completo, viste con le label localizzate
+- **`docs/installation.md`**: `composer install` eseguito nella radice del progetto e non nella cartella del framework, elenco aggiornato di quanto crea `install`, requisiti del nome del progetto; nel metodo manuale `composer require psr/log` e il nuovo passo per creare il modulo applicativo
+- **`docs/security.md`**: la passphrase di cifratura è impostata con la variabile d'ambiente `ENCRYPTION_PASSPHRASE`
+- **`docs/configuration-reference.md`**: tolto `SismaFramework` dagli esempi di `MODULE_FOLDERS`
+- **`docs/best-practices.md`**, **`docs/configuration-reference.md`**, **`docs/controllers.md`**, **`docs/conventions.md`**, **`docs/debug-bar.md`**, **`docs/deployment.md`**, **`docs/helper-classes.md`**, **`docs/internationalization.md`**, **`docs/module-architecture.md`**, **`docs/orm-additional-features.md`**, **`docs/performance.md`**, **`docs/security.md`**, **`docs/static-assets.md`**, **`docs/testing.md`**, **`docs/troubleshooting.md`**: il file di configurazione del progetto è indicato come `Config/configFramework.php` invece di `Config/config.php`
+- **`docs/error-handling-and-logging.md`**: aggiunta la sezione "Pagine di Errore del Progetto"
+- **`docs/internationalization.md`**: modulo di cui vengono lette le label nei comandi console e nelle fixture
+- **`docs/data-fixtures.md`**: moduli senza cartella `Fixtures` ignorati
+- **`Sample/Views/home/index.php`**: passi del Quick Start allineati a `install` (dipendenze installate nella radice del progetto), namespace dell'esempio Hello World, struttura del modulo con `Fixtures/` e `HomeController`
+- **`Sample/module.json`**: versione 1.0.2
+- **`docs-phpdoc/`**: rigenerate tramite `composer phpdoc` le pagine di `InstallationCommand`, `CommandDispatcher`, `FixturesManager` e `InstallationManager`, con l'indice di ricerca
+- **Copertura dei test**: misurata con PCOV sull'intera suite (1346 test), è del 90,95% delle righe: il badge e il sito confermano >90%
+
+### ✅ Backward Compatibility
+
+- **Nessun Breaking Change**: i progetti esistenti continuano a funzionare senza modifiche; per avere le pagine di errore in produzione devono passare a `handleBaseException()` un controller che implementa `DefaultControllerInterface` (vedi [Pagine di Errore del Progetto](docs/error-handling-and-logging.md#pagine-di-errore-del-progetto))
+
 ## [12.22.12] - 2026-12-31 - Annullamento della Transazione in `DataMapper::save()`
 
 Patch che fa annullare a `DataMapper::save()` la transazione quando il salvataggio lancia un'eccezione e che fa chiudere la transazione a `TransactionManager` anche quando l'annullamento non riesce.

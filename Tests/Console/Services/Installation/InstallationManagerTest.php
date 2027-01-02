@@ -4,6 +4,9 @@ namespace SismaFramework\Tests\Console\Services\Installation;
 
 use PHPUnit\Framework\TestCase;
 use SismaFramework\Console\Services\Installation\InstallationManager;
+use SismaFramework\Core\Enumerations\Language;
+use SismaFramework\Core\HelperClasses\Config;
+use SismaFramework\Core\Interfaces\Controllers\DefaultControllerInterface;
 
 class InstallationManagerTest extends TestCase
 {
@@ -18,7 +21,11 @@ class InstallationManagerTest extends TestCase
         mkdir($this->testProjectRoot, 0755, true);
         mkdir($this->testFrameworkPath, 0755, true);
         $this->createFrameworkStructure();
-        $this->manager = new InstallationManager($this->testProjectRoot);
+        $configStub = $this->createStub(Config::class);
+        $configStub->method('__get')->willReturnMap([
+            ['language', Language::italian],
+        ]);
+        $this->manager = new InstallationManager($this->testProjectRoot, $configStub);
     }
 
     protected function tearDown(): void
@@ -109,7 +116,7 @@ class InstallationManagerTest extends TestCase
         $this->assertMatchesRegularExpression("/const APPLICATION = ['\"]Application['\"]/", $content);
         $this->assertStringContainsString("const REFERENCE_CACHE_DIRECTORY = ROOT_PATH . CACHE . DIRECTORY_SEPARATOR;", $content);
         $this->assertStringContainsString("const LOG_DIRECTORY_PATH = ROOT_PATH . LOGS . DIRECTORY_SEPARATOR;", $content);
-        $this->assertStringContainsString("const MODULE_FOLDERS = [];", $content);
+        $this->assertStringContainsString('const MODULE_FOLDERS = ["' . $projectName . '"];', $content);
     }
 
     public function testInstallCopiesPublicFolder(): void
@@ -125,6 +132,47 @@ class InstallationManagerTest extends TestCase
         $this->assertStringContainsString("'SismaFramework' . DIRECTORY_SEPARATOR . 'Autoload'", $content);
         $this->assertStringContainsString("'Config' . DIRECTORY_SEPARATOR . 'bootstrap.php'", $content);
         $this->assertStringNotContainsString("configFramework.php", $content);
+        $this->assertStringContainsString("use MyTestProject\\Application\\Controllers\\HomeController;", $content);
+        $this->assertStringContainsString('$errorHandler->handleBaseException($exception, new HomeController());', $content);
+    }
+
+    public function testInstallCreatesDefaultController(): void
+    {
+        $projectName = 'DefaultControllerProject';
+        $this->manager->install($projectName);
+        $applicationPath = $this->testProjectRoot . '/' . $projectName . '/Application/';
+        $controllerPath = $applicationPath . 'Controllers/HomeController.php';
+        $this->assertFileExists($controllerPath);
+        $this->assertStringContainsString('namespace DefaultControllerProject\\Application\\Controllers;', file_get_contents($controllerPath));
+        require_once $controllerPath;
+        $this->assertContains(DefaultControllerInterface::class, class_implements('DefaultControllerProject\\Application\\Controllers\\HomeController'));
+        foreach (['index', 'error', 'notify'] as $view) {
+            $viewPath = $applicationPath . 'Views/home/' . $view . '.php';
+            $this->assertFileExists($viewPath);
+            $this->assertStringNotContainsString('{{', file_get_contents($viewPath));
+        }
+        $this->assertStringContainsString('<?= htmlspecialchars($message) ?>', file_get_contents($applicationPath . 'Views/home/error.php'));
+        $this->assertDirectoryExists($applicationPath . 'Fixtures');
+    }
+
+    public function testInstallCreatesLocaleFileOfConfiguredLanguage(): void
+    {
+        $projectName = 'LocaleProject';
+        $this->manager->install($projectName);
+        $localePath = $this->testProjectRoot . '/' . $projectName . '/Application/Locales/' . 'it_IT.json';
+        $this->assertFileExists($localePath);
+        $locale = json_decode(file_get_contents($localePath), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertArrayHasKey('welcomeMessage', $locale['pages']['home']['index']);
+        $this->assertArrayHasKey('errorTitle', $locale['pages']['home']['error']);
+        $this->assertArrayHasKey('notifyTitle', $locale['pages']['home']['notify']);
+        $this->assertArrayHasKey('backToHome', $locale['pages']['home']['common']);
+    }
+
+    public function testInstallThrowsExceptionWithInvalidProjectName(): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Invalid project name: mini-blog');
+        $this->manager->install('mini-blog');
     }
 
     public function testInstallCreatesBootstrapFile(): void

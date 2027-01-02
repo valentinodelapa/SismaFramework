@@ -1,6 +1,6 @@
 # Configuration Reference
 
-SismaFramework utilizza un sistema di configurazione basato su costanti PHP definite nel file `Config/config.php`. Questa guida fornisce una documentazione completa di tutte le opzioni di configurazione disponibili.
+SismaFramework utilizza un sistema di configurazione basato su costanti PHP definite nel file `Config/configFramework.php` del progetto. Questa guida fornisce una documentazione completa di tutte le opzioni di configurazione disponibili.
 
 ## Panoramica
 
@@ -703,7 +703,6 @@ const DATABASE_PORT = '3306';
 
 // === MODULI ===
 const MODULE_FOLDERS = [
-    'SismaFramework',
     'MyApp'
 ];
 
@@ -739,7 +738,6 @@ const DEFAULT_ADAPTER_TYPE = 'mysql';
 
 // === MODULI ===
 const MODULE_FOLDERS = [
-    'SismaFramework',
     'Core',
     'User',
     'Blog',

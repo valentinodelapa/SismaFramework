@@ -420,7 +420,7 @@ In produzione `DEVELOPMENT_ENVIRONMENT` va disattivato: la barra di debug non vi
 ### Configurazione
 
 ```php
-// Config/config.php in produzione
+// Config/configFramework.php in produzione
 const DEVELOPMENT_ENVIRONMENT = false;
 const ORM_CACHE = true;
 ```

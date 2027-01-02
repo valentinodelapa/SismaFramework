@@ -336,9 +336,9 @@ class OutputCapture {
 ## Troubleshooting Comuni
 
 ### Problema: ModuleManager non trova i moduli
-**Soluzione**: Verificare che i moduli siano registrati correttamente in `config.php`:
+**Soluzione**: Verificare che i moduli siano registrati correttamente in `Config/configFramework.php`:
 ```php
-const MODULE_FOLDERS = ['Core', 'YourModule'];
+const MODULE_FOLDERS = ['YourModule'];
 ```
 
 ### Problema: NotationManager conversioni sbagliate

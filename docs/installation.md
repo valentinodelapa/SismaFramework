@@ -37,17 +37,7 @@ git init
 git submodule add https://github.com/valentinodelapa/SismaFramework.git
 ```
 
-### Passo 2: Installa le dipendenze
-
-```bash
-cd SismaFramework
-composer install
-cd ..
-```
-
-Questo comando installerà le dipendenze necessarie, inclusa la libreria PSR-3 per il logging standard.
-
-### Passo 3: Esegui il comando di installazione
+### Passo 2: Esegui il comando di installazione
 
 > **Nota sul comando `sisma`**
 > A partire dalla versione 11.5.0, lo script include lo shebang `#!/usr/bin/env php` ed è affiancato da un wrapper `sisma.bat` per Windows. Questo consente di invocarlo direttamente come:
@@ -68,6 +58,11 @@ Questo comando creerà automaticamente:
 - La cartella `Public/` con `index.php` configurato (path dell'autoloader aggiornati automaticamente) e il relativo `.htaccess`
 - Il file `.htaccess` nella root del progetto, che indirizza le richieste alla cartella `Public/`
 - Le cartelle `Cache/`, `Logs/` e `filesystemMedia/` con permessi **0777** (lettura, scrittura, esecuzione per tutti)
+- Il file `composer.json` del progetto, che richiede la libreria PSR-3 per il logging standard
+- Il modulo applicativo, con il nome del progetto (`NomeDelProgetto/Application/`), registrato in `MODULE_FOLDERS` e con le sottocartelle per controller, model, entità, fixture, viste, form, asset, localizzazioni, permessi, voter, enumerazioni e template
+- Nel modulo, un `HomeController` che risponde alla home (`DEFAULT_PATH` vale `home`) e mostra le pagine di errore e di notifica, con le viste `home/index`, `home/error` e `home/notify`, e il file di localizzazione della lingua configurata (`Locales/it_IT.json`) con le label di queste viste. `Public/index.php` passa `HomeController` a `ErrorHandler::handleBaseException()` (vedi [Pagine di Errore del Progetto](error-handling-and-logging.md#pagine-di-errore-del-progetto))
+
+Il nome del progetto diventa il namespace del modulo applicativo: può contenere solo lettere, cifre e underscore, e non può iniziare con una cifra (ad esempio `MioProgetto`, non `mio-progetto`).
 
 #### Configurazione Interattiva del Database
 
@@ -154,6 +149,16 @@ Se il tuo ambiente richiede permessi più restrittivi per motivi di sicurezza, p
 chmod 755 Cache Logs filesystemMedia
 ```
 
+### Passo 3: Installa le dipendenze
+
+Nella root del progetto, installa le dipendenze del `composer.json` generato:
+
+```bash
+composer install
+```
+
+`Config/bootstrap.php` carica l'autoloader di Composer del progetto (`vendor/autoload.php`). Le dipendenze di sviluppo del framework, come PHPUnit, servono solo a chi contribuisce al framework: non serve eseguire `composer install` nella cartella `SismaFramework`.
+
 ### Passo 4: Configura il Web Server
 
 Con Apache non serve altro: il comando di installazione copia il `.htaccess` della root, che indirizza tutte le richieste a `Public/`, e quello di `Public/`, che le passa a `index.php`. Il routing legge il percorso dall'URL della richiesta (`REQUEST_URI`). Con `mod_rewrite` abilitato, la tua applicazione è ora pronta! ✅
@@ -192,12 +197,10 @@ Se preferisci configurare manualmente il progetto, segui questi passaggi.
 
    Questo creerà una cartella `SismaFramework` all'interno del tuo progetto.
 
-3. Installa le dipendenze del framework:
+3. Installa nella root del progetto la libreria PSR-3, l'unica dipendenza del framework, che crea il `composer.json` del progetto e l'autoloader `vendor/autoload.php` caricato da `Config/bootstrap.php`:
 
    ```bash
-   cd SismaFramework
-   composer install
-   cd ..
+   composer require psr/log
    ```
 
 ### Passo 2: Prepara la struttura del progetto
@@ -249,8 +252,11 @@ il-mio-progetto/
 │   ├── .htaccess
 │   └── index.php
 ├── filesystemMedia/
-└── SismaFramework/
-    └── ... (codice del framework)
+├── SismaFramework/
+│   └── ... (codice del framework)
+├── vendor/
+├── composer.json
+└── composer.lock
 ```
 
 ### Passo 3: Configura i file principali
@@ -313,6 +319,10 @@ Ora devi modificare i file che hai appena copiato per farli puntare correttament
 Il framework utilizza un unico punto di accesso (`Public/index.php`). Tutte le richieste devono essere reindirizzate a questo file.
 
 Con Apache bastano i due `.htaccess` copiati al passo 2: quello della root indirizza le richieste a `Public/`, quello di `Public/` le passa a `index.php`. Con Nginx, imposta `Public/` come document root e inoltra a `index.php` le richieste che non corrispondono a un file, come indicato nel [metodo automatico](#passo-4-configura-il-web-server).
+
+### Passo 5: Crea il Modulo Applicativo
+
+Crea il modulo del progetto (ad esempio `MioProgetto/Application/`), registralo in `MODULE_FOLDERS` e aggiungi un controller che implementa `DefaultControllerInterface`, da passare a `ErrorHandler::handleBaseException()` in `Public/index.php`: senza, in produzione le pagine di errore non funzionano. Il modo più semplice è partire dai file che genera il metodo automatico, descritti in [Pagine di Errore del Progetto](error-handling-and-logging.md#pagine-di-errore-del-progetto).
 
 A questo punto, la tua applicazione dovrebbe essere configurata e funzionante. Punta il tuo browser all'URL del progetto per verificare.
 

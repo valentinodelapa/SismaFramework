@@ -39,7 +39,7 @@ La logica di business non deve risiedere nelle viste. Una vista dovrebbe solo oc
 La cartella `SismaFramework/` dovrebbe essere considerata "read-only". Non modificare mai i file al suo interno, altrimenti renderai impossibili gli aggiornamenti futuri.
 
 Per personalizzare il comportamento del framework:
-*   Usa il file `Config/config.php`.
+*   Usa il file `Config/configFramework.php` del progetto.
 *   Crea i tuoi moduli e le tue classi.
 *   Sfrutta l'ordine di registrazione dei moduli per sovrascrivere rotte o servizi.
 

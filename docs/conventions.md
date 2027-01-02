@@ -9,11 +9,11 @@ SismaFramework si basa su una serie di convenzioni per automatizzare molte attiv
     *   **URL:** `/user-profile/show-details`
     *   **Controller:** `UserProfileController`
     *   **Action:** `showDetails()`
-*   **Controller di Default:** Se l'URL è vuoto, viene eseguita l'action indicata da `DEFAULT_ACTION` (default `index`) del controller indicato da `DEFAULT_PATH` (configurabili in `config.php`).
+*   **Controller di Default:** Se l'URL è vuoto, viene eseguita l'action indicata da `DEFAULT_ACTION` (default `index`) del controller indicato da `DEFAULT_PATH` (configurabili in `Config/configFramework.php`).
 
 ## Moduli e Configurazione
 
-*   **Registrazione Moduli:** I moduli devono essere dichiarati nell'array `MODULE_FOLDERS` in `Config/config.php`, nell'ordine in cui vanno cercati controller e asset.
+*   **Registrazione Moduli:** I moduli devono essere dichiarati nell'array `MODULE_FOLDERS` in `Config/configFramework.php`, nell'ordine in cui vanno cercati controller e asset.
 *   **Modulo Framework:** `'SismaFramework'` non va indicato: le sue classi sono caricate comunque, e l'applicazione di esempio che contiene (cartella `Sample/`) è il sito del framework, non un modulo da usare nei progetti. L'installazione genera la configurazione con `MODULE_FOLDERS` vuoto.
 
 ```php
@@ -70,7 +70,7 @@ const MODULE_FOLDERS = ['Blog', 'UserModule', 'ApiModule'];
 ## Internazionalizzazione (i18n)
 
 *   **Posizione:** `NomeModulo/Application/Locales/`
-*   **Nome File:** Deve corrispondere esattamente alla costante `LANGUAGE` in `config.php`, con estensione `.json`.
+*   **Nome File:** Deve corrispondere esattamente alla costante `LANGUAGE` in `Config/configFramework.php`, con estensione `.json`.
     *   `LANGUAGE = 'it_IT'` -> `it_IT.json`.
 *   **Struttura:** Le chiavi delle sezioni `pages` e `templates` rispecchiano la struttura delle cartelle `Views/` e `Templates/`, con label `common` facoltative a ogni livello.
 *   **Variabili:** Le label definite per una vista diventano variabili PHP disponibili nella vista; quelle definite per un template diventano segnaposto `{{...}}` del template.

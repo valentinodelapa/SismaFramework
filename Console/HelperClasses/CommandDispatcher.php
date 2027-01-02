@@ -29,6 +29,7 @@ namespace SismaFramework\Console\HelperClasses;
 use SismaFramework\Console\BaseClasses\BaseCommand;
 use SismaFramework\Console\HelperClasses\Dispatcher\CommandFactory;
 use SismaFramework\Core\HelperClasses\Config;
+use SismaFramework\Core\HelperClasses\ModuleManager;
 
 /**
  * @author Valentino de Lapa <valentino.delapa@gmail.com>
@@ -73,6 +74,7 @@ class CommandDispatcher
                 $this->sortCommandParts();
                 $command->setArguments($this->arguments);
                 $command->setOptions($this->options);
+                ModuleManager::setApplicationModuleByClassName($command::class);
                 return $command->run();
             }
         }

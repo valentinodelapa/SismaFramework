@@ -50,11 +50,11 @@ mkdir mio-progetto && cd mio-progetto
 git init
 git submodule add https://github.com/valentinodelapa/SismaFramework.git
 
-# 2. Installa le dipendenze
-cd SismaFramework && composer install && cd ..
+# 2. Esegui lo scaffolding automatico
+php SismaFramework/Console/sisma install MioProgetto
 
-# 3. Esegui lo scaffolding automatico
-php SismaFramework/Console/sisma install MioProgetto</code></pre>
+# 3. Installa le dipendenze del progetto
+composer install</code></pre>
                     <p class="mb-0 mt-3">
                         <a href="#how-it-works" class="btn btn-sm btn-outline-primary">
                             <i class="bi bi-arrow-down-circle"></i> Vedi cosa genera
@@ -72,7 +72,7 @@ php SismaFramework/Console/sisma install MioProgetto</code></pre>
                 <div class="card-body">
                     <h5 class="card-title"><i class="bi bi-code-slash"></i> Hello World Controller</h5>
                     <pre><code class="language-php">&lt;?php
-namespace MyApp\Controllers;
+namespace MyApp\Application\Controllers;
 
 use SismaFramework\Core\BaseClasses\BaseController;
 use SismaFramework\Core\HttpClasses\Response;
@@ -183,7 +183,7 @@ class HomeController extends BaseController
                     </div>
                     <div class="card-body">
                         <p class="text-muted small mb-3">
-                            Il comando <code>sisma install</code> crea automaticamente la cartella del modulo con la struttura MVC completa:
+                            Il comando <code>sisma install</code> crea automaticamente la cartella del modulo con la struttura MVC completa, la registra in <code>MODULE_FOLDERS</code> e vi genera un <code>HomeController</code> con le viste della home e delle pagine di errore:
                         </p>
                         <pre class="mb-0" style="background: #f8f9fa; padding: 1rem; border-radius: 4px; font-size: 0.85rem;"><code>MioProgetto/
 └── Application/
@@ -191,6 +191,7 @@ class HomeController extends BaseController
     ├── <span class="text-primary fw-bold">Controllers/</span>    <span class="text-muted"># Controller MVC</span>
     ├── <span class="text-primary fw-bold">Entities/</span>       <span class="text-muted"># Entity ORM (Data Mapper)</span>
     ├── <span class="text-primary fw-bold">Enumerations/</span>   <span class="text-muted"># BackedEnum PHP 8.3+</span>
+    ├── <span class="text-primary fw-bold">Fixtures/</span>       <span class="text-muted"># Dati iniziali e di prova</span>
     ├── <span class="text-primary fw-bold">Forms/</span>          <span class="text-muted"># Definizione form</span>
     ├── <span class="text-primary fw-bold">Locales/</span>        <span class="text-muted"># File di traduzione</span>
     ├── <span class="text-primary fw-bold">Models/</span>         <span class="text-muted"># Business logic e query</span>

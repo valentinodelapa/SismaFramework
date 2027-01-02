@@ -95,7 +95,7 @@ La configurazione di PHPUnit del framework (`phpunit.xml`) usa il bootstrap e ra
     </testsuites>
 
     <php>
-        <!-- Solo per i test di integrazione: Config/config.php legge le credenziali del database dalle variabili d'ambiente -->
+        <!-- Solo per i test di integrazione: Config/configFramework.php legge le credenziali del database dalle variabili d'ambiente -->
         <env name="DATABASE_HOST" value="localhost"/>
         <env name="DATABASE_NAME" value="blog_test"/>
         <env name="DATABASE_USERNAME" value="test_user"/>
@@ -363,7 +363,7 @@ Le Permission si testano allo stesso modo, verificando che `isAllowed()` sollevi
 
 ## Database Testing
 
-I test di integrazione usano un database MySQL/MariaDB dedicato, con le tabelle dell'applicazione. `Config/config.php` legge le credenziali dalle variabili d'ambiente `DATABASE_*`, che si impostano nella sezione `<php>` di `phpunit.xml` come nell'esempio sopra. Questi test usano la configurazione reale, senza stub.
+I test di integrazione usano un database MySQL/MariaDB dedicato, con le tabelle dell'applicazione. `Config/configFramework.php` legge le credenziali dalle variabili d'ambiente `DATABASE_*`, che si impostano nella sezione `<php>` di `phpunit.xml` come nell'esempio sopra. Questi test usano la configurazione reale, senza stub.
 
 ```php
 use PHPUnit\Framework\TestCase;

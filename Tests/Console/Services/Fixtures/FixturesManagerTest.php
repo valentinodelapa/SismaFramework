@@ -28,6 +28,7 @@ namespace SismaFramework\Tests\Console\Services\Fixtures;
 
 use PHPUnit\Framework\TestCase;
 use SismaFramework\Core\HelperClasses\Config;
+use SismaFramework\Core\HelperClasses\ModuleManager;
 use SismaFramework\Console\Services\Fixtures\FixturesManager;
 use SismaFramework\Orm\BaseClasses\BaseAdapter;
 use SismaFramework\Orm\HelperClasses\DataMapper;
@@ -43,18 +44,7 @@ class FixturesManagerTest extends TestCase
 
     public function setUp(): void
     {
-        $fixtures = 'Fixtures';
-        $this->configStub = $this->createStub(Config::class);
-        $this->configStub->method('__get')
-                ->willReturnMap([
-                    ['defaultPrimaryKeyPropertyName', 'id'],
-                    ['developmentEnvironment', true],
-                    ['fixtureNamespace', 'TestsApplication\\' . $fixtures . '\\'],
-                    ['fixturePath', 'TestsApplication' . DIRECTORY_SEPARATOR . $fixtures],
-                    ['moduleFolders', ['SismaFramework']],
-                    ['ormCache', true],
-                    ['rootPath', dirname(__DIR__, 5) . DIRECTORY_SEPARATOR],
-        ]);
+        $this->configStub = $this->createConfigStub(['SismaFramework']);
         Config::setInstance($this->configStub);
         $baseAdapterMock = $this->createStub(BaseAdapter::class);
         BaseAdapter::setDefault($baseAdapterMock);
@@ -68,5 +58,44 @@ class FixturesManagerTest extends TestCase
         $fixtureManager = new FixturesManager($this->dataMapperMock, $this->configStub);
         $fixtureManager->run();
         $this->assertTrue($fixtureManager->extecuted());
+    }
+
+    public function testFixtureManagerSkipsModuleWithoutFixturesFolder()
+    {
+        $this->dataMapperMock->method('save')
+                ->willReturn(true);
+        $configStub = $this->createConfigStub(['SismaFramework', 'ModuleWithoutFixtures']);
+        Config::setInstance($configStub);
+        $fixtureManager = new FixturesManager($this->dataMapperMock, $configStub);
+        $fixtureManager->run();
+        $this->assertTrue($fixtureManager->extecuted());
+    }
+
+    public function testFixtureManagerSetsApplicationModuleOfExecutedFixture()
+    {
+        $this->dataMapperMock->method('save')
+                ->willReturn(true);
+        ModuleManager::initializeApplicationModule();
+        $fixtureManager = new FixturesManager($this->dataMapperMock, $this->configStub);
+        $fixtureManager->run();
+        $this->assertSame('SismaFramework', ModuleManager::getApplicationModule());
+        ModuleManager::initializeApplicationModule();
+    }
+
+    private function createConfigStub(array $moduleFolders): Config
+    {
+        $fixtures = 'Fixtures';
+        $configStub = $this->createStub(Config::class);
+        $configStub->method('__get')
+                ->willReturnMap([
+                    ['defaultPrimaryKeyPropertyName', 'id'],
+                    ['developmentEnvironment', true],
+                    ['fixtureNamespace', 'TestsApplication\\' . $fixtures . '\\'],
+                    ['fixturePath', 'TestsApplication' . DIRECTORY_SEPARATOR . $fixtures],
+                    ['moduleFolders', $moduleFolders],
+                    ['ormCache', true],
+                    ['rootPath', dirname(__DIR__, 5) . DIRECTORY_SEPARATOR],
+        ]);
+        return $configStub;
     }
 }
