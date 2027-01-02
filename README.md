@@ -16,6 +16,9 @@ SismaFramework è un framework PHP moderno, basato sul pattern MVC, progettato p
 
 *   **Architettura MVC Robusta:** Separazione netta tra logica di business, dati e presentazione.
 *   **ORM Potente (Data Mapper):** Un ORM a mappatura automatica con supporto per relazioni, lazy loading e crittografia a livello di proprietà.
+*   **Schema del Database dalle Entità:** Il comando `orm-schema` crea le tabelle a partire dalle entità e, con `--sync`, allinea quelle esistenti senza perdere dati.
+*   **ODM per Database Documentali:** Un Object Document Mapper parallelo all'ORM, con adapter per MongoDB.
+*   **Configurazione tramite Attributi:** Comandi console, proprietà cifrate, valori di default, colonne e indici dichiarati con attributi PHP.
 *   **PSR-3 Compliant:** Sistema di logging standard con supporto per logger personalizzati.
 *   **Componente di Sicurezza:** Gestione di autenticazione (con supporto MFA), permessi e ruoli tramite Voters.
 *   **Gestione Avanzata dei Form:** Validazione, ripopolamento automatico e gestione degli errori integrati.
@@ -27,6 +30,7 @@ SismaFramework è un framework PHP moderno, basato sul pattern MVC, progettato p
 *   PHP >= 8.3
 *   Composer (per installare la dipendenza PSR-3)
 *   Database supportati: MySQL, MariaDB (con possibilità di estendere il supporto ad altri RDBMS).
+*   Per l'ODM (facoltativo): MongoDB, con l'estensione `ext-mongodb` e la libreria `mongodb/mongodb`.
 
 ## Installazione e Documentazione
 
@@ -34,6 +38,7 @@ Per iniziare a usare SismaFramework, la guida migliore è la nostra documentazio
 
 *   **[Leggi la documentazione completa](docs/index.md)**
 *   **[Guida all'installazione](docs/installation.md)**
+*   **[Guida all'aggiornamento tra versioni major](UPGRADING.md)**
 
 La documentazione ti guiderà attraverso la configurazione iniziale, i concetti fondamentali e l'utilizzo di tutti i componenti del framework.
 

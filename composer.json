@@ -1,6 +1,6 @@
 {
   "name": "valentinodelapa/sismaframework",
-  "version": "13.0.0-alpha.1",
+  "version": "13.0.0",
   "description": "PHP MVC framework with ORM",
   "type": "library",
   "license": "MIT",

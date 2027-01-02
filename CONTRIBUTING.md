@@ -82,6 +82,8 @@ vendor/bin/phpunit --coverage-html coverage/
 vendor/bin/phpunit Tests/Core
 ```
 
+I test dell'adapter MongoDB richiedono l'estensione `ext-mongodb` e la libreria `mongodb/mongodb`; i test di integrazione in `Tests/Orm/Integration` e `Tests/Odm/Integration` vengono saltati se non sono impostate le variabili d'ambiente `ORM_TEST_DATABASE_HOST` e `ODM_TEST_DATABASE_URI`. Se la modifica riguarda l'ORM o l'ODM, eseguili su un database di test dedicato, come descritto nella [guida ai test](docs/testing.md).
+
 Il target di code coverage è **>80%**. Se aggiungi nuove funzionalità, includi i test corrispondenti.
 
 #### 5. Invia una Pull Request
@@ -122,9 +124,10 @@ Attualmente la documentazione è in italiano. Le traduzioni in altre lingue sono
 SismaFramework/
 ├── Autoload/           # Sistema di autoloading
 ├── Config/             # Configurazione del framework
-├── Console/            # Comandi CLI (install, scaffold, fixtures, upgrade)
+├── Console/            # Comandi CLI (install, scaffold, fixtures, upgrade, orm-schema, odm-indexes)
 ├── Core/               # Componenti core del framework
 ├── Orm/                # Object-Relational Mapper
+├── Odm/                # Object Document Mapper
 ├── Security/           # Autenticazione e autorizzazione
 ├── Structural/         # Controller strutturali
 ├── Tests/              # Test suite
@@ -143,23 +146,11 @@ SismaFramework/
 - Una classe per file
 - Ordine dei metodi: `public`, `protected`, `private`
 
-### Documentazione del Codice
+### Codice Auto-esplicativo
 
-```php
-/**
- * Breve descrizione del metodo.
- *
- * Descrizione più dettagliata se necessaria.
- *
- * @param string $param Descrizione del parametro
- * @return bool Descrizione del valore di ritorno
- * @throws ExceptionType Quando viene lanciata
- */
-public function metodo(string $param): bool
-{
-    // ...
-}
-```
+Il codice segue i principi del *Clean Code* e non contiene commenti né docblock sui metodi: ciò che un commento spiegherebbe va espresso con nomi significativi di variabili, metodi e classi, metodi brevi con un solo compito ed estrazione di metodi o variabili esplicative.
+
+Ogni file riporta soltanto l'intestazione della licenza MIT e il tag `@author` sulla classe, come i file esistenti; i file derivati da codice di terze parti mantengono anche la notifica di copyright originale (vedi [NOTICE.md](NOTICE.md)).
 
 ### Commit Messages
 

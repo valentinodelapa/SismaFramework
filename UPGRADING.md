@@ -13,8 +13,6 @@ Questa guida fornisce istruzioni dettagliate per aggiornare SismaFramework tra v
 
 ## Da 12.x a 13.x
 
-> **Nota**: la 13.0.0 è al momento distribuita come pre-release (alpha). L'elenco dei breaking change in questa sezione riflette lo stato corrente e potrebbe crescere prima del rilascio definitivo.
-
 La versione 13.0.0 introduce un breaking change nella collocazione a modulo di `BaseForm`, `Filter` e `FilterType`, rimuove il supporto alla chiave piatta per la localizzazione dei template in sottocartelle, rimuove il metodo `configure()` dei comandi console, deprecato nella 12.5.0 a favore di `help()`, rende `CustomDateTimeInterface` un'estensione di `CustomTypeInterface`, rimuove il vettore d'inizializzazione condiviso delle proprietà cifrate, deprecato nella 12.11.0 a favore del vettore per proprietà, legge `DEVELOPMENT_ENVIRONMENT` da una variabile d'ambiente, con l'ambiente di produzione come default, rimuove l'estensione `.jsm` dalle risorse statiche, deprecata nella 12.15.0, rimuove il caricamento diretto di `Config/configFramework.php` da parte del comando `sisma`, deprecato nella 12.16.0 a favore di `Config/bootstrap.php`, rimuove dai trait delle enumerazioni gli argomenti `Language`, deprecati nella 12.17.0 a favore di `Localizator`, e, con l'introduzione dell'ODM, rinomina con il prefisso `ORM_` le costanti di configurazione del database relazionale e rinomina `REFERENCE_CACHE_PATH` in `ENTITY_REFERENCE_CACHE_PATH`, accanto alla nuova `DOCUMENT_REFERENCE_CACHE_PATH`. Sostituisce infine tre metodi: `checkCompatibility()` dei comandi console con l'attributo `#[AsCommand]`, `setEncryptedProperties()` delle entità con l'attributo `#[Encrypted]` e `setPropertyDefaultValue()` delle entità con i default nella dichiarazione e l'attributo `#[DefaultValue]`.
 
 ### Breaking Changes
@@ -549,6 +547,30 @@ class Article extends BaseEntity
 - Eseguire `sisma upgrade`, che sposta nella dichiarazione i valori costanti, converte in `#[DefaultValue]` le istanze con argomenti costanti o con `$this->dataMapper` e rimuove i metodi vuoti
 - Convertire a mano i default segnalati dal report: factory statiche, proprietà dichiarate in un'entità padre e metodi con altro codice. Il transformer lascia questi default in un `setPropertyDefaultValue()` senza `#[\Override]`, che l'entità rifiuta finché non viene rimosso
 - Spostare nel costruttore dell'entità, dopo la chiamata a `parent::__construct($dataMapper, $processedEntitiesCollection, $config)`, i default calcolati alla creazione, come `date('Y') - 1`, che non possono stare né nella dichiarazione né in `#[DefaultValue]`. Vedi [Valori di Default](docs/orm.md#valori-di-default)
+
+### Miglioramenti non Breaking
+
+#### ODM per i database documentali
+
+Il nuovo modulo `Odm`, parallelo e indipendente dall'ORM, gestisce i database documentali con documenti (`BaseDocument`), modelli e `DocumentQuery`; il primo adapter è MongoDB. Richiede l'estensione `ext-mongodb` e la libreria `mongodb/mongodb` (`^2.3`), si configura con le costanti `ODM_*` e `DOCUMENT_REFERENCE_CACHE_PATH`, e gli indici dichiarati con `#[Index]` sui documenti si creano con `sisma odm-indexes`. Vedi [Introduzione all'ODM](docs/odm.md).
+
+**Nessuna azione richiesta** - i progetti che non usano l'ODM non hanno bisogno né dell'estensione né della libreria.
+
+---
+
+#### Schema del database dalle entità
+
+Il nuovo comando `sisma orm-schema` crea le tabelle mancanti a partire dalle entità dei moduli, con chiavi primarie, chiavi esterne e indici; con `--sync` allinea anche le tabelle esistenti, applicando le sole modifiche che non perdono dati se non è indicato `--destructive`. Gli attributi `#[Column]`, `#[Index]` e `#[ForeignKey]` aggiungono le informazioni che il tipo PHP delle proprietà non esprime. Vedi [Generazione dello Schema del Database](docs/orm-schema.md).
+
+**Nessuna azione richiesta** - il comando non viene eseguito automaticamente; prima di usarlo con `--sync` su un database esistente è consigliabile verificarne le istruzioni con `--dry-run`.
+
+---
+
+#### `HTTPS_IS_FORCED` letta dalla variabile d'ambiente
+
+Come `DEVELOPMENT_ENVIRONMENT`, `HTTPS_IS_FORCED` è risolta tramite `getenv()`, con `false` come default.
+
+**Nessuna azione richiesta** - i `Config/configFramework.php` esistenti non sono interessati; i progetti dietro un reverse proxy, un load balancer o una CDN che terminano il TLS possono impostare `HTTPS_IS_FORCED=true` nell'ambiente.
 
 ### Checklist di Migrazione
 
@@ -1170,6 +1192,6 @@ Utilizza questa checklist per assicurarti di aver completato tutti i passaggi ne
 
 - **Changelog completo**: Vedi [CHANGELOG.md](CHANGELOG.md)
 - **Policy di supporto**: Vedi [SECURITY.md](SECURITY.md)
-- **Issue tracker**: [GitHub Issues](https://github.com/tuouser/sismaframework/issues)
+- **Issue tracker**: [GitHub Issues](https://github.com/valentinodelapa/SismaFramework/issues)
 
 Per domande o problemi durante la migrazione, apri una issue sul repository GitHub.
